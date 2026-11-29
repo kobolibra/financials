@@ -212,6 +212,47 @@ def product_rows(ledger, figure):
     return rows
 
 
+BANK_SANKEY_FACTS = ('nii', 'fee_net', 'rev', 'admin_fin',
+                     'credit_impairment', 'opex_total', 'operating_profit')
+
+
+def bank_income_flow(ledger, title):
+    """Net income sources and group expenses in the same reporting period."""
+    from unified_income_sankey import FlowPlan
+    issuer = ledger['issuer']
+    if issuer.get('statement_format') != 'bank':
+        raise ValueError('BANK_SANKEY_REQUIRES_BANK_STATEMENT')
+    period = issuer['fiscal_period']
+    facts = ledger['facts']
+    if any(key not in facts or facts[key].get('scope') != 'consolidated'
+           or facts[key].get('type') != 'flow' or facts[key].get('period') != period
+           or facts[key].get('classification') != 'DISCLOSED'
+           or facts[key].get('unit') != '元' for key in BANK_SANKEY_FACTS):
+        raise ValueError('BANK_SANKEY_REQUIRES_SAME_PERIOD_DISCLOSED_GROUP_FACTS')
+    v = {key: amount(ledger, key) for key in BANK_SANKEY_FACTS}
+    credit_cost = -v['credit_impairment']
+    other_income = v['rev'] - v['nii'] - v['fee_net']
+    other_costs = v['opex_total'] - v['admin_fin'] - credit_cost
+    if v['rev'] - v['opex_total'] != v['operating_profit']:
+        raise ValueError('BANK_SANKEY_OPERATING_PROFIT_DOES_NOT_RECONCILE')
+    if min(v['nii'], v['fee_net'], other_income, v['admin_fin'], credit_cost,
+           other_costs, v['operating_profit']) < 0:
+        raise ValueError('BANK_SANKEY_SIGNED_FLOW_REQUIRES_BRIDGE')
+    plan = FlowPlan(
+        issuer=issuer['code'], period=period, kind='BANK_NET_INCOME_TO_OPERATING_PROFIT',
+        title=title, source_label='净收入来源', outcome_label='支出与营业利润',
+        sources=(('nii', '净利息收入', v['nii']),
+                 ('fee_net', '净手续费及佣金', v['fee_net']),
+                 ('other_income', '其他净收入', other_income)),
+        outcomes=(('admin_fin', '业务及管理费', v['admin_fin'], 'cost'),
+                  ('credit_impairment', '信用减值', credit_cost, 'cost'),
+                  ('other_costs', '其他营业支出', other_costs, 'cost'),
+                  ('operating_profit', '营业利润', v['operating_profit'], 'profit')),
+        footnote='按本期合并利润表编制；其他净收入和其他营业支出分别按披露合计扣除已单列项目。')
+    plan.check()
+    return plan
+
+
 def volume_rate_rows(ledger, figure):
     """Decompose a monetary flow using disclosed, comparable average balances."""
     from comparison_basis import require_pair
@@ -316,6 +357,8 @@ def validate_offline_comparisons(ledger, story):
             product_rows(ledger, figure)
         elif family == 'volume_rate':
             volume_rate_rows(ledger, figure)
+        elif family == 'bank_income_sankey':
+            bank_income_flow(ledger, figure['question'])
         elif family == 'signed_bridge':
             for _, expr, _ in figure['rows']:
                 expression(dependencies(expr))
@@ -537,6 +580,10 @@ def chart(ledger,figure,mobile):
     issuer=ledger['issuer'];kw=dict(issuer=issuer['code'],pdf_sha256=ledger['source']['original_bytes_sha256'],mobile=mobile);period=issuer['fiscal_period'];title=figure['question'];v=lambda e:amount(ledger,e);family=figure['family']
     if family=='product_economics':return render_product_economics(product_rows(ledger,figure),title,period=period,**kw)
     if family=='volume_rate':return render_bridge(volume_rate_rows(ledger,figure),title,period=period,**kw)
+    if family == 'bank_income_sankey':
+        from unified_income_sankey import render_income_sankey
+        plan = bank_income_flow(ledger, title)
+        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True)
     if family=='income':
         return render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
@@ -584,6 +631,8 @@ def render_exhibit(ledger,figure,mobile,kw,title,period):
         return X.render_stock_delta(rows,title,dates=figure['dates'],mobile=mobile,**ident)
     raise ValueError('DOSSIER_UNKNOWN_FINANCIAL_GRAMMAR '+family)
 def cited(figure):
+    if figure.get('family') == 'bank_income_sankey':
+        return list(BANK_SANKEY_FACTS)
     if figure.get('family') == 'product_economics':
         return [key for _, revenue, cost in figure['products'] for key in (revenue, cost)]
     if figure.get('family') == 'volume_rate':

@@ -158,10 +158,31 @@ def require_bank_profit_coverage(ledger, figures):
             continue
     raise ValueError('BANK_PARENT_PROFIT_BRIDGE_MISSING: reconcile both periods through parent profit')
 
+def bank_income_sankey_candidate(ledger):
+    from source_publication import bank_income_flow, BANK_SANKEY_FACTS
+    candidate = dict(id='bank-profit-flow', family='bank_income_sankey',
+                     nav='银行利润桑基', eyebrow='本期合并利润表',
+                     question='净收入如何覆盖支出并形成营业利润？')
+    try:
+        bank_income_flow(ledger, candidate['question'])
+        check_dependencies(ledger, BANK_SANKEY_FACTS)
+    except ValueError:
+        return None
+    return candidate
+
+
+def require_bank_income_sankey(ledger, figures):
+    if bank_income_sankey_candidate(ledger) and (
+            not figures or figures[0].get('family') != 'bank_income_sankey'):
+        raise ValueError('BANK_SANKEY_REQUIRED_AS_PROFIT_OVERVIEW')
+
+
+
 def candidates(ledger, sector):
     from source_publication import cited
     if sector == 'bank':
-        figures = [*bank_exhibits(ledger), bank_parent_profit_change(ledger)]
+        figures = [bank_income_sankey_candidate(ledger), *bank_exhibits(ledger),
+                   bank_parent_profit_change(ledger)]
     elif sector == 'industrial':
         figures = [gross_profit_change(ledger), cash_reconciliation(ledger)]
     else:

@@ -771,6 +771,7 @@ def cmd_apply(a):
                                    'income_flow_v3': '营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。',
                                    'product_economics': '产品毛利等于其自身收入减去成本。',
                                    'volume_rate': '规模影响按上期实际比率估算，其余变动含比率、结构及交互影响。',
+                                   'bank_income_sankey': '净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。',
                                    'kpi_board': '各格为合并口径；流量与上年同期比较，余额与年初比较。', 'growth_bars': '各条为本期相对上年同期的同比增速；成本费用类增加标红。',
                                    'ratio_dumbbell': '空心点为上年同期，实心点为本期。', 'stock_delta': '各条为期末余额减年初余额；资产增加或负债减少占用资金。'}[fg['family']])
         new[fg['id']] = fg
@@ -788,8 +789,9 @@ def cmd_apply(a):
     except ValueError as exc:
         raise SystemExit('V2_EDITORIAL_DECISION_NOT_READY ' + str(exc)) from exc
     if getattr(a, 'require_editorial_coverage', False):
-        from mechanism_exhibits import require_bank_profit_coverage
+        from mechanism_exhibits import require_bank_income_sankey, require_bank_profit_coverage
         try:
+            require_bank_income_sankey(ledger, story['figures'])
             require_bank_profit_coverage(ledger, story['figures'])
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
