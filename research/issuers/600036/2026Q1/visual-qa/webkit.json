@@ -1,0 +1,555 @@
+{
+  "browser": "webkit",
+  "version": "26.5",
+  "sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+  "viewports": [
+    {
+      "width": 375,
+      "figures": [
+        {
+          "id": "bank-profit-flow",
+          "role": "primary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "55642000000",
+              "min": null,
+              "max": null,
+              "source": "nii",
+              "width": 6,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "20656000000",
+              "min": null,
+              "max": null,
+              "source": "fee_net",
+              "width": 6,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "10642000000",
+              "min": null,
+              "max": null,
+              "source": "other_income",
+              "width": 6,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "86940000000",
+              "min": null,
+              "max": null,
+              "source": "revenue-total",
+              "width": 10,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "24748000000",
+              "min": null,
+              "max": null,
+              "source": "admin_fin",
+              "width": 9,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "14846000000",
+              "min": null,
+              "max": null,
+              "source": "credit_impairment",
+              "width": 9,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2681000000",
+              "min": null,
+              "max": null,
+              "source": "other_costs",
+              "width": 9,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "44665000000",
+              "min": null,
+              "max": null,
+              "source": "operating_profit",
+              "width": 9,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "nii-change",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "52996000000",
+              "min": null,
+              "max": null,
+              "source": "nii_prior",
+              "width": 283.8289062219187,
+              "scale": "186718120.8053691275167785235",
+              "before": "0",
+              "after": "52996000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-4166000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"loan_interest_income\",1],[\"loan_interest_income_prior\",-1]]",
+              "width": 22.311706983933,
+              "scale": "186718120.8053691275167785235",
+              "before": "52996000000",
+              "after": "48830000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "1204000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"fin_interest_income\",1],[\"fin_interest_income_prior\",-1],[\"loan_interest_income\",-1],[\"loan_interest_income_prior\",1]]",
+              "width": 6.448222565687789,
+              "scale": "186718120.8053691275167785235",
+              "before": "48830000000",
+              "after": "50034000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "4817000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"deposit_interest_expense\",-1],[\"deposit_interest_expense_prior\",1]]",
+              "width": 25.798245929333955,
+              "scale": "186718120.8053691275167785235",
+              "before": "50034000000",
+              "after": "54851000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "791000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"fin_interest_expense\",-1],[\"fin_interest_expense_prior\",1],[\"deposit_interest_expense\",1],[\"deposit_interest_expense_prior\",-1]]",
+              "width": 4.23633226699256,
+              "scale": "186718120.8053691275167785235",
+              "before": "54851000000",
+              "after": "55642000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "55642000000",
+              "min": null,
+              "max": null,
+              "source": "nii",
+              "width": 298,
+              "scale": "186718120.8053691275167785235",
+              "before": "0",
+              "after": "55642000000",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "earning-scale",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "89070000000",
+              "min": null,
+              "max": null,
+              "source": "fin_interest_income_prior",
+              "width": 272.8587511562113,
+              "scale": "326432630.8853020134228187919",
+              "before": "0",
+              "after": "89070000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "8206924003.82",
+              "min": null,
+              "max": null,
+              "source": "[\"fin_interest_income\",\"fin_interest_income_prior\",\"average_earning_assets\",\"average_earning_assets_prior\"]",
+              "width": 25.14124884378869,
+              "scale": "326432630.8853020134228187919",
+              "before": "89070000000",
+              "after": "97276924003.82",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-11168924003.82",
+              "min": null,
+              "max": null,
+              "source": "[\"fin_interest_income\",\"fin_interest_income_prior\",\"average_earning_assets\",\"average_earning_assets_prior\"]",
+              "width": 34.215096614359005,
+              "scale": "326432630.8853020134228187919",
+              "before": "97276924003.82",
+              "after": "86108000000.00",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "86108000000",
+              "min": null,
+              "max": null,
+              "source": "fin_interest_income",
+              "width": 263.784903385641,
+              "scale": "326432630.8853020134228187919",
+              "before": "0",
+              "after": "86108000000.00",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "funding-scale",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "36074000000",
+              "min": null,
+              "max": null,
+              "source": "fin_interest_expense_prior",
+              "width": 272.15265119015834,
+              "scale": "132550610.2631879194630872483",
+              "before": "0",
+              "after": "36074000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "3426081858.43",
+              "min": null,
+              "max": null,
+              "source": "[\"fin_interest_expense\",\"fin_interest_expense_prior\",\"average_interest_bearing_liabilities\",\"average_interest_bearing_liabilities_prior\"]",
+              "width": 25.84734880984169,
+              "scale": "132550610.2631879194630872483",
+              "before": "36074000000",
+              "after": "39500081858.43",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-9034081858.43",
+              "min": null,
+              "max": null,
+              "source": "[\"fin_interest_expense\",\"fin_interest_expense_prior\",\"average_interest_bearing_liabilities\",\"average_interest_bearing_liabilities_prior\"]",
+              "width": 68.15571682764974,
+              "scale": "132550610.2631879194630872483",
+              "before": "39500081858.43",
+              "after": "30466000000.00",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "30466000000",
+              "min": null,
+              "max": null,
+              "source": "fin_interest_expense",
+              "width": 229.84428317235026,
+              "scale": "132550610.2631879194630872483",
+              "before": "0",
+              "after": "30466000000.00",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "interest-rates",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025Q1",
+              "value": "0.7907353901271976930803240497",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"fin_interest_income_prior\",\"den\":\"average_earning_assets_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026Q1",
+              "value": "0.6999465049943168161034192340",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"fin_interest_income\",\"den\":\"average_earning_assets\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025Q1",
+              "value": "0.3429703625461228300521671669",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"fin_interest_expense_prior\",\"den\":\"average_interest_bearing_liabilities_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026Q1",
+              "value": "0.2645294534522456871349218298",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"fin_interest_expense\",\"den\":\"average_interest_bearing_liabilities\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "parent-profit-change",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "37286000000",
+              "min": null,
+              "max": null,
+              "source": "parent_net_prior",
+              "width": 271.7213146825785,
+              "scale": "137221476.5100671140939597315",
+              "before": "0",
+              "after": "37286000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2646000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"nii\",1],[\"nii_prior\",-1]]",
+              "width": 19.282695881835078,
+              "scale": "137221476.5100671140939597315",
+              "before": "37286000000",
+              "after": "39932000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "960000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"fee_net\",1],[\"fee_net_prior\",-1]]",
+              "width": 6.995989435586423,
+              "scale": "137221476.5100671140939597315",
+              "before": "39932000000",
+              "after": "40892000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-417000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"nii\",-1],[\"fee_net\",-1],[\"rev_prior\",-1],[\"nii_prior\",1],[\"fee_net_prior\",1]]",
+              "width": 3.0388829110828524,
+              "scale": "137221476.5100671140939597315",
+              "before": "40892000000",
+              "after": "40475000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-2009000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"credit_impairment\",1],[\"credit_impairment_prior\",-1]]",
+              "width": 14.640565391763671,
+              "scale": "137221476.5100671140939597315",
+              "before": "40475000000",
+              "after": "38466000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-777000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"opex_total\",-1],[\"credit_impairment\",-1],[\"opex_total_prior\",1],[\"credit_impairment_prior\",1]]",
+              "width": 5.662378949427761,
+              "scale": "137221476.5100671140939597315",
+              "before": "38466000000",
+              "after": "37689000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "32000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"nonop_income\",1],[\"nonop_expense\",-1],[\"nonop_income_prior\",-1],[\"nonop_expense_prior\",1]]",
+              "width": 0.23319964785288075,
+              "scale": "137221476.5100671140939597315",
+              "before": "37689000000",
+              "after": "37721000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "100000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"income_tax\",-1],[\"income_tax_prior\",1]]",
+              "width": 0.7287488995402523,
+              "scale": "137221476.5100671140939597315",
+              "before": "37721000000",
+              "after": "37821000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "31000000",
+              "min": null,
+              "max": null,
+              "source": "[[\"nci\",-1],[\"nci_prior\",1]]",
+              "width": 0.22591215885747823,
+              "scale": "137221476.5100671140939597315",
+              "before": "37821000000",
+              "after": "37852000000",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "37852000000",
+              "min": null,
+              "max": null,
+              "source": "parent_net",
+              "width": 275.8460334539763,
+              "scale": "137221476.5100671140939597315",
+              "before": "0",
+              "after": "37852000000",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "funding-snapshot",
+          "role": "secondary",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025-12-31",
+              "value": "7004238000000",
+              "min": "0",
+              "max": "7206321000000",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-03-31\"],\"prior\":\"loans_prior\",\"current\":\"loans\"}",
+              "width": 289.64334561,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026-03-31",
+              "value": "7206321000000",
+              "min": "0",
+              "max": "7206321000000",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-03-31\"],\"prior\":\"loans_prior\",\"current\":\"loans\"}",
+              "width": 298,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025-12-31",
+              "value": "9924558000000",
+              "min": "0",
+              "max": "10042123000000",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-03-31\"],\"prior\":\"deposits_prior\",\"current\":\"deposits\"}",
+              "width": 294.51125863,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026-03-31",
+              "value": "10042123000000",
+              "min": "0",
+              "max": "10042123000000",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-03-31\"],\"prior\":\"deposits_prior\",\"current\":\"deposits\"}",
+              "width": 298,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

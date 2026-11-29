@@ -111,6 +111,8 @@ def _source_refs(obj, known):
 
 def figure_source_refs(figure, known):
     fam = figure.get("family")
+    if fam == "bank_income_sankey":
+        return set(cited(figure)) & known
     if fam == "volume_rate" and all(isinstance(figure.get(key), str)
                                     for key in ("flow", "average_balance")):
         return set(cited(figure)) & known

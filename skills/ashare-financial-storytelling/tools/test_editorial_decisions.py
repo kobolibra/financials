@@ -136,9 +136,10 @@ class EditorialDecisions(unittest.TestCase):
         folder = root / 'research/issuers/600036/2026Q1'
         ledger = json.loads((folder / 'source-ledger.json').read_text())
         ledger['issuer']['statement_format'] = 'bank'
-        old_figures = json.loads((folder / 'publication.json').read_text())['figures']
+        published = json.loads((folder / 'publication.json').read_text())['figures']
+        without_full_profit_bridge = [f for f in published if f['id'] != 'parent-profit-change']
         with self.assertRaisesRegex(ValueError, 'BANK_PARENT_PROFIT_BRIDGE_MISSING'):
-            require_bank_profit_coverage(ledger, old_figures)
+            require_bank_profit_coverage(ledger, without_full_profit_bridge)
         bridge = bank_parent_profit_change(ledger)
         start, *steps, end = bridge['rows']
         self.assertEqual(amount(ledger, start[1]) + sum(amount(ledger, r[1]) for r in steps),

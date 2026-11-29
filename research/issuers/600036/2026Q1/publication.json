@@ -1,31 +1,48 @@
 {
  "figures": [
   {
-   "id": "earning-scale",
-   "nav": "规模与收益",
-   "family": "volume_rate",
-   "eyebrow": "利息收支 · 合并口径",
-   "question": "扩表为何仍少收了利息？",
-   "takeaway": "资产放量贡献 {{earning_volume}} 亿元，收益率与结构等因素合计影响 {{earning_rate}} 亿元。",
-   "analysis": "以同期平均生息资产作为规模基数，沿同一金额轴核对从上年同期到本期的利息收入。",
-   "counter": "剩余项包含资产组合、收益率与交互变化；逐笔定价影响仍须更细披露。",
-   "identity": "上期利息收入＋平均余额变动×上期实际季度收益率＋其余变动＝本期利息收入。",
-   "flow": "fin_interest_income",
-   "average_balance": "average_earning_assets"
+   "id": "bank-profit-flow",
+   "family": "bank_income_sankey",
+   "nav": "银行利润桑基",
+   "eyebrow": "合并利润表 · 本期",
+   "question": "招行的营业收入从哪里来，最后留下多少营业利润？",
+   "takeaway": "净利息收入是最大来源；业务及管理费和信用减值是营业利润形成中的两项主要扣减。",
+   "analysis": "先把净利息、净手续费及其他净收入合并，再沿右侧流带读取营业支出和营业利润。每条带宽使用同一人民币金额比例。",
+   "counter": "净利息已扣除利息支出。这里的终点是营业利润；归母利润的同比归因另见后面的完整变动桥。",
+   "identity": "净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。"
   },
   {
    "id": "nii-change",
    "nav": "净利息收入",
-   "family": "signed_bridge",
    "eyebrow": "利息收支 · 合并口径",
+   "question": "少付的存款利息，怎样超过贷款少收的利息？",
+   "takeaway": "贷款利息收入减少 {{v2d_loan_interest_income_abs}} 亿元，客户存款利息支出减少 {{v2d_deposit_interest_expense_abs}} 亿元。",
+   "analysis": "合并利率分析表可以分别核对贷款收息和存款付息。非贷款收息、非客户存款付息按各自披露合计扣除列示项。",
+   "counter": "分项是两期利息金额的差，仍包含余额与利率共同变动。规模与比率的作用见前两张图。",
+   "identity": "上期净利息收入＋各类利息收入变动－各类利息支出变动＝本期净利息收入。",
+   "family": "signed_bridge",
    "rows": [
     [
-     "上年同期净利息收入",
+     "上期净利息收入",
      "nii_prior",
      "start"
     ],
     [
-     "利息收入减少",
+     "贷款利息收入",
+     [
+      [
+       "loan_interest_income",
+       1
+      ],
+      [
+       "loan_interest_income_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其余利息收入",
      [
       [
        "fin_interest_income",
@@ -34,12 +51,34 @@
       [
        "fin_interest_income_prior",
        -1
+      ],
+      [
+       "loan_interest_income",
+       -1
+      ],
+      [
+       "loan_interest_income_prior",
+       1
       ]
      ],
      "step"
     ],
     [
-     "利息支出减少",
+     "客户存款付息减少",
+     [
+      [
+       "deposit_interest_expense",
+       -1
+      ],
+      [
+       "deposit_interest_expense_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其余利息支出影响",
      [
       [
        "fin_interest_expense",
@@ -48,6 +87,14 @@
       [
        "fin_interest_expense_prior",
        1
+      ],
+      [
+       "deposit_interest_expense",
+       1
+      ],
+      [
+       "deposit_interest_expense_prior",
+       -1
       ]
      ],
      "step"
@@ -57,70 +104,259 @@
      "nii",
      "total"
     ]
-   ],
-   "question": "利息少收了，净利息为何还在增长？",
-   "takeaway": "利息支出同比少 {{cost_relief}} 亿元，抵消了利息收入下降 {{v2d_fin_interest_income_abs}} 亿元。",
-   "analysis": "三项金额全部来自合并利润表，两期利息收支均与管理层利率分析表勾稽。",
-   "counter": "这条桥解释收支差额；规模和率的估算另用平均余额，无法独立分离资产结构影响。",
-   "identity": "上期净利息收入＋利息收入变化－利息支出变化＝本期净利息收入。"
+   ]
   },
   {
-   "id": "earnings",
-   "family": "comparison",
-   "nav": "利润与减值",
-   "eyebrow": "两期对照",
+   "question": "扩表为何仍少收了利息？",
+   "id": "earning-scale",
+   "family": "volume_rate",
+   "nav": "规模与收益",
+   "eyebrow": "利息收支 · 合并口径",
+   "flow": "fin_interest_income",
+   "average_balance": "average_earning_assets",
+   "takeaway": "资产放量贡献 {{earning_volume}} 亿元，收益率与结构等因素合计影响 {{earning_rate}} 亿元。",
+   "analysis": "规模项按上年同期实际季度收益率计算，每多一单位生息资产，以同一旧收益率估计贡献。收益率与结构等影响的降幅更大。",
+   "counter": "剩余项包含资产组合、收益率与交互变化；逐笔定价影响仍须更细披露。",
+   "identity": "上期利息收入＋平均余额变动×上期实际季度收益率＋其余变动＝本期利息收入。"
+  },
+  {
+   "question": "负债也扩张，为什么实际少付了利息？",
+   "id": "funding-scale",
+   "family": "volume_rate",
+   "nav": "付息负债成本",
+   "eyebrow": "合并利率分析",
+   "flow": "fin_interest_expense",
+   "average_balance": "average_interest_bearing_liabilities",
+   "takeaway": "计息负债扩张本会多付 {{funding_volume}} 亿元，成本率与结构等影响合计 {{funding_rate}} 亿元。",
+   "analysis": "客户存款、同业和其他计息负债合计的实际付息减少 {{cost_relief}} 亿元。图中颜色只表示支出金额的增减，付息减少对净利息收入的贡献为正。",
+   "counter": "合并残差包含负债结构与成本率的共同变化，不能当作单独的存款挂牌利率贡献。",
+   "identity": "规模影响按上期实际比率估算，其余变动含比率、结构及交互影响。"
+  },
+  {
+   "question": "每百元平均余额，收息和付息各少了多少？",
+   "id": "interest-rates",
+   "family": "ratio_dumbbell",
+   "nav": "资产与负债定价",
+   "eyebrow": "合并口径 · 未年化",
    "periods": [
     "2025Q1",
     "2026Q1"
    ],
-   "pairs": [
+   "rows": [
+    {
+     "label": "资产期间收益率",
+     "num": "fin_interest_income",
+     "den": "average_earning_assets",
+     "prior_num": "fin_interest_income_prior",
+     "prior_den": "average_earning_assets_prior",
+     "lower_is_better": false
+    },
+    {
+     "label": "负债期间成本率",
+     "num": "fin_interest_expense",
+     "den": "average_interest_bearing_liabilities",
+     "prior_num": "fin_interest_expense_prior",
+     "prior_den": "average_interest_bearing_liabilities_prior",
+     "lower_is_better": true
+    }
+   ],
+   "takeaway": "两端的季度比率同时下行。按各自平均余额计算，资产收益率降幅略大。",
+   "analysis": "两组读数均为未年化季度比率。原件另披露按年化和集团口径计算的净利息收益率。",
+   "counter": "两端分别用平均生息资产和平均计息负债作分母。两组比率直接相减是本季度的净利差近似值，计算净利息收益率才用净利息收入除以平均生息资产。",
+   "identity": "空心点为上年同期，实心点为本期。"
+  },
+  {
+   "question": "净利息的增量，最后有多少进了归母利润？",
+   "id": "parent-profit-change",
+   "family": "signed_bridge",
+   "nav": "归母利润桥",
+   "eyebrow": "两期合并利润表",
+   "rows": [
+    [
+     "上期归母净利润",
+     "parent_net_prior",
+     "start"
+    ],
+    [
+     "净利息收入",
+     [
+      [
+       "nii",
+       1
+      ],
+      [
+       "nii_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
     [
      "手续费及佣金净收入",
-     "fee_net_prior",
-     "fee_net"
+     [
+      [
+       "fee_net",
+       1
+      ],
+      [
+       "fee_net_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其余非息收入",
+     [
+      [
+       "rev",
+       1
+      ],
+      [
+       "nii",
+       -1
+      ],
+      [
+       "fee_net",
+       -1
+      ],
+      [
+       "rev_prior",
+       -1
+      ],
+      [
+       "nii_prior",
+       1
+      ],
+      [
+       "fee_net_prior",
+       1
+      ]
+     ],
+     "step"
     ],
     [
      "信用减值损益",
-     "credit_impairment_prior",
-     "credit_impairment"
+     [
+      [
+       "credit_impairment",
+       1
+      ],
+      [
+       "credit_impairment_prior",
+       -1
+      ]
+     ],
+     "step"
     ],
     [
-     "归母净利润",
-     "parent_net_prior",
-     "parent_net"
+     "其余营业支出",
+     [
+      [
+       "opex_total",
+       -1
+      ],
+      [
+       "credit_impairment",
+       -1
+      ],
+      [
+       "opex_total_prior",
+       1
+      ],
+      [
+       "credit_impairment_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "营业外收支",
+     [
+      [
+       "nonop_income",
+       1
+      ],
+      [
+       "nonop_expense",
+       -1
+      ],
+      [
+       "nonop_income_prior",
+       -1
+      ],
+      [
+       "nonop_expense_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "所得税",
+     [
+      [
+       "income_tax",
+       -1
+      ],
+      [
+       "income_tax_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "少数股东损益",
+     [
+      [
+       "nci",
+       -1
+      ],
+      [
+       "nci_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "本期归母净利润",
+     "parent_net",
+     "total"
     ]
    ],
-   "question": "手续费、减值和归母利润各变了多少？",
-   "takeaway": "归母净利润增加 {{v2d_parent_net_abs}} 亿元，信用减值损益同比变化 {{v2d_credit_impairment}} 亿元。",
-   "analysis": "手续费收入增加与信用减值扩大是两股相反的力量。各条独立零轴只比较本行的两期金额。",
-   "counter": "贷款减值需和贷款风险组合匹配，银行整体减值不能直接当作新增贷款违约率。",
-   "identity": "按图例所列期间核对相同项目。"
+   "takeaway": "信用减值扩大和其余营业支出上升，侵蚀了净利息与手续费的增量。",
+   "analysis": "手续费及佣金净收入增加 {{v2d_fee_net_abs}} 亿元。其余非息收入按营业收入剔除净利息和手续费计量；其余营业支出按营业支出剔除信用减值计量。编制前逐期核对营业利润、税前利润、净利润和归属。",
+   "counter": "本图解释两期损益表的变动。要判断减值增加能否持续，还要区分贷款减值和其他类别的减值。",
+   "identity": "起点加有符号变动等于终点。"
   },
   {
-   "id": "balances",
+   "id": "funding-snapshot",
    "family": "comparison",
-   "nav": "期末余额",
-   "eyebrow": "两期对照",
+   "nav": "期末贷存",
+   "eyebrow": "合并资产负债表 · 期末余额",
    "periods": [
     "2025-12-31",
     "2026-03-31"
    ],
    "pairs": [
     [
-     "发放贷款及垫款账面额",
+     "发放贷款和垫款",
      "loans_prior",
      "loans"
     ],
     [
-     "吸收存款账面额",
+     "吸收存款",
      "deposits_prior",
      "deposits"
     ]
    ],
-   "question": "贷款和存款的账面余额怎样变？",
-   "takeaway": "法定报表的两项期末余额均高于上年末。",
-   "analysis": "贷款账面余额与客户存款余额单列，用作资产扩张和负债来源背景。",
-   "counter": "余额变化包含应计利息等会计项目。平均生息资产比较见利率分析表。",
+   "question": "期末贷款账面额与存款账面额，哪一端扩张更快？",
+   "takeaway": "贷款账面额增幅快于吸收存款。这个时点变化提示下一季继续跟踪负债来源和定价。",
+   "analysis": "按合并资产负债表比较，贷款账面额较年初增加 {{v2d_loans_abs}} 亿元，吸收存款增加 {{v2d_deposits_abs}} 亿元。每行只做本项目的期初期末比较。",
+   "counter": "两期为会计时点，不能替代计息负债或生息资产的期间日均余额；也不能由两项差额推断融资缺口。",
    "identity": "按图例所列期间核对相同项目。"
   }
  ],
@@ -234,50 +470,58 @@
    "scale": "100000000",
    "decimals": 2
   },
-  "v2d_credit_impairment": {
+  "deposit_cost_relief": {
    "expression": [
     [
-     "credit_impairment",
+     "deposit_interest_expense_prior",
      1
     ],
     [
-     "credit_impairment_prior",
+     "deposit_interest_expense",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2
+  },
+  "deposit_share": {
+   "expression": [
+    [
+     "deposit_interest_expense_prior",
+     1
+    ],
+    [
+     "deposit_interest_expense",
+     -1
+    ]
+   ],
+   "denominator": [
+    [
+     "fin_interest_expense_prior",
+     1
+    ],
+    [
+     "fin_interest_expense",
+     -1
+    ]
+   ],
+   "multiplier": "100",
+   "decimals": 1
+  },
+  "v2d_nii": {
+   "expression": [
+    [
+     "nii",
+     1
+    ],
+    [
+     "nii_prior",
      -1
     ]
    ],
    "scale": "100000000",
    "decimals": 2,
    "signed": true
-  },
-  "v2d_fin_interest_income": {
-   "expression": [
-    [
-     "fin_interest_income",
-     1
-    ],
-    [
-     "fin_interest_income_prior",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "decimals": 2,
-   "signed": true
-  },
-  "v2d_fin_interest_income_abs": {
-   "expression": [
-    [
-     "fin_interest_income",
-     1
-    ],
-    [
-     "fin_interest_income_prior",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "decimals": 2,
-   "absolute": true
   },
   "v2d_parent_net": {
    "expression": [
@@ -294,6 +538,66 @@
    "decimals": 2,
    "signed": true
   },
+  "v2d_loan_interest_income": {
+   "expression": [
+    [
+     "loan_interest_income",
+     1
+    ],
+    [
+     "loan_interest_income_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_deposit_interest_expense": {
+   "expression": [
+    [
+     "deposit_interest_expense",
+     1
+    ],
+    [
+     "deposit_interest_expense_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_credit_impairment": {
+   "expression": [
+    [
+     "credit_impairment",
+     1
+    ],
+    [
+     "credit_impairment_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_nii_abs": {
+   "expression": [
+    [
+     "nii",
+     1
+    ],
+    [
+     "nii_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
   "v2d_parent_net_abs": {
    "expression": [
     [
@@ -308,45 +612,252 @@
    "scale": "100000000",
    "decimals": 2,
    "absolute": true
+  },
+  "v2d_loan_interest_income_abs": {
+   "expression": [
+    [
+     "loan_interest_income",
+     1
+    ],
+    [
+     "loan_interest_income_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_deposit_interest_expense_abs": {
+   "expression": [
+    [
+     "deposit_interest_expense",
+     1
+    ],
+    [
+     "deposit_interest_expense_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_fee_net": {
+   "expression": [
+    [
+     "fee_net",
+     1
+    ],
+    [
+     "fee_net_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_fee_net_abs": {
+   "expression": [
+    [
+     "fee_net",
+     1
+    ],
+    [
+     "fee_net_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_admin_fin": {
+   "expression": [
+    [
+     "admin_fin",
+     1
+    ],
+    [
+     "admin_fin_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_admin_fin_abs": {
+   "expression": [
+    [
+     "admin_fin",
+     1
+    ],
+    [
+     "admin_fin_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_cet1_capital": {
+   "expression": [
+    [
+     "cet1_capital",
+     1
+    ],
+    [
+     "cet1_capital_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_cet1_capital_abs": {
+   "expression": [
+    [
+     "cet1_capital",
+     1
+    ],
+    [
+     "cet1_capital_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_loans": {
+   "expression": [
+    [
+     "loans",
+     1
+    ],
+    [
+     "loans_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_deposits": {
+   "expression": [
+    [
+     "deposits",
+     1
+    ],
+    [
+     "deposits_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2d_loans_abs": {
+   "expression": [
+    [
+     "loans",
+     1
+    ],
+    [
+     "loans_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2d_deposits_abs": {
+   "expression": [
+    [
+     "deposits",
+     1
+    ],
+    [
+     "deposits_prior",
+     -1
+    ]
+   ],
+   "scale": "100000000",
+   "decimals": 2,
+   "absolute": true
   }
  },
- "title": "资产扩张，为何反而少收了利息？",
- "deck": "按上期实际季度收益率估算，规模扩大本可增加利息收入。资产组合实际赚取的利息下降，负债端付息减少才使净利息收入上升。",
+ "title": "收益率下滑，招行净利息收入为何增长？",
+ "deck": "贷款收息减少，客户存款付息降得更多。拆开存贷两端，再看信用减值怎样限制利息增量转成归母利润。",
  "thesis": {
-  "title": "核心判断",
-  "body": "净利息收入增长主要来自负债端成本缓解。原件的平均余额表显示生息资产和计息负债均在扩张，资产端平均收益下降、负债端平均成本下降。贷款减值增加，令净利息增量向利润的传导打折。"
+  "title": "存款少付的利息，抵过了贷款少收的利息",
+  "body": "合并净利息收入增加 {{v2d_nii_abs}} 亿元，归母净利润增加 {{v2d_parent_net_abs}} 亿元。贷款利息收入减少 {{v2d_loan_interest_income_abs}} 亿元，客户存款利息支出减少 {{v2d_deposit_interest_expense_abs}} 亿元。信用减值的同比利润影响为 {{v2d_credit_impairment}} 亿元。"
  },
  "metrics": [
   {
-   "label": "资产扩张的利息收入贡献",
-   "value": "＋{{earning_volume}} 亿",
-   "context": "按上年同期季度比率估算"
+   "label": "客户存款利息支出同比减少",
+   "value": "{{deposit_cost_relief}} 亿",
+   "context": "占全部付息降幅近九成"
   },
   {
-   "label": "收益率、结构与交互影响",
-   "value": "{{earning_rate}} 亿",
-   "context": "合计抵消了规模贡献"
+   "label": "净利息收入同比增加",
+   "value": "{{v2d_nii}} 亿",
+   "context": "合并利润表，上年同季度比较"
+  },
+  {
+   "label": "归母净利润同比增加",
+   "value": "{{v2d_parent_net}} 亿",
+   "context": "同期净利息收入增加 {{v2d_nii_abs}} 亿元"
   }
  ],
  "essays": [
   {
    "id": "research",
    "eyebrow": "研究判断",
-   "title": "平均余额揭示利息收入为何下滑",
+   "title": "收息端看贷款，付息端看客户存款",
    "paragraphs": [
-    "按上期实际季度利率计算，本期平均生息资产扩张对应 {{earning_volume}} 亿元增量，收益率与结构的合并变化对应 {{earning_rate}} 亿元。计息负债扩张对应增加 {{funding_volume}} 亿元利息支出，平均成本率与结构的合并变化对应 {{funding_rate}} 亿元。",
-    "替代解释是净利息增长主要靠放量。资产端放量确实有正贡献，但仍被收益率和结构的合并效应抵消。负债端支出降幅是净利息收入增长的直接来源。分解采用两期原始收支除以各自平均余额的实际季度比率，以前期比率计量规模项。残余项同时吸收利率、结构与交互变化。",
-    "此前仓库的半年报研究也将净息差承压和净利息增长并列。一季报的资产端和负债端方向支持该机制，半年报包含一季度，不能当作独立重复验证。"
+    "一种替代解释是规模扩张带动净利息收入增长。贷款利息收入减少 {{v2d_loan_interest_income_abs}} 亿元，超过集团利息收入净降幅。同期投资等其他生息资产合计对冲了一部分跌幅。管理层将资产端承压归因于贷款重定价、有效信贷需求不足及零售贷款占比下降；原报没有量化各项贡献。",
+    "客户存款利息支出减少 {{v2d_deposit_interest_expense_abs}} 亿元，占全部付息降幅 {{deposit_share}}%。原报列示客户存款日均余额同比扩大，同时年化平均成本率下降。两组数据把当期缓冲定位到存款付息，尚不足以分离挂牌利率与存款期限结构的影响。",
+    "原报将两项指标并列披露。「净利差1.77%，净利息收益率1.83%，同比分别下降5个基点和8个基点」（原件第 5 页）。净利差看生息资产收益率与计息负债成本率之差；净利息收益率看净利息收入占平均生息资产的比例。余额与率的共同变化使收益率下行和净利息收入增长可以同时发生。"
    ],
-   "after": "nii-change"
+   "after": "interest-rates"
+  },
+  {
+   "id": "operating-quality",
+   "eyebrow": "非息收入与运营费用",
+   "after": "parent-profit-change",
+   "title": "财富管理缓冲了银行卡手续费下滑",
+   "paragraphs": [
+    "净手续费及佣金收入增加 {{v2d_fee_net_abs}} 亿元。新增贡献的方向并不一致。「财富管理手续费及佣金收入85.07亿元，同比增 长25.42%」（原件第 6 页）；「银行卡手续费收入35.75亿 元，同比下降12.25%」（原件第 6 页）。同时，剔除净利息和净手续费后的其他净收入减少，管理层主要归因于债券投资价差收入减少。",
+    "业务及管理费增加 {{v2d_admin_fin_abs}} 亿元，费用绝对额上升；「本集团成本收入比28.47%，同比下降 0.17个百分点」（原件第 6 页）。收入增长快于费用，使费用率改善，但信用减值是另一个扣减项，需在利润桥上单列。"
+   ]
+  },
+  {
+   "id": "credit-buffer",
+   "eyebrow": "信用成本与资本",
+   "title": "不良率未动，风险缓冲已经在变",
+   "after": "parent-profit-change",
+   "paragraphs": [
+    "集团信用减值损失的增量可拆成贷款和其他业务。「贷款和垫款信用减值损失 148.58亿元，同比增加12.28亿元；除贷款和垫款外的其他类别业务信用减值损失合计-0.12亿元，同比 增加7.81亿元」（原件第 6 页）。约六成增量来自贷款。管理层将其他业务减值的变化主要归因于同业资产及表外业务规模变动。",
+    "不良率与上年末持平，绝对额却上升。「不良贷款余额698.58亿元，较上年末增加16.52亿元」（原件第 5 页）。关注及逾期余额也都增加。「关注贷款余额 1,102.33亿元，较上年末增加63.73亿元」（原件第 8 页）；「逾期贷款余 额960.60亿元，较上年末增加54.14亿元」（原件第 8 页）。「拨备覆盖率387.76%，较上年末下降4.03个百分点」（原件第 5 页）。三类余额口径可能重叠，分别跟踪其迁徙，不能直接相加。",
+    "集团高级法下核心一级资本净额较年末增加 {{v2d_cet1_capital_abs}} 亿元，同口径充足率小幅下降。「核心一级资本充足率 14.13% 14.16% 下降0.03个百分点」（原件第 11 页）。权重法方向一致。「核心一级资本充足率 11.88% 11.92% 下降0.04个百分点」（原件第 12 页）。这组披露给出了分子和比例的方向，原季报未逐项拆分风险加权资产的变动来源。",
+    "流动性单独观察。「流动性覆盖率均值为177.89%，较上季度提升2.38个百分点」（原件第 25 页）。这一指标衡量短期流动性缓冲；需要同时跟踪存款结构、批发融资与现金净流出，才知道改善能否延续。"
+   ]
   },
   {
    "id": "follow-up",
    "eyebrow": "下一次披露",
-   "title": "信用成本和资本决定增长含金量",
+   "title": "下一季检验成本缓冲和信用迁徙",
    "paragraphs": [
-    "信用减值损益同比变化 {{v2d_credit_impairment}} 亿元。原件已将贷款与其他资产及表外业务的变化分列，下一次披露可核查贷款风险迁徙、核销、回收和行业分布，再判断拨备压力的持续性。",
-    "若同口径平均资金成本不再下降，而净利息收入仍扩张，且原件能将改善归到资产收益恢复或结构变化，则应降低对负债端缓冲的强调。"
+    "跟踪同口径日均计息负债成本率和年化净利息收益率。若资金成本降幅消失而净利息收入仍增长，再用日均生息资产与资产收益率区分扩表和收益修复。",
+    "同时跟踪关注与逾期贷款余额、不良迁徙及核销回收。若关注、逾期占比回落而贷款减值不再扩大，持续信用成本压力的判断应下调；若风险权重上升而高级法与权重法核心一级资本充足率继续同时下行，再判断信贷扩张对监管资本的消耗。"
    ],
    "after": "end"
   }
@@ -409,11 +920,19 @@
    ],
    "finding": "管理层存贷款数据与资产负债表账面余额口径不同。",
    "boundary": "图中采用合并法定报表账面金额，附注的管理口径保留原定义。"
+  },
+  {
+   "theme": "流动性覆盖率",
+   "pages": [
+    25
+   ],
+   "finding": "季度均值较前季上升。",
+   "boundary": "季度平均值与期末时点值分别比较。"
   }
  ],
  "title_lines": [
-  "资产扩张，",
-  "为何反而|少收了利息？"
+  "收益率下滑，",
+  "招行净利息收入|为何增长？"
  ],
  "accounting_identities": [
   {
@@ -522,7 +1041,7 @@
  },
  "research_evidence_gate": {
   "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-  "brief_sha256": "e0c8df993866c0f3766d84a66d756a146c30734db549bfdfdd15e056c31abc63",
+  "brief_sha256": "f0ab590dae1086f7281d69cef485ea02a050008f98daa17671cc1cab08600202",
   "source_pdf_sha256": "2802004753a3bf4899ebebd55a8bd80d0704390cb791775d528565009d99802d",
   "professional_causal_inference": "NOT_CHECKED",
   "independent_financial_reviewer": "NOT_CHECKED",

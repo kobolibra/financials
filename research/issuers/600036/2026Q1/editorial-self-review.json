@@ -1,0 +1,110 @@
+{
+  "status": "AUTHOR_REVIEWED",
+  "reviewed_html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+  "reviewed_source_pdf_sha256": "2802004753a3bf4899ebebd55a8bd80d0704390cb791775d528565009d99802d",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "300394",
+        "html_sha256": "3031b58ecdff647b241d263cf6bb397cfc2f81f9e40c221ff166383d809cf435",
+        "research_delta": "收入利润增长与经营现金收缩解释天孚的资本占用，银行改用存贷款定价、信用减值追出归母利润。",
+        "visual_delta": "天孚手机按纵向完整损益图读，招行保留手机三列桑基与分组金額，在净利息变化桥连接首屏主张。"
+      },
+      {
+        "code": "300548",
+        "html_sha256": "cfb24fcbd9b7861b6226870d0eb9394c16daa6d2c74b4d4c0d83eca5d103a739",
+        "research_delta": "长芯关注海外收入、毛利率与备货占用，招行独立交代财富管理和银行卡手续费方向，再讨论贷款风险。",
+        "visual_delta": "长芯手机利润主图用竖向分流与费用明细，招行主图用三列、下方四项金额；归母同比归因另用可核算的细桥。"
+      }
+    ]
+  },
+  "chart_reviews": {
+    "bank-profit-flow": {
+      "five_second_answer": "营业收入总额869.40亿元，管理费和减值是两项主要扣减。",
+      "source_and_grammar": "同一季度合并利润表的三项净收入和四条支出利润去向逐元闭合。",
+      "visual_hierarchy": "中间收入节点深蓝，右侧支出低饱和红色，营业利润绿色。",
+      "mobile_readability": "手机把长标签移到上下两组数表，主干直标营业收入。",
+      "alternative_and_why_this_graph": "横条只能展示并列份额，连带图展示来源到营业利润的守恒。",
+      "peer_design_delta": "对照天孚手机的利润流，招行将同时可读的节点集中于营业利润。",
+      "revision_decision": "已在窄屏主干加上869.40亿元，旧版隐去了这一核心合计。"
+    },
+    "nii-change": {
+      "five_second_answer": "客户存款少付48.17亿元，超过贷款少收41.66亿元。",
+      "source_and_grammar": "原报利率分析表的贷款、存款分项及利润表净利息逐项加回。",
+      "visual_hierarchy": "先画收息端再画付息端，四个变化项方向和绝对金额均清晰。",
+      "mobile_readability": "手机逐行读增减金额，细小色带仍遵守统一的金额比例。",
+      "alternative_and_why_this_graph": "并列两端总额会掩盖客户存款的贡献，采用有符号变化桥。",
+      "peer_design_delta": "天孚用变化桥追踪利润到现金，本图用同一方式解释银行收付息差额。",
+      "revision_decision": "保留存贷分项及其他项两路，金额和符号经浏览器导出重验。"
+    },
+    "earning-scale": {
+      "five_second_answer": "规模增加贡献82.07亿元，但其余影响减少111.69亿元。",
+      "source_and_grammar": "基准是两期同口径平均生息资产和利息收入计算出的实际比率。",
+      "visual_hierarchy": "总额深色、增减分色，余额影响和比率组合影响分别读。",
+      "mobile_readability": "窄屏按行顺序阅读，现金金额注释放在图形上方的独立行。",
+      "alternative_and_why_this_graph": "并排余额只能看方向，变化桥解释金额如何从890.70亿变化。",
+      "peer_design_delta": "对照长芯利润驱动图，此处把利息组合残差与规模分开标。",
+      "revision_decision": "保留短标签，正文界定组合和交互项，避免暗示重定价已被单独量化。"
+    },
+    "funding-scale": {
+      "five_second_answer": "规模会推高付息34.26亿元，成本率与结构等压低90.34亿元。",
+      "source_and_grammar": "分母为同口径日均计息负债，合并利息支出从360.74亿到304.66亿。",
+      "visual_hierarchy": "支出总额与变动有分色，图下说明颜色表达支出变化方向。",
+      "mobile_readability": "四组标签和金额分行呈现，窄屏无需横向滚动读图。",
+      "alternative_and_why_this_graph": "独立设图避免资产收益与负债成本使用同一金额桥而被混读。",
+      "peer_design_delta": "天孚的现金图以方向提示来源，此图补了支出减少对净利息的正向含义。",
+      "revision_decision": "保留支出方向并在正文明确与净利息方向相反，避免读者误读。"
+    },
+    "interest-rates": {
+      "five_second_answer": "资产期间收益率和负债期间成本率均回落，且口径明确为未年化。",
+      "source_and_grammar": "两期原件利息原值除各自对应平均余额，百分比共用同一轴。",
+      "visual_hierarchy": "空心点与实心点区分时期，文字数值有独立竖向留白。",
+      "mobile_readability": "手机把结果数值放在图上同一行的右侧，变化点位于其下一行。",
+      "alternative_and_why_this_graph": "瀑布图适合金额差，点位连线更适合同轴对比两端季度比率。",
+      "peer_design_delta": "对照长芯费率比较图，此处标注未年化并显式提示两组分母。",
+      "revision_decision": "旧版0.79%被圆点遮挡；桌面和窄屏检查数据点和读数的净空。"
+    },
+    "parent-profit-change": {
+      "five_second_answer": "净利息增26.46亿元，信用减值抵去20.09亿元，归母仅增5.66亿元。",
+      "source_and_grammar": "从上年归母出发，营业收入、支出、税项和归属原始金额逐层闭合。",
+      "visual_hierarchy": "费用和减值按增长方向分红绿，深色端点锁定起止利润。",
+      "mobile_readability": "手机纵向读七类影响，最小营业外与少数股东数值保留真实比例。",
+      "alternative_and_why_this_graph": "独立横向对照会漏掉费用、税和归属，完整桥展示可复算的传导。",
+      "peer_design_delta": "天孚的完整利润主线解释本期结构，招行用归母同比图补期间变化。",
+      "revision_decision": "保留全部变动行，不扩大微小变动的条宽，核对层提供精确整数元。"
+    },
+    "funding-snapshot": {
+      "five_second_answer": "期末贷款账面额增加2020.83亿，吸收存款增加1175.65亿。",
+      "source_and_grammar": "两组都是合并资产负债表期末余额，与年初比较而非上年同期。",
+      "visual_hierarchy": "颜色只区分比较时点，读者按同一项目的两条金额读。",
+      "mobile_readability": "手机每个项目的两个日期和值各自单行，完整显示单位。",
+      "alternative_and_why_this_graph": "存量双条便于阅读余额，存贷资金缺口无法由两项账面差额推出。",
+      "peer_design_delta": "长芯按存货分项解释现金吸收，本图把银行存量和付息流量分开。",
+      "revision_decision": "加入贷存时点边界，图下明确资产负债表余额不可替代日均余额。"
+    }
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "browser_evidence": {
+    "current_html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+    "chromium_receipt": "research/issuers/600036/2026Q1/visual-qa/result.json",
+    "webkit_receipt": "research/issuers/600036/2026Q1/visual-qa/webkit.json"
+  }
+}
