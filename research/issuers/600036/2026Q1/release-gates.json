@@ -19,8 +19,8 @@
   "ledger_file": "research/issuers/600036/2026Q1/source-ledger.json",
   "figure_briefs_file": "research/issuers/600036/2026Q1/figure-briefs.json",
   "sankey": {
-    "decision": "OMITTED_WITH_SOURCE_REASON",
-    "omission_reason": "研究问题由合并银行利息收支或经营现金调节回答，原件金额以有符号桥展示，未构造不相称的部门资金流。"
+    "decision": "USED_CONSERVED",
+    "proof": "research/issuers/600036/2026Q1/figure-briefs.json"
   },
   "gates": {
     "PDF_BYTES": {
@@ -51,12 +51,12 @@
     "VISUAL_EDITORIAL_SELF": {
       "status": "PASS",
       "proof": "research/issuers/600036/2026Q1/visual-qa/result.json",
-      "scope": "作者复核两篇正式版首屏与全部四图的中文标注、金额方向、证据范围与窄屏构图。目录版截图对应同一 HTML SHA。独立人类二审仍未完成。"
+      "scope": "生产目录候选七张图，实图及两份现行同库报告对照。独立人工二审待核。"
     },
     "BROWSER_LOCAL": {
       "status": "PASS",
-      "proof": "research/quality/editorial-generalization/600036/catalog-browser.json",
-      "scope": "双引擎打开目录版，检查首页往返、各尺寸四图及 SVG 下载。"
+      "proof": "research/issuers/600036/2026Q1/visual-qa/result.json",
+      "scope": "生产目录候选：真实桌面与移动端导航、逐图显示与 SVG 导出。"
     },
     "OFFLINE_REBUILD": {
       "status": "PASS",
@@ -94,5 +94,5 @@
       "scope": "等待主分支展开首页及文章线上字节和浏览器核验。"
     }
   },
-  "published_html_sha256": "e8c6b8436e9d241a435b3e2da97751ab3c5f7be10220675f685d9acbcab45acb"
+  "published_html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e"
 }

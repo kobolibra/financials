@@ -3,17 +3,17 @@
     "figures": [
       {
         "index": 0,
-        "id": "earning-scale",
-        "title": "扩表为何仍少收了利息？",
+        "id": "bank-profit-flow",
+        "title": "招行的营业收入从哪里来，最后留下多少营业利润？",
         "role": "primary",
-        "rationale": "EDITORIAL_V2 图族：规模与收益",
+        "rationale": "EDITORIAL_V2 图族：银行利润桑基",
         "summary": false,
         "focus": []
       },
       {
         "index": 1,
         "id": "nii-change",
-        "title": "利息少收了，净利息为何还在增长？",
+        "title": "少付的存款利息，怎样超过贷款少收的利息？",
         "role": "secondary",
         "rationale": "EDITORIAL_V2 图族：净利息收入",
         "summary": false,
@@ -21,19 +21,46 @@
       },
       {
         "index": 2,
-        "id": "earnings",
-        "title": "手续费、减值和归母利润各变了多少？",
+        "id": "earning-scale",
+        "title": "扩表为何仍少收了利息？",
         "role": "secondary",
-        "rationale": "EDITORIAL_V2 图族：利润与减值",
+        "rationale": "EDITORIAL_V2 图族：规模与收益",
         "summary": false,
         "focus": []
       },
       {
         "index": 3,
-        "id": "balances",
-        "title": "贷款和存款的账面余额怎样变？",
+        "id": "funding-scale",
+        "title": "负债也扩张，为什么实际少付了利息？",
         "role": "secondary",
-        "rationale": "EDITORIAL_V2 图族：期末余额",
+        "rationale": "EDITORIAL_V2 图族：付息负债成本",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 4,
+        "id": "interest-rates",
+        "title": "每百元平均余额，收息和付息各少了多少？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：资产与负债定价",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
+        "id": "parent-profit-change",
+        "title": "净利息的增量，最后有多少进了归母利润？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：归母利润桥",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 6,
+        "id": "funding-snapshot",
+        "title": "期末贷款账面额与存款账面额，哪一端扩张更快？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：期末贷存",
         "summary": false,
         "focus": []
       }

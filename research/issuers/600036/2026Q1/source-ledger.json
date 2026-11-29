@@ -12,6 +12,7 @@
     "audit": "未经审计",
     "income_figure_title": "",
     "offline_candidate": true,
+    "editorial_selection_version": 2,
     "restatement_review_required": false,
     "statement_format": "bank"
   },
@@ -4199,6 +4200,162 @@
       "source_row_label": "合计",
       "source_column": "上期/期初",
       "denominator_definition": "合并利率分析表内的当期平均余额"
+    },
+    "loan_interest_income": {
+      "yuan": "55986000000",
+      "label": "贷款和垫款利息收入",
+      "page": 5,
+      "type": "flow",
+      "period": "2026Q1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            310.79998779296875,
+            655.6759643554688,
+            335.4586181640625,
+            667.4840087890625
+          ],
+          "printed": "55,986",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "贷款和垫款",
+      "source_column": "本期/期末"
+    },
+    "loan_interest_income_prior": {
+      "yuan": "60152000000",
+      "label": "贷款和垫款利息收入",
+      "page": 5,
+      "type": "flow",
+      "period": "2025Q1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            468.8399963378906,
+            655.6759643554688,
+            493.4986267089844,
+            667.4840087890625
+          ],
+          "printed": "60,152",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "贷款和垫款",
+      "source_column": "上期/期初"
+    },
+    "deposit_interest_expense": {
+      "yuan": "23867000000",
+      "label": "客户存款利息支出",
+      "page": 6,
+      "type": "flow",
+      "period": "2026Q1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            310.79998779296875,
+            127.79600524902344,
+            335.4586181640625,
+            139.60400390625
+          ],
+          "printed": "23,867",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "客户存款",
+      "source_column": "本期/期末"
+    },
+    "deposit_interest_expense_prior": {
+      "yuan": "28684000000",
+      "label": "客户存款利息支出",
+      "page": 6,
+      "type": "flow",
+      "period": "2025Q1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            468.8399963378906,
+            127.79600524902344,
+            493.4986267089844,
+            139.60400390625
+          ],
+          "printed": "28,684",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "客户存款",
+      "source_column": "上期/期初"
+    },
+    "cet1_capital": {
+      "yuan": "1103696000000",
+      "label": "集团高级法核心一级资本净额",
+      "page": 11,
+      "type": "stock",
+      "period": "2026-03-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            320.0400085449219,
+            194.03599548339844,
+            355.9775695800781,
+            205.843994140625
+          ],
+          "printed": "1,103,696",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "核心一级资本净额",
+      "source_column": "本期/期末"
+    },
+    "cet1_capital_prior": {
+      "yuan": "1067560000000",
+      "label": "集团高级法核心一级资本净额",
+      "page": 11,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            398.0400085449219,
+            194.03599548339844,
+            433.976806640625,
+            205.843994140625
+          ],
+          "printed": "1,067,560",
+          "wrapped_number": false,
+          "unit_scale": "1000000"
+        }
+      ],
+      "source_row_label": "核心一级资本净额",
+      "source_column": "上期/期初"
     }
   },
   "segments": [],
