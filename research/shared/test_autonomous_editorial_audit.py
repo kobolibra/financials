@@ -235,7 +235,7 @@ class AutonomousEditorialAuditTest(unittest.TestCase):
         self.assertEqual(result["period"], "2026Q1")
         self.assertEqual(result["issuer_period"], "600036@2026Q1")
         self.assertNotIn("SECTOR_OR_PERIOD_COVERAGE_NOT_ESTABLISHED", codes(result))
-        self.assertNotEqual(result["verdict"], "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED")
+        self.assertEqual(result["independent_human_review"], "NOT_CHECKED")
         topics = {topic["topic"]: topic["status"] for topic in result["source_topics"]}
         self.assertEqual(topics["BANK_NET_INTEREST_BRIDGE"], "COVERED_WITH_SOURCE_KEYS")
         self.assertEqual(topics["BANK_AVERAGE_EARNING_ASSETS"], "COVERED_WITH_SOURCE_KEYS")
