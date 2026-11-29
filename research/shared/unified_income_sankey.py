@@ -232,7 +232,10 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
             else:
                 out.append(text(315,leg_y,label,9,PALETTE["source_dark"],600,"end",role="source-summary"))
         out.append(text(12,top-D(16),"来源",11.5,PALETTE["muted"],600,role="source-stage-header"))
-        if show_income_shares:
+        if embedded and plan.kind == "BANK_NET_INCOME_TO_OPERATING_PROFIT":
+            out.append(text(xrev+rev_width/2,top-D(16),f"营业收入 {fmt(total)}",12,
+                            PALETTE["ink"],700,"middle",role="total-stage-header"))
+        elif show_income_shares:
             out.append(text(xrev+rev_width/2,top-D(16),f"总收入 {fmt(total)}",12,
                             PALETTE["ink"],700,"middle",role="total-stage-header"))
         else:

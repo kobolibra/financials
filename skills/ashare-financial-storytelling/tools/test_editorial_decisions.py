@@ -101,6 +101,33 @@ class EditorialDecisions(unittest.TestCase):
         self.assertIn('0.34% → 0.27%', svg)
         self.assertIn('data-domain-percent="0.4"', svg)
 
+    def test_eligible_bank_sankey_requires_overview_without_double_deducting_interest(self):
+        from mechanism_exhibits import require_bank_income_sankey
+        from source_publication import bank_income_flow, cited
+
+        root = Path(__file__).resolve().parents[3]
+        folder = root / 'research/issuers/600036/2026Q1'
+        ledger = json.loads((folder / 'source-ledger.json').read_text())
+        ledger['issuer']['statement_format'] = 'bank'
+        diagram = {'family': 'bank_income_sankey'}
+        plan = bank_income_flow(ledger, '银行如何形成营业利润？')
+        self.assertEqual(plan.check(), Decimal('86940000000'))
+        self.assertEqual(dict((key, value) for key, _, value, _ in plan.outcomes),
+                         dict(admin_fin=Decimal('24748000000'),
+                              credit_impairment=Decimal('14846000000'),
+                              other_costs=Decimal('2681000000'),
+                              operating_profit=Decimal('44665000000')))
+        self.assertNotIn('fin_interest_expense', cited(diagram))
+        with self.assertRaisesRegex(ValueError, 'BANK_SANKEY_REQUIRED_AS_PROFIT_OVERVIEW'):
+            require_bank_income_sankey(ledger, [{'family':'signed_bridge'}])
+        require_bank_income_sankey(ledger, [diagram])
+        ledger['facts']['credit_impairment']['yuan'] = '1'
+        with self.assertRaisesRegex(ValueError, 'BANK_SANKEY_SIGNED_FLOW_REQUIRES_BRIDGE'):
+            bank_income_flow(ledger, '信用减值转回')
+        ledger['facts']['admin_fin']['period'] = ledger['issuer']['comparative_period']
+        with self.assertRaisesRegex(ValueError, 'BANK_SANKEY_REQUIRES_SAME_PERIOD'):
+            bank_income_flow(ledger, '期间不匹配')
+
     def test_bank_parent_profit_bridge_requires_two_closed_profit_chains(self):
         from mechanism_exhibits import bank_parent_profit_change, require_bank_profit_coverage
         from source_publication import amount
