@@ -2,11 +2,11 @@
   "schema_version": 1,
   "issuer": "688498",
   "status": "PASS",
-  "verified_git_commit": "a2033a0e3313833f9da8a6db2041d0ef5552cc50",
+  "verified_git_commit": "11213ce7b54f9b346f785702ce3794484471eb3d",
   "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
-  "actual_publication_action": "https://github.com/kobolibra/financials/actions/runs/46832733724",
+  "actual_publication_action": "https://github.com/kobolibra/financials/actions/runs/46837298147",
   "execution_provenance": "GITHUB_ACTIONS_REAL_PUBLIC_BROWSER",
-  "actual_full_content_sha256_equals_repository_main_688498": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
+  "actual_full_content_sha256_equals_repository_main_688498": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
   "actual_full_content_sha256_equals_repository_main_index": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
   "all_11_issuer_external_routes": "PASS",
   "actual_catalog_issuer_count": 16,
@@ -50,24 +50,24 @@
       "real_visible_svg_exports": "PASS",
       "text_bounds": "PASS",
       "supplemental_economics_exports": [],
-      "screenshot_sha256": "17932913e676e53abde1f9b363b3c787d80ae826b2450eecd9e753727d1e28fd"
+      "screenshot_sha256": "a0f4e9925bb2044c32c59e89dd5464e96d27dbfbd69f4bde746ec12e06ec84d1"
     }
   ],
   "screenshots": [
     {
       "name": "live_688498_1440.png",
-      "sha256": "ff467ae47cab7989053b08d0946ed4d91b3611e85885b736df13002eefd99b81",
-      "bytes": 1916505
+      "sha256": "cd15118824584ce4eee55d50fd3ef1dab6a3fb7b4b53906294de3cfa92858eed",
+      "bytes": 1934318
     },
     {
       "name": "live_688498_390.png",
-      "sha256": "8e75325fcfe35a61822907c3237bd54105c3948a7b5e3e31d9c1afa2fe1a14e8",
-      "bytes": 1740072
+      "sha256": "f1834b7773d25b6addb2951a08a27f9cadc7207ddda7a64a3be959b03017cdf7",
+      "bytes": 1764377
     },
     {
       "name": "live_688498_768.png",
-      "sha256": "52d374bf4dfeea96d987ac3265b70795333844aa5237249a7fef63d54b219c9d",
-      "bytes": 2091259
+      "sha256": "6de950c6a473e2aa9f1e0133241c268e274b62f57005c4bca5d0b76ef46424c2",
+      "bytes": 2120034
     },
     {
       "name": "live_directory_1440.png",

@@ -91,29 +91,19 @@
     },
     "CLOUDFLARE_LIVE": {
       "status": "PASS",
-      "proof": "https://github.com/kobolibra/financials/actions/runs/46832733724",
+      "proof": "https://github.com/kobolibra/financials/actions/runs/46837298147",
       "scope": "主分支生产任务核对公开首页和报告完整字节，并复验全部10图在Chromium三档及WebKit375的实际SVG导出和首页往返。"
     }
   },
-  "published_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
+  "published_html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
   "blockers": [],
   "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-  "live_release_fingerprint": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
-  "actual_main_release_commit": "a2033a0e3313833f9da8a6db2041d0ef5552cc50",
+  "live_release_fingerprint": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
+  "actual_main_release_commit": "11213ce7b54f9b346f785702ce3794484471eb3d",
   "actual_directory_fingerprint": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
   "live_receipt_file": "research/issuers/688498/live-release-receipt.json",
   "production_artifact": {
-    "id": 15579933601,
-    "zip_sha256": "47c003b4f7549bf9260cd087cab4eaa09c047bdf981687fe809a9d5577ea26fb"
-  },
-  "unmerged_candidate": {
-    "base_deployed_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
-    "candidate_full_html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
-    "promotion_status": "UNMERGED_NOT_DEPLOYED",
-    "independent_finance_and_art_review": "NOT_CHECKED",
-    "current_sha_browser_proof": "LOCAL_ONLY",
-    "base_figure_count": 10,
-    "reason": "用同份三季报补齐利润桑基左侧两条收入时段流带",
-    "browser_proof_scope": "本地四档浏览器，10张图，40份当前SVG导出"
+    "id": 15582593283,
+    "zip_sha256": "92d1aa4534cf69d86add20d36f70f9c0c1aa372cc91388b7ab84f674bd1cbac7"
   }
 }
