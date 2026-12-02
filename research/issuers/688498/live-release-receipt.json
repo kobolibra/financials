@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "issuer": "688498",
+  "status": "PASS",
+  "verified_git_commit": "55c8bdc9684e4ec0b65ce0992c6d4c0ce9c67450",
+  "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "actual_publication_action": "https://github.com/kobolibra/financials/actions/runs/46805182081",
+  "execution_provenance": "GITHUB_ACTIONS_REAL_PUBLIC_BROWSER",
+  "actual_full_content_sha256_equals_repository_main_688498": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "actual_full_content_sha256_equals_repository_main_index": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
+  "all_11_issuer_external_routes": "PASS",
+  "actual_catalog_issuer_count": 16,
+  "real_chromium_viewports": [
+    {
+      "width": 1440,
+      "supplemental_economics_exports": [],
+      "actual_dedicated_article_final_url": "https://financials-in-visuals.pages.dev/688498",
+      "actual_return_to_library_url": "https://financials-in-visuals.pages.dev/#companies",
+      "back_to_same_home": "PASS",
+      "no_page_horizontal_overflow": "PASS",
+      "real_live_screenshots": "PASS",
+      "all_source_figures": 11
+    },
+    {
+      "width": 768,
+      "supplemental_economics_exports": [],
+      "actual_dedicated_article_final_url": "https://financials-in-visuals.pages.dev/688498",
+      "actual_return_to_library_url": "https://financials-in-visuals.pages.dev/#companies",
+      "back_to_same_home": "PASS",
+      "no_page_horizontal_overflow": "PASS",
+      "real_live_screenshots": "PASS",
+      "all_source_figures": 11
+    },
+    {
+      "width": 390,
+      "supplemental_economics_exports": [],
+      "actual_dedicated_article_final_url": "https://financials-in-visuals.pages.dev/688498",
+      "actual_return_to_library_url": "https://financials-in-visuals.pages.dev/#companies",
+      "back_to_same_home": "PASS",
+      "no_page_horizontal_overflow": "PASS",
+      "real_live_screenshots": "PASS",
+      "all_source_figures": 11
+    }
+  ],
+  "additional_webkit_checks": [
+    {
+      "engine": "webkit",
+      "width": 375,
+      "all_source_figures": 11,
+      "real_visible_svg_exports": "PASS",
+      "text_bounds": "PASS",
+      "supplemental_economics_exports": [],
+      "screenshot_sha256": "4d4c6ad0a376760d292fe342e7a7ed9300d3943318fdaddb6b006a7c4bd4fccf"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "live_688498_1440.png",
+      "sha256": "babb6f541c74368b01d5159d90c5861e1f5ff493fae9e45ee42c0403002d9afe",
+      "bytes": 2206692
+    },
+    {
+      "name": "live_688498_390.png",
+      "sha256": "ad026053d83479d147e7157d35da8453ef5276414e88ed479c028c91a749eca7",
+      "bytes": 1998231
+    },
+    {
+      "name": "live_688498_768.png",
+      "sha256": "a515f2f9f13a4cf282a829466fcf6c6b8d25427abb21c0f554b645a7fd9ebaa0",
+      "bytes": 2370680
+    },
+    {
+      "name": "live_directory_1440.png",
+      "sha256": "cdde71dc1951c8dd7f06b3f5b68fb63fc928eae0ee400fcc5d8244b329c89c61",
+      "bytes": 1066859
+    },
+    {
+      "name": "live_directory_390.png",
+      "sha256": "916be05b53cefdfdc014aa7cff2a5b26e47d7abaf77ccbc2a36b590733379a7e",
+      "bytes": 1090666
+    },
+    {
+      "name": "live_directory_768.png",
+      "sha256": "3d0a35c79f5790b03b2d44506437542ecd3140114986faa48a15da0a0c50fe79",
+      "bytes": 1062183
+    }
+  ],
+  "independent_human_finance_and_art": "NOT_CHECKED",
+  "complete_figure_receipt": "research/rebuild-v10/cloudflare-interaction-qa/source-publications/all-financial-figures/result.json"
+}

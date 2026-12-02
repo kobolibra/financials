@@ -90,11 +90,20 @@
       "scope": "独立人类财经与视觉审稿均没有完成。"
     },
     "CLOUDFLARE_LIVE": {
-      "status": "NOT_CHECKED",
-      "proof": "",
-      "scope": "当前候选尚未合并到生产部署，等待公开路由和完整字节核验。"
+      "status": "PASS",
+      "proof": "https://github.com/kobolibra/financials/actions/runs/46805182081",
+      "scope": "主分支生产任务已核验公开首页和报告完整字节、全部11图、Chromium三档及WebKit375实际导出和同一首页往返。"
     }
   },
   "published_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
-  "blockers": []
+  "blockers": [],
+  "editorial_contract": "FULL_PROFIT_CHAIN_V1",
+  "live_release_fingerprint": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "actual_main_release_commit": "55c8bdc9684e4ec0b65ce0992c6d4c0ce9c67450",
+  "actual_directory_fingerprint": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
+  "live_receipt_file": "research/issuers/688498/live-release-receipt.json",
+  "production_artifact": {
+    "id": 15568478324,
+    "zip_sha256": "2d38fa7a583c1c84670aa50e3ccbf3fcacd89e1295524e509ef5eac2aaca7d6a"
+  }
 }
