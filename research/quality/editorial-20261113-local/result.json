@@ -98,6 +98,12 @@
       "pdf_sha256": "aa54ebf3c8e86f64eb7782d7d049819b769a4d2f7daf4e0496cc7afe4c97c73e",
       "complete_figure_migration": "PASS_LOCAL",
       "figure_count": 10
+    },
+    "688498": {
+      "html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+      "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+      "complete_figure_migration": "PASS_LOCAL",
+      "figure_count": 11
     }
   },
   "cases": [
@@ -6391,10 +6397,397 @@
         }
       ],
       "editorial_main_layer": "PASS"
+    },
+    {
+      "issuer": "688498",
+      "width": 1440,
+      "html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+      "figures": [
+        {
+          "index": 0,
+          "id": "glance",
+          "grammar": "SOURCE_KPI_BOARD_V1",
+          "vector_sha256": "d41916a4d8fe9cc102823283f45760af3042b93c1be544fa310df122a6bca85e",
+          "screenshot_sha256": "81b3344774482ea3db45a26ebab7695f0e098c79701fbfd8f5b06f8d5242db6d",
+          "screenshot_file": "688498-1440-figure-01.png",
+          "export_file": "688498-1440-figure-01.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 1,
+          "id": "profit-chain-overview",
+          "grammar": "FULL_PROFIT_CHAIN_V1",
+          "vector_sha256": "f7abf66521f44c87b4f70118da8df7b7f4ff83a9845b49f679c08ec187c2fac2",
+          "screenshot_sha256": "a411072380864d0bc87d28664eb7edfa758878d8119883bed3712c5c13562d3f",
+          "screenshot_file": "688498-1440-figure-02.png",
+          "export_file": "688498-1440-figure-02.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 2,
+          "id": "quarters",
+          "grammar": "SOURCE_PERIOD_COLUMNS_V1",
+          "vector_sha256": "87c5f87b81eba34fecccf3ea96aae957d2432748c77c688a43b442e48e71d935",
+          "screenshot_sha256": "ea3d0a0963166bc4742119ce1ee637b1768c0a68ed4c4070aff35f385d5a70e2",
+          "screenshot_file": "688498-1440-figure-03.png",
+          "export_file": "688498-1440-figure-03.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 3,
+          "id": "margins",
+          "grammar": "SOURCE_RATIO_DUMBBELL_V1",
+          "vector_sha256": "a0eb4abe57de1a2cf1c0f51fe084909f187aaad99f6d2f4c21e3b7319da70afd",
+          "screenshot_sha256": "5a2b6176799883a06477cb542790c5aa69924f6bd302017bb48a7267a191c423",
+          "screenshot_file": "688498-1440-figure-04.png",
+          "export_file": "688498-1440-figure-04.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 4,
+          "id": "quality",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "609484317f8e8e0cbde39d5d21de014dad56b89c9d20c9b06e53917d7c984671",
+          "screenshot_sha256": "e2a57d50c84ca5367b7c2a1bca760119445e4ed3ec0661fa5c016e7969729d47",
+          "screenshot_file": "688498-1440-figure-05.png",
+          "export_file": "688498-1440-figure-05.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 5,
+          "id": "reinvestment",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "809c13eb95081a7ee6405cb25924f4ccf60ce50e80c927b752b258442a6dfc41",
+          "screenshot_sha256": "fc3f09be17a63f9f797ca4c75ff621bfbb7e44a652bd01b40756e361b47c133c",
+          "screenshot_file": "688498-1440-figure-06.png",
+          "export_file": "688498-1440-figure-06.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 6,
+          "id": "working-capital",
+          "grammar": "SOURCE_STOCK_DELTA_V1",
+          "vector_sha256": "112fb2fc623931b114489f2c153174995c665897e59976d791f649f301db488a",
+          "screenshot_sha256": "49783f140010d7dbc5725159575b6aa4ff13bd2b8a0b2f6525f1072ae6cf130f",
+          "screenshot_file": "688498-1440-figure-07.png",
+          "export_file": "688498-1440-figure-07.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 7,
+          "id": "cash-close",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "37b99f87b939555d9f96292dc6c66e5a24abc0bc4624f5087036536466748c4a",
+          "screenshot_sha256": "751a546e51fa598b2ed8fbfeebe5bce7ef9b9b10182be68139d5515cec45f088",
+          "screenshot_file": "688498-1440-figure-08.png",
+          "export_file": "688498-1440-figure-08.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 8,
+          "id": "balance",
+          "grammar": "SOURCE_EQUAL_STOCK_BALANCE_V1",
+          "vector_sha256": "7de0d9e9cebc5e555604f299d74a7931b9ed19123eff9275712990f2dd6929ec",
+          "screenshot_sha256": "32a263af97400c91028acd0bc864aaa63b162076b0dffcb64de6bfed666c5705",
+          "screenshot_file": "688498-1440-figure-09.png",
+          "export_file": "688498-1440-figure-09.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 9,
+          "id": "gross-change",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "dd0b96dea506e356429efddf642615ab9d22a2f3c27db99c4c766fa45988d047",
+          "screenshot_sha256": "63ff420788c944b88957ed1c96b0d9d3e9edceb246b3c761df1d55d2a1bd9864",
+          "screenshot_file": "688498-1440-figure-10.png",
+          "export_file": "688498-1440-figure-10.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 10,
+          "id": "cash-operating",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "080d64b1f5fa983baa9e996cbe2fc2990adc8a3e744c78112010f4662ac21ec1",
+          "screenshot_sha256": "c697b75f947284c2ae87a9e5018a525877967853a6e20a0ccb6564577998aee3",
+          "screenshot_file": "688498-1440-figure-11.png",
+          "export_file": "688498-1440-figure-11.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        }
+      ],
+      "editorial_main_layer": "PASS"
+    },
+    {
+      "issuer": "688498",
+      "width": 768,
+      "html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+      "figures": [
+        {
+          "index": 0,
+          "id": "glance",
+          "grammar": "SOURCE_KPI_BOARD_V1",
+          "vector_sha256": "4ad752f6da9262bd2edecd404655405c2596b73874976c6159070f5f422e0714",
+          "screenshot_sha256": "49273e1530849e61e67add9dec053a0762fa563de4478ce439eea6cf3edee9bb",
+          "screenshot_file": "688498-768-figure-01.png",
+          "export_file": "688498-768-figure-01.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 1,
+          "id": "profit-chain-overview",
+          "grammar": "FULL_PROFIT_CHAIN_V1",
+          "vector_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988",
+          "screenshot_sha256": "62b96df908b7fe96b294f531a45a29ed0e51d72cbf77f8ab62d777fb556cc73c",
+          "screenshot_file": "688498-768-figure-02.png",
+          "export_file": "688498-768-figure-02.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 2,
+          "id": "quarters",
+          "grammar": "SOURCE_PERIOD_COLUMNS_V1",
+          "vector_sha256": "fc048b7b7fcc8a2181de2f0a60125c51e2d48dc14a7bd47585a78f666259dcf5",
+          "screenshot_sha256": "37e6291686cc885c043f408e0e57176cbff16ce41408e4da1b9d4c5f7e390998",
+          "screenshot_file": "688498-768-figure-03.png",
+          "export_file": "688498-768-figure-03.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 3,
+          "id": "margins",
+          "grammar": "SOURCE_RATIO_DUMBBELL_V1",
+          "vector_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223",
+          "screenshot_sha256": "3efbbadfc737686c2691f098e0dcf2f0353d897d6974f28b8c5ae661264e1d27",
+          "screenshot_file": "688498-768-figure-04.png",
+          "export_file": "688498-768-figure-04.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 4,
+          "id": "quality",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b",
+          "screenshot_sha256": "163a495f5754a157d55978587a20396e38ac7accaf2f24aac95823b587952627",
+          "screenshot_file": "688498-768-figure-05.png",
+          "export_file": "688498-768-figure-05.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 5,
+          "id": "reinvestment",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3",
+          "screenshot_sha256": "0739c5c263e82f03d54fe5bbc0e3cec52033aea59c668de3003052464a5b3b8b",
+          "screenshot_file": "688498-768-figure-06.png",
+          "export_file": "688498-768-figure-06.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 6,
+          "id": "working-capital",
+          "grammar": "SOURCE_STOCK_DELTA_V1",
+          "vector_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98",
+          "screenshot_sha256": "6596c4f1eb14377afa58f182279ca9b02c13e5ad7b372bd855d0af6def464a73",
+          "screenshot_file": "688498-768-figure-07.png",
+          "export_file": "688498-768-figure-07.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 7,
+          "id": "cash-close",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631",
+          "screenshot_sha256": "0ab7d0f44c18001ad2caaf1e2249519ac0ccfe28ed2a826c7741d06a6e1b850c",
+          "screenshot_file": "688498-768-figure-08.png",
+          "export_file": "688498-768-figure-08.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 8,
+          "id": "balance",
+          "grammar": "SOURCE_EQUAL_STOCK_BALANCE_V1",
+          "vector_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4",
+          "screenshot_sha256": "ebe1faf29dc63ef4d81fc42a743203a146518a06c3f6abff8ca6f06b3b41082f",
+          "screenshot_file": "688498-768-figure-09.png",
+          "export_file": "688498-768-figure-09.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 9,
+          "id": "gross-change",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e",
+          "screenshot_sha256": "45ed48d858595aca398ea6639f07fd5a19a37a612f8c1bc7e5f6ca8e864833d5",
+          "screenshot_file": "688498-768-figure-10.png",
+          "export_file": "688498-768-figure-10.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 10,
+          "id": "cash-operating",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef",
+          "screenshot_sha256": "78f95e5e6d14dae27d87c6b97abc86716ae05e51b02aa7c31b49ba46913de015",
+          "screenshot_file": "688498-768-figure-11.png",
+          "export_file": "688498-768-figure-11.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        }
+      ],
+      "editorial_main_layer": "PASS"
+    },
+    {
+      "issuer": "688498",
+      "width": 390,
+      "html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+      "figures": [
+        {
+          "index": 0,
+          "id": "glance",
+          "grammar": "SOURCE_KPI_BOARD_V1",
+          "vector_sha256": "4ad752f6da9262bd2edecd404655405c2596b73874976c6159070f5f422e0714",
+          "screenshot_sha256": "107f5bfaa5f849e506484f7af7b4e871a1f8ba25fbf33ed69f546a9920942ab8",
+          "screenshot_file": "688498-390-figure-01.png",
+          "export_file": "688498-390-figure-01.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 1,
+          "id": "profit-chain-overview",
+          "grammar": "FULL_PROFIT_CHAIN_V1",
+          "vector_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988",
+          "screenshot_sha256": "26f51d9ad88d4b7a8892d0a496c36b55d4f3a596b0c6930b0c81a17b4574b7c5",
+          "screenshot_file": "688498-390-figure-02.png",
+          "export_file": "688498-390-figure-02.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 2,
+          "id": "quarters",
+          "grammar": "SOURCE_PERIOD_COLUMNS_V1",
+          "vector_sha256": "fc048b7b7fcc8a2181de2f0a60125c51e2d48dc14a7bd47585a78f666259dcf5",
+          "screenshot_sha256": "e4ae3d154974c9634393be01c5a2fdfadce8fe37aa10690cb54939fdcc1b11ca",
+          "screenshot_file": "688498-390-figure-03.png",
+          "export_file": "688498-390-figure-03.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 3,
+          "id": "margins",
+          "grammar": "SOURCE_RATIO_DUMBBELL_V1",
+          "vector_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223",
+          "screenshot_sha256": "ef430449c8e9d472442d4dabc02fbdd627ab7e7aebe8a8dfad6464a2e37ae1ba",
+          "screenshot_file": "688498-390-figure-04.png",
+          "export_file": "688498-390-figure-04.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 4,
+          "id": "quality",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b",
+          "screenshot_sha256": "d82ae0603833475a80facb75ed77772647fd0a5ed4e51b01817cf902b202458f",
+          "screenshot_file": "688498-390-figure-05.png",
+          "export_file": "688498-390-figure-05.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 5,
+          "id": "reinvestment",
+          "grammar": "SOURCE_TWO_PERIOD_COMPARISON_V1",
+          "vector_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3",
+          "screenshot_sha256": "3133552d3ad2b26765abe09492bdfb836ded86e31ab3b28dc483779974198995",
+          "screenshot_file": "688498-390-figure-06.png",
+          "export_file": "688498-390-figure-06.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 6,
+          "id": "working-capital",
+          "grammar": "SOURCE_STOCK_DELTA_V1",
+          "vector_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98",
+          "screenshot_sha256": "20eb2d8168dde56a2d451fb563b23279e7496e159e6fb4269cd920b709c1ee68",
+          "screenshot_file": "688498-390-figure-07.png",
+          "export_file": "688498-390-figure-07.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 7,
+          "id": "cash-close",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631",
+          "screenshot_sha256": "9dc53c1b8a7f39dd87ff30b283b3801d8330f5ee77a460e6dc86d0ab012e8dd8",
+          "screenshot_file": "688498-390-figure-08.png",
+          "export_file": "688498-390-figure-08.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 8,
+          "id": "balance",
+          "grammar": "SOURCE_EQUAL_STOCK_BALANCE_V1",
+          "vector_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4",
+          "screenshot_sha256": "d7c39a991137d51463ee3ad89ac18a028e5a189f79175797b1e0992077d1e0e7",
+          "screenshot_file": "688498-390-figure-09.png",
+          "export_file": "688498-390-figure-09.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 9,
+          "id": "gross-change",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e",
+          "screenshot_sha256": "320745b3faa8f666a451fdd8b84ce90a27aa50b4b6b3eb204c7155f890551370",
+          "screenshot_file": "688498-390-figure-10.png",
+          "export_file": "688498-390-figure-10.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        },
+        {
+          "index": 10,
+          "id": "cash-operating",
+          "grammar": "SOURCE_SIGNED_BRIDGE_V1",
+          "vector_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef",
+          "screenshot_sha256": "1e0354aba46c1b3a5d3e7cac788f16f8f8ad134653ce8b63e0aab3c67461363f",
+          "screenshot_file": "688498-390-figure-11.png",
+          "export_file": "688498-390-figure-11.svg",
+          "source_and_actual_geometry": "PASS",
+          "visible_edition_download": "PASS"
+        }
+      ],
+      "editorial_main_layer": "PASS"
     }
   ],
   "status": "PASS_LOCAL",
   "independent_human_art_review": "NOT_CHECKED",
-  "svg_exports": 537,
+  "svg_exports": 570,
   "execution_workers": 3
 }

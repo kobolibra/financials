@@ -255,6 +255,22 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                    "Re-extract original cells, rebuild research and recapture current visual evidence.")
     if not isinstance(figures, list):
         figures = []
+    for spec in publication.get("external_ledgers", {}).values():
+        try:
+            path = (root / spec["path"]).resolve()
+            path.relative_to(root.resolve())
+            external = _json(path)
+            original = external["source"]
+            pdf = (root / original["source_path"]).resolve()
+            pdf.relative_to(root.resolve())
+            if (external["issuer"]["code"] != code
+                    or external["issuer"]["fiscal_period"] != spec["period"]
+                    or original["original_bytes_sha256"] != spec["pdf_sha256"]
+                    or sha256(pdf.read_bytes()).hexdigest() != spec["pdf_sha256"]):
+                raise ValueError("Linked ledger does not match its frozen original PDF")
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            _issue(issues, "LINKED_ORIGINAL_PDF_INVALID", "BLOCK", str(exc),
+                   "Restore the pinned supplemental report and recheck its source facts.")
     source_by_id = {}
     for figure in figures:
         if not isinstance(figure, dict):
@@ -648,13 +664,29 @@ def changed_issuers(root, since):
     routes = {"public/" + str(i.get("href", "")).lstrip("/"):
               i["code"] + ("@" + i["period"] if i in catalog.get("period_reports", []) else "")
               for i in catalog.get("issuers", []) + catalog.get("period_reports", [])}
+    dependencies = {}
+    for report in catalog.get("issuers", []) + catalog.get("period_reports", []):
+        if not report.get("source_publication"):
+            continue
+        path = root / report["source_publication"] / "publication.json"
+        if not path.is_file():
+            continue
+        borrower = routes["public/" + report["href"].lstrip("/")]
+        for spec in _json(path).get("external_ledgers", {}).values():
+            folder = Path(spec["path"]).parent.as_posix() + "/"
+            dependencies.setdefault(folder, set()).add(borrower)
     paths = r.stdout.splitlines()
     for path in paths:
+        consumers = set().union(*(items for folder, items in dependencies.items()
+                                  if path.startswith(folder)))
+        found.update(consumers)
         # Source PDFs, notes, review receipts and report assets are material too.
         m = re.match(r"^research/issuers/([0-9]{6})/"
                      r"(?:(20[0-9]{2}(?:Q1|H1|9M|FY))/)?", path)
         if m:
-            found.add(m.group(1) + ("@" + m.group(2) if m.group(2) else ""))
+            report_key = m.group(1) + ("@" + m.group(2) if m.group(2) else "")
+            if report_key in routes.values() or not consumers:
+                found.add(report_key)
         if path in routes:
             found.add(routes[path])
         elif re.fullmatch(r"public/(?:.*/)?[0-9]{6}(?:-[0-9]{4}(?:q[1-4]|h1|9m|fy))?\.html", path):
