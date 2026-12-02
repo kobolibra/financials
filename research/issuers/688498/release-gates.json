@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "code": "688498",
+  "company": "陕西源杰半导体科技股份有限公司",
+  "period": "20269M",
+  "release_class": "source_limited_preview",
+  "report_route": "/688498.html",
+  "report_file": "public/688498.html",
+  "status_label": "三季报来源限定研究 · 独立二审待完成",
+  "sector_adapter": "optical",
+  "accounting_basis": "consolidated_CAS_semiconductor_manufacturing_signed_financial_statements_and_direct_operating_cash",
+  "source_pdf": {
+    "path": "research/issuers/688498/source/688498_20269M_complete_original.pdf",
+    "sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+    "bytes": 204165,
+    "physical_pages": 13,
+    "official_original_byte_equivalence": "PASS"
+  },
+  "ledger_file": "research/issuers/688498/source-ledger.json",
+  "figure_briefs_file": "research/issuers/688498/figure-briefs.json",
+  "sankey": {
+    "decision": "USED_CONSERVED",
+    "proof": "research/editorial-20261113/688498.json",
+    "scope": "合并营业收入至归母净利润，六阶段逐元勾稽。季度缺独立分产品损益，半年报产品毛利在正文另行注明。"
+  },
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/source/688498_20269M_complete_original.pdf",
+      "scope": "十三页完整三季报，身份页、期别、物理页、完整SHA及原件字节核验。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/qa.json",
+      "scope": "合并三表与季度附加列共209个原始源格回读，保留单季、累计及前期的区分。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/qa.json",
+      "scope": "42项逐元恒等式涵盖两期三表、归属、现金收付与首尾、累计及单季扣非调节。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/research-brief.json",
+      "scope": "主线与替代解释按原始披露证据形成，三条判断分别登记下期可证伪检验。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/figure-briefs.json",
+      "scope": "完整正向利润桑基逐层闭合，现金桥符号、共享对照尺度、营运存量及跨期来源经过独立SVG复验。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/editorial-self-review.json",
+      "scope": "作者对完整报告、全部单图与天孚通信、长芯博创实际网页版逐图进行校准和返工。独立二审仍待完成。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/visual-qa/result.json",
+      "scope": "Chromium 1440、768、390及WebKit 375的全部11图、44次SVG导出、报告首页往返与全文字节本地实测通过。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/qa.json",
+      "scope": "共享出版器以归档原件、账本及编辑清单构建独立HTML，重复干净构建完整字节一致。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "三季报缺详细应收账龄、存货跌价及单位经济性；半年报重大专题按正文范围复核。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "相关半年报产品成本、补充现金流项目已核；全附注匹配未完成。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "PASS",
+      "proof": "research/issuers/688498/supplemental-sources.json",
+      "scope": "本期上交所正式披露文件和巨潮资讯下载按完整PDF字节完全一致。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "报告含近六季度营业收入与三期毛利率，尚未建立完整历史同业估值及量价样本。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "独立人类财经与视觉审稿均没有完成。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "当前候选尚未合并到生产部署，等待公开路由和完整字节核验。"
+    }
+  },
+  "published_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "blockers": []
+}

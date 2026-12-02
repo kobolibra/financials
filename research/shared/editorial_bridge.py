@@ -98,8 +98,8 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_SIGNED_BRIDGE_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-period="{E(period,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 
-def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False):
-    """Explicit two-period comparison; each pair has its own signed zero scale."""
+def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False,common_scale=False):
+    """Explicit two-period comparison, with an optional shared axis for one unit."""
     if len(periods)!=2 or periods[0]==periods[1] or not all(isinstance(p,str) and p.strip() for p in periods):raise ValueError('COMPARISON_TWO_PERIODS_REQUIRED')
     if not pairs:raise ValueError('COMPARISON_SOURCE_PAIRS_REQUIRED')
     # Reuse the source identity checks; no accounting bridge is implied here.
@@ -108,8 +108,15 @@ def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,perce
     row_h=156 if mobile else 100;out=[]
     def txt(x,y,label,size=13,anchor='start',color=None):
         return f'<text x="{x}" y="{y}" font-size="{size}" style="font-size:{size}px" text-anchor="{anchor}" fill="{color or P["ink"]}" font-family="Noto Sans CJK SC,PingFang SC,Arial,sans-serif">{E(str(label))}</text>'
-    out.append(txt(16 if mobile else 32,24,'两期对照 · 每项独立零基准',14))
-    out.append(txt(16 if mobile else 32,47,'只比较同一项两期；不同项条长不可比',12,color=P['muted']))
+    shared_domain = None
+    if common_scale:
+        units = {pair[4] if len(pair) == 5 else ('percent' if percent else 'CNY_yuan') for pair in pairs}
+        if len(units) != 1:
+            raise ValueError('COMPARISON_SHARED_SCALE_REQUIRES_ONE_UNIT')
+        values = [D(0), *(number(value) for pair in pairs for value in pair[1:3])]
+        shared_domain = (min(values), max(values))
+    out.append(txt(16 if mobile else 32,24,'两期对照 · 统一零基准' if common_scale else '两期对照 · 每项独立零基准',14))
+    out.append(txt(16 if mobile else 32,47,'条长按同一尺度比较' if common_scale else '只比较同一项两期；不同项条长不可比',12,color=P['muted']))
     offset=0
     for i,pair in enumerate(pairs):
         if len(pair) not in (4,5):raise ValueError('COMPARISON_EXPLICIT_PAIR_SHAPE_REQUIRED')
@@ -117,7 +124,9 @@ def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,perce
         unit=pair[4] if len(pair)==5 else ('percent' if percent else 'CNY_yuan')
         if not isinstance(unit,str) or not unit.strip():raise ValueError('COMPARISON_EXPLICIT_UNIT_REQUIRED')
         if not label or not source:raise ValueError('COMPARISON_LABEL_SOURCE_REQUIRED')
-        prior,now=number(prior),number(now);low=min(D(0),prior,now);high=max(D(0),prior,now);span=high-low
+        prior,now=number(prior),number(now)
+        low,high=shared_domain if shared_domain is not None else (min(D(0),prior,now),max(D(0),prior,now))
+        span=high-low
         xx=lambda v:left+(v-low)/span*(right-left) if span else left
         lines=wrap_label(label,22 if mobile else 18)
         extra=max(0,len(lines)-(1 if mobile else 3))*(18 if mobile else 20)
@@ -130,7 +139,8 @@ def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,perce
             out.append(f'<rect x="{xx(min(D(0),v)):.8f}" y="{y+9 if mobile else y-11}" width="{abs(xx(v)-xx(D(0))):.8f}" height="12" fill="{P["cost"] if v<0 else color}" data-comparison-pair="{i}" data-domain-min="{low}" data-domain-max="{high}" data-exact-value="{v}" data-period="{E(period,quote=True)}" data-unit="{E(unit,quote=True)}" data-source-reference="{E(source,quote=True)}"/>')
         if span:out.append(f'<path d="M{xx(D(0)):.8f},{yy+28+extra if mobile else yy} V{yy+115+extra if mobile else yy+56}" stroke="{P["rule"]}" data-zero-axis="0"/>')
     h=83+len(pairs)*row_h+offset+16
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_TWO_PERIOD_COMPARISON_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-scale-policy="INDEPENDENT_PER_PAIR" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
+    scale_policy = 'COMMON_ZERO_AXIS' if common_scale else 'INDEPENDENT_PER_PAIR'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_TWO_PERIOD_COMPARISON_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-scale-policy="{scale_policy}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 
 def render_balance(dates,title,*,issuer,pdf_sha256,mobile=False):

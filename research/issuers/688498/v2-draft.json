@@ -1,0 +1,599 @@
+{
+  "generation_scope": "EDITORIAL_AUTHORING_CANDIDATE",
+  "new_figures": [
+    {
+      "id": "glance",
+      "family": "kpi_board",
+      "nav": "本期一览",
+      "eyebrow": "财务图解",
+      "question": "增长、现金和负担各走到哪一步？",
+      "takeaway": "前三季度营收{{rev}}亿元，毛利率{{gm}}%，经营现金{{cash}}亿元，仍低于现金购建。",
+      "analysis": "核心指标以前三季度累计同口径比较。合同负债、应收及库存的年初对照另列。",
+      "counter": "合并毛利率不能代表某一个型号，集团购建支出也不能全归到苏州项目。",
+      "identity": "金额和比率均与上年同期比较。",
+      "periods": [
+        "2025年前三季度",
+        "2026年前三季度"
+      ],
+      "adaptive_layout": "KPI_TILE_WRAP_V2",
+      "tiles": [
+        {
+          "label": "营业收入",
+          "kind": "money",
+          "value": "rev",
+          "prior": "rev_prior"
+        },
+        {
+          "kind": "ratio",
+          "label": "集团毛利率",
+          "num": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "den": "rev",
+          "prior_num": [
+            [
+              "rev_prior",
+              1
+            ],
+            [
+              "cogs_prior",
+              -1
+            ]
+          ],
+          "prior_den": "rev_prior",
+          "lower_is_better": false
+        },
+        {
+          "label": "归母净利润",
+          "kind": "money",
+          "value": "parent_net",
+          "prior": "parent_net_prior"
+        },
+        {
+          "label": "经营现金净额",
+          "kind": "money",
+          "value": "cfo",
+          "prior": "cfo_prior"
+        },
+        {
+          "label": "现金资本开支",
+          "kind": "money",
+          "value": "cash_capex",
+          "prior": "cash_capex_prior",
+          "lower_is_better": true
+        },
+        {
+          "kind": "ratio",
+          "label": "现金覆盖购建支出",
+          "num": "cfo",
+          "den": "cash_capex",
+          "prior_num": "cfo_prior",
+          "prior_den": "cash_capex_prior",
+          "lower_is_better": false
+        }
+      ],
+      "chapter": {
+        "kicker": "本期概览",
+        "title": "收入放量，利润和收现同时增厚",
+        "summary": "从合并利润主线开始，追踪这轮增长如何变成实际资金。"
+      }
+    },
+    {
+      "id": "quarters",
+      "family": "period_columns",
+      "nav": "季度节奏",
+      "eyebrow": "财务图解",
+      "question": "放量延续到第三季度了吗？",
+      "takeaway": "三季度营业收入{{q3_rev}}亿元，环比增{{q3_sequential_rev}}%、同比增{{q3_rev_yoy}}%。",
+      "analysis": "二季度{{q2_rev}}亿元，以同年度半年累计扣除一季报。三季度收入与扣非取季度报告首页或同年度累计差复核。",
+      "counter": "同比增速受上年同期基数影响。收入继续增长，不能单凭三个季度判断订单可持续或交付向前集中。",
+      "identity": "同一会计年度累计差只用于同一合并范围的季度流量。",
+      "unit_label": "单季营业收入",
+      "columns": [
+        {
+          "label": "2025Q1",
+          "value": "q1:rev_prior",
+          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
+        },
+        {
+          "label": "2025Q2",
+          "value": [
+            [
+              "h1:rev_prior",
+              1
+            ],
+            [
+              "q1:rev_prior",
+              -1
+            ]
+          ],
+          "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
+        },
+        {
+          "label": "2025Q3",
+          "value": "last:q3_rev",
+          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
+        },
+        {
+          "label": "2026Q1",
+          "value": "q1:rev",
+          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
+          "compare": 0
+        },
+        {
+          "label": "2026Q2",
+          "value": [
+            [
+              "h1:rev",
+              1
+            ],
+            [
+              "q1:rev",
+              -1
+            ]
+          ],
+          "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR",
+          "compare": 1
+        },
+        {
+          "label": "2026Q3",
+          "value": "q3_rev",
+          "compare": 2,
+          "highlight": true
+        }
+      ],
+      "chapter": {
+        "kicker": "经营",
+        "title": "从数通放量到集团毛利",
+        "summary": "拆回单季，再用半年报的产品收入与成本检验增长机制。"
+      }
+    },
+    {
+      "id": "gross-change",
+      "family": "signed_bridge",
+      "nav": "毛利来源",
+      "eyebrow": "财务图解",
+      "question": "收入增加转成了多少毛利？",
+      "takeaway": "收入增加{{revenue_delta}}亿元，营业成本增加{{cost_delta}}亿元，毛利多留{{gp_delta}}亿元。",
+      "analysis": "按上年毛利率测算的规模部分为{{scale_part}}亿元，余下{{rate_part}}亿元归入毛利率变化及交互项。两项按同一会计分解相加。",
+      "counter": "这组数据不区分销量、售价、产品组合和产能利用率；中报的分产品证据用于检验结构差异。",
+      "identity": "上年前三季度毛利加收入变动减成本变动等于本期毛利。",
+      "rows": [
+        [
+          "上期营业毛利",
+          [
+            [
+              "rev_prior",
+              1
+            ],
+            [
+              "cogs_prior",
+              -1
+            ]
+          ],
+          "start"
+        ],
+        [
+          "营业收入增量",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "rev_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业成本增量",
+          [
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期营业毛利",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "total"
+        ]
+      ]
+    },
+    {
+      "id": "margins",
+      "family": "ratio_dumbbell",
+      "nav": "利润率",
+      "eyebrow": "财务图解",
+      "question": "毛利与费用率如何共同变化？",
+      "takeaway": "合并毛利率从{{gm_prior}}%升至{{gm}}%，毛利对利润率跃升的贡献最直观。",
+      "analysis": "销售、管理与研发费用率均降低，费用绝对额仍增加。营业利润率同时受到投资收益和减值影响。",
+      "counter": "后续产能转固增加折旧，单位成本取决于良率、利用率和订单。季报缺新厂分产品折旧。",
+      "identity": "空心点为上年同期，实心点为本期，同一百分比轴。",
+      "periods": [
+        "2025年前三季度",
+        "2026年前三季度"
+      ],
+      "rows": [
+        {
+          "label": "毛利率",
+          "num": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "den": "rev",
+          "prior_num": [
+            [
+              "rev_prior",
+              1
+            ],
+            [
+              "cogs_prior",
+              -1
+            ]
+          ],
+          "prior_den": "rev_prior",
+          "lower_is_better": false
+        },
+        {
+          "label": "营业利润率",
+          "num": "operating_profit",
+          "den": "rev",
+          "prior_num": "operating_profit_prior",
+          "prior_den": "rev_prior",
+          "lower_is_better": false
+        },
+        {
+          "label": "归母净利率",
+          "num": "parent_net",
+          "den": "rev",
+          "prior_num": "parent_net_prior",
+          "prior_den": "rev_prior",
+          "lower_is_better": false
+        },
+        {
+          "label": "研发费用率",
+          "num": "rd_expense",
+          "den": "rev",
+          "prior_num": "rd_expense_prior",
+          "prior_den": "rev_prior",
+          "lower_is_better": true
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "family": "comparison",
+      "nav": "扣非检验",
+      "eyebrow": "财务图解",
+      "question": "累计与单季，扣非差额有多大？",
+      "takeaway": "三季度归母{{q3_net}}亿元、扣非{{q3_adj}}亿元，差额占比{{q3_nr_share}}%，低于累计的{{nr_share}}%。",
+      "analysis": "前三季度归母{{net}}亿元，扣非{{adj}}亿元。累计差额受联营投资估值影响，单季扣非仍环比增{{q3_sequential_adj}}%。",
+      "counter": "扣非为公司公告口径；联营投资最终退出价值和兑现时点尚不明朗。",
+      "identity": "各行分别比较前三季度累计或单季，组标签显示同一列的期间。",
+      "periods": [
+        "2026年前三季度",
+        "2026Q3"
+      ],
+      "common_scale": true,
+      "pairs": [
+        [
+          "归母净利润",
+          "parent_net",
+          "q3_parent_net"
+        ],
+        [
+          "扣非归母净利润",
+          "adjusted_parent",
+          "q3_adjusted_parent"
+        ]
+      ],
+      "chapter": {
+        "kicker": "利润质量",
+        "title": "累计利润有估值收益，单季看扣非",
+        "summary": "季报披露的税后非经常性损益与完整法定利润链交叉复核。"
+      }
+    },
+    {
+      "id": "reinvestment",
+      "family": "comparison",
+      "nav": "资本开支",
+      "eyebrow": "财务图解",
+      "question": "经营现金能覆盖现金购建吗？",
+      "takeaway": "经营现金{{cash}}亿元，现金购建{{capex}}亿元，二者相减{{fcf}}亿元。",
+      "analysis": "按简单自由现金流定义将经营现金净额减去现金购建，不计入筹资、股权投资及非现金设备结算。覆盖率{{funding_coverage}}%。",
+      "counter": "当前缺口可能来自扩建前置支付，持续性取决于后续设备付款、转固和回款进展。",
+      "identity": "同一期间、同一合并范围并列营业现金与长期资产购建现金。",
+      "periods": [
+        "2025年前三季度",
+        "2026年前三季度"
+      ],
+      "common_scale": true,
+      "pairs": [
+        [
+          "经营现金净额",
+          "cfo_prior",
+          "cfo"
+        ],
+        [
+          "长期资产购建付现",
+          "cash_capex_prior",
+          "cash_capex"
+        ]
+      ],
+      "chapter": {
+        "kicker": "现金验证",
+        "title": "经营现金大增，扩产支出仍在前面",
+        "summary": "关注现金从经营环节进入之后，最终留在报表上的资金。"
+      }
+    },
+    {
+      "id": "cash-operating",
+      "family": "signed_bridge",
+      "nav": "经营收付",
+      "eyebrow": "财务图解",
+      "question": "销售收现扣掉哪些支付？",
+      "takeaway": "销售收现{{sales_cash}}亿元，支付采购、员工、税费和其他款后，经营净现金为{{cash}}亿元。",
+      "analysis": "季报只有直接法。图把可核对的原始现金收入和支出逐项展开，半年报间接调节在正文注明原页。",
+      "counter": "回款改善同时受收入规模和跨期结算影响，税费和应付时点也会改变下期读数。",
+      "identity": "销售收现加其他经营收现，减采购、职工、税费及其他经营付现，等于经营现金净额。",
+      "rows": [
+        [
+          "销售商品及劳务收现",
+          "sales_cash",
+          "start"
+        ],
+        [
+          "其他经营收现",
+          "other_op_in",
+          "step"
+        ],
+        [
+          "采购付现",
+          [
+            [
+              "purchase_cash",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "职工付现",
+          [
+            [
+              "employee_cash",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "税费付现",
+          [
+            [
+              "tax_paid",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其他经营付现",
+          [
+            [
+              "other_op_out",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "经营现金净额",
+          "cfo",
+          "total"
+        ]
+      ]
+    },
+    {
+      "id": "working-capital",
+      "family": "stock_delta",
+      "nav": "营运资金",
+      "eyebrow": "财务图解",
+      "question": "应收存货增加，谁提供了资金？",
+      "takeaway": "应收增加{{ar_delta}}亿元、存货增加{{inventory_delta}}亿元，应付票据和预收提供了部分资金。",
+      "analysis": "按图列项目计算，经营性净占用从{{operating_net_stock_prior}}亿元变为{{operating_net_stock}}亿元。应付账款、票据与合同负债抵消了部分经营性资产扩张。",
+      "counter": "余额不是现金调节金额，季报未更新账龄及存货结构。期末收到预收后仍要交付。",
+      "identity": "均为九月末余额减年初余额，资产增加为占用，负债增加为提供。",
+      "dates": [
+        "2025-12-31",
+        "2026-09-30"
+      ],
+      "items": [
+        [
+          "应收账款",
+          "asset",
+          "ar_prior",
+          "ar"
+        ],
+        [
+          "存货",
+          "asset",
+          "inventory_prior",
+          "inventory"
+        ],
+        [
+          "应收票据",
+          "asset",
+          "notes_receivable_prior",
+          "notes_receivable"
+        ],
+        [
+          "应收款项融资",
+          "asset",
+          "receivable_financing_prior",
+          "receivable_financing"
+        ],
+        [
+          "预付款项",
+          "asset",
+          "prepayments_prior",
+          "prepayments"
+        ],
+        [
+          "应付账款",
+          "liability",
+          "ap_prior",
+          "ap"
+        ],
+        [
+          "应付票据",
+          "liability",
+          "notes_payable_prior",
+          "notes_payable"
+        ],
+        [
+          "合同负债",
+          "liability",
+          "contract_liabilities_prior",
+          "contract_liabilities"
+        ]
+      ],
+      "chapter": {
+        "kicker": "资本约束",
+        "title": "把资金占用和融资增量分开",
+        "summary": "以两时点存量检查结算依赖，再用现金桥核对融资贡献。"
+      }
+    },
+    {
+      "id": "cash-close",
+      "family": "signed_bridge",
+      "nav": "现金首尾",
+      "eyebrow": "财务图解",
+      "question": "购建支出超过经营现金，期末现金为何仍增长？",
+      "takeaway": "借款收现{{loans}}亿元推动筹资净流入，现金等价物由{{cash_open}}亿元升至{{close}}亿元。",
+      "analysis": "投资活动净额{{cfi}}亿元、筹资活动净额{{cff}}亿元分列。图不把资产账面余额当作现金可用量。",
+      "counter": "现金中季报缺受限构成更新；借款新增不是长期可重复的经营现金。",
+      "identity": "期初现金＋经营＋投资＋筹资＋汇率影响＝期末现金。",
+      "rows": [
+        [
+          "期初现金等价物",
+          "cash_open",
+          "start"
+        ],
+        [
+          "经营活动净额",
+          "cfo",
+          "step"
+        ],
+        [
+          "投资活动净额",
+          "cfi",
+          "step"
+        ],
+        [
+          "筹资活动净额",
+          "cff",
+          "step"
+        ],
+        [
+          "汇率变动影响",
+          "cash_fx",
+          "step"
+        ],
+        [
+          "期末现金等价物",
+          "cash_close",
+          "total"
+        ]
+      ]
+    },
+    {
+      "id": "balance",
+      "family": "balance",
+      "nav": "资产负债",
+      "eyebrow": "财务图解",
+      "question": "资产扩张需要多少负债？",
+      "takeaway": "资产负债率由{{liab_ratio_prior}}%升至{{liab_ratio}}%，短期及长期借款账面合计{{interest_debt}}亿元。",
+      "analysis": "固定资产与在建工程合计由{{fixed_and_building_prior}}亿元升至{{fixed_and_building}}亿元。借款合计仅包含短期及长期两项，一年内到期项目和租赁余额另见原表。",
+      "counter": "董事会审议的苏州投资上限是期后预算，实际提款节奏、租赁承诺和产能爬坡尚待披露。",
+      "identity": "使用同一金额比例尺；各日期资产均等于负债加权益。",
+      "dates": [
+        [
+          "2025-12-31",
+          "assets_prior",
+          "liabilities_prior",
+          "equity_prior"
+        ],
+        [
+          "2026-09-30",
+          "assets",
+          "liabilities",
+          "equity"
+        ]
+      ]
+    }
+  ],
+  "order": [
+    "glance",
+    "quarters",
+    "gross-change",
+    "margins",
+    "quality",
+    "reinvestment",
+    "cash-operating",
+    "working-capital",
+    "cash-close",
+    "balance"
+  ],
+  "glance": [
+    "前三季度营收{{rev}}亿元，较上年同期增{{rev_yoy}}%。",
+    "集团毛利率{{gm}}%，同比提高{{gm_pp}}个百分点。",
+    "第三季度扣非{{q3_adj}}亿元，非经常性损益占同季归母{{q3_nr_share}}%。",
+    "前三季度经营现金{{cash}}亿元，覆盖长期资产购建付现{{funding_coverage}}%。",
+    "应收与存货较年初分别增加{{ar_delta}}亿元及{{inventory_delta}}亿元。",
+    "三季度末现金及现金等价物{{close}}亿元，资产负债率{{liab_ratio}}%。"
+  ],
+  "roles": {
+    "glance": "secondary",
+    "quarters": "secondary",
+    "gross-change": "reference",
+    "margins": "secondary",
+    "quality": "secondary",
+    "reinvestment": "secondary",
+    "cash-operating": "reference",
+    "working-capital": "secondary",
+    "cash-close": "secondary",
+    "balance": "secondary"
+  }
+}

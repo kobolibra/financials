@@ -1,0 +1,38 @@
+[
+  {
+    "file": "research/issuers/688498/2026H1/source/688498_2026H1_complete_original.pdf",
+    "period": "2026H1",
+    "sha256": "031f02dd786aa15008719492d47ab99c24c9ea60f81d1c580c59cd12ec2a172f",
+    "pages": 199,
+    "source_url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225527905.PDF"
+  },
+  {
+    "file": "research/issuers/688498/2026Q1/source/688498_2026Q1_complete_original.pdf",
+    "period": "2026Q1",
+    "sha256": "2f8e613b016bd7ac826e87354cb5d8d0918c4cf25176f56cc82f5703f9316aed",
+    "pages": 13,
+    "source_url": "https://static.cninfo.com.cn/finalpage/2026-04-28/1225208649.PDF"
+  },
+  {
+    "file": "research/issuers/688498/2025FY/source/688498_2025FY_complete_original.pdf",
+    "period": "2025FY",
+    "sha256": "a513c4e60068e006161e139ed9b5501c809f9015f6b171cedb18cc1580f12630",
+    "pages": 239,
+    "source_url": "https://static.cninfo.com.cn/finalpage/2026-03-25/1225028582.PDF"
+  },
+  {
+    "file": "research/issuers/688498/20259M/source/688498_20259M_complete_original.pdf",
+    "period": "20259M",
+    "sha256": "a0cb1283b00cc5c098ce63d4069446f0fc73cc3eb95d0c5f4c87e01b194976b2",
+    "pages": 14,
+    "source_url": "https://static.cninfo.com.cn/finalpage/2025-10-31/1224769869.PDF"
+  },
+  {
+    "file": "research/disclosures/688498/688498_20261201_suzhou_capex_announcement.pdf",
+    "publication_date": "2026-12-01",
+    "sha256": "10f0ca41bbc7873aa0c2da843aaac1d999a384193bbfac55e7319ffabb71066e",
+    "pages": 5,
+    "source_url": "https://static.cninfo.com.cn/finalpage/2026-12-01/1225696673.PDF",
+    "scope": "期后公告，投资上限，未计入本期财务报表"
+  }
+]

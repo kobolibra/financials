@@ -1,0 +1,182 @@
+{
+  "schema": "financials.editorial_self_review.v1",
+  "reviewed_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "reviewed_source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "author_role": "作者自审",
+  "independent_human_review": "NOT_CHECKED",
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-1440-profit-chain.png",
+      "primary_sha256": "a411072380864d0bc87d28664eb7edfa758878d8119883bed3712c5c13562d3f",
+      "full_article_screenshot_sha256": "c6217f557c6ecff0ac5dadbd874ed71bc7218e09d4b5fef483f6077c27d34704",
+      "home_screenshot_sha256": "adc79c25e6f81ed2d5f451b3f5e305e39ce7b16ba0abaeac0af2a90d69e844b0"
+    },
+    {
+      "browser": "chromium",
+      "width": 768,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-768-profit-chain.png",
+      "primary_sha256": "62b96df908b7fe96b294f531a45a29ed0e51d72cbf77f8ab62d777fb556cc73c",
+      "full_article_screenshot_sha256": "c9b18f76b8fa00eeda099611f925c65d2af80c49c8611acb1782069d4885d566",
+      "home_screenshot_sha256": "8a3673e2d9ed8a75832684677d845383eaaeba5fcdf9fe45d2b76ee4f584326c"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-390-profit-chain.png",
+      "primary_sha256": "26f51d9ad88d4b7a8892d0a496c36b55d4f3a596b0c6930b0c81a17b4574b7c5",
+      "full_article_screenshot_sha256": "23a8034e2af836c75eca97e295a5282e29b8bb76da860a6a7e83138a0436ca77",
+      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a"
+    },
+    {
+      "browser": "webkit",
+      "width": 375,
+      "primary_image": "research/issuers/688498/visual-qa/webkit-375-profit-chain.png",
+      "primary_sha256": "77317dde9ab1f7a9974b285ac0ad56b3db796daca47817162efb36be8dc72990",
+      "full_article_screenshot_sha256": "1a55004b8032e359e6ffeae8963f33f376e38f417bb8539a001821aeefa7c62a",
+      "home_screenshot_sha256": "19c9d091379ec3cb864484c558f4c763cd476b74d2616706ae3045b39f04ed77"
+    }
+  ],
+  "browser_evidence": {
+    "current_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+    "chromium_receipt": "research/issuers/688498/visual-qa/chromium-browser.json",
+    "webkit_receipt": "research/issuers/688498/visual-qa/webkit-browser.json"
+  },
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "300394",
+        "href": "/300394-2026q3.html",
+        "period": "20269M",
+        "html_sha256": "ef5f6629c63e09d05e9cd98b3005cce23349dbefa46475933e19b9f03d9033a6",
+        "research_delta": "天孚同为光通信三季报，但它的问题是器件营收重新提速与回款落差。源杰以芯片毛利的独立成本证据和现金购建缺口为主，并以单季扣非隔离累计估值收益。",
+        "visual_delta": "天孚手机第三段营业外增益紧贴归母节点，源杰在 WebKit 移开小额增益标签，缩短利润主图标题，并独立直标税前及合并净利润。季度柱保留真正上年同期。"
+      },
+      {
+        "code": "300548",
+        "href": "/300548.html",
+        "period": "2026H1",
+        "html_sha256": "cfb24fcbd9b7861b6226870d0eb9394c16daa6d2c74b4d4c0d83eca5d103a739",
+        "research_delta": "长芯博创用业务分层及少数股东归属解释增长落点。源杰的合并和归母相等，半年报四类自身成本说明数通毛利，三季报的完整利润图保持同一个合并营收入口。",
+        "visual_delta": "长芯的手机图先列分区来源，源杰缩短入口以容纳归母线和费用，不把中报来源塞进季报图。现金覆盖图用同一零轴对比两项金额，接续现金与周转而非复制其利润与现金对照。"
+      }
+    ]
+  },
+  "chart_reviews": {
+    "glance": {
+      "five_second_answer": "前三季度收入和毛利率达到新台阶，经营现金覆盖约八成现金购建。",
+      "source_and_grammar": "9M两期合并流量，覆盖率的分母是同期购建现金。",
+      "visual_hierarchy": "六格把总量、利润、现金和复投资各留一个读数。",
+      "mobile_readability": "两列三行在375与390保持单位和颜色，覆盖率没有拆成两行。",
+      "alternative_and_why_this_graph": "只用文字会缺两期对照；保留六格独立短条并明确互不通用比例。",
+      "peer_design_delta": "比长芯的应收摘要更早呈现现金覆盖，把周转留到正文。",
+      "revision_decision": "将现金购建增量改为负担色，盈利与覆盖保持深色，四屏回归。"
+    },
+    "quarters": {
+      "five_second_answer": "六根柱显示三季度收入创新高，同比高增而相对二季度的增速回落。",
+      "source_and_grammar": "一季直接披露，二季累计差，三季直接披露，按年度、合并与科目核对。",
+      "visual_hierarchy": "本期最右一柱突出；前两根小额柱保留各自标签。",
+      "mobile_readability": "三季同比和年季标贴近各柱，375屏可直接读。",
+      "alternative_and_why_this_graph": "保留六根同轴柱来展示基数，为何放缓由标注及正文交代。",
+      "peer_design_delta": "保留天孚单季柱的同轴结构，改为中报减一季报的可回读口径。",
+      "revision_decision": "保留深色只标最新季度，来源细表保留跨期原件链接。"
+    },
+    "gross-change": {
+      "five_second_answer": "同比增加十二亿多收入，只增加约一点二亿成本，毛利增加约十一亿。",
+      "source_and_grammar": "四个收入成本原值逐元正负累加，起结是毛利与流量。",
+      "visual_hierarchy": "收入增量最宽，成本作为红色小回撤而保留精确值。",
+      "mobile_readability": "375的箭头与金额未遮挡，折叠后展开仍有独立对账。",
+      "alternative_and_why_this_graph": "两期毛利柱无法显示各自收入与成本贡献，留签名桥用于复算。",
+      "peer_design_delta": "天孚同期成本下降，源杰成本增加，红回撤保留真实方向。",
+      "revision_decision": "将细桥移至完整核对层，正文用中报产品毛利解释结构。"
+    },
+    "margins": {
+      "five_second_answer": "集团毛利率大幅抬升，研发费用率随业务增长下降。",
+      "source_and_grammar": "每个比率按独立本期及上年同期的同一营收定义计算。",
+      "visual_hierarchy": "同轴上空心点和实心点明确前期与本期，费用率方向可比。",
+      "mobile_readability": "窄屏金额标记不与点相叠，费用率仍保留同一横轴。",
+      "alternative_and_why_this_graph": "并列柱会把同一个口径重复八次，哑铃更直接比较位置变化。",
+      "peer_design_delta": "相对天孚利润率问题，保留研发费用一行以连接自有工艺与费用摊薄。",
+      "revision_decision": "精简为四项，减少相邻标注并保留独立解释。"
+    },
+    "quality": {
+      "five_second_answer": "单季归母与扣非接近，累计差额相对更宽，投资估值集中在较早期间。",
+      "source_and_grammar": "当前报告累计与单季两列，明确不同期限，同元比较披露值。",
+      "visual_hierarchy": "用同一元尺度看两组金额之间的差距，正文直标两种占比。",
+      "mobile_readability": "375长标签断在语义边界，短单季标签腾出金额空间。",
+      "alternative_and_why_this_graph": "只画单季扣非会错过累计差额，按两个清楚写明的期限并列。",
+      "peer_design_delta": "比天孚的两期利润与现金图少放现金，集中检验估值对归母的影响。",
+      "revision_decision": "把标题改成累计与单季差额，避免用累计柱回答单季增长率。"
+    },
+    "reinvestment": {
+      "five_second_answer": "经营现金大幅增加，仍比长期资产购建现金少约一点九亿元。",
+      "source_and_grammar": "现金流量表经营净额和现金购建同币种，四条同一原点与域。",
+      "visual_hierarchy": "本期两条条长可直接比较，灰色保留上年同期参照。",
+      "mobile_readability": "375读得到两条本期金额和不同项目名称，无横向移动。",
+      "alternative_and_why_this_graph": "独立比例会让两条本期看似相同，采用同元共用比例。",
+      "peer_design_delta": "比两份同库案例的常规两期比较多建立跨项目共用比例，直观检验是否覆盖。",
+      "revision_decision": "共用尺度由独立几何测试验证，标题保留为研究主问题。"
+    },
+    "working-capital": {
+      "five_second_answer": "应收增量最大，应付、票据及预收抵消经营性资金占用。",
+      "source_and_grammar": "报告日对年初时点，红绿区分资金占用和提供，不转作现金流。",
+      "visual_hierarchy": "突出长条金额，低年初基数的预收百分比伴随绝对金额。",
+      "mobile_readability": "日期同排且负数旁留空间，375保留全部八个科目。",
+      "alternative_and_why_this_graph": "并列单一净占用会藏起来源，保留按项变化供读者追踪。",
+      "peer_design_delta": "借长芯库存与应收符号配色，把本案合同负债和票据独立保留。",
+      "revision_decision": "重写正文边界，强调余额变化无法代替季度间接现金调节。"
+    },
+    "cash-close": {
+      "five_second_answer": "经营正流和融资净流共同抵消投资流出，期末现金仍增加。",
+      "source_and_grammar": "当前合并现金首尾、经营投资筹资及汇率影响逐元闭合。",
+      "visual_hierarchy": "投资支出红色长条最大，期初期末为深色存量端点。",
+      "mobile_readability": "375上下排列，保留微小汇率项的真实线宽及金额。",
+      "alternative_and_why_this_graph": "三项现金净额对照缺首尾，瀑布保留清晰的符号与起止。",
+      "peer_design_delta": "对照天孚现金用途解释，本案保留显著筹资净流并在图上说明借款收现。",
+      "revision_decision": "保留在正文，直接法逐项现金桥下沉至核对层。"
+    },
+    "balance": {
+      "five_second_answer": "资产扩大，负债在资金来源中的份额提高。",
+      "source_and_grammar": "两时点资产等于负债、权益，所有条共用金额尺度。",
+      "visual_hierarchy": "负债与权益分段而总资产独立，读者能看规模也能看占比。",
+      "mobile_readability": "375按两个日期分组，资产、负债及权益金额均直标。",
+      "alternative_and_why_this_graph": "单用百分比面积会遗漏总规模，保留同轴资产负债。",
+      "peer_design_delta": "对照长芯归属图，源杰改在资产负债环节讨论借款和现金能见度。",
+      "revision_decision": "明确短长借款未包含租赁，避免把扩建预算计入本期负债。"
+    },
+    "cash-operating": {
+      "five_second_answer": "最大的经营付现是采购，其余三项都有可核对的方向与金额。",
+      "source_and_grammar": "销售与其他经营收现减四类实际支付，源自本期直接法。",
+      "visual_hierarchy": "收现端最长，税和工资有独立标签，各步累计可核对。",
+      "mobile_readability": "375各步完整，供应链扣减和原始累计值不会重叠。",
+      "alternative_and_why_this_graph": "间接调节缺季报来源，直接现金形成更符合财报披露。",
+      "peer_design_delta": "对标天孚直接法明细，保留每行原始付款而减少正文重复。",
+      "revision_decision": "参考图默认收起，展开和真实下载在四档浏览器复验。"
+    },
+    "profit-chain-overview": {
+      "five_second_answer": "高毛利在费用、其他收益与税的逐层影响后留下十亿余归母。",
+      "source_and_grammar": "当前合并收入成本、营业利润、税前、合并净利、归母按原始元闭合。",
+      "visual_hierarchy": "灰色入口、绿色利润依次前进；投资相关增益和红色扣减方向不同。",
+      "mobile_readability": "小额营业外增益由归母标签邻位上移，真流宽未变，底部标税前和合并净利。",
+      "alternative_and_why_this_graph": "用全利润桑基交代形成，单季和分产品毛利用各自期间与来源解读。",
+      "peer_design_delta": "比天孚同构主图缩短问题并加入税前及合并净利直标；与长芯的分业务来源依季度披露区别。",
+      "revision_decision": "首轮两处小额增益标签叠字，启用披露小计版式并改短标题，重新拍摄后通过。"
+    }
+  },
+  "rubric": {
+    "R1": 3,
+    "R2": 3,
+    "R3": 3,
+    "R4": 3,
+    "R5": 3,
+    "V1": 3,
+    "V2": 3,
+    "V3": 2,
+    "V4": 2,
+    "V5": 3,
+    "V6": 2
+  },
+  "p0_issues": [],
+  "scope": "财务图审涵盖全部四档，产品单位量价和外部历史同业估值没有完成。"
+}

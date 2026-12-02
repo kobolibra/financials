@@ -1,0 +1,225 @@
+{
+  "issuer": "688498",
+  "report": "20269M",
+  "source_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "figure_briefs": [
+    {
+      "id": "glance",
+      "family": "kpi_board",
+      "question": "增长、现金和负担各走到哪一步？",
+      "takeaway": "前三季度营收16.09亿元，毛利率81.70%，经营现金8.63亿元，仍低于现金购建。",
+      "identity": "金额和比率均与上年同期比较。",
+      "counter": "合并毛利率不能代表某一个型号，集团购建支出也不能全归到苏州项目。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        9,
+        11,
+        12,
+        13
+      ],
+      "facts": [
+        "rev",
+        "rev_prior",
+        "cogs",
+        "cogs_prior",
+        "parent_net",
+        "parent_net_prior",
+        "cfo",
+        "cfo_prior",
+        "cash_capex",
+        "cash_capex_prior"
+      ]
+    },
+    {
+      "id": "quarters",
+      "family": "period_columns",
+      "question": "放量延续到第三季度了吗？",
+      "takeaway": "三季度营业收入6.84亿元，环比增20.00%、同比增283.55%。",
+      "identity": "同一会计年度累计差只用于同一合并范围的季度流量。",
+      "counter": "同比增速受上年同期基数影响。收入继续增长，不能单凭三个季度判断订单可持续或交付向前集中。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        1
+      ],
+      "facts": [
+        "q3_rev"
+      ]
+    },
+    {
+      "id": "gross-change",
+      "family": "signed_bridge",
+      "question": "收入增加转成了多少毛利？",
+      "takeaway": "收入增加12.26亿元，营业成本增加1.21亿元，毛利多留11.05亿元。",
+      "identity": "上年前三季度毛利加收入变动减成本变动等于本期毛利。",
+      "counter": "这组数据不区分销量、售价、产品组合和产能利用率；中报的分产品证据用于检验结构差异。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        9
+      ],
+      "facts": [
+        "rev_prior",
+        "cogs_prior",
+        "rev",
+        "cogs"
+      ]
+    },
+    {
+      "id": "margins",
+      "family": "ratio_dumbbell",
+      "question": "毛利与费用率如何共同变化？",
+      "takeaway": "合并毛利率从54.76%升至81.70%，毛利对利润率跃升的贡献最直观。",
+      "identity": "空心点为上年同期，实心点为本期，同一百分比轴。",
+      "counter": "后续产能转固增加折旧，单位成本取决于良率、利用率和订单。季报缺新厂分产品折旧。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        9,
+        10,
+        11
+      ],
+      "facts": [
+        "rev",
+        "cogs",
+        "rev_prior",
+        "cogs_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "parent_net",
+        "parent_net_prior",
+        "rd_expense",
+        "rd_expense_prior"
+      ]
+    },
+    {
+      "id": "quality",
+      "family": "comparison",
+      "question": "累计与单季，扣非差额有多大？",
+      "takeaway": "三季度归母4.17亿元、扣非4.09亿元，差额占比1.75%，低于累计的9.76%。",
+      "identity": "各行分别比较前三季度累计或单季，组标签显示同一列的期间。",
+      "counter": "扣非为公司公告口径；联营投资最终退出价值和兑现时点尚不明朗。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        1,
+        11
+      ],
+      "facts": [
+        "parent_net",
+        "q3_parent_net",
+        "adjusted_parent",
+        "q3_adjusted_parent"
+      ]
+    },
+    {
+      "id": "reinvestment",
+      "family": "comparison",
+      "question": "经营现金能覆盖现金购建吗？",
+      "takeaway": "经营现金8.63亿元，现金购建10.53亿元，二者相减-1.90亿元。",
+      "identity": "同一期间、同一合并范围并列营业现金与长期资产购建现金。",
+      "counter": "当前缺口可能来自扩建前置支付，持续性取决于后续设备付款、转固和回款进展。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        12,
+        13
+      ],
+      "facts": [
+        "cfo_prior",
+        "cfo",
+        "cash_capex_prior",
+        "cash_capex"
+      ]
+    },
+    {
+      "id": "cash-operating",
+      "family": "signed_bridge",
+      "question": "销售收现扣掉哪些支付？",
+      "takeaway": "销售收现14.14亿元，支付采购、员工、税费和其他款后，经营净现金为8.63亿元。",
+      "identity": "销售收现加其他经营收现，减采购、职工、税费及其他经营付现，等于经营现金净额。",
+      "counter": "回款改善同时受收入规模和跨期结算影响，税费和应付时点也会改变下期读数。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        12
+      ],
+      "facts": [
+        "sales_cash",
+        "other_op_in",
+        "purchase_cash",
+        "employee_cash",
+        "tax_paid",
+        "other_op_out",
+        "cfo"
+      ]
+    },
+    {
+      "id": "working-capital",
+      "family": "stock_delta",
+      "question": "应收存货增加，谁提供了资金？",
+      "takeaway": "应收增加3.37亿元、存货增加1.55亿元，应付票据和预收提供了部分资金。",
+      "identity": "均为九月末余额减年初余额，资产增加为占用，负债增加为提供。",
+      "counter": "余额不是现金调节金额，季报未更新账龄及存货结构。期末收到预收后仍要交付。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        7,
+        8
+      ],
+      "facts": [
+        "ar_prior",
+        "ar",
+        "inventory_prior",
+        "inventory",
+        "notes_receivable_prior",
+        "notes_receivable",
+        "receivable_financing_prior",
+        "receivable_financing",
+        "prepayments_prior",
+        "prepayments",
+        "ap_prior",
+        "ap",
+        "notes_payable_prior",
+        "notes_payable",
+        "contract_liabilities_prior",
+        "contract_liabilities"
+      ]
+    },
+    {
+      "id": "cash-close",
+      "family": "signed_bridge",
+      "question": "购建支出超过经营现金，期末现金为何仍增长？",
+      "takeaway": "借款收现5.72亿元推动筹资净流入，现金等价物由7.96亿元升至9.01亿元。",
+      "identity": "期初现金＋经营＋投资＋筹资＋汇率影响＝期末现金。",
+      "counter": "现金中季报缺受限构成更新；借款新增不是长期可重复的经营现金。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        12,
+        13
+      ],
+      "facts": [
+        "cash_open",
+        "cfo",
+        "cfi",
+        "cff",
+        "cash_fx",
+        "cash_close"
+      ]
+    },
+    {
+      "id": "balance",
+      "family": "balance",
+      "question": "资产扩张需要多少负债？",
+      "takeaway": "资产负债率由9.51%升至28.07%，短期及长期借款账面合计5.46亿元。",
+      "identity": "使用同一金额比例尺；各日期资产均等于负债加权益。",
+      "counter": "董事会审议的苏州投资上限是期后预算，实际提款节奏、租赁承诺和产能爬坡尚待披露。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        8,
+        9
+      ],
+      "facts": [
+        "assets_prior",
+        "liabilities_prior",
+        "equity_prior",
+        "assets",
+        "liabilities",
+        "equity"
+      ]
+    }
+  ]
+}

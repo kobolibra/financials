@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 源杰科技 2026 年三季报 · 2026-12-02
+
+新增源杰科技候选报告及同库路由 `/688498.html`。以三季报完整原件和四份跨期原件核对产品盈利、股权投资收益、现金转换和扩产资金。新稿的精确账本、作者图审、生产状态及发布边界以[公司发布门槛](research/issuers/688498/release-gates.json)为准。
+
 # ACTIVE PROJECT STATE — Skill 10.6.0 · 2026-11-28
 
 单 PDF 入口按合并报表和来源分区验证完整利润桑基，按原件生成现金调节、毛利变化和银行利息分析候选。银行期间比率的小数精度和共同比例尺随数值确定。招商银行与有研新材的离线重建、四视口逐图验收及华能水电冷启动边界见[本轮复验记录](research/quality/editorial-generalization/verification-10.6.json)。独立人工财经与视觉审稿为 NOT_CHECKED。

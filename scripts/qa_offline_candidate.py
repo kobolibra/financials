@@ -104,14 +104,24 @@ def audit(html, out, engine, widths, executable=None, origin=None):
             for marker in ('核对意见类型', 'TODO', '待填写'):
                 if marker in visible_copy:
                     raise ValueError('READER_VISIBLE_AUTHOR_NOTE ' + marker)
+            composed = page.locator('#editorial-profit-chain-contract').count()
+            if composed:
+                from sys import path as module_path
+                shared = str(Path(__file__).resolve().parents[1] / 'research/shared')
+                if shared not in module_path:
+                    module_path.insert(0, shared)
+                from profit_chain_audit import check_reader
+                check_reader(page)
+            page.screenshot(path=out / f'{width}-full.png', full_page=True, animations='disabled')
+            if composed:
+                check_reader(page, expanded=True)
             for figure in page.locator('figure').all():
-                question = figure.locator('.figure-head h2').inner_text()
+                question = figure.locator('h2').first.inner_text()
                 svg = figure.locator('svg:visible')
                 if (svg.get_attribute('data-scale-policy') == 'INDEPENDENT_PER_PAIR'
                         and '多少' in question and '转成' in question):
                     raise ValueError('UNSUPPORTED_CONVERSION_QUESTION ' + question)
             assert page.locator('figure[data-editorial-role=primary]').count() == 1
-            page.screenshot(path=out / f'{width}-full.png', full_page=True, animations='disabled')
             figures = []
             for figure in page.locator('figure').all():
                 name = figure.get_attribute('id')
@@ -176,13 +186,13 @@ def audit(html, out, engine, widths, executable=None, origin=None):
                         assert abs(expected - value['width']) < 1e-5, (name, value, expected)
                 figure.screenshot(path=out / f'{width}-{name}.png', animations='disabled')
                 with page.expect_download() as event:
-                    figure.locator('button[data-export]').click()
+                    figure.locator('button[data-export], button[data-chain-export]').click()
                 path = out / f'{width}-{name}.svg'
                 event.value.save_as(path)
                 doc = ElementTree.parse(path).getroot()
                 assert doc.get('data-original-pdf-sha256') == svg.get_attribute('data-original-pdf-sha256')
                 assert path.read_text() == svg.evaluate('s => new XMLSerializer().serializeToString(s)')
-                if doc.get('data-dossier-profit-chain') == 'true':
+                if composed or doc.get('data-dossier-profit-chain') == 'true':
                     import sys
                     shared = str(Path(__file__).resolve().parents[1] / 'research/shared')
                     if shared not in sys.path:
@@ -190,6 +200,9 @@ def audit(html, out, engine, widths, executable=None, origin=None):
                     from source_publication_audit import check_vector_source
                     ledger = json.loads(page.locator('#ledger-data').text_content())
                     check_vector_source(path.read_text(), ledger)
+                    if composed:
+                        from qa_editorial_migration import check_vector
+                        check_vector(path.read_text(), ledger['issuer']['code'], ledger['source']['original_bytes_sha256'])
                 figures.append({'id': name, 'role': figure.get_attribute('data-editorial-role'), **findings})
             view = {'width': width, 'figures': figures}
             if origin:

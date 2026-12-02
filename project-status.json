@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-11-28",
+  "updated_date": "2026-12-02",
   "offline_pdf_research_candidate_20261120": {
     "scope": "CATALOG_CANDIDATE_PENDING_LIVE",
     "evidence": "research/quality/pdf-generalization-20261120/README.md",
@@ -306,7 +306,7 @@
     "catalog": "site/research_catalog.json",
     "builder": "site/portal_builder.py",
     "root_html": "public/index.html",
-    "company_count": 15,
+    "company_count": 16,
     "company_codes": [
       "300394",
       "300308",
@@ -322,7 +322,8 @@
       "600690",
       "300548",
       "300570",
-      "600206"
+      "600206",
+      "688498"
     ],
     "topic": "/optical-2026h1.html",
     "new_issuer_policy": "ONE_CANONICAL_HOMEPAGE_DYNAMIC_COMPANY_CATALOG_AND_INDEPENDENT_SOURCE_GATES_NO_HARDCODED_ISSUER_COUNT",
@@ -1896,5 +1897,13 @@
     "evidence": "research/quality/editorial-generalization/verification-10.6.json",
     "scope": "Single-PDF industrial and bank candidate authoring, 600036 2026Q1 and 600206 2025FY replay, separate hydro source reading",
     "independent_human_review": "NOT_CHECKED"
+  },
+  "yuanjie_688498_20269m": {
+    "period": "20269M",
+    "route": "/688498.html",
+    "source_evidence": "research/issuers/688498/supplemental-sources.json",
+    "release_gates": "research/issuers/688498/release-gates.json",
+    "independent_human_review": "NOT_CHECKED",
+    "current_release": "CANDIDATE_LOCAL"
   }
 }

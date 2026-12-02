@@ -196,6 +196,20 @@ def _eligible_industrial_fy(record, ledger):
             and len(ledger.get("facts", {})) >= 100)
 
 
+def _quarterly_direct_cash_keys(record, ledger):
+    """Quarterly filings can prove direct cash without an indirect note."""
+    issuer = ledger.get("issuer", {})
+    facts = ledger.get("facts", {})
+    required = {"sales_cash", "purchase_cash", "employee_cash", "tax_paid", "cfo"}
+    if (_period_kind(record.get("period")) not in {"Q1", "9M"}
+            or issuer.get("statement_format") != "general"
+            or ledger.get("cash_reconciliation_keys") or ledger.get("cfo_adjustments")
+            or not required.issubset(facts)):
+        return set()
+    optional = {"other_op_in", "tax_refund", "other_op_out"} & facts.keys()
+    return required | optional
+
+
 def audit(root, issuer, record, ledger, publication, brief, review, catalog,
           *, strict=False, html_sha=None):
     code = issuer["code"]
@@ -254,6 +268,27 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                 _issue(issues, "SIGNED_BRIDGE_CHECKPOINT_INVALID", "BLOCK", str(exc),
                        "Reconcile the cumulative bridge against the original disclosed subtotals.")
         source_by_id[figure_id] = refs
+    authored_figures = figures
+    manifest = None
+    if issuer.get("editorial_contract") == "FULL_PROFIT_CHAIN_V1":
+        from full_profit_chain import compile_chain
+        try:
+            path = (root / issuer["editorial_manifest"]).resolve()
+            path.relative_to(root.resolve())
+            manifest = _json(path)
+            compile_chain(manifest)
+            if (manifest["issuer"] != code or manifest["period"] != record.get("period")
+                    or manifest["source_pdf"]["source_sha256"] != pdf_sha
+                    or any(manifest["facts"][key]["yuan"] != facts[key]["yuan"]
+                           for key in manifest["facts"])):
+                raise ValueError("Editorial profit chain does not match the current report")
+            chain = {"id": "profit-chain-overview", "family": "income_flow_v3"}
+            source_by_id[chain["id"]] = set(manifest["facts"])
+            figures = [*figures, chain]
+        except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as exc:
+            _issue(issues, "COMPLETE_PROFIT_CHAIN_INVALID", "BLOCK", str(exc),
+                   "Verify the current source-bound profit stages and editorial manifest.")
+            manifest = None
     if selection and (lead_figure := selection["lead_exhibit"]["figure_id"]):
         lead_thesis = next(t for t in brief["theses"] if t["id"] == selection["lead_thesis_id"])
         if not set(lead_thesis["source_fact_keys"]).intersection(source_by_id.get(lead_figure, set())):
@@ -276,7 +311,11 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
     is_bank = ledger.get("issuer", {}).get("statement_format") == "bank"
     topics = [(label, required, families, required, priority)
               for label, required, families, priority in BANK_TOPICS] if is_bank else TOPICS
+    direct_cash = _quarterly_direct_cash_keys(record, ledger)
     for label, required, families, operands, priority in topics:
+        if direct_cash and label == "CFO_RECONCILIATION":
+            label = "OPERATING_CASH_DIRECT"
+            required = operands = sorted(direct_cash)
         if not set(required).issubset(known):
             continue
         matching = [f.get("id") for f in figures if isinstance(f, dict)
@@ -313,7 +352,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                "Figure identity is missing or duplicated.",
                "Regenerate IDs and bind every review/screenshot to the actual figure ID.")
     questions = [re.sub(r"\s+", "", str(f.get("question", "")))
-                 for f in figures if isinstance(f, dict)]
+                 for f in authored_figures if isinstance(f, dict)]
     if any(not q for q in questions):
         _issue(issues, "FIGURE_QUESTION_MISSING", "BLOCK",
                "At least one exhibit has no reader-facing research question.",
@@ -350,6 +389,18 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         _issue(issues, "BROWSER_VIEWPORT_COVERAGE_MISSING", "BLOCK",
                "The author review omits one or more required native viewport checks.",
                "Review desktop/tablet/mobile Chromium and native WebKit at 375.")
+    browser_ids = ids
+    if manifest is not None:
+        roles = manifest["editorial"]["figures"]
+        if [f["id"] for f in roles] != ids[:-1]:
+            _issue(issues, "EDITORIAL_MANIFEST_FIGURE_ORDER_DRIFT", "BLOCK",
+                   "The declared figure order differs from authored figures.",
+                   "Regenerate the manifest after editing the report.")
+        else:
+            body = [f["id"] for f in roles if f["role"] != "reference"]
+            refs = [f["id"] for f in roles if f["role"] == "reference"]
+            position = int(manifest["editorial"].get("hero_position") == "after_first")
+            browser_ids = [*body[:position], ids[-1], *body[position:], *refs]
     for engine, widths in (("chromium", {1440, 768, 390}), ("webkit", {375})):
         receipt = browser.get(engine + "_receipt")
         proof = ((root / receipt).resolve() if isinstance(receipt, str)
@@ -373,7 +424,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                        "Capture the native viewports again.")
             for width in sorted(widths):
                 figures = observed.get(width, {}).get("figures", [])
-                if ([figure.get("id") for figure in figures] != ids
+                if ([figure.get("id") for figure in figures] != browser_ids
                         or any(figure.get("issues") or figure.get("overlap")
                                or not figure.get("values") for figure in figures)):
                     _issue(issues, "BROWSER_FIGURES_NOT_ALL_VERIFIED", "BLOCK",
@@ -449,7 +500,9 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
     bank_basis = (is_bank and record.get("sector_adapter") == "bank"
                   and _period_kind(record.get("period")) != "UNKNOWN"
                   and any(topic["topic"] == "BANK_NET_INTEREST_BRIDGE" for topic in covered))
-    if not (bank_basis or _eligible_industrial_fy(record, ledger)):
+    quarterly_basis = bool(direct_cash and manifest is not None and
+                           {"rev", "cogs", "parent_net", "adjusted_parent"} <= known)
+    if not (bank_basis or quarterly_basis or _eligible_industrial_fy(record, ledger)):
         _issue(issues, "SECTOR_OR_PERIOD_COVERAGE_NOT_ESTABLISHED", "REVISION",
                "The original statement and disclosed keys do not establish a supported research basis.",
                "Use the relevant sector and period evidence, then run a separate blind test.")

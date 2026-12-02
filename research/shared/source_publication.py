@@ -592,7 +592,7 @@ def chart(ledger,figure,mobile):
         return render(build_profit_chain(ledger), mobile=mobile).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
     if family=='signed_bridge':return render_bridge([(l,v(e),role,reference(e)) for l,e,role in presentation_rows(figure)],title,period=figure.get('period',period),**kw)
-    if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],**kw)
+    if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
     if family=='components':return render_components([(l,v(e),reference(e)) for l,e in figure['parts']],v(figure['total']),title,period=figure.get('period',period),**kw)

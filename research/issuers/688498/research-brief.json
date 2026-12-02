@@ -1,0 +1,304 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "issuer": "688498",
+  "fiscal_period": "20269M",
+  "sector_route": "industrial",
+  "source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "theses": [
+    {
+      "id": "gross-and-capital",
+      "question": "数通激光芯片放量后，利润增量能否资助扩产？",
+      "conclusion": "毛利扩张已反映在扣非利润和收现，但累计经营现金仍覆盖不了现金资本开支。",
+      "mechanism": "比较同一累计期间的收入、成本与营业利润，再把经营现金和长期资产付现并列逐元核对。",
+      "strongest_alternative": "新品交付集中在高毛利客户，预收与供应商账期抬高短期收现，扩产后利用率与回款可能回落。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "gp-movement",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "rev_prior",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "expected_yuan": "1104667494.78"
+        },
+        {
+          "id": "cash-after-capex",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cfo",
+              1
+            ],
+            [
+              "cash_capex",
+              -1
+            ]
+          ],
+          "expected_yuan": "-189954253.02"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "ar",
+        "cash_capex",
+        "cfo",
+        "cogs",
+        "cogs_prior",
+        "contract_liabilities",
+        "notes_payable",
+        "rev",
+        "rev_prior",
+        "sales_cash"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "sales_cash",
+          "contract_liabilities",
+          "notes_payable",
+          "ar"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "分产品毛利、库存和是否用经营现金覆盖长期资产付现",
+        "falsifies_when": "若同口径数据中心毛利率回落、应收库存继续累积，或扣除阶段性客户预收后现金覆盖再度下降，则扩产可持续性假设被削弱。"
+      }
+    },
+    {
+      "id": "earnings-quality",
+      "question": "基金估值能解释单季利润跃升吗？",
+      "conclusion": "累计非经常性损益主要由投资收益贡献，第三季度扣非与归母差距明显较窄。",
+      "mechanism": "原披露税后非经常项目加总，逐元勾稽归母与扣非，单季与累计分别验证。",
+      "strongest_alternative": "基金所投项目可能有长期战略协同，也可能在后续变现，非经常性分类本身无法判断可回收价值。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "reported-adjustment",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "parent_net",
+              1
+            ],
+            [
+              "adjusted_parent",
+              -1
+            ]
+          ],
+          "expected_yuan": "99935951.10"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "nr_investment",
+        "parent_net",
+        "q3_adjusted_parent",
+        "q3_nr_net",
+        "q3_parent_net"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "q3_adjusted_parent",
+          "q3_parent_net",
+          "q3_nr_net",
+          "nr_investment"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "公允价值变化、投资收现与扣非毛利",
+        "falsifies_when": "若后续报表显示单季归母主要由估值变化支撑或扣非绝对额环比缩减且毛利走弱，则经营改善的强度需要下调。"
+      }
+    },
+    {
+      "id": "financing",
+      "question": "下个扩产阶段的资金弹性有多大？",
+      "conclusion": "应收和存货扩张得到应付、票据和合同负债补充，新借款净流入支撑期末现金。",
+      "mechanism": "将经营性资产负债净占用、筹资流量和建设中资产分开观察，避免把科目变动重复计为已支付。",
+      "strongest_alternative": "快速交付可能使现有扩产缺口随回款收敛，也可能由客户预付反转及设备支付集中而扩大。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "working-capital-shift",
+          "type": "STOCK_SINCE_YEAR_START",
+          "terms": [
+            [
+              "ar",
+              1
+            ],
+            [
+              "inventory",
+              1
+            ],
+            [
+              "prepayments",
+              1
+            ],
+            [
+              "notes_receivable",
+              1
+            ],
+            [
+              "receivable_financing",
+              1
+            ],
+            [
+              "ap",
+              -1
+            ],
+            [
+              "notes_payable",
+              -1
+            ],
+            [
+              "contract_liabilities",
+              -1
+            ],
+            [
+              "ar_prior",
+              -1
+            ],
+            [
+              "inventory_prior",
+              -1
+            ],
+            [
+              "prepayments_prior",
+              -1
+            ],
+            [
+              "notes_receivable_prior",
+              -1
+            ],
+            [
+              "receivable_financing_prior",
+              -1
+            ],
+            [
+              "ap_prior",
+              1
+            ],
+            [
+              "notes_payable_prior",
+              1
+            ],
+            [
+              "contract_liabilities_prior",
+              1
+            ]
+          ],
+          "expected_yuan": "43556555.37"
+        },
+        {
+          "id": "bank-borrowing-stock",
+          "type": "CURRENT_STOCK_LEVEL",
+          "terms": [
+            [
+              "short_debt",
+              1
+            ],
+            [
+              "long_debt",
+              1
+            ]
+          ],
+          "expected_yuan": "546367474.43"
+        }
+      ],
+      "source_fact_keys": [
+        "ap",
+        "ap_prior",
+        "ar",
+        "ar_prior",
+        "borrow_cash",
+        "cash_close",
+        "construction",
+        "contract_liabilities",
+        "contract_liabilities_prior",
+        "inventory",
+        "inventory_prior",
+        "long_debt",
+        "notes_payable",
+        "notes_payable_prior",
+        "notes_receivable",
+        "notes_receivable_prior",
+        "prepayments",
+        "prepayments_prior",
+        "receivable_financing",
+        "receivable_financing_prior",
+        "short_debt"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cash_close",
+          "borrow_cash",
+          "construction",
+          "contract_liabilities"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "新线付款承诺、短期债务和到期应收",
+        "falsifies_when": "若经营现金连续覆盖付现且应收、存货相对同口径销售规模回落，扩产对再融资的依赖将弱于当前判断。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "gross-and-capital",
+    "candidates": [
+      {
+        "question": "数通激光芯片放量后，利润增量能否资助扩产？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "rev",
+          "cogs",
+          "cfo",
+          "cash_capex"
+        ],
+        "rationale": "利润和现金已同步增加，但投资付现增加得更多。利润主线和现金对比能共同区分。"
+      },
+      {
+        "question": "基金估值能解释单季利润跃升吗？",
+        "decision": "support",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "q3_nr_net",
+          "nr_investment"
+        ],
+        "rationale": "可分离营业增长和累计股权估值的影响，单季和累计的差异有解释力。"
+      },
+      {
+        "question": "各功率规格的销量、成交价和良率分别贡献多少？",
+        "decision": "defer",
+        "source_fact_keys": [],
+        "rationale": "半年报第十四至十五页描述交货及验证进展，未披露按功率规格的同口径销量、ASP和良率。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "reinvestment",
+      "answer": "在同一零基线看到经营净现金仍低于长期资产购买付现。",
+      "alternative": "仅用销售收现比，或将现金流三类科目列成瀑布。",
+      "tradeoff": "收现比例不反映资本强度。直接比较经营现金与现金资本开支，期末现金变动由单独签名桥核对。"
+    }
+  }
+}

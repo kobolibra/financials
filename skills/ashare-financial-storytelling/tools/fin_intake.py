@@ -649,7 +649,7 @@ REQUIRED_FIGURE_KEYS = ("id", "family", "nav", "question", "takeaway", "analysis
 
 
 def lint(story: dict, expanded: dict | None = None, roles: dict | None = None,
-         capabilities: dict | None = None) -> list[str]:
+         capabilities: dict | None = None, ledger: dict | None = None) -> list[str]:
     """Editorial lint. Lengths are measured on the expanded text a reader sees;
     hand-typed numbers are detected on the authored text."""
     issues = []
@@ -697,14 +697,59 @@ def lint(story: dict, expanded: dict | None = None, roles: dict | None = None,
     if len(story.get("metrics", [])) != 3 and not candidate:
         issues.append("HERO_METRICS_SHOULD_BE_3")
     if story.get("design") == "EDITORIAL_V2":
-        issues += lint_v2(figs, roles, capabilities, candidate=candidate)
+        issues += lint_v2(figs, roles, capabilities, candidate=candidate,
+                          period_evidence=(ledger, story) if ledger is not None else None)
     return issues
 
 
 TREND_FAMILIES = {"period_columns", "ratio_dumbbell", "growth_bars"}
 
 
-def lint_v2(figs, roles=None, capabilities=None, *, candidate=False) -> list:
+def has_cross_report_quarters(figure, ledger, story):
+    """Establish a same-metric single-quarter basis from linked filings."""
+    from source_publication import fact_of, with_externals
+
+    if not story.get("external_ledgers") or len(figure.get("columns", [])) < 3:
+        return False
+    joined = with_externals(ledger, story)
+    cumulative_quarters = {"Q1": {1}, "H1": {1, 2}, "9M": {1, 2, 3}, "FY": {1, 2, 3, 4}}
+    metric = None
+    seen = set()
+    for column in figure["columns"]:
+        label = column["label"]
+        if not re.fullmatch(r"20[0-9]{2}Q[1-4]", label) or label in seen:
+            return False
+        seen.add(label)
+        terms = column["value"]
+        if isinstance(terms, str):
+            terms = [[terms, 1]]
+        quarters = [0, 0, 0, 0]
+        for key, coefficient in terms:
+            fact = fact_of(joined, key)
+            basis = fact["period"]
+            if (fact["type"] != "flow" or fact["scope"] != "consolidated"
+                    or fact["classification"] != "DISCLOSED" or basis[:4] != label[:4]
+                    or coefficient not in (-1, 1)):
+                return False
+            bare = key.rsplit(":", 1)[-1].removesuffix("_prior")
+            bare = re.sub(r"^q[1-4]_", "", bare)
+            if metric is not None and bare != metric:
+                return False
+            metric = bare
+            kind = basis[4:]
+            active = cumulative_quarters.get(kind)
+            if active is None:
+                if not re.fullmatch(r"Q[2-4]", kind):
+                    return False
+                active = {int(kind[-1])}
+            for quarter in active:
+                quarters[quarter - 1] += coefficient
+        if quarters != [int(n == int(label[-1])) for n in range(1, 5)]:
+            return False
+    return True
+
+
+def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evidence=None) -> list:
     """V2 editorial audit: preserve legacy receipts, but make new figure choices evidence-led.
 
     A chart family is not a goal. For new source-bound reports, reject families whose
@@ -729,7 +774,9 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False) -> list:
         for f in figs:
             family = f.get("family")
             if (family in status
-                    and status[family] != "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT"):
+                    and status[family] != "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT"
+                    and not (family == "period_columns" and period_evidence
+                             and has_cross_report_quarters(f, *period_evidence))):
                 issues.append(f"V2_SOURCE_INELIGIBLE_FIGURE_{f.get('id')}:{family}")
         # Distinct research relationships are a minimum quality requirement, not
         # a demand to manufacture five graphic types from absent evidence.
@@ -798,7 +845,7 @@ def cmd_preflight(a) -> None:
         mpath = editorial_path(a.code, ledger["issuer"]["fiscal_period"], a.period)
         roles = {f["id"]: f.get("role") for f in json.loads(mpath.read_text())["editorial"]["figures"]} if mpath.exists() else None
         result["editorial_lint"] = lint(story, expand_claims(story, ledger), roles,
-                                        capabilities=capabilities)
+                                        capabilities=capabilities, ledger=ledger)
     except (ValueError, KeyError) as exc:
         result["editorial_lint"] = ["CLAIM_EXPANSION_FAILED " + str(exc)]
     used = set()

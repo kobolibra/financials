@@ -1,0 +1,374 @@
+{
+ "sources": [
+  {
+   "label": "合并营业收入",
+   "terms": [
+    [
+     "rev",
+     1
+    ]
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "revenue",
+   "label": "营业收入",
+   "terms": [
+    [
+     "rev",
+     1
+    ]
+   ],
+   "adjustments": []
+  },
+  {
+   "id": "gross",
+   "label": "营业毛利",
+   "terms": [
+    [
+     "rev",
+     1
+    ],
+    [
+     "cogs",
+     -1
+    ]
+   ],
+   "adjustments": [
+    {
+     "label": "营业成本",
+     "terms": [
+      [
+       "cogs",
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "operating",
+   "label": "营业利润",
+   "terms": [
+    [
+     "operating_profit",
+     1
+    ]
+   ],
+   "adjustments": [
+    {
+     "label": "销售及管理费用",
+     "terms": [
+      [
+       "selling",
+       -1
+      ],
+      [
+       "admin",
+       -1
+      ]
+     ]
+    },
+    {
+     "label": "研发费用",
+     "terms": [
+      [
+       "rd_expense",
+       -1
+      ]
+     ]
+    },
+    {
+     "label": "财务净损益",
+     "terms": [
+      [
+       "finance",
+       -1
+      ]
+     ]
+    },
+    {
+     "label": "税金及附加",
+     "terms": [
+      [
+       "tax_surcharge",
+       -1
+      ]
+     ]
+    },
+    {
+     "label": "投资及公允价值损益",
+     "terms": [
+      [
+       "investment_income",
+       1
+      ],
+      [
+       "fair_value",
+       1
+      ]
+     ]
+    },
+    {
+     "label": "信用及资产减值",
+     "terms": [
+      [
+       "credit_impairment",
+       1
+      ],
+      [
+       "asset_impairment",
+       1
+      ]
+     ]
+    },
+    {
+     "label": "其他收益及处置",
+     "terms": [
+      [
+       "other_income",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pretax",
+   "label": "税前利润",
+   "terms": [
+    [
+     "pretax",
+     1
+    ]
+   ],
+   "adjustments": [
+    {
+     "label": "营业外收益",
+     "terms": [
+      [
+       "nonop_income",
+       1
+      ]
+     ]
+    },
+    {
+     "label": "营业外支出",
+     "terms": [
+      [
+       "nonop_expense",
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "label": "合并净利润",
+   "terms": [
+    [
+     "net_profit",
+     1
+    ]
+   ],
+   "adjustments": [
+    {
+     "label": "所得税费用",
+     "terms": [
+      [
+       "income_tax",
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parent",
+   "label": "归母净利润",
+   "terms": [
+    [
+     "parent_net",
+     1
+    ]
+   ],
+   "adjustments": []
+  }
+ ],
+ "editorial": {
+  "layout": "INCOME_FLOW_V3",
+  "hero_position": "after_first",
+  "primary_question": "收入怎样变成归母利润？",
+  "income_basis": "三季报仅列合并营业收入及成本，产品专题采用半年报独立证据",
+  "takeaway": "前三季度的完整损益链把收入、毛利、营业利润、税前、合并净利与归母逐层连起。",
+  "counter": "营业层含联营投资收益及减值，不能把图中的利润全部解释为主营现金回报。",
+  "show_disclosed_checkpoints": true
+ },
+ "figure_roles": {
+  "glance": {
+   "role": "secondary",
+   "rationale": "金额和比率均与上年同期比较。",
+   "summary": false,
+   "focus": []
+  },
+  "quarters": {
+   "role": "secondary",
+   "rationale": "同一会计年度累计差只用于同一合并范围的季度流量。",
+   "summary": false,
+   "focus": []
+  },
+  "gross-change": {
+   "role": "reference",
+   "rationale": "经营章节用数通产品证据解读结构，逐元毛利变动在此留作对账。",
+   "summary": false,
+   "focus": []
+  },
+  "margins": {
+   "role": "secondary",
+   "rationale": "空心点为上年同期，实心点为本期，同一百分比轴。",
+   "summary": false,
+   "focus": []
+  },
+  "quality": {
+   "role": "secondary",
+   "rationale": "各行分别比较前三季度累计或单季，组标签显示同一列的期间。",
+   "summary": false,
+   "focus": []
+  },
+  "reinvestment": {
+   "role": "secondary",
+   "rationale": "同一期间、同一合并范围并列营业现金与长期资产购建现金。",
+   "summary": false,
+   "focus": []
+  },
+  "cash-operating": {
+   "role": "reference",
+   "rationale": "核对收现及四类付现，正文图优先显示现金购建缺口。",
+   "summary": false,
+   "focus": []
+  },
+  "working-capital": {
+   "role": "secondary",
+   "rationale": "均为九月末余额减年初余额，资产增加为占用，负债增加为提供。",
+   "summary": false,
+   "focus": []
+  },
+  "cash-close": {
+   "role": "secondary",
+   "rationale": "期初现金＋经营＋投资＋筹资＋汇率影响＝期末现金。",
+   "summary": false,
+   "focus": []
+  },
+  "balance": {
+   "role": "secondary",
+   "rationale": "使用同一金额比例尺；各日期资产均等于负债加权益。",
+   "summary": false,
+   "focus": []
+  }
+ },
+ "topics": [
+  {
+   "theme": "累计与单季",
+   "pages": [
+    1,
+    9,
+    10,
+    11
+   ],
+   "finding": "累计利润表与主要指标逐元核对。第三季度收入、归母及扣非取季报直接披露。",
+   "boundary": "一、二季度拆分采用一季报和半年报原件。单季现金为同年度累计差。"
+  },
+  {
+   "theme": "数通产品与成本",
+   "pages": [
+    3,
+    4,
+    9,
+    10
+   ],
+   "finding": "管理层称数通业务放量、占比提高。半年报 p.153 产品轴的收入与成本分别完整闭合。",
+   "boundary": "三季度缺分产品收入、成本及单位成本，不把中报业务占比平移。"
+  },
+  {
+   "theme": "股权投资与OCI",
+   "pages": [
+    2,
+    3,
+    4,
+    10,
+    11
+   ],
+   "finding": "联营及底层股权估值主要进入累计非经常性损益；其他权益工具的OCI另列。",
+   "boundary": "纳入利润的投资收益和认可在OCI的公允价值不是同一项目。季度报告缺底层标的退出价格及回收时点。"
+  },
+  {
+   "theme": "应收与减值",
+   "pages": [
+    7,
+    10
+   ],
+   "finding": "应收由年初上升，已出现信用减值；半年报有账龄和计提政策。",
+   "boundary": "三季报未更新账龄、逾期或客户结构；不以余额断言压货或坏账。"
+  },
+  {
+   "theme": "存货、验收与合同负债",
+   "pages": [
+    7,
+    8,
+    10
+   ],
+   "finding": "库存较年初上升，合同负债显著高于年初；两时点余额分别核对。",
+   "boundary": "预收不能当订单余额；三季报未披露库存库龄、分类和未交付合约。"
+  },
+  {
+   "theme": "现金和资本支出",
+   "pages": [
+    12,
+    13
+   ],
+   "finding": "经营现金直法和投资、筹资流量逐元闭合，半年报补充表另核。",
+   "boundary": "三季报未披露完整间接法。半年报票据背书设备付款不计入现金购建。"
+  },
+  {
+   "theme": "流动性和融资",
+   "pages": [
+    7,
+    8,
+    9,
+    13
+   ],
+   "finding": "期末现金等价物与货币资金分列；短期、长期借款及一年内到期项目分列。",
+   "boundary": "季报未提供完整借款到期梯度与货币资金差额拆解。"
+  },
+  {
+   "theme": "递延税资产",
+   "pages": [
+    8,
+    10
+   ],
+   "finding": "递延所得税资产余额较年初增加1.84亿元。",
+   "boundary": "下一期核对确认依据与可抵扣暂时性差异，不能用资产余额变化反推当期税款。"
+  },
+  {
+   "theme": "期后扩产",
+   "pages": [
+    7,
+    8,
+    13
+   ],
+   "finding": "正文另核12月1日苏州项目公告。该投资上限和三季报现金购建各自独立。",
+   "boundary": "审批、资金拨付和实际投产均有待验证。"
+  },
+  {
+   "theme": "上期披露与审计",
+   "pages": [
+    1,
+    4
+   ],
+   "finding": "三季报和中期报告均未经审计。客户集中以上年年报销售额为准。",
+   "boundary": "2026年前三季度客户/终端集中度及外部同业估值仍待核。"
+  }
+ ]
+}

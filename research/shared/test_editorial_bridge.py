@@ -42,6 +42,23 @@ class CommonBridgeTests(unittest.TestCase):
             self.draw(rows,True)
 
 class CommonStockAndComparisonTests(unittest.TestCase):
+    def test_same_currency_comparison_uses_one_zero_scale(self):
+        from editorial_bridge import render_comparison
+        from editorial_geometry import check_editorial_svg
+
+        pairs = [('经营现金', 67, 863, 'p.12'), ('资本开支', 214, 1053, 'p.13')]
+        options = dict(issuer='unseen', periods=('20259M','20269M'), pdf_sha256='b'*64, common_scale=True)
+        for mobile in (False, True):
+            svg = render_comparison(pairs, '经营现金与资本开支', mobile=mobile, **options)
+            self.assertEqual(check_editorial_svg(svg, issuer='unseen', pdf_sha256='b'*64)['status'], 'PASS')
+            bars = ET.fromstring(svg).findall('.//{http://www.w3.org/2000/svg}rect')
+            self.assertEqual({bar.get('data-domain-max') for bar in bars}, {'1053'})
+            corrupted = svg.replace('data-domain-max="1053"', 'data-domain-max="863"', 1)
+            with self.assertRaisesRegex(ValueError, 'COMPARISON_DOMAIN'):
+                check_editorial_svg(corrupted, issuer='unseen', pdf_sha256='b'*64)
+        with self.assertRaisesRegex(ValueError, 'COMPARISON_SHARED_SCALE_REQUIRES_ONE_UNIT'):
+            render_comparison([pairs[0], (*pairs[1], 'percent')], '经营现金与资本开支', **options)
+
     def test_signed_comparison_never_loses_negative_direction(self):
         from editorial_bridge import render_comparison
         root=ET.fromstring(render_comparison([('现金',D(-4),D(6),'p.1')],'现金比较',issuer='unseen',periods=('2030H1','2031H1'),pdf_sha256='b'*64,mobile=True))
