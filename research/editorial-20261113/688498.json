@@ -452,6 +452,35 @@
         }
       ]
     },
+    "q3_rev": {
+      "yuan": "683856788.03",
+      "page": 1,
+      "label": "单季营业收入",
+      "period": "2026Q3",
+      "source_kind": "ledger_typed",
+      "classification": "DISCLOSED",
+      "source_cells": [
+        {
+          "bbox": [
+            224.52000427246094,
+            594.0963134765625,
+            290.1006164550781,
+            607.8067016601562
+          ],
+          "printed": "683,856,788.03",
+          "original_number": "683856788.03",
+          "unit_scale": "1",
+          "normalization": "SIGNED_ORIGINAL",
+          "wrapped_number": false
+        }
+      ],
+      "type": "flow",
+      "scope": "consolidated",
+      "unit": "元",
+      "currency": "CNY",
+      "source_column": "本报告期",
+      "source_row_label": "营业收入"
+    },
     "rd_expense": {
       "yuan": "78188272.28",
       "page": 10,
@@ -547,13 +576,28 @@
   },
   "sources": [
     {
-      "label": "合并营业收入",
+      "label": "1–6月营收",
       "terms": [
         [
           "rev",
           1
+        ],
+        [
+          "q3_rev",
+          -1
         ]
-      ]
+      ],
+      "basis": "季报差额"
+    },
+    {
+      "label": "7–9月营收",
+      "terms": [
+        [
+          "q3_rev",
+          1
+        ]
+      ],
+      "basis": "原文披露"
     }
   ],
   "stages": [
@@ -747,9 +791,9 @@
     "layout": "INCOME_FLOW_V3",
     "hero_position": "after_first",
     "primary_question": "前三季度收入怎样变成归母利润？",
-    "income_basis": "利润表第9至11页，营业收入仅披露集团合计",
-    "takeaway": "营业收入扣除成本，依次核对营业利润、税前利润、合并净利润和归母净利润。",
-    "counter": "三季报只定性解释数据中心业务增长，未披露分产品收入及成本。营业利润包含投资收益与减值。",
+    "income_basis": "营收按时段拆解。1–6月取同份三季报累计减单季，7–9月为原报披露",
+    "takeaway": "左侧两段营收汇成前三季度合并营收，随后按累计利润表核对营业毛利、营业利润、税前利润、合并净利润和归母净利润。",
+    "counter": "原件未披露分产品收入与成本，也未单列7–9月营业成本。营收时段份额不用于分摊成本或毛利。",
     "show_disclosed_checkpoints": true,
     "full_reconciliation": "REFERENCE_EXPANDABLE_NOT_PRIMARY",
     "human_review": "NOT_CHECKED",
@@ -1282,5 +1326,6 @@
         ]
       }
     }
-  }
+  },
+  "revenue_source_axis": "NINE_MONTHS_AND_THIRD_QUARTER"
 }

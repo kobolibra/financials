@@ -637,6 +637,13 @@ def cmd_editorial(a) -> None:
                 "report_identity_page": source.get("issuer_identity_page", 1), "source_url": source["official_announcement"]}
     if comparatives:
         manifest["comparatives"] = comparatives
+    if "revenue_source_axis" in spec:
+        sys.path.insert(0, str(ROOT / 'research' / 'shared'))
+        from revenue_period_axis import standalone_revenue_key
+        manifest["revenue_source_axis"] = spec["revenue_source_axis"]
+        facts['q3_rev'].update({k: ledger['facts']['q3_rev'][k] for k in
+                               ('type', 'scope', 'unit', 'currency', 'source_column', 'source_row_label')})
+        standalone_revenue_key(manifest)
     out = editorial_path(a.code, issuer["fiscal_period"], a.period)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     print("EDITORIAL_MANIFEST_WRITTEN", out.relative_to(ROOT), "facts", len(facts), "figures", len(figures))

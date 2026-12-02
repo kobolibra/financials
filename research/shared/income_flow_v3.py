@@ -25,6 +25,7 @@ MUTED = '#5E6B73'
 RATE = {'gross': '毛利率', 'operating': '营业利润率', 'parent': '归母净利率'}
 SMALL_LEAF_SHARE = D('0.01')
 SOURCE_SHADES = ('#3F4650', '#6B7480', '#959DA7', '#B9BFC6', '#525A64', '#838B95')
+PERIOD_SHADE = {'source-0': ('#456F87', '#9AB9CA'), 'source-1': ('#736587', '#BFB2CF')}
 
 
 def amount(bundle, terms):
@@ -184,6 +185,9 @@ def annotations(bundle, nodes):
     for n in nodes.values():
         lines = []
         p = prior(bundle, n['terms'])
+        if bundle.get('revenue_source_axis') and n['role'] == 'source':
+            i = int(n['id'].split('-')[1])
+            lines.append(f"占累计 {q1(n['value'] / rev * 100)}% · {bundle['sources'][i]['basis']}")
         if p is None:
             if n['role'] in ('cost', 'cost-leaf') and n['value'] / rev * 100 >= D('0.05'):
                 lines.append(f"占营收 {q1(n['value'] / rev * 100)}%")
@@ -298,12 +302,13 @@ def render_phone(bundle):
         nodes[i].update(x=D(x), y=D(y), w=w(nodes[i]), h=D(10))
 
     srcs = [n for n in nodes.values() if n['role'] == 'source']
+    timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
     y = D(44) + 16 * len(srcs) if srcs else D(12)
     if srcs:
-        x = left
+        x = left - 4 if timings else left
         for n in srcs:
             n.update(x=x, y=y, w=w(n), h=D(10))
-            x += w(n)
+            x += w(n) + (8 if timings else 0)
         y += 120
     rows = [('revenue', []), ('gross', ['cogs']), ('operating', ['opex'] if 'opex' in nodes else []),
             ('parent', sorted((k for k in nodes if k.startswith('final-')), key=lambda k: int(k.split('-')[1])))]
@@ -338,18 +343,21 @@ def render_phone(bundle):
         key = 'cost' if b['role'] in ('cost', 'cost-leaf') else 'gain' if a['role'] == 'gain' else 'source' if b['role'] == 'revenue' else 'profit'
         d = (f'M{f(x1)},{f(y1)} C{f(x1)},{f(m)} {f(x2)},{f(m)} {f(x2)},{f(y2)} '
              f'L{f(x2 + th)},{f(y2)} C{f(x2 + th)},{f(m)} {f(x1 + tha)},{f(m)} {f(x1 + tha)},{f(y1)} Z')
-        out.append(f'<path d="{d}" fill="{COL[key][1]}" fill-opacity=".6" data-chain-source="{a["id"]}" '
+        ribbon = timings[a['id']][1] if a['id'] in timings else COL[key][1]
+        out.append(f'<path d="{d}" fill="{ribbon}" fill-opacity=".6" data-chain-source="{a["id"]}" '
                    f'data-chain-target="{b["id"]}" data-chain-yuan="{v}"><title>{H(a["label"])} → {H(b["label"])}：{v}元</title></path>')
     for n in nodes.values():
         key = {'source': 'source', 'revenue': 'revenue', 'profit': 'profit', 'cost': 'cost', 'cost-leaf': 'cost', 'gain': 'gain'}[n['role']]
-        out.append(f'<rect x="{f(n["x"])}" y="{f(n["y"])}" width="{f(n["w"])}" height="{f(n["h"])}" fill="{SOURCE_SHADES[srcs.index(n) % 6] if n in srcs else COL[key][0]}" '
+        fill = timings[n['id']][0] if n['id'] in timings else SOURCE_SHADES[srcs.index(n) % 6] if n in srcs else COL[key][0]
+        out.append(f'<rect x="{f(n["x"])}" y="{f(n["y"])}" width="{f(n["w"])}" height="{f(n["h"])}" fill="{fill}" '
                    f'data-chain-node="{n["id"]}" data-chain-role="{n["role"]}" data-chain-node-yuan="{n["value"]}" '+
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'
                    f'<title>{H(n["label"])}：{n["value"]}元</title></rect>')
     for k, n in enumerate(srcs):
         # one legend row per source keeps long Chinese names readable on a phone
-        out.append(f'<rect x="{f(left)}" y="{f(D(24) + 16 * k - 8)}" width="8" height="8" fill="{SOURCE_SHADES[k % 6]}"/>')
+        swatch = timings[n['id']][0] if n['id'] in timings else SOURCE_SHADES[k % 6]
+        out.append(f'<rect x="{f(left)}" y="{f(D(24) + 16 * k - 8)}" width="8" height="8" fill="{swatch}"/>')
         text(left + 12, D(24) + 16 * k, n['label'] + '　' + yi(n['value']) + ('　' + notes[n['id']]['lines'][0] if notes[n['id']]['lines'] else ''), 11, 'start', INK, 600)
     for main, costs in rows:
         n = nodes[main]
@@ -410,6 +418,7 @@ def render(bundle, mobile=False):
         return render_phone(bundle)
     p = plan(bundle)
     nodes, edges = p['nodes'], p['edges']
+    timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
     notes = annotations(bundle, nodes)
     scale, height = layout(p)
     rev = next(n['value'] for n in nodes.values() if n['role'] == 'revenue')
@@ -435,14 +444,15 @@ def render(bundle, mobile=False):
         m = (x1 + x2) / 2
         role = b['role'] if b['role'] in ('cost', 'cost-leaf') else a['role']
         key = 'cost' if role in ('cost', 'cost-leaf') else 'gain' if a['role'] == 'gain' else 'source' if a['role'] in ('source', 'revenue') and b['role'] == 'revenue' else 'profit'
-        fill = COL[key][1]
+        fill = timings[a['id']][1] if a['id'] in timings else COL[key][1]
         d = (f'M{f(x1)},{f(y1)} C{f(m)},{f(y1)} {f(m)},{f(y2)} {f(x2)},{f(y2)} '
              f'L{f(x2)},{f(y2 + th)} C{f(m)},{f(y2 + th)} {f(m)},{f(y1 + th)} {f(x1)},{f(y1 + th)} Z')
         out.append(f'<path d="{d}" fill="{fill}" fill-opacity=".9" data-chain-source="{a["id"]}" '
                    f'data-chain-target="{b["id"]}" data-chain-yuan="{v}"><title>{H(a["label"])} → {H(b["label"])}：{v}元</title></path>')
     for n in nodes.values():
         key = {'source': 'source', 'revenue': 'revenue', 'profit': 'profit', 'cost': 'cost', 'cost-leaf': 'cost', 'gain': 'gain'}[n['role']]
-        out.append(f'<rect x="{f(n["x"])}" y="{f(n["y"])}" width="{f(n["w"])}" height="{f(n["h"])}" fill="{COL[key][0]}" '
+        fill = timings[n['id']][0] if n['id'] in timings else COL[key][0]
+        out.append(f'<rect x="{f(n["x"])}" y="{f(n["y"])}" width="{f(n["w"])}" height="{f(n["h"])}" fill="{fill}" '
                    f'data-chain-node="{n["id"]}" data-chain-role="{n["role"]}" data-chain-node-yuan="{n["value"]}" '+
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'

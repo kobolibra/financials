@@ -21,7 +21,7 @@
   "sankey": {
     "decision": "USED_CONSERVED",
     "proof": "research/editorial-20261113/688498.json",
-    "scope": "2026三季报第9至11页前三季度合并营业收入至归母净利润，六阶段逐元核对。原报只披露集团收入，缺分产品收入与成本。"
+    "scope": "2026三季报第9至11页前三季度合并营业收入至归母净利润，六阶段逐元核对。左侧1–6月和7–9月分别为同原件差额和直接披露。缺分产品收入与成本。"
   },
   "gates": {
     "PDF_BYTES": {
@@ -47,7 +47,7 @@
     "CHART_SEMANTICS": {
       "status": "PASS",
       "proof": "research/issuers/688498/figure-briefs.json",
-      "scope": "图文从唯一三季报原件取值，集团利润桑基、其余图表及实际SVG独立回读；拒绝引入外部账本。"
+      "scope": "图文从唯一三季报原件取值，集团利润桑基含两段收入分支及各自份额，原件和实际SVG逐支独立回读。"
     },
     "VISUAL_EDITORIAL_SELF": {
       "status": "PASS",
@@ -105,5 +105,15 @@
   "production_artifact": {
     "id": 15579933601,
     "zip_sha256": "47c003b4f7549bf9260cd087cab4eaa09c047bdf981687fe809a9d5577ea26fb"
+  },
+  "unmerged_candidate": {
+    "base_deployed_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
+    "candidate_full_html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
+    "promotion_status": "UNMERGED_NOT_DEPLOYED",
+    "independent_finance_and_art_review": "NOT_CHECKED",
+    "current_sha_browser_proof": "LOCAL_ONLY",
+    "base_figure_count": 10,
+    "reason": "用同份三季报补齐利润桑基左侧两条收入时段流带",
+    "browser_proof_scope": "本地四档浏览器，10张图，40份当前SVG导出"
   }
 }
