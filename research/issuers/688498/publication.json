@@ -4,10 +4,10 @@
   "源杰科技的高毛利，",
   "能为扩产买单吗？"
  ],
- "deck": "前三季度营收{{rev}}亿元、集团毛利率{{gm}}%。用半年报的四类产品收入和成本拆出毛利来源，再用三季报检验利润与扩产现金的缺口。",
+ "deck": "前三季度营收{{rev}}亿元、集团毛利率{{gm}}%。单季扣非保持高增长，前三季度经营现金与现金购建之间仍有{{funding_gap}}亿元缺口。",
  "thesis": {
-  "title": "利润与现金已共同改善，扩产覆盖仍需验证",
-  "body": "数通激光芯片的产品结构在半年报得到验证，三季报则显示扣非和收现继续增长。前三季度经营现金{{cash}}亿元，现金购建{{capex}}亿元。在新产线投产前，客户集中、供应商账期和借款共同决定增长的现金成本。"
+  "title": "利润兑现已有证据，扩产仍需资金",
+  "body": "管理层在三季报中将增长主要归因于数据中心业务放量、收入份额上升，以及规模带来的费用摊薄。合并层面可核实的第三季度扣非为{{q3_adj}}亿元，前三季度经营现金{{cash}}亿元、长期资产购建付现{{capex}}亿元。利润改善和资本支出的资金缺口同时成立。"
  },
  "metrics": [
   {
@@ -18,7 +18,7 @@
   {
    "label": "三季度扣非归母",
    "value": "{{q3_adj}}亿元",
-   "context": "同比增{{q3_adj_yoy}}%"
+   "context": "单季 · 三季报主要财务指标"
   },
   {
    "label": "经营现金减现金购建",
@@ -35,7 +35,7 @@
    "question": "增长、现金和负担各走到哪一步？",
    "takeaway": "前三季度营收{{rev}}亿元，毛利率{{gm}}%，经营现金{{cash}}亿元，仍低于现金购建。",
    "analysis": "核心指标以前三季度累计同口径比较。合同负债、应收及库存的年初对照另列。",
-   "counter": "合并毛利率不能代表某一个型号，集团购建支出也不能全归到苏州项目。",
+   "counter": "三季报披露集团收入与成本。各产品收入、占比及毛利率无法从集团总额中分拆。",
    "identity": "金额和比率均与上年同期比较。",
    "periods": [
     "2025年前三季度",
@@ -107,120 +107,19 @@
    ],
    "chapter": {
     "kicker": "本期概览",
-    "title": "收入放量，利润和收现同时增厚",
+    "title": "合并利润与现金验证",
     "summary": "从合并利润主线开始，追踪这轮增长如何变成实际资金。"
-   }
-  },
-  {
-   "id": "product-income-h1",
-   "family": "income",
-   "source_ledger": "h1",
-   "show_income_shares": true,
-   "detailed_sources": true,
-   "facts": [
-    "h1:rev",
-    "h1:cogs",
-    "h1:seg1_rev",
-    "h1:seg1_cost",
-    "h1:seg2_rev",
-    "h1:seg2_cost",
-    "h1:seg3_rev",
-    "h1:seg3_cost",
-    "h1:seg4_rev",
-    "h1:seg4_cost"
-   ],
-   "nav": "产品收入与毛利",
-   "eyebrow": "2026年上半年 · 合并产品结构",
-   "question": "上半年，哪些产品贡献了毛利？",
-   "takeaway": "数据中心类产品贡献{{h1_dcrev}}亿元收入，占{{h1_dcshare}}%。同一口径下留下{{h1_dcgp}}亿元毛利，占集团毛利{{h1_dcgpshare}}%。",
-   "analysis": "从左边读收入来源、份额与自身成本，再沿右侧流带看各产品如何汇入集团营业成本和毛利。数据中心毛利率{{h1_dcmargin}}%，电信类为{{h1_telmargin}}%，两类产品的盈利差距是理解合并毛利率的关键。",
-   "counter": "这张图覆盖2026年1至6月。三季报未披露同口径产品收入与成本，下一张图按前三季度合并利润表勾稽。产品组合、售价及产量分别贡献多少仍需进一步披露。",
-   "identity": "半年报原件第153页四类商品及服务各自收入减自身成本等于毛利，四类之和分别等于合并收入与成本。",
-   "chapter": {
-    "kicker": "从产品到利润",
-    "title": "先拆收入，再看利润去向",
-    "summary": "半年报给出了四类收入及各自成本。用这张图识别哪类产品留下毛利，再读三季报完整利润链。"
-   }
-  },
-  {
-   "id": "quarters",
-   "family": "period_columns",
-   "nav": "季度节奏",
-   "eyebrow": "财务图解",
-   "question": "放量延续到第三季度了吗？",
-   "takeaway": "三季度营业收入{{q3_rev}}亿元，环比增{{q3_sequential_rev}}%、同比增{{q3_rev_yoy}}%。",
-   "analysis": "二季度{{q2_rev}}亿元，以同年度半年累计扣除一季报。三季度收入与扣非取季度报告首页或同年度累计差复核。",
-   "counter": "同比增速受上年同期基数影响。收入继续增长，不能单凭三个季度判断订单可持续或交付向前集中。",
-   "identity": "同一会计年度累计差只用于同一合并范围的季度流量。",
-   "unit_label": "单季营业收入",
-   "columns": [
-    {
-     "label": "2025Q1",
-     "value": "q1:rev_prior",
-     "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-    },
-    {
-     "label": "2025Q2",
-     "value": [
-      [
-       "h1:rev_prior",
-       1
-      ],
-      [
-       "q1:rev_prior",
-       -1
-      ]
-     ],
-     "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-    },
-    {
-     "label": "2025Q3",
-     "value": "last:q3_rev",
-     "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-    },
-    {
-     "label": "2026Q1",
-     "value": "q1:rev",
-     "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
-     "compare": 0
-    },
-    {
-     "label": "2026Q2",
-     "value": [
-      [
-       "h1:rev",
-       1
-      ],
-      [
-       "q1:rev",
-       -1
-      ]
-     ],
-     "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR",
-     "compare": 1
-    },
-    {
-     "label": "2026Q3",
-     "value": "q3_rev",
-     "compare": 2,
-     "highlight": true
-    }
-   ],
-   "chapter": {
-    "kicker": "经营",
-    "title": "从数通放量到集团毛利",
-    "summary": "拆回单季，再用半年报的产品收入与成本检验增长机制。"
    }
   },
   {
    "id": "gross-change",
    "family": "signed_bridge",
-   "nav": "毛利来源",
+   "nav": "毛利同比桥",
    "eyebrow": "财务图解",
    "question": "收入增加转成了多少毛利？",
    "takeaway": "收入增加{{revenue_delta}}亿元，营业成本增加{{cost_delta}}亿元，毛利多留{{gp_delta}}亿元。",
    "analysis": "按上年毛利率测算的规模部分为{{scale_part}}亿元，余下{{rate_part}}亿元归入毛利率变化及交互项。两项按同一会计分解相加。",
-   "counter": "这组数据不区分销量、售价、产品组合和产能利用率；中报的分产品证据用于检验结构差异。",
+   "counter": "这是合并毛利的会计分解。三季报未披露各产品收入、成本、出货量及成交价，无法量化产品结构或量价贡献。",
    "identity": "上年前三季度毛利加收入变动减成本变动等于本期毛利。",
    "rows": [
     [
@@ -355,7 +254,7 @@
    "eyebrow": "财务图解",
    "question": "累计与单季，扣非差额有多大？",
    "takeaway": "三季度归母{{q3_net}}亿元、扣非{{q3_adj}}亿元，差额占比{{q3_nr_share}}%，低于累计的{{nr_share}}%。",
-   "analysis": "前三季度归母{{net}}亿元，扣非{{adj}}亿元。累计差额受联营投资估值影响，单季扣非仍环比增{{q3_sequential_adj}}%。",
+   "analysis": "前三季度归母{{net}}亿元，扣非{{adj}}亿元。联营企业投资收益主要影响累计非经常性损益。单季和累计分别按原报披露值核对。",
    "counter": "扣非为公司公告口径；联营投资最终退出价值和兑现时点尚不明朗。",
    "identity": "各行分别比较前三季度累计或单季，组标签显示同一列的期间。",
    "periods": [
@@ -421,7 +320,7 @@
    "eyebrow": "财务图解",
    "question": "销售收现扣掉哪些支付？",
    "takeaway": "销售收现{{sales_cash}}亿元，支付采购、员工、税费和其他款后，经营净现金为{{cash}}亿元。",
-   "analysis": "季报只有直接法。图把可核对的原始现金收入和支出逐项展开，半年报间接调节在正文注明原页。",
+   "analysis": "按三季报合并现金流量表的直接法，将销售及其他经营收现扣除四类经营付现。",
    "counter": "回款改善同时受收入规模和跨期结算影响，税费和应付时点也会改变下期读数。",
    "identity": "销售收现加其他经营收现，减采购、职工、税费及其他经营付现，等于经营现金净额。",
    "rows": [
@@ -603,7 +502,7 @@
    "question": "资产扩张需要多少负债？",
    "takeaway": "资产负债率由{{liab_ratio_prior}}%升至{{liab_ratio}}%，短期及长期借款账面合计{{interest_debt}}亿元。",
    "analysis": "固定资产与在建工程合计由{{fixed_and_building_prior}}亿元升至{{fixed_and_building}}亿元。借款合计仅包含短期及长期两项，一年内到期项目和租赁余额另见原表。",
-   "counter": "董事会审议的苏州投资上限是期后预算，实际提款节奏、租赁承诺和产能爬坡尚待披露。",
+   "counter": "季报披露期末余额，未提供完整借款到期梯度。扩建支付、转固和借款偿还的先后仍需跟踪。",
    "identity": "使用同一金额比例尺；各日期资产均等于负债加权益。",
    "dates": [
     [
@@ -1063,160 +962,6 @@
    ],
    "scale": "100000000"
   },
-  "q3_cfo": {
-   "expression": [
-    [
-     "cfo",
-     1
-    ],
-    [
-     "h1:cfo",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q3_capex": {
-   "expression": [
-    [
-     "cash_capex",
-     1
-    ],
-    [
-     "h1:cash_capex",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q3_fcf": {
-   "expression": [
-    [
-     "cfo",
-     1
-    ],
-    [
-     "h1:cfo",
-     -1
-    ],
-    [
-     "cash_capex",
-     -1
-    ],
-    [
-     "h1:cash_capex",
-     1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q2_rev": {
-   "expression": [
-    [
-     "h1:rev",
-     1
-    ],
-    [
-     "q1:rev",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q2_adj": {
-   "expression": [
-    [
-     "h1:adjusted_parent",
-     1
-    ],
-    [
-     "q1:adjusted_parent",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "h1_adj": {
-   "expression": "h1:adjusted_parent",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "q1_adj": {
-   "expression": "q1:adjusted_parent",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_dcrev": {
-   "expression": "h1:seg2_rev",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_dcgp": {
-   "expression": [
-    [
-     "h1:seg2_rev",
-     1
-    ],
-    [
-     "h1:seg2_cost",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_telgp": {
-   "expression": [
-    [
-     "h1:seg1_rev",
-     1
-    ],
-    [
-     "h1:seg1_cost",
-     -1
-    ]
-   ],
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_ar_cf": {
-   "expression": "h1:operating_ar_change",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
-   "absolute": true
-  },
-  "h1_inv_cf": {
-   "expression": "h1:inventory_release",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
-   "absolute": true
-  },
-  "h1_ap_cf": {
-   "expression": "h1:operating_ap_change",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_income_cf": {
-   "expression": "h1:investment_loss",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
-   "absolute": true
-  },
-  "h1_note_capex": {
-   "expression": "h1:noncash_capex_notes",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_cash": {
-   "expression": "h1:cfo",
-   "scale": "100000000",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
   "gm": {
    "expression": [
     [
@@ -1379,223 +1124,6 @@
    "multiplier": "100",
    "less": "gm_prior"
   },
-  "q3_gm": {
-   "expression": [
-    [
-     "rev",
-     1
-    ],
-    [
-     "cogs",
-     -1
-    ],
-    [
-     "h1:rev",
-     -1
-    ],
-    [
-     "h1:cogs",
-     1
-    ]
-   ],
-   "denominator": "q3_rev",
-   "multiplier": "100",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q2_gm": {
-   "expression": [
-    [
-     "h1:rev",
-     1
-    ],
-    [
-     "h1:cogs",
-     -1
-    ],
-    [
-     "q1:rev",
-     -1
-    ],
-    [
-     "q1:cogs",
-     1
-    ]
-   ],
-   "denominator": [
-    [
-     "h1:rev",
-     1
-    ],
-    [
-     "q1:rev",
-     -1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q1_gm": {
-   "expression": [
-    [
-     "q1:rev",
-     1
-    ],
-    [
-     "q1:cogs",
-     -1
-    ]
-   ],
-   "denominator": "q1:rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_dcshare": {
-   "expression": "h1:seg2_rev",
-   "denominator": "h1:rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_dcmargin": {
-   "expression": [
-    [
-     "h1:seg2_rev",
-     1
-    ],
-    [
-     "h1:seg2_cost",
-     -1
-    ]
-   ],
-   "denominator": "h1:seg2_rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_telmargin": {
-   "expression": [
-    [
-     "h1:seg1_rev",
-     1
-    ],
-    [
-     "h1:seg1_cost",
-     -1
-    ]
-   ],
-   "denominator": "h1:seg1_rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "h1_dcgpshare": {
-   "expression": [
-    [
-     "h1:seg2_rev",
-     1
-    ],
-    [
-     "h1:seg2_cost",
-     -1
-    ]
-   ],
-   "denominator": [
-    [
-     "h1:rev",
-     1
-    ],
-    [
-     "h1:cogs",
-     -1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "fy_customer": {
-   "expression": "fy:largest_customer_sales",
-   "denominator": "fy:rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "fy_top5": {
-   "expression": "fy:top_five_customer_sales",
-   "denominator": "fy:rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "fy_dcmargin": {
-   "expression": [
-    [
-     "fy:seg2_rev",
-     1
-    ],
-    [
-     "fy:seg2_cost",
-     -1
-    ]
-   ],
-   "denominator": "fy:seg2_rev",
-   "multiplier": "100",
-   "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-  },
-  "q3_rev_yoy": {
-   "expression": [
-    [
-     "q3_rev",
-     1
-    ],
-    [
-     "last:q3_rev",
-     -1
-    ]
-   ],
-   "denominator": [
-    [
-     "last:q3_rev",
-     1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "YOY_OF_SAME_FISCAL_YEAR_DIFFERENCES"
-  },
-  "q3_adj_yoy": {
-   "expression": [
-    [
-     "q3_adjusted_parent",
-     1
-    ],
-    [
-     "last:q3_adjusted_parent",
-     -1
-    ]
-   ],
-   "denominator": [
-    [
-     "last:q3_adjusted_parent",
-     1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "YOY_OF_SAME_FISCAL_YEAR_DIFFERENCES"
-  },
-  "adj_yoy": {
-   "expression": [
-    [
-     "adjusted_parent",
-     1
-    ],
-    [
-     "last:adjusted_parent",
-     -1
-    ]
-   ],
-   "denominator": [
-    [
-     "last:adjusted_parent",
-     1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "YOY_OF_SAME_FISCAL_YEAR_DIFFERENCES"
-  },
   "scale_part": {
    "expression": [
     [
@@ -1644,61 +1172,18 @@
    "scale": "100000000",
    "less": "scale_part"
   },
-  "q3_sequential_rev": {
+  "funding_gap": {
    "expression": [
     [
-     "q3_rev",
+     "cash_capex",
      1
     ],
     [
-     "h1:rev",
-     -1
-    ],
-    [
-     "q1:rev",
-     1
-    ]
-   ],
-   "denominator": [
-    [
-     "h1:rev",
-     1
-    ],
-    [
-     "q1:rev",
+     "cfo",
      -1
     ]
    ],
-   "multiplier": "100",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-  },
-  "q3_sequential_adj": {
-   "expression": [
-    [
-     "q3_adjusted_parent",
-     1
-    ],
-    [
-     "h1:adjusted_parent",
-     -1
-    ],
-    [
-     "q1:adjusted_parent",
-     1
-    ]
-   ],
-   "denominator": [
-    [
-     "h1:adjusted_parent",
-     1
-    ],
-    [
-     "q1:adjusted_parent",
-     -1
-    ]
-   ],
-   "multiplier": "100",
-   "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
+   "scale": "100000000"
   }
  },
  "accounting_identities": [
@@ -2434,14 +1919,13 @@
  "essays": [
   {
    "id": "business",
-   "after": "quarters",
+   "after": "margins",
    "eyebrow": "财务研究",
-   "title": "激光器芯片的毛利，与光模块的毛利分开看",
+   "title": "数通增长的解释，到集团毛利的证据",
    "paragraphs": [
-    "公司自产半导体激光器芯片。连续波激光器（CW）为硅光方案供光，电吸收调制激光器（EML）在芯片方案中完成发光与调制。电信侧依赖PON等网络升级，数据中心侧取决于模块架构、规格和重复交付。源杰承担外延、晶圆制程到测试，规模上去以前，良率和固定制造费用决定每颗合格品的成本。",
-    "半年报 p.153 的合并产品轴显示，数据中心类产品实现收入{{h1_dcrev}}亿元，占集团{{h1_dcshare}}%，以自身披露成本计算毛利{{h1_dcgp}}亿元，占集团毛利{{h1_dcgpshare}}%。该类产品毛利率{{h1_dcmargin}}%，电信市场类为{{h1_telmargin}}%。年报同类产品全年毛利率为{{fy_dcmargin}}%，两个期间长度不同，这里只比较利润率水平。",
-    "管理层在半年报 p.14–15 称，70mW、100mW CW产品已批量出货，100G PAM4 EML已出货，200G PAM4 EML在客户验证。更高功率的CPO/NPO光源处于研发或验证。三季报没有产品量价、良率和客户订单数据，最强替代解释是高毛利型号向少数客户集中交付，或设备利用率阶段性拉高。",
-    "年报 p.34–35 披露，2025年第一大客户约占全年销售{{fy_customer}}%，前五大约占{{fy_top5}}%，前两名均为数据中心客户。客户验证有利于稳定供货关系，但客户集中同样放大改单、议价或平台切换的影响。当前季度客户结构待披露。"
+    "三季报第3至4页将增长主要归因于数据中心业务收入增加、占比提升及费用摊薄。这是管理层对变动原因的解释。第9至10页合并利润表支持核算集团毛利和费用率，未披露分产品营业收入及营业成本。",
+    "前三季度集团毛利率由{{gm_prior}}%升至{{gm}}%。第三季度营业收入{{q3_rev}}亿元、扣非归母{{q3_adj}}亿元，两项均取自三季报首页的当季列。单季成本及各产品毛利缺少原报明细，无法确定产品组合、售价、良率和利用率各自贡献多少。",
+    "最强替代解释是部分高毛利产品向少数客户集中交付，叠加产线利用率阶段性提高。下一份报告的分产品成本、客户结构及库存变动，可以检验高毛利是否随扩产规模持续。"
    ]
   },
   {
@@ -2450,8 +1934,8 @@
    "eyebrow": "财务研究",
    "title": "把联营企业估值从经营拐点中剥离",
    "paragraphs": [
-    "前三季度税后归属非经常性损益{{good}}亿元，占归母{{nr_share}}%。其中其他符合定义的项目{{group_invest}}亿元，披露主要为穿透联营企业确认的投资收益。合并利润表里的联营投资收益{{assoc}}亿元具有自己的会计口径，不能与非经常性项目直接相加。三季度单季非经常性仅占同季归母{{q3_nr_share}}%，扣非{{q3_adj}}亿元、同比增{{q3_adj_yoy}}%。",
-    "费用摊薄也可见。销售、管理和研发费用合计占营收由{{expense_ratio_prior}}%降至{{expense_ratio}}%，三项绝对额仍在增加。单季毛利率从一季度{{q1_gm}}%、二季度{{q2_gm}}%到三季度{{q3_gm}}%，后三个数按报告原值或同年度累计差推导。单季利润率变化可观察，但还需全年产品、单位成本与折旧来区分需求结构和阶段性摊薄。"
+    "前三季度税后归属非经常性损益{{good}}亿元，占归母{{nr_share}}%。其中其他符合定义的项目{{group_invest}}亿元，披露主要为穿透联营企业确认的投资收益。合并利润表里的联营投资收益{{assoc}}亿元具有自己的会计口径，不能与非经常性项目直接相加。三季度单季非经常性仅占同季归母{{q3_nr_share}}%，扣非{{q3_adj}}亿元。",
+    "销售、管理和研发费用合计占营收的比率由{{expense_ratio_prior}}%降至{{expense_ratio}}%，三项绝对额仍在增加。营业利润率也受投资收益和减值影响。后续可用全年产品成本及折旧披露检验利润率改善能否持续。"
    ]
   },
   {
@@ -2461,8 +1945,8 @@
    "title": "现金兑现已改善，扩产能否靠自己供血？",
    "paragraphs": [
     "经营现金占合并净利润{{cfo_to_net}}%，去年同期{{cfo_to_net_prior}}%。销售商品与劳务收现占报表收入由{{sales_ratio_prior}}%升至{{sales_ratio}}%。收现含税，并含跨期回款及预收，因此该比率衡量总量匹配度，不能作为客户层面的回款率。",
-    "半年报 p.161–162 提供了可逐元复核的间接法。经营性应收占用{{h1_ar_cf}}亿元，存货占用{{h1_inv_cf}}亿元，经营性应付补回{{h1_ap_cf}}亿元。投资损益调减{{h1_income_cf}}亿元，合并调节后经营现金为{{h1_cash}}亿元。三季报未给这张表，本文用直接法追踪增量，并将九月末余额单列。",
-    "三季度经营现金按累计差为{{q3_cfo}}亿元，同季现金购建{{q3_capex}}亿元，二者相减{{q3_fcf}}亿元。前三季度累计缺口仍为{{fcf}}亿元。半年报还披露{{h1_note_capex}}亿元应收票据背书支付工程设备款，属于非现金结算。用现金购建看资金缺口，另用已承诺设备、在建转固和票据看投资规模。"
+    "三季报第12至13页可沿直接法核对销售收现、其他经营收现与四类经营付现。间接法调节未披露，期末应收、存货、应付和预收只用于查看两时点余额变化。",
+    "前三季度经营现金比长期资产购建付现少{{funding_gap}}亿元。合并现金流量表没有第三季度单列现金流，也没有按项目细分购建付款。后续检验重点是转固后现金覆盖能否改善。"
    ]
   },
   {
@@ -2473,7 +1957,7 @@
    "paragraphs": [
     "下一期先看客户与产品。若全年数据中心毛利率回落，同时单季扣非利润低于三季度水平，需核对平台切换、出货组合和价格压力。用公司披露的产品成本及客户结构检验高毛利能否持续，避免用整个光模块赛道的增速代替源杰订单。",
     "再看经营现金与资金期限。年报应核查经营性应收、存货和应付调节，以及合同负债转收入后的新增预收。若应收账龄拉长、存货计提上升或应付款集中到期，则当前现金转换可能受结算时点抬高。观察现金购建与经营现金差额是否继续收敛。",
-    "最后看新线承诺。12月1日公告披露苏州全资子公司拟租赁厂房新建产线，投资上限十二亿元，预计建设期十二个月，资金来自自有、贷款或其他自筹。目前处于筹备，备案、环评、规划与施工许可待办。以审批、设备付款、爬坡、合格品率和客户复购顺序验收。看经营现金仍能否覆盖资本开支，以及集中到期的负债变化。"
+    "最后看建设进度和融资期限。对照在建工程与固定资产的余额、长期资产购建付现和短期借款，检验新增产能开始贡献经营现金之前，集团需要多少外部资金。"
    ]
   },
   {
@@ -2482,9 +1966,9 @@
    "eyebrow": "财务研究",
    "title": "数据口径与研究边界",
    "paragraphs": [
-    "主报告为上交所披露的2026年三季报，交易所与巨潮资讯下载逐字节一致。交叉读取2026年一季报、2026年半年报、2025年三季报和经审计的2025年年报。各财报分别冻结原件SHA；利润和现金按合并范围，时点余额按年初与九月末。",
-    "三季报的期初现金与半年报、2025年年报一致。一季报报告的期初现金与其后三份口径的数值不一致，原因未确认，因此本文不拼接一季度现金首尾，只用一季报的损益流量。税收、票据与合同负债支持关于资金约束的检验，无法单独识别需求或留存率。",
-    "暂缺逐型号售价和出货量、三季度客户结构、资本支出明细及可比同行估值。估值未建模。以下重点来源范围内完成核对，独立财经和视觉二审待完成。"
+    "图表和正文的金额均来自上交所披露的2026年第三季度报告原件。上年同期损益与现金流、年初余额及第三季度单季主要指标，均为这份原件内单独列示的原值。利润与现金按合并口径，存量对照九月末和年初。",
+    "合并利润桑基图取第9至11页前三季度列。收入在原报只列合并总额，管理层定性解释位于第3至4页。逐产品收入、成本与毛利没有可逐元核对的本期数据。",
+    "季报未披露单季现金流量表、分产品销量与成交价、客户集中度及资本支出项目明细。独立财经和视觉二审待完成。"
    ]
   }
  ],
@@ -2498,7 +1982,7 @@
     11
    ],
    "finding": "累计利润表与主要指标逐元核对。第三季度收入、归母及扣非取季报直接披露。",
-   "boundary": "一、二季度拆分采用一季报和半年报原件。单季现金为同年度累计差。"
+   "boundary": "报告首页单独列示三季度主要指标。合并三张报表为前三季度累计或报告日，现金流按累计阅读。"
   },
   {
    "theme": "数通产品与成本",
@@ -2508,8 +1992,8 @@
     9,
     10
    ],
-   "finding": "管理层称数通业务放量、占比提高。半年报 p.153 产品轴的收入与成本分别完整闭合。",
-   "boundary": "三季度缺分产品收入、成本及单位成本，不把中报业务占比平移。"
+   "finding": "管理层称数据中心业务收入大幅增长、收入占比提高。合并利润表可计算集团毛利。",
+   "boundary": "原件未列分产品收入与成本及产品毛利率，无法量化各产品贡献。"
   },
   {
    "theme": "股权投资与OCI",
@@ -2529,7 +2013,7 @@
     7,
     10
    ],
-   "finding": "应收由年初上升，已出现信用减值；半年报有账龄和计提政策。",
+   "finding": "应收较年初增加，合并利润表已披露信用减值。",
    "boundary": "三季报未更新账龄、逾期或客户结构；不以余额断言压货或坏账。"
   },
   {
@@ -2548,8 +2032,8 @@
     12,
     13
    ],
-   "finding": "经营现金直法和投资、筹资流量逐元闭合，半年报补充表另核。",
-   "boundary": "三季报未披露完整间接法。半年报票据背书设备付款不计入现金购建。"
+   "finding": "经营、投资和筹资流量与期初期末现金逐元核对。",
+   "boundary": "第12至13页为前三季度合并现金流量表。缺完整间接法、单季现金流及分项目购建付款。"
   },
   {
    "theme": "流动性和融资",
@@ -2572,47 +2056,15 @@
    "boundary": "下一期核对确认依据与可抵扣暂时性差异，不能用资产余额变化反推当期税款。"
   },
   {
-   "theme": "期后扩产",
-   "pages": [
-    7,
-    8,
-    13
-   ],
-   "finding": "正文另核12月1日苏州项目公告。该投资上限和三季报现金购建各自独立。",
-   "boundary": "审批、资金拨付和实际投产均有待验证。"
-  },
-  {
    "theme": "上期披露与审计",
    "pages": [
     1,
     4
    ],
-   "finding": "三季报和中期报告均未经审计。客户集中以上年年报销售额为准。",
-   "boundary": "2026年前三季度客户/终端集中度及外部同业估值仍待核。"
+   "finding": "本次季度财务报表未经审计。",
+   "boundary": "三季报未列客户销售集中度和外部同业估值。"
   }
  ],
- "external_ledgers": {
-  "h1": {
-   "path": "research/issuers/688498/2026H1/source-ledger.json",
-   "period": "2026H1",
-   "pdf_sha256": "031f02dd786aa15008719492d47ab99c24c9ea60f81d1c580c59cd12ec2a172f"
-  },
-  "q1": {
-   "path": "research/issuers/688498/2026Q1/source-ledger.json",
-   "period": "2026Q1",
-   "pdf_sha256": "2f8e613b016bd7ac826e87354cb5d8d0918c4cf25176f56cc82f5703f9316aed"
-  },
-  "fy": {
-   "path": "research/issuers/688498/2025FY/source-ledger.json",
-   "period": "2025FY",
-   "pdf_sha256": "a513c4e60068e006161e139ed9b5501c809f9015f6b171cedb18cc1580f12630"
-  },
-  "last": {
-   "path": "research/issuers/688498/20259M/source-ledger.json",
-   "period": "20259M",
-   "pdf_sha256": "a0cb1283b00cc5c098ce63d4069446f0fc73cc3eb95d0c5f4c87e01b194976b2"
-  }
- },
  "design": "EDITORIAL_V2",
  "capability_plan": {
   "schema": "financials.research_capabilities.v1",
@@ -2753,7 +2205,7 @@
  },
  "research_evidence_gate": {
   "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-  "brief_sha256": "04593886698cee05cf45b1cbb83154ac340f19cf303e34572e86798374f500e0",
+  "brief_sha256": "24e969b7b744da9e53337d9c65e3ee444a5d7f59ab727d1b6a0dfb2d8c4dbdbb",
   "source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
   "professional_causal_inference": "NOT_CHECKED",
   "independent_financial_reviewer": "NOT_CHECKED",
@@ -2767,5 +2219,6 @@
   "前三季度经营现金{{cash}}亿元，覆盖长期资产购建付现{{funding_coverage}}%。",
   "应收与存货较年初分别增加{{ar_delta}}亿元及{{inventory_delta}}亿元。",
   "三季度末现金及现金等价物{{close}}亿元，资产负债率{{liab_ratio}}%。"
- ]
+ ],
+ "source_scope": "PRIMARY_FILING_ONLY"
 }

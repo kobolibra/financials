@@ -21,7 +21,7 @@
           11
         ],
         "finding": "累计利润表与主要指标逐元核对。第三季度收入、归母及扣非取季报直接披露。",
-        "boundary": "一、二季度拆分采用一季报和半年报原件。单季现金为同年度累计差。"
+        "boundary": "报告首页单独列示三季度主要指标。合并三张报表为前三季度累计或报告日，现金流按累计阅读。"
       },
       {
         "theme": "数通产品与成本",
@@ -31,8 +31,8 @@
           9,
           10
         ],
-        "finding": "管理层称数通业务放量、占比提高。半年报 p.153 产品轴的收入与成本分别完整闭合。",
-        "boundary": "三季度缺分产品收入、成本及单位成本，不把中报业务占比平移。"
+        "finding": "管理层称数据中心业务收入大幅增长、收入占比提高。合并利润表可计算集团毛利。",
+        "boundary": "原件未列分产品收入与成本及产品毛利率，无法量化各产品贡献。"
       },
       {
         "theme": "股权投资与OCI",
@@ -52,7 +52,7 @@
           7,
           10
         ],
-        "finding": "应收由年初上升，已出现信用减值；半年报有账龄和计提政策。",
+        "finding": "应收较年初增加，合并利润表已披露信用减值。",
         "boundary": "三季报未更新账龄、逾期或客户结构；不以余额断言压货或坏账。"
       },
       {
@@ -71,8 +71,8 @@
           12,
           13
         ],
-        "finding": "经营现金直法和投资、筹资流量逐元闭合，半年报补充表另核。",
-        "boundary": "三季报未披露完整间接法。半年报票据背书设备付款不计入现金购建。"
+        "finding": "经营、投资和筹资流量与期初期末现金逐元核对。",
+        "boundary": "第12至13页为前三季度合并现金流量表。缺完整间接法、单季现金流及分项目购建付款。"
       },
       {
         "theme": "流动性和融资",
@@ -91,18 +91,8 @@
           8,
           10
         ],
-        "finding": "递延所得税资产余额较年初增加1.84亿元。",
+        "finding": "递延所得税资产余额较年初增加{{dta_delta}}亿元。",
         "boundary": "下一期核对确认依据与可抵扣暂时性差异，不能用资产余额变化反推当期税款。"
-      },
-      {
-        "theme": "期后扩产",
-        "pages": [
-          7,
-          8,
-          13
-        ],
-        "finding": "正文另核12月1日苏州项目公告。该投资上限和三季报现金购建各自独立。",
-        "boundary": "审批、资金拨付和实际投产均有待验证。"
       },
       {
         "theme": "上期披露与审计",
@@ -110,8 +100,8 @@
           1,
           4
         ],
-        "finding": "三季报和中期报告均未经审计。客户集中以上年年报销售额为准。",
-        "boundary": "2026年前三季度客户/终端集中度及外部同业估值仍待核。"
+        "finding": "本次季度财务报表未经审计。",
+        "boundary": "三季报未列客户销售集中度和外部同业估值。"
       }
     ]
   },
@@ -757,11 +747,10 @@
     "layout": "INCOME_FLOW_V3",
     "hero_position": "after_first",
     "primary_question": "前三季度收入怎样变成归母利润？",
-    "income_basis": "2026年1至9月合并口径；分产品数据见上方标明期间的半年报拆解",
-    "takeaway": "前三季度的完整损益链把收入、毛利、营业利润、税前、合并净利与归母逐层连起。",
-    "counter": "营业层含联营投资收益及减值，不能把图中的利润全部解释为主营现金回报。",
+    "income_basis": "利润表第9至11页，营业收入仅披露集团合计",
+    "takeaway": "营业收入扣除成本，依次核对营业利润、税前利润、合并净利润和归母净利润。",
+    "counter": "三季报只定性解释数据中心业务增长，未披露分产品收入及成本。营业利润包含投资收益与减值。",
     "show_disclosed_checkpoints": true,
-    "hero_after": "product-income-h1",
     "full_reconciliation": "REFERENCE_EXPANDABLE_NOT_PRIMARY",
     "human_review": "NOT_CHECKED",
     "figures": [
@@ -776,24 +765,6 @@
       },
       {
         "index": 1,
-        "id": "product-income-h1",
-        "title": "上半年，哪些产品贡献了毛利？",
-        "role": "secondary",
-        "rationale": "EDITORIAL_V2 图族：产品收入与毛利",
-        "summary": false,
-        "focus": []
-      },
-      {
-        "index": 2,
-        "id": "quarters",
-        "title": "放量延续到第三季度了吗？",
-        "role": "secondary",
-        "rationale": "同一会计年度累计差只用于同一合并范围的季度流量。",
-        "summary": false,
-        "focus": []
-      },
-      {
-        "index": 3,
         "id": "gross-change",
         "title": "收入增加转成了多少毛利？",
         "role": "reference",
@@ -802,7 +773,7 @@
         "focus": []
       },
       {
-        "index": 4,
+        "index": 2,
         "id": "margins",
         "title": "毛利与费用率如何共同变化？",
         "role": "secondary",
@@ -811,7 +782,7 @@
         "focus": []
       },
       {
-        "index": 5,
+        "index": 3,
         "id": "quality",
         "title": "累计与单季，扣非差额有多大？",
         "role": "secondary",
@@ -820,7 +791,7 @@
         "focus": []
       },
       {
-        "index": 6,
+        "index": 4,
         "id": "reinvestment",
         "title": "经营现金能覆盖现金购建吗？",
         "role": "secondary",
@@ -829,7 +800,7 @@
         "focus": []
       },
       {
-        "index": 7,
+        "index": 5,
         "id": "cash-operating",
         "title": "销售收现扣掉哪些支付？",
         "role": "reference",
@@ -838,7 +809,7 @@
         "focus": []
       },
       {
-        "index": 8,
+        "index": 6,
         "id": "working-capital",
         "title": "应收存货增加，谁提供了资金？",
         "role": "secondary",
@@ -847,7 +818,7 @@
         "focus": []
       },
       {
-        "index": 9,
+        "index": 7,
         "id": "cash-close",
         "title": "购建支出超过经营现金，期末现金为何仍增长？",
         "role": "secondary",
@@ -856,7 +827,7 @@
         "focus": []
       },
       {
-        "index": 10,
+        "index": 8,
         "id": "balance",
         "title": "资产扩张需要多少负债？",
         "role": "secondary",

@@ -1,6 +1,6 @@
 # ACTIVE PROJECT STATE — 源杰科技 2026 年三季报 · 2026-12-02
 
-[源杰科技三季报](https://financials-in-visuals.pages.dev/688498.html)已由 [PR #123](https://github.com/kobolibra/financials/pull/123) 更新上线。[半年报产品桑基](https://financials-in-visuals.pages.dev/688498.html#product-income-h1)逐项呈现四类业务收入、成本和毛利，紧接完整三季报合并利润图。[生产验收](https://github.com/kobolibra/financials/actions/runs/46818517615)核对提交 `266e5b9` 的公开首页、报告完整字节和四档浏览器的12图与SVG导出。独立人类财经与视觉二审待完成。[原件与发布回执](research/issuers/688498/release-gates.json)。
+[源杰科技三季报](https://financials-in-visuals.pages.dev/688498.html)已重建单原件候选版。财务依据只取2026年三季报原件，完整集团利润主图标明收入只披露集团合计。本地四档10图及40份SVG导出通过。[发布记录](research/issuers/688498/release-gates.json)中的旧生产回执仍指向当前已部署的上一版，待此次发布正式部署后归档新回执。
 
 # ACTIVE PROJECT STATE — Skill 10.6.0 · 2026-11-28
 

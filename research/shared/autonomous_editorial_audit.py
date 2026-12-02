@@ -255,8 +255,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                    "Re-extract original cells, rebuild research and recapture current visual evidence.")
     if not isinstance(figures, list):
         figures = []
-    linked = {}
-    for alias, spec in publication.get("external_ledgers", {}).items():
+    for spec in publication.get("external_ledgers", {}).values():
         try:
             path = (root / spec["path"]).resolve()
             path.relative_to(root.resolve())
@@ -269,7 +268,6 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                     or original["original_bytes_sha256"] != spec["pdf_sha256"]
                     or sha256(pdf.read_bytes()).hexdigest() != spec["pdf_sha256"]):
                 raise ValueError("Linked ledger does not match its frozen original PDF")
-            linked[alias] = external
         except (OSError, KeyError, TypeError, ValueError) as exc:
             _issue(issues, "LINKED_ORIGINAL_PDF_INVALID", "BLOCK", str(exc),
                    "Restore the pinned supplemental report and recheck its source facts.")
@@ -364,27 +362,6 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                    "An original mutually exclusive revenue/cost partition exists but "
                    "there is no source-backed income graph using precisely that axis.",
                    "Use one axis only; verify each source/cost and conservation in yuan.")
-    if _period_kind(record.get("period")) == "9M":
-        from source_income_adapter import compile_disclosed_income
-        for alias, external in linked.items():
-            if external["issuer"]["fiscal_period"] != record["period"][:4] + "H1":
-                continue
-            try:
-                compile_disclosed_income(external)
-            except (KeyError, TypeError, ValueError, ArithmeticError):
-                continue
-            source_keys = {alias + ":" + key for key in
-                           ("rev", "cogs", *(row[k] for row in external["segments"] for k in ("rev", "cost")))}
-            match = [figure["id"] for figure in figures if figure.get("family") == "income"
-                     and figure.get("source_ledger") == alias and figure.get("detailed_sources") is True
-                     and set(cited(figure)) == source_keys]
-            covered.append({"topic": "LINKED_DISCLOSED_PRODUCT_COST", "source_keys": sorted(source_keys),
-                            "figures": match, "status": "COVERED_WITH_SOURCE_KEYS" if match
-                            else "ELIGIBLE_BUT_NOT_DEMONSTRATED"})
-            if not match:
-                _issue(issues, "MISSING_LINKED_DISCLOSED_PRODUCT_COST", "BLOCK",
-                       "The linked current-year interim filing supports a complete product cost split.",
-                       "Render the breakdown on its own interim basis, linked to all original operands.")
     ids = [f.get("id") for f in figures if isinstance(f, dict)]
     if not ids or len(ids) != len(set(ids)) or any(not x for x in ids):
         _issue(issues, "FIGURE_IDS_NOT_UNIQUE", "BLOCK",
@@ -438,9 +415,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         else:
             body = [f["id"] for f in roles if f["role"] != "reference"]
             refs = [f["id"] for f in roles if f["role"] == "reference"]
-            from publication_editorial import hero_insertion_index
-            anchor = hero_insertion_index(manifest["editorial"])
-            position = sum(f["role"] != "reference" for f in roles[:anchor])
+            position = int(manifest["editorial"].get("hero_position") == "after_first")
             browser_ids = [*body[:position], ids[-1], *body[position:], *refs]
     for engine, widths in (("chromium", {1440, 768, 390}), ("webkit", {375})):
         receipt = browser.get(engine + "_receipt")

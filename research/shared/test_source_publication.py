@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,copy,unittest,sys,xml.etree.ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from source_publication import validate,chart,expand_claims,linked_income_partition,with_externals,ROOT
+from source_publication import validate,chart,expand_claims,ROOT
 from source_publication_audit import check_vector_source
 from source_income_adapter import compile_disclosed_income
 from editorial_geometry import check_editorial_svg
@@ -50,38 +50,23 @@ class OriginalUnseenIssuerDossier(unittest.TestCase):
   self.assertEqual(self.l['facts']['cash_close_prior']['period'],'2025-06-30')
   self.assertEqual(self.l['facts']['cash_open']['period'],'2025-12-31')
   self.assertNotEqual(self.l['facts']['cash_close_prior']['yuan'],self.l['facts']['cash_open']['yuan'])
-class LinkedIncomePartition(unittest.TestCase):
- def test_linked_half_year_partition_requires_each_original_source_and_cost_branch(self):
+class PrimaryFilingScope(unittest.TestCase):
+ def test_primary_filing_only_rejects_cross_filing_business_evidence(self):
   folder = ROOT / 'research/issuers/688498'
   ledger = json.loads((folder / 'source-ledger.json').read_text())
   story = json.loads((folder / 'publication.json').read_text())
-  exhibit = next(f for f in story['figures'] if f['id'] == 'product-income-h1')
-  _, _, plan = linked_income_partition(ledger, exhibit, story)
-  self.assertEqual(plan.period, '2026H1')
-  self.assertEqual(len(plan.sources), 4)
-  bad = copy.deepcopy(exhibit)
-  bad['facts'].pop()
-  with self.assertRaisesRegex(ValueError, 'LINKED_PARTITION_FACTS_INCOMPLETE'):
-   linked_income_partition(ledger, bad, story)
-  exhibit = dict(exhibit, _external_specs=story['external_ledgers'])
-  for mobile in (False, True):
-   svg = chart(with_externals(ledger, story), exhibit, mobile)
-   self.assertEqual(check_vector_source(svg, ledger)['original_source_vector_values'], 'PASS')
-   root = ET.fromstring(svg)
-   self.assertEqual(root.get('data-period'), '2026H1')
-   self.assertEqual(root.get('data-revenue-yuan'), '925150462.56')
-   for role in ('source-item-money', 'source-item-split', 'source-item-margin'):
-    self.assertEqual(len([n for n in root.iter() if n.get('data-editorial-role') == role]), 4)
-   self.assertIn('83.69%', svg)
-   self.assertIn('83.99%', svg)
-   cost = next(n for n in root.iter() if n.get('data-outcome-id') == 'group_cogs'
-               and n.get('data-source-id') == 'seg2_rev')
-   self.assertEqual(cost.get('data-ribbon-yuan'), '123967858.15')
-   cost.set('data-ribbon-yuan', '123967858.16')
-   with self.assertRaisesRegex(ValueError, 'LINKED_INCOME_BRANCH_VALUE'):
-    check_vector_source(ET.tostring(root, encoding='unicode'), ledger)
-   root.set('data-period', '20269M')
-   with self.assertRaisesRegex(ValueError, 'LINKED_INCOME_ORIGINAL_IDENTITY'):
-    check_vector_source(ET.tostring(root, encoding='unicode'), ledger)
+  self.assertEqual(story['source_scope'], 'PRIMARY_FILING_ONLY')
+  self.assertFalse(ledger['segments'])
+  self.assertEqual(validate(ledger, story)['status'], 'PASS')
+  self.assertFalse(any(f['family'] == 'income' for f in story['figures']))
+  for override in ('ledger', 'exhibit'):
+   with self.subTest(override=override):
+    altered = copy.deepcopy(story)
+    if override == 'ledger':
+     altered['external_ledgers'] = {'interim': {'period': '2026H1'}}
+    else:
+     altered['figures'][0]['source_ledger'] = 'interim'
+    with self.assertRaisesRegex(ValueError, 'PRIMARY_FILING_ONLY_EXTERNAL_SOURCE'):
+     validate(ledger, altered)
 
 if __name__=='__main__':unittest.main()

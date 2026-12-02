@@ -9,7 +9,7 @@
       "question": "增长、现金和负担各走到哪一步？",
       "takeaway": "前三季度营收{{rev}}亿元，毛利率{{gm}}%，经营现金{{cash}}亿元，仍低于现金购建。",
       "analysis": "核心指标以前三季度累计同口径比较。合同负债、应收及库存的年初对照另列。",
-      "counter": "合并毛利率不能代表某一个型号，集团购建支出也不能全归到苏州项目。",
+      "counter": "三季报披露集团收入与成本。各产品收入、占比及毛利率无法从集团总额中分拆。",
       "identity": "金额和比率均与上年同期比较。",
       "periods": [
         "2025年前三季度",
@@ -81,120 +81,19 @@
       ],
       "chapter": {
         "kicker": "本期概览",
-        "title": "收入放量，利润和收现同时增厚",
+        "title": "合并利润与现金验证",
         "summary": "从合并利润主线开始，追踪这轮增长如何变成实际资金。"
-      }
-    },
-    {
-      "id": "product-income-h1",
-      "family": "income",
-      "source_ledger": "h1",
-      "show_income_shares": true,
-      "detailed_sources": true,
-      "facts": [
-        "h1:rev",
-        "h1:cogs",
-        "h1:seg1_rev",
-        "h1:seg1_cost",
-        "h1:seg2_rev",
-        "h1:seg2_cost",
-        "h1:seg3_rev",
-        "h1:seg3_cost",
-        "h1:seg4_rev",
-        "h1:seg4_cost"
-      ],
-      "nav": "产品收入与毛利",
-      "eyebrow": "2026年上半年 · 合并产品结构",
-      "question": "上半年，哪些产品贡献了毛利？",
-      "takeaway": "数据中心类产品贡献{{h1_dcrev}}亿元收入，占{{h1_dcshare}}%。同一口径下留下{{h1_dcgp}}亿元毛利，占集团毛利{{h1_dcgpshare}}%。",
-      "analysis": "从左边读收入来源、份额与自身成本，再沿右侧流带看各产品如何汇入集团营业成本和毛利。数据中心毛利率{{h1_dcmargin}}%，电信类为{{h1_telmargin}}%，两类产品的盈利差距是理解合并毛利率的关键。",
-      "counter": "这张图覆盖2026年1至6月。三季报未披露同口径产品收入与成本，下一张图按前三季度合并利润表勾稽。产品组合、售价及产量分别贡献多少仍需进一步披露。",
-      "identity": "半年报原件第153页四类商品及服务各自收入减自身成本等于毛利，四类之和分别等于合并收入与成本。",
-      "chapter": {
-        "kicker": "从产品到利润",
-        "title": "先拆收入，再看利润去向",
-        "summary": "半年报给出了四类收入及各自成本。用这张图识别哪类产品留下毛利，再读三季报完整利润链。"
-      }
-    },
-    {
-      "id": "quarters",
-      "family": "period_columns",
-      "nav": "季度节奏",
-      "eyebrow": "财务图解",
-      "question": "放量延续到第三季度了吗？",
-      "takeaway": "三季度营业收入{{q3_rev}}亿元，环比增{{q3_sequential_rev}}%、同比增{{q3_rev_yoy}}%。",
-      "analysis": "二季度{{q2_rev}}亿元，以同年度半年累计扣除一季报。三季度收入与扣非取季度报告首页或同年度累计差复核。",
-      "counter": "同比增速受上年同期基数影响。收入继续增长，不能单凭三个季度判断订单可持续或交付向前集中。",
-      "identity": "同一会计年度累计差只用于同一合并范围的季度流量。",
-      "unit_label": "单季营业收入",
-      "columns": [
-        {
-          "label": "2025Q1",
-          "value": "q1:rev_prior",
-          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-        },
-        {
-          "label": "2025Q2",
-          "value": [
-            [
-              "h1:rev_prior",
-              1
-            ],
-            [
-              "q1:rev_prior",
-              -1
-            ]
-          ],
-          "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR"
-        },
-        {
-          "label": "2025Q3",
-          "value": "last:q3_rev",
-          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION"
-        },
-        {
-          "label": "2026Q1",
-          "value": "q1:rev",
-          "cross_period": "SINGLE_EXTERNAL_REPORT_CITATION",
-          "compare": 0
-        },
-        {
-          "label": "2026Q2",
-          "value": [
-            [
-              "h1:rev",
-              1
-            ],
-            [
-              "q1:rev",
-              -1
-            ]
-          ],
-          "cross_period": "CUMULATIVE_FLOW_DIFFERENCE_SAME_FISCAL_YEAR",
-          "compare": 1
-        },
-        {
-          "label": "2026Q3",
-          "value": "q3_rev",
-          "compare": 2,
-          "highlight": true
-        }
-      ],
-      "chapter": {
-        "kicker": "经营",
-        "title": "从数通放量到集团毛利",
-        "summary": "拆回单季，再用半年报的产品收入与成本检验增长机制。"
       }
     },
     {
       "id": "gross-change",
       "family": "signed_bridge",
-      "nav": "毛利来源",
+      "nav": "毛利同比桥",
       "eyebrow": "财务图解",
       "question": "收入增加转成了多少毛利？",
       "takeaway": "收入增加{{revenue_delta}}亿元，营业成本增加{{cost_delta}}亿元，毛利多留{{gp_delta}}亿元。",
       "analysis": "按上年毛利率测算的规模部分为{{scale_part}}亿元，余下{{rate_part}}亿元归入毛利率变化及交互项。两项按同一会计分解相加。",
-      "counter": "这组数据不区分销量、售价、产品组合和产能利用率；中报的分产品证据用于检验结构差异。",
+      "counter": "这是合并毛利的会计分解。三季报未披露各产品收入、成本、出货量及成交价，无法量化产品结构或量价贡献。",
       "identity": "上年前三季度毛利加收入变动减成本变动等于本期毛利。",
       "rows": [
         [
@@ -329,7 +228,7 @@
       "eyebrow": "财务图解",
       "question": "累计与单季，扣非差额有多大？",
       "takeaway": "三季度归母{{q3_net}}亿元、扣非{{q3_adj}}亿元，差额占比{{q3_nr_share}}%，低于累计的{{nr_share}}%。",
-      "analysis": "前三季度归母{{net}}亿元，扣非{{adj}}亿元。累计差额受联营投资估值影响，单季扣非仍环比增{{q3_sequential_adj}}%。",
+      "analysis": "前三季度归母{{net}}亿元，扣非{{adj}}亿元。联营企业投资收益主要影响累计非经常性损益。单季和累计分别按原报披露值核对。",
       "counter": "扣非为公司公告口径；联营投资最终退出价值和兑现时点尚不明朗。",
       "identity": "各行分别比较前三季度累计或单季，组标签显示同一列的期间。",
       "periods": [
@@ -395,7 +294,7 @@
       "eyebrow": "财务图解",
       "question": "销售收现扣掉哪些支付？",
       "takeaway": "销售收现{{sales_cash}}亿元，支付采购、员工、税费和其他款后，经营净现金为{{cash}}亿元。",
-      "analysis": "季报只有直接法。图把可核对的原始现金收入和支出逐项展开，半年报间接调节在正文注明原页。",
+      "analysis": "按三季报合并现金流量表的直接法，将销售及其他经营收现扣除四类经营付现。",
       "counter": "回款改善同时受收入规模和跨期结算影响，税费和应付时点也会改变下期读数。",
       "identity": "销售收现加其他经营收现，减采购、职工、税费及其他经营付现，等于经营现金净额。",
       "rows": [
@@ -577,7 +476,7 @@
       "question": "资产扩张需要多少负债？",
       "takeaway": "资产负债率由{{liab_ratio_prior}}%升至{{liab_ratio}}%，短期及长期借款账面合计{{interest_debt}}亿元。",
       "analysis": "固定资产与在建工程合计由{{fixed_and_building_prior}}亿元升至{{fixed_and_building}}亿元。借款合计仅包含短期及长期两项，一年内到期项目和租赁余额另见原表。",
-      "counter": "董事会审议的苏州投资上限是期后预算，实际提款节奏、租赁承诺和产能爬坡尚待披露。",
+      "counter": "季报披露期末余额，未提供完整借款到期梯度。扩建支付、转固和借款偿还的先后仍需跟踪。",
       "identity": "使用同一金额比例尺；各日期资产均等于负债加权益。",
       "dates": [
         [
@@ -597,8 +496,6 @@
   ],
   "order": [
     "glance",
-    "product-income-h1",
-    "quarters",
     "gross-change",
     "margins",
     "quality",
@@ -618,7 +515,6 @@
   ],
   "roles": {
     "glance": "secondary",
-    "quarters": "secondary",
     "gross-change": "reference",
     "margins": "secondary",
     "quality": "secondary",
@@ -626,7 +522,6 @@
     "cash-operating": "reference",
     "working-capital": "secondary",
     "cash-close": "secondary",
-    "balance": "secondary",
-    "product-income-h1": "secondary"
+    "balance": "secondary"
   }
 }
