@@ -1,6 +1,6 @@
 {
   "schema": "financials.editorial_self_review.v1",
-  "reviewed_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+  "reviewed_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
   "reviewed_source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
   "author_role": "作者自审",
   "independent_human_review": "NOT_CHECKED",
@@ -8,44 +8,38 @@
     {
       "browser": "chromium",
       "width": 1440,
-      "full_article_screenshot_sha256": "fba914676fb82cb61523043b5d899283b98dbbdd4331e84225de5079a46e7375",
-      "home_screenshot_sha256": "fe349e749f453f067404d353859f869ba70acb9bfb3b684d8b20d833087c3119",
       "primary_image": "research/issuers/688498/visual-qa/chromium-1440-profit-chain.png",
-      "primary_sha256": "1b2025449e7bc65c9a1c99cbd3bbe47f2ec6c34324c993ca5980b2d19910dd2f",
-      "product_image": "research/issuers/688498/visual-qa/chromium-1440-product-income.png",
-      "product_sha256": "cc5fbfe8a81e2252bdbb78df0d30ae3d872437d3c92ab8904ce28c1fa41a8eed"
+      "primary_sha256": "ddb14eaccc35f8c124e5a2deec3f1d7f52972bef785c6172d0ffbc384ebd22d1",
+      "full_article_screenshot_sha256": "5c0f3639ac40f2e40d562694f39a1427c5b4d0ff3e6a4fe52abac9424b9812e2",
+      "home_screenshot_sha256": "8e87f8475858a903049b28d1ac3a814f5531f1967e3a8431d54fe634711ab5f6"
     },
     {
       "browser": "chromium",
       "width": 768,
-      "full_article_screenshot_sha256": "dea7d07041ec756321c228667521d8107fabbb08e6492306b5a4c075e7cc590e",
-      "home_screenshot_sha256": "0775a053f3c819a127e5343a735543e4cd04be0b2bebe9818696b605ec42fd35",
       "primary_image": "research/issuers/688498/visual-qa/chromium-768-profit-chain.png",
-      "primary_sha256": "26cff14dd736c0ae1a22368c81aa8292f825bc685c265e28feadd501e01f8aef",
-      "product_sha256": "f993a929386e7c3e0ddf421bacaaac120c61aa99eeacd44ec1d2b01536e6f96e"
+      "primary_sha256": "6d7de281b7c9816a85c466f8259cfc500f5a85bacca44d94a9a246020632fcb3",
+      "full_article_screenshot_sha256": "e1505b0a389be9c478eaccb920f7dd8034f1721a29a47d038ab95a12ebeb6662",
+      "home_screenshot_sha256": "799b5731d537d782bca51fe4f56d71984f6286291ed919d7e08855cd7ae61d41"
     },
     {
       "browser": "chromium",
       "width": 390,
-      "full_article_screenshot_sha256": "c82a5e12f73410ba2385e3d29f03bae4148c4747d097119467ee6eaca3ba4a6b",
-      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a",
       "primary_image": "research/issuers/688498/visual-qa/chromium-390-profit-chain.png",
-      "primary_sha256": "63259e36f24e3f340600eff3daa9ebd1cbb26dd375175deef318eef81c9175b5",
-      "product_sha256": "c9217df06b631735dcfdc3d78de82888c505cb4bf907e05a2653aa51aedee76d"
+      "primary_sha256": "16b8f4bcf1c95ebcc0d867003e90e90a92bf3e4527d96cf0d8e8a2d3b4659afc",
+      "full_article_screenshot_sha256": "45997b4df9a13c1a5f33f641f90af6128cc2f3a5f140987affbab0f10a98ef1f",
+      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a"
     },
     {
       "browser": "webkit",
       "width": 375,
-      "full_article_screenshot_sha256": "c55ff72e506ba82ab9454e5c0c5f2cda79d260176a0205994e8b718501d3cd29",
-      "home_screenshot_sha256": "e6a132ee5fc0e2b104164eaa477a96045a0d4621228c7b1a0ef32d2e2a7d1326",
       "primary_image": "research/issuers/688498/visual-qa/webkit-375-profit-chain.png",
-      "primary_sha256": "2691f464c3ad28792aa60583faaac2642af760318ed1b215c67330f5eb39623a",
-      "product_image": "research/issuers/688498/visual-qa/webkit-375-product-income.png",
-      "product_sha256": "e6f6bddab971de4bfe970f0998910097ca899920d1e47600d3eaa503062d5880"
+      "primary_sha256": "d0eb5cb4e6555741b27ef753566631e3198f5317828650e79d4ad5925e572c83",
+      "full_article_screenshot_sha256": "cc5c8c92a633a51408c1396ea19e23c2bec15eb619c9bb9fa14ca007ac97443b",
+      "home_screenshot_sha256": "f06f33d4da4fee0a895819279017922fa92dc34371e76174939729075e9ffb67"
     }
   ],
   "browser_evidence": {
-    "current_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+    "current_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
     "chromium_receipt": "research/issuers/688498/visual-qa/chromium-browser.json",
     "webkit_receipt": "research/issuers/688498/visual-qa/webkit-browser.json"
   },
@@ -57,15 +51,15 @@
         "period": "20269M",
         "html_sha256": "ef5f6629c63e09d05e9cd98b3005cce23349dbefa46475933e19b9f03d9033a6",
         "research_delta": "天孚同为光通信三季报，但它的问题是器件营收重新提速与回款落差。源杰以芯片毛利的独立成本证据和现金购建缺口为主，并以单季扣非隔离累计估值收益。",
-        "visual_delta": "天孚手机第三段营业外增益紧贴归母节点，源杰在 WebKit 移开小额增益标签，缩短利润主图标题，并独立直标税前及合并净利润。季度柱保留真正上年同期。"
+        "visual_delta": "天孚手机第三段营业外增益紧贴归母节点，源杰将小额增益上移，留出归母标注空间，并标明税前及合并净利润。"
       },
       {
         "code": "300548",
         "href": "/300548.html",
         "period": "2026H1",
         "html_sha256": "cfb24fcbd9b7861b6226870d0eb9394c16daa6d2c74b4d4c0d83eca5d103a739",
-        "research_delta": "长芯博创用业务分层及少数股东归属解释增长落点。源杰的合并和归母相等，半年报四类自身成本说明数通毛利，三季报的完整利润图保持同一个合并营收入口。",
-        "visual_delta": "两份报告均按已披露期间展示收入来源。源杰把逐业务标签和成本毛利同时放进半年报产品图，单列三季报合并利润，现金覆盖使用同一零轴。"
+        "research_delta": "长芯博创自己的报告有业务分层及少数股东归属。源杰三季报只披露合并损益，因此只画一个营业收入入口；比较关注挂钩现金覆盖和营运资金的研究表达。",
+        "visual_delta": "源杰采用合并利润链，现金覆盖比较使用共用零轴。长芯图用于审阅标签、较细金额的可读性及归母路径抽查。"
       }
     ]
   },
@@ -79,15 +73,6 @@
       "peer_design_delta": "比长芯的应收摘要更早呈现现金覆盖，把周转留到正文。",
       "revision_decision": "将现金购建增量改为负担色，盈利与覆盖保持深色，四屏回归。"
     },
-    "quarters": {
-      "five_second_answer": "六根柱显示三季度收入创新高，同比高增而相对二季度的增速回落。",
-      "source_and_grammar": "一季直接披露，二季累计差，三季直接披露，按年度、合并与科目核对。",
-      "visual_hierarchy": "本期最右一柱突出；前两根小额柱保留各自标签。",
-      "mobile_readability": "三季同比和年季标贴近各柱，375屏可直接读。",
-      "alternative_and_why_this_graph": "保留六根同轴柱来展示基数，为何放缓由标注及正文交代。",
-      "peer_design_delta": "保留天孚单季柱的同轴结构，改为中报减一季报的可回读口径。",
-      "revision_decision": "保留深色只标最新季度，来源细表保留跨期原件链接。"
-    },
     "gross-change": {
       "five_second_answer": "同比增加十二亿多收入，只增加约一点二亿成本，毛利增加约十一亿。",
       "source_and_grammar": "四个收入成本原值逐元正负累加，起结是毛利与流量。",
@@ -95,7 +80,7 @@
       "mobile_readability": "375的箭头与金额未遮挡，折叠后展开仍有独立对账。",
       "alternative_and_why_this_graph": "两期毛利柱无法显示各自收入与成本贡献，留签名桥用于复算。",
       "peer_design_delta": "天孚同期成本下降，源杰成本增加，红回撤保留真实方向。",
-      "revision_decision": "将细桥移至完整核对层，正文用中报产品毛利解释结构。"
+      "revision_decision": "将细桥移至完整核对层，正文写明合并会计分解可验证，量价与产品贡献缺本期原报。"
     },
     "margins": {
       "five_second_answer": "集团毛利率大幅抬升，研发费用率随业务增长下降。",
@@ -113,7 +98,7 @@
       "mobile_readability": "375长标签断在语义边界，短单季标签腾出金额空间。",
       "alternative_and_why_this_graph": "只画单季扣非会错过累计差额，按两个清楚写明的期限并列。",
       "peer_design_delta": "比天孚的两期利润与现金图少放现金，集中检验估值对归母的影响。",
-      "revision_decision": "把标题改成累计与单季差额，避免用累计柱回答单季增长率。"
+      "revision_decision": "期间明确为三季报的累计列与单季列，数值逐元回读该页，无外部环比计算。"
     },
     "reinvestment": {
       "five_second_answer": "经营现金大幅增加，仍比长期资产购建现金少约一点九亿元。",
@@ -162,21 +147,12 @@
     },
     "profit-chain-overview": {
       "five_second_answer": "高毛利在费用、其他收益与税的逐层影响后留下十亿余归母。",
-      "source_and_grammar": "当前合并收入成本、营业利润、税前、合并净利、归母按原始元闭合。",
+      "source_and_grammar": "2026年三季报第9至11页合并利润表。收入、营业利润、税前、合并净利、归母源值均标对应同一累计列。",
       "visual_hierarchy": "灰色入口、绿色利润依次前进；投资相关增益和红色扣减方向不同。",
       "mobile_readability": "小额营业外增益由归母标签邻位上移，真流宽未变，底部标税前和合并净利。",
-      "alternative_and_why_this_graph": "用全利润桑基交代形成，单季和分产品毛利用各自期间与来源解读。",
+      "alternative_and_why_this_graph": "保留集团利润从收入到归母的逐层核对。原件只有合并收入入口，产品金额没有可画的会计事实。",
       "peer_design_delta": "比天孚同构主图缩短问题并加入税前及合并净利直标；与长芯的分业务来源依季度披露区别。",
-      "revision_decision": "直接跟在半年报产品流后，区分期间。保留独立的三季报税前及合并净利标签和全部原值。"
-    },
-    "product-income-h1": {
-      "five_second_answer": "数通收入占83.69%，毛利贡献占87.39%，数通与电信产品毛利率分别83.99%和62.19%。",
-      "source_and_grammar": "半年报第153物理页，四项互斥收入各减自产成本得到四项毛利，收入和成本分别与集团逐元勾稽。",
-      "visual_hierarchy": "左边按金额降序，大额流带与小额流带在同一尺度汇入总收入。右侧先成本、后毛利，各组保持业务顺序。",
-      "mobile_readability": "375与390先读带色标的逐业务金额和比率，再看流向。细带使用真实尺度，极细项目仍有直接标签。",
-      "alternative_and_why_this_graph": "集团三季报利润流负责合并闭合。单独半年报产品流展示利润来源，按业务列出金额使贡献集中度可追溯。",
-      "peer_design_delta": "长芯同样核对业务来源。源杰依半年报逐业务成本，将收入、成本、毛利和毛利率同列，保留各业务独立流带。",
-      "revision_decision": "补全四项来源，桌面末项毛利率与口径说明扩距，手机使用匹配色标。复拍四档并下载48个当前SVG。"
+      "revision_decision": "回到本期一览后的第一张财务主图。桌面和手机均复查合并期间、收入披露粒度及原报页码。"
     }
   },
   "rubric": {
@@ -193,5 +169,5 @@
     "V6": 2
   },
   "p0_issues": [],
-  "scope": "财务图审涵盖全部四档，产品单位量价和外部历史同业估值没有完成。"
+  "scope": "全部财务图与正文金额均取自单一三季报原件；四档同一版本图审。原报缺分业务明细和单季现金流。"
 }

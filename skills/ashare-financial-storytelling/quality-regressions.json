@@ -1295,10 +1295,10 @@
     },
     {
       "id": "FIN-113",
-      "root_cause": "三季报合并利润图准确但遗漏同年半年报已披露的逐业务收入、成本和毛利证据。",
-      "correction": "使用独立半年报 Type A 桑基，左侧完整直标业务金额和比率，由独立审计逐支比对期间、来源和金额。",
+      "root_cause": "三季报缺本期产品收入和成本时在三季报正文补画半年报产品流，导致读者将不同报告期的经济性放在同一报告解释。",
+      "correction": "同一报告期利润图由本期原件闭合。单原件研究拒绝引入其他报告作为图文财务来源，缺产品明细时保留原件合并入口并注明边界。",
       "proof_file": "research/shared/test_source_publication.py",
-      "assertion_marker": "test_linked_half_year_partition_requires_each_original_source_and_cost_branch",
+      "assertion_marker": "test_primary_filing_only_rejects_cross_filing_business_evidence",
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "CHART_SEMANTICS",
       "status": "TESTED_GENERIC_MECHANISM"

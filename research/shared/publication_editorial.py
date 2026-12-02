@@ -64,18 +64,6 @@ function apply(){try{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();})();
 </script>'''
 
-def hero_insertion_index(editorial):
- """Keep an independently scoped business exhibit adjacent to the profit chain."""
- figures = editorial['figures']
- after = editorial.get('hero_after')
- if after:
-  indices = [i for i, figure in enumerate(figures) if figure['id'] == after and figure['role'] != 'reference']
-  if len(indices) != 1 or indices[0] == len(figures) - 1:
-   raise ValueError('EDITORIAL_HERO_AFTER_VISIBLE_FIGURE_REQUIRED')
-  return indices[0] + 1
- return int(editorial.get('hero_position') == 'after_first')
-
-
 def finalize_publication(code,markup,*,period):
  if 'id="editorial-profit-chain-contract"' in markup:raise ValueError('EDITORIAL_DOUBLE_COMPOSITION')
  catalog=json.loads((ROOT/'site/research_catalog.json').read_text())
@@ -84,8 +72,7 @@ def finalize_publication(code,markup,*,period):
  compile_chain(bundle)
  decisions=bundle['editorial']['figures'];raw=json.dumps(bundle,ensure_ascii=False,separators=(',',':'));manifest_sha=hashlib.sha256(raw.encode()).hexdigest()
  contract={'issuer':code,'manifest_sha':manifest_sha,'figures':decisions}
- position=hero_insertion_index(bundle['editorial'])
- script=SCRIPT.replace('const anchor=originals[0];',f'const anchor=originals[{position}]||originals[0];') if position else SCRIPT
+ script=SCRIPT.replace('const anchor=originals[0];','const anchor=originals[1]||originals[0];') if bundle['editorial'].get('hero_position')=='after_first' else SCRIPT
  payload=STYLE+'<template id="editorial-profit-chain-template">'+figure(bundle)+'</template><script type="application/json" id="editorial-profit-chain-contract">'+json.dumps(contract,ensure_ascii=False).replace('</','<\\/')+'</script><script type="application/json" id="editorial-profit-chain-data">'+raw.replace('</','<\\/')+'</script>'+script
  if '</body>' not in markup:raise ValueError('EDITORIAL_STANDALONE_HTML_REQUIRED')
  return markup.replace('</body>',payload+'</body>')

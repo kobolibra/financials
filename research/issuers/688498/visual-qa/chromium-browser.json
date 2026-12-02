@@ -1,7 +1,7 @@
 {
   "browser": "chromium",
   "version": "151.0.7922.34",
-  "sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+  "sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
   "viewports": [
     {
       "width": 1440,
@@ -86,103 +86,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "a8ceebe9f91b3701cd7188882c4af2db0ed041d8dc1f1f6519cd7fb5f93003db",
+          "screenshot_sha256": "379bdacdbc47365268c92c9cb8de05c3812840106e2bfe3cdda675863c46f1ea",
           "exported_svg_sha256": "d41916a4d8fe9cc102823283f45760af3042b93c1be544fa310df122a6bca85e"
-        },
-        {
-          "id": "product-income-h1",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": null,
-              "value": "774216640.48",
-              "min": null,
-              "max": null,
-              "source": "seg2_rev",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "148436958.93",
-              "min": null,
-              "max": null,
-              "source": "seg1_rev",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "1713146.35",
-              "min": null,
-              "max": null,
-              "source": "seg4_rev",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "783716.80",
-              "min": null,
-              "max": null,
-              "source": "seg3_rev",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "925150462.56",
-              "min": null,
-              "max": null,
-              "source": "revenue-total",
-              "width": 16,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "181101193.87",
-              "min": null,
-              "max": null,
-              "source": "group_cogs",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "744049268.69",
-              "min": null,
-              "max": null,
-              "source": "group_gp",
-              "width": 12,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "cc5fbfe8a81e2252bdbb78df0d30ae3d872437d3c92ab8904ce28c1fa41a8eed",
-          "exported_svg_sha256": "342eb0f62eb631915917cbd6f5379984ea28cce21fccd482f97d6ce1fbe6902e"
         },
         {
           "id": "profit-chain-overview",
@@ -360,91 +265,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "1b2025449e7bc65c9a1c99cbd3bbe47f2ec6c34324c993ca5980b2d19910dd2f",
+          "screenshot_sha256": "ddb14eaccc35f8c124e5a2deec3f1d7f52972bef785c6172d0ffbc384ebd22d1",
           "exported_svg_sha256": "f7abf66521f44c87b4f70118da8df7b7f4ff83a9845b49f679c08ec187c2fac2"
-        },
-        {
-          "id": "quarters",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": "2025Q1",
-              "value": "84401229.37",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev_prior\"",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q2",
-              "value": "120549649.86",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev_prior\",1],[\"q1:rev_prior\",-1]]",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q3",
-              "value": "178298608.24",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"last:q3_rev\"",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q1",
-              "value": "355278486.49",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev\"",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q2",
-              "value": "569871976.07",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev\",1],[\"q1:rev\",-1]]",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q3",
-              "value": "683856788.03",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q3_rev\"",
-              "width": 87.733333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "12700dda67ac09c0dd4314c92c806100f6d6ec68c27c3451d21283796693929f",
-          "exported_svg_sha256": "87c5f87b81eba34fecccf3ea96aae957d2432748c77c688a43b442e48e71d935"
         },
         {
           "id": "margins",
@@ -550,7 +372,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "8d00a8f764760c9159e817465761084e10667ae331f4be6d88a3682907910cfd",
+          "screenshot_sha256": "260c7cffd083cf3ae7bb044a6f39563354fe6a3ad30254afcbb5984043853aa2",
           "exported_svg_sha256": "a0eb4abe57de1a2cf1c0f51fe084909f187aaad99f6d2f4c21e3b7319da70afd"
         },
         {
@@ -609,7 +431,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "5f25214890228b356664465fa76eb2d4ff6b0572978746c7a92b11bc44089eee",
+          "screenshot_sha256": "f51a36bcbe1871fa2004e613a542aff38353902a45ec2a852bce09be24115845",
           "exported_svg_sha256": "609484317f8e8e0cbde39d5d21de014dad56b89c9d20c9b06e53917d7c984671"
         },
         {
@@ -668,7 +490,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "24ccbac2ef3465e1307b0b10f4eba489aedbf76a2630437630fcd67091ad2144",
+          "screenshot_sha256": "a5d3f4ffc9bf5d0fa85cfdfdb60a35b7d737f1001fdd203ea3050bb50b8d54f1",
           "exported_svg_sha256": "809c13eb95081a7ee6405cb25924f4ccf60ce50e80c927b752b258442a6dfc41"
         },
         {
@@ -775,7 +597,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "73377c80569acfeaa4f610f9db0aaed86454bb4a8e83935389ba8002e3cea676",
+          "screenshot_sha256": "9d52ceee42a58c18bc3bd7a46c11ddc44514d117650934fcba3d9a94ce273be3",
           "exported_svg_sha256": "112fb2fc623931b114489f2c153174995c665897e59976d791f649f301db488a"
         },
         {
@@ -858,7 +680,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "aab4a186a55b49c9e0172bc5ed544726815f701466249ffa2c3af2926cffc332",
+          "screenshot_sha256": "765e2ee4321d62fa86671ddc773d3c61e3294ae1b3ee23d78129dc74e45917ed",
           "exported_svg_sha256": "37b99f87b939555d9f96292dc6c66e5a24abc0bc4624f5087036536466748c4a"
         },
         {
@@ -941,7 +763,7 @@
               "stock_role": "equity"
             }
           ],
-          "screenshot_sha256": "eedfdd8021c7cdd685a168fec5a882837abf7eb9211a9e81a4dc9e3cff9af6bb",
+          "screenshot_sha256": "6dc91e6cc0c3ada8b78a5471a1d8c086db2dfc879333fd5535b5e8d7e4e21080",
           "exported_svg_sha256": "7de0d9e9cebc5e555604f299d74a7931b9ed19123eff9275712990f2dd6929ec"
         },
         {
@@ -1000,7 +822,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "03badf359a0f92bb4878ae6907733bc0bdc54be61208a8828f37c0d08919e34e",
+          "screenshot_sha256": "e07099d2234a6ba506c9d26d5f23a13669f070552b256ce9d934b3c9b3e77e73",
           "exported_svg_sha256": "dd0b96dea506e356429efddf642615ab9d22a2f3c27db99c4c766fa45988d047"
         },
         {
@@ -1095,12 +917,12 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "c1eb5d0cef8bc88961b1ab75eb4bcdfa86ad0258843e73deb96536dda2253064",
+          "screenshot_sha256": "0f07fa6007ea7214b95cf0fd088157afbd73c61829713555a4a11788ddf855f2",
           "exported_svg_sha256": "080d64b1f5fa983baa9e996cbe2fc2990adc8a3e744c78112010f4662ac21ec1"
         }
       ],
-      "article_url": "http://127.0.0.1:18753/688498.html",
-      "directory_url": "http://127.0.0.1:18753/#companies"
+      "article_url": "http://127.0.0.1:18759/688498.html",
+      "directory_url": "http://127.0.0.1:18759/#companies"
     },
     {
       "width": 768,
@@ -1185,103 +1007,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "49273e1530849e61e67add9dec053a0762fa563de4478ce439eea6cf3edee9bb",
+          "screenshot_sha256": "ea31f70ccbaf8606f08e4e8c5d7d7abb073ca76725c4bae76b7c73b65d68262c",
           "exported_svg_sha256": "4ad752f6da9262bd2edecd404655405c2596b73874976c6159070f5f422e0714"
-        },
-        {
-          "id": "product-income-h1",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": null,
-              "value": "774216640.48",
-              "min": null,
-              "max": null,
-              "source": "seg2_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "148436958.93",
-              "min": null,
-              "max": null,
-              "source": "seg1_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "1713146.35",
-              "min": null,
-              "max": null,
-              "source": "seg4_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "783716.80",
-              "min": null,
-              "max": null,
-              "source": "seg3_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "925150462.56",
-              "min": null,
-              "max": null,
-              "source": "revenue-total",
-              "width": 10,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "181101193.87",
-              "min": null,
-              "max": null,
-              "source": "group_cogs",
-              "width": 9,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "744049268.69",
-              "min": null,
-              "max": null,
-              "source": "group_gp",
-              "width": 9,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "f993a929386e7c3e0ddf421bacaaac120c61aa99eeacd44ec1d2b01536e6f96e",
-          "exported_svg_sha256": "97bba5df7bd8ff212f9ad5ab95e439b7cba01bcf73a1bcbd300d6903d4c40c55"
         },
         {
           "id": "profit-chain-overview",
@@ -1459,91 +1186,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "26cff14dd736c0ae1a22368c81aa8292f825bc685c265e28feadd501e01f8aef",
+          "screenshot_sha256": "6d7de281b7c9816a85c466f8259cfc500f5a85bacca44d94a9a246020632fcb3",
           "exported_svg_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988"
-        },
-        {
-          "id": "quarters",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": "2025Q1",
-              "value": "84401229.37",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev_prior\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q2",
-              "value": "120549649.86",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev_prior\",1],[\"q1:rev_prior\",-1]]",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q3",
-              "value": "178298608.24",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"last:q3_rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q1",
-              "value": "355278486.49",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q2",
-              "value": "569871976.07",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev\",1],[\"q1:rev\",-1]]",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q3",
-              "value": "683856788.03",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q3_rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "d40f0b06e251dc9cc57b3a5da669c37f57e6c06903c2b24d5eebfc6d4ccc9811",
-          "exported_svg_sha256": "fc048b7b7fcc8a2181de2f0a60125c51e2d48dc14a7bd47585a78f666259dcf5"
         },
         {
           "id": "margins",
@@ -1649,7 +1293,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "bd4b368122837a7b3a9791a1855f63ea77064a995545a9c4c4ca74c6128a6d0b",
+          "screenshot_sha256": "6d61ae90aec4cf8c1b8b45a65fcda7dd5e6ff97fb198dcc9533c3bfeb948c839",
           "exported_svg_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223"
         },
         {
@@ -1708,7 +1352,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "e5fbf63ca7bafaa934c076e70f1da5309c923a32d89b99557a0dc9091cde416f",
+          "screenshot_sha256": "769e37b7151eec66fa84245279c2a71a7abafcc9375775f6c1b2e052b980b7c1",
           "exported_svg_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b"
         },
         {
@@ -1767,7 +1411,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "128ccd7895cfdb5bfe1f4141c8291ff8e9d61495ce3a23d3393464cb4fdd4c55",
+          "screenshot_sha256": "1862e30841a04ecdeab1732e2779d0a729fa28af7fcc36f6cfcaaa1e0262436a",
           "exported_svg_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3"
         },
         {
@@ -1874,7 +1518,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "ad24a09756d4afe926b77b0b00c5a9524c1283af592d1e30f7a12a2804caf566",
+          "screenshot_sha256": "52ee1d7a1304f0354497500d8d0e58913ba915f13e6f309352f0c12fa0d3c9cd",
           "exported_svg_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98"
         },
         {
@@ -1957,7 +1601,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "bd54a03d209f339ef5f9bf4bac4ac1a35dcd6326ef93827f978e2d23ef50f8f9",
+          "screenshot_sha256": "131adca4e712db4b9fbd2634cc21298c2a4c3a4e7060a32cb27819969e969e4f",
           "exported_svg_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631"
         },
         {
@@ -2040,7 +1684,7 @@
               "stock_role": "equity"
             }
           ],
-          "screenshot_sha256": "578db97a3dcdac117bdcaf3fa25e4afc82cdad8b25352050566cfa58c709641b",
+          "screenshot_sha256": "5437eada95221b0dad70ac57d94be7e2bc5ffa79d3fe25de6aa47af6f258e881",
           "exported_svg_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4"
         },
         {
@@ -2099,7 +1743,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "48702d1ad69a091dde99e1070d821f5fcdcadc6110909f3d2c4facdd4f4b6786",
+          "screenshot_sha256": "f3e016c970e30e8cd673cb4d4eb8db626e2c231bf40369f37646cd6d84bdd3d8",
           "exported_svg_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e"
         },
         {
@@ -2194,12 +1838,12 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "db91133932fc830a50e7602fb1acf9308de8f3943e4f10f3d064bf4092b3b955",
+          "screenshot_sha256": "7590bb586b59e70ddf43a9850e6a01bfe97d6435dc037f42fc5624881e4aea4a",
           "exported_svg_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef"
         }
       ],
-      "article_url": "http://127.0.0.1:18753/688498.html",
-      "directory_url": "http://127.0.0.1:18753/#companies"
+      "article_url": "http://127.0.0.1:18759/688498.html",
+      "directory_url": "http://127.0.0.1:18759/#companies"
     },
     {
       "width": 390,
@@ -2284,103 +1928,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "20cd87b1d148b48bfd10d5df291c86b0996e969325d503de776502022920c5b7",
+          "screenshot_sha256": "e6e065f29849d3aff77f2db5abe3ba3519b42630fe92e3a90c6f13b0dcd54da3",
           "exported_svg_sha256": "4ad752f6da9262bd2edecd404655405c2596b73874976c6159070f5f422e0714"
-        },
-        {
-          "id": "product-income-h1",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": null,
-              "value": "774216640.48",
-              "min": null,
-              "max": null,
-              "source": "seg2_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "148436958.93",
-              "min": null,
-              "max": null,
-              "source": "seg1_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "1713146.35",
-              "min": null,
-              "max": null,
-              "source": "seg4_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "783716.80",
-              "min": null,
-              "max": null,
-              "source": "seg3_rev",
-              "width": 6,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "925150462.56",
-              "min": null,
-              "max": null,
-              "source": "revenue-total",
-              "width": 10,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "181101193.87",
-              "min": null,
-              "max": null,
-              "source": "group_cogs",
-              "width": 9,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": null,
-              "value": "744049268.69",
-              "min": null,
-              "max": null,
-              "source": "group_gp",
-              "width": 9,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "c9217df06b631735dcfdc3d78de82888c505cb4bf907e05a2653aa51aedee76d",
-          "exported_svg_sha256": "97bba5df7bd8ff212f9ad5ab95e439b7cba01bcf73a1bcbd300d6903d4c40c55"
         },
         {
           "id": "profit-chain-overview",
@@ -2558,91 +2107,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "63259e36f24e3f340600eff3daa9ebd1cbb26dd375175deef318eef81c9175b5",
+          "screenshot_sha256": "16b8f4bcf1c95ebcc0d867003e90e90a92bf3e4527d96cf0d8e8a2d3b4659afc",
           "exported_svg_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988"
-        },
-        {
-          "id": "quarters",
-          "role": "secondary",
-          "pointLabelOverlap": [],
-          "issues": [],
-          "overlap": [],
-          "values": [
-            {
-              "period": "2025Q1",
-              "value": "84401229.37",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev_prior\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q2",
-              "value": "120549649.86",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev_prior\",1],[\"q1:rev_prior\",-1]]",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2025Q3",
-              "value": "178298608.24",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"last:q3_rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q1",
-              "value": "355278486.49",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q1:rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q2",
-              "value": "569871976.07",
-              "min": null,
-              "max": "683856788.03",
-              "source": "[[\"h1:rev\",1],[\"q1:rev\",-1]]",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            },
-            {
-              "period": "2026Q3",
-              "value": "683856788.03",
-              "min": null,
-              "max": "683856788.03",
-              "source": "\"q3_rev\"",
-              "width": 27.813333,
-              "scale": null,
-              "before": null,
-              "after": null,
-              "stock_role": null
-            }
-          ],
-          "screenshot_sha256": "65cb59276e3ecda04b06d370707a028b6e3fd3ca39a68136042874c0d4a53f3d",
-          "exported_svg_sha256": "fc048b7b7fcc8a2181de2f0a60125c51e2d48dc14a7bd47585a78f666259dcf5"
         },
         {
           "id": "margins",
@@ -2748,7 +2214,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "6638bac9934ce3653187b7de0ed5afd10eafc34f644262ce5b9c483b373fa945",
+          "screenshot_sha256": "e1fd78061f6ab7a68a39d6305e02deaa1334786dc4a3616ba10a8aea401f36f2",
           "exported_svg_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223"
         },
         {
@@ -2807,7 +2273,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "9eaf47713a50a0370fd045919e9c447534403a7b868d78ff15f25c5a71fe4795",
+          "screenshot_sha256": "42643ace636bf434aa2d3ca6a69cf2532544c697f57159d3395d23d945796538",
           "exported_svg_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b"
         },
         {
@@ -2866,7 +2332,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "3c5b1fedcf595ced47abc504097f983ec999986471ca9d5bbf8db1048e7f43dd",
+          "screenshot_sha256": "4952de463bf09b18dc4878a71773164e073833fa7b12dafdff721ec329b761ec",
           "exported_svg_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3"
         },
         {
@@ -2973,7 +2439,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "53e5fe002f4e6ec15d77cbfb86045c916f8587a225e2522f7ea8ac68b829029e",
+          "screenshot_sha256": "6de750f0b0db804a93a62a3c99b54b41da83aabf54585bf012fc397f47554985",
           "exported_svg_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98"
         },
         {
@@ -3056,7 +2522,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "bf8a4548e9ae65fc01a8daf4f619a3b4d9939de60d71d5012076f48f08f11644",
+          "screenshot_sha256": "b503c8d97dc37f46bdf7c56e498b8f552a87d538d9cac7ca0b9146010445d317",
           "exported_svg_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631"
         },
         {
@@ -3139,7 +2605,7 @@
               "stock_role": "equity"
             }
           ],
-          "screenshot_sha256": "bb582d5869ec8303279ed1232b9e452b76874480d86b7df122f77c0fb2f0b39b",
+          "screenshot_sha256": "ccc139bdb1329a655e7057d285b69f015d9083362d94f460a8285ce1433c0cb6",
           "exported_svg_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4"
         },
         {
@@ -3198,7 +2664,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "fd74c1f4fbdd87bb275e15eb628c2aa9197e2f5477920df1c91979bd22e78ca3",
+          "screenshot_sha256": "35e3d7acd575f189f44f2db1749c57ff15a7b67243297486af1d6e7b8c907496",
           "exported_svg_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e"
         },
         {
@@ -3293,12 +2759,12 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "596cff66b3ce8ef6bff4b03507440e735bb5ca152571e170980a20a7b830a3e6",
+          "screenshot_sha256": "b0af2f278b8485bdb31c31c23ee049182fa907774fd26b9cdf9c82e64f73523c",
           "exported_svg_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef"
         }
       ],
-      "article_url": "http://127.0.0.1:18753/688498.html",
-      "directory_url": "http://127.0.0.1:18753/#companies"
+      "article_url": "http://127.0.0.1:18759/688498.html",
+      "directory_url": "http://127.0.0.1:18759/#companies"
     }
   ]
 }

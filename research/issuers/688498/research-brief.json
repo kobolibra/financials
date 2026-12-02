@@ -7,10 +7,10 @@
   "theses": [
     {
       "id": "gross-and-capital",
-      "question": "数通激光芯片放量后，利润增量能否资助扩产？",
+      "question": "合并毛利扩张后，经营现金能否覆盖长期资产付现？",
       "conclusion": "毛利扩张已反映在扣非利润和收现，但累计经营现金仍覆盖不了现金资本开支。",
       "mechanism": "比较同一累计期间的收入、成本与营业利润，再把经营现金和长期资产付现并列逐元核对。",
-      "strongest_alternative": "新品交付集中在高毛利客户，预收与供应商账期抬高短期收现，扩产后利用率与回款可能回落。",
+      "strongest_alternative": "新品交付集中于少数高毛利客户，预收与供应商账期抬高短期收现。三季报管理层解释需要由后续分产品成本和交付数据验证。",
       "evidence_status": "ACCOUNTING_ATTRIBUTION",
       "calculations": [
         {
@@ -78,7 +78,7 @@
       "next_disclosure_test": {
         "period": "2026FY",
         "metric": "分产品毛利、库存和是否用经营现金覆盖长期资产付现",
-        "falsifies_when": "若同口径数据中心毛利率回落、应收库存继续累积，或扣除阶段性客户预收后现金覆盖再度下降，则扩产可持续性假设被削弱。"
+        "falsifies_when": "若全年同口径毛利率回落、应收和库存继续累积，或扣除阶段性客户预收后现金覆盖再度下降，则扩产可持续性假设被削弱。"
       }
     },
     {
@@ -267,7 +267,7 @@
     "lead_thesis_id": "gross-and-capital",
     "candidates": [
       {
-        "question": "数通激光芯片放量后，利润增量能否资助扩产？",
+        "question": "合并毛利扩张后，经营现金能否覆盖长期资产付现？",
         "decision": "lead",
         "source_fact_keys": [
           "rev",
@@ -278,13 +278,10 @@
         "rationale": "利润和现金已同步增加，但投资付现增加得更多。利润主线和现金对比能共同区分。"
       },
       {
-        "question": "哪类产品留下了上半年毛利？",
-        "decision": "support",
-        "source_fact_keys": [
-          "rev",
-          "cogs"
-        ],
-        "rationale": "半年报物理页153有四个互斥类别的完整收入和成本。独立桑基图追溯源格；本期三季报只支持合并层的利润链。"
+        "question": "哪类产品贡献前三季度毛利？",
+        "decision": "defer",
+        "source_fact_keys": [],
+        "rationale": "三季报第3至4页有管理层定性解释，合并利润表只有集团收入和营业成本。缺本期逐产品收入及成本，不能生成分产品流向。"
       },
       {
         "question": "基金估值能解释单季利润跃升吗？",
@@ -300,7 +297,7 @@
         "question": "各功率规格的销量、成交价和良率分别贡献多少？",
         "decision": "defer",
         "source_fact_keys": [],
-        "rationale": "半年报第十四至十五页描述交货及验证进展，未披露按功率规格的同口径销量、ASP和良率。"
+        "rationale": "三季报未披露按功率规格的出货量、成交价、良率和产能利用率。"
       }
     ],
     "lead_exhibit": {

@@ -1,48 +1,42 @@
 {
   "status": "PASS_LOCAL",
-  "html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+  "html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
   "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
   "native_views": [
     {
       "browser": "chromium",
       "width": 1440,
-      "full_article_screenshot_sha256": "fba914676fb82cb61523043b5d899283b98dbbdd4331e84225de5079a46e7375",
-      "home_screenshot_sha256": "fe349e749f453f067404d353859f869ba70acb9bfb3b684d8b20d833087c3119",
       "primary_image": "research/issuers/688498/visual-qa/chromium-1440-profit-chain.png",
-      "primary_sha256": "1b2025449e7bc65c9a1c99cbd3bbe47f2ec6c34324c993ca5980b2d19910dd2f",
-      "product_image": "research/issuers/688498/visual-qa/chromium-1440-product-income.png",
-      "product_sha256": "cc5fbfe8a81e2252bdbb78df0d30ae3d872437d3c92ab8904ce28c1fa41a8eed"
+      "primary_sha256": "ddb14eaccc35f8c124e5a2deec3f1d7f52972bef785c6172d0ffbc384ebd22d1",
+      "full_article_screenshot_sha256": "5c0f3639ac40f2e40d562694f39a1427c5b4d0ff3e6a4fe52abac9424b9812e2",
+      "home_screenshot_sha256": "8e87f8475858a903049b28d1ac3a814f5531f1967e3a8431d54fe634711ab5f6"
     },
     {
       "browser": "chromium",
       "width": 768,
-      "full_article_screenshot_sha256": "dea7d07041ec756321c228667521d8107fabbb08e6492306b5a4c075e7cc590e",
-      "home_screenshot_sha256": "0775a053f3c819a127e5343a735543e4cd04be0b2bebe9818696b605ec42fd35",
       "primary_image": "research/issuers/688498/visual-qa/chromium-768-profit-chain.png",
-      "primary_sha256": "26cff14dd736c0ae1a22368c81aa8292f825bc685c265e28feadd501e01f8aef",
-      "product_sha256": "f993a929386e7c3e0ddf421bacaaac120c61aa99eeacd44ec1d2b01536e6f96e"
+      "primary_sha256": "6d7de281b7c9816a85c466f8259cfc500f5a85bacca44d94a9a246020632fcb3",
+      "full_article_screenshot_sha256": "e1505b0a389be9c478eaccb920f7dd8034f1721a29a47d038ab95a12ebeb6662",
+      "home_screenshot_sha256": "799b5731d537d782bca51fe4f56d71984f6286291ed919d7e08855cd7ae61d41"
     },
     {
       "browser": "chromium",
       "width": 390,
-      "full_article_screenshot_sha256": "c82a5e12f73410ba2385e3d29f03bae4148c4747d097119467ee6eaca3ba4a6b",
-      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a",
       "primary_image": "research/issuers/688498/visual-qa/chromium-390-profit-chain.png",
-      "primary_sha256": "63259e36f24e3f340600eff3daa9ebd1cbb26dd375175deef318eef81c9175b5",
-      "product_sha256": "c9217df06b631735dcfdc3d78de82888c505cb4bf907e05a2653aa51aedee76d"
+      "primary_sha256": "16b8f4bcf1c95ebcc0d867003e90e90a92bf3e4527d96cf0d8e8a2d3b4659afc",
+      "full_article_screenshot_sha256": "45997b4df9a13c1a5f33f641f90af6128cc2f3a5f140987affbab0f10a98ef1f",
+      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a"
     },
     {
       "browser": "webkit",
       "width": 375,
-      "full_article_screenshot_sha256": "c55ff72e506ba82ab9454e5c0c5f2cda79d260176a0205994e8b718501d3cd29",
-      "home_screenshot_sha256": "e6a132ee5fc0e2b104164eaa477a96045a0d4621228c7b1a0ef32d2e2a7d1326",
       "primary_image": "research/issuers/688498/visual-qa/webkit-375-profit-chain.png",
-      "primary_sha256": "2691f464c3ad28792aa60583faaac2642af760318ed1b215c67330f5eb39623a",
-      "product_image": "research/issuers/688498/visual-qa/webkit-375-product-income.png",
-      "product_sha256": "e6f6bddab971de4bfe970f0998910097ca899920d1e47600d3eaa503062d5880"
+      "primary_sha256": "d0eb5cb4e6555741b27ef753566631e3198f5317828650e79d4ad5925e572c83",
+      "full_article_screenshot_sha256": "cc5c8c92a633a51408c1396ea19e23c2bec15eb619c9bb9fa14ca007ac97443b",
+      "home_screenshot_sha256": "f06f33d4da4fee0a895819279017922fa92dc34371e76174939729075e9ffb67"
     }
   ],
-  "downloaded_current_svgs": 48,
+  "downloaded_current_svgs": 40,
   "home_exact_bytes_sha256": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
   "review": "research/issuers/688498/editorial-self-review.json"
 }

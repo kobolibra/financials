@@ -21,7 +21,7 @@
   "sankey": {
     "decision": "USED_CONSERVED",
     "proof": "research/editorial-20261113/688498.json",
-    "scope": "半年报四类收入及各自成本、毛利独立守恒；三季报合并营业收入至归母净利润按本期六阶段逐元勾稽。"
+    "scope": "2026三季报第9至11页前三季度合并营业收入至归母净利润，六阶段逐元核对。原报只披露集团收入，缺分产品收入与成本。"
   },
   "gates": {
     "PDF_BYTES": {
@@ -47,7 +47,7 @@
     "CHART_SEMANTICS": {
       "status": "PASS",
       "proof": "research/issuers/688498/figure-briefs.json",
-      "scope": "半年报产品桑基以原件核对四项收入、各自成本及毛利的所有分支；三季报完整利润桑基与现金桥按原报核验。"
+      "scope": "图文从唯一三季报原件取值，集团利润桑基、其余图表及实际SVG独立回读；拒绝引入外部账本。"
     },
     "VISUAL_EDITORIAL_SELF": {
       "status": "PASS",
@@ -57,7 +57,7 @@
     "BROWSER_LOCAL": {
       "status": "PASS",
       "proof": "research/issuers/688498/visual-qa/result.json",
-      "scope": "Chromium 1440、768、390及WebKit 375实测全部12图、48次SVG导出、首页往返与完整字节。"
+      "scope": "Chromium 1440、768、390及WebKit 375实测全部10图、40次SVG导出、首页往返与完整字节。"
     },
     "OFFLINE_REBUILD": {
       "status": "PASS",
@@ -67,22 +67,22 @@
     "MAJOR_NOTES_COMPLETE": {
       "status": "NOT_CHECKED",
       "proof": "",
-      "scope": "三季报缺详细应收账龄、存货跌价及单位经济性；半年报重大专题按正文范围复核。"
+      "scope": "三季报缺详细应收账龄、存货跌价和产品经济性。作者仅核验原件已披露的重大专题。"
     },
     "REPORTED_NOTE_TIES": {
       "status": "NOT_CHECKED",
       "proof": "",
-      "scope": "相关半年报产品成本、补充现金流项目已核；全附注匹配未完成。"
+      "scope": "核对季报非经常性损益、现金直接法与原件三表。产品收入成本和完整间接法未披露。"
     },
     "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
       "status": "PASS",
-      "proof": "research/issuers/688498/supplemental-sources.json",
+      "proof": "research/issuers/688498/source/688498_20269M_complete_original.pdf",
       "scope": "本期上交所正式披露文件和巨潮资讯下载按完整PDF字节完全一致。"
     },
     "HISTORICAL_PEERS_VALUATION": {
       "status": "NOT_CHECKED",
       "proof": "",
-      "scope": "报告含近六季度营业收入与三期毛利率，尚未建立完整历史同业估值及量价样本。"
+      "scope": "研究同比列完全取自三季报原件，完整同业估值与量价样本未开展。"
     },
     "INDEPENDENT_HUMAN_REVIEW": {
       "status": "NOT_CHECKED",
@@ -105,5 +105,15 @@
   "production_artifact": {
     "id": 15575325196,
     "zip_sha256": "a8039a6c7d0944e826c1b50a887bb5bb17427083f916b4031e0153f918554f07"
+  },
+  "unmerged_candidate": {
+    "base_deployed_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+    "candidate_full_html_sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
+    "promotion_status": "UNMERGED_NOT_DEPLOYED",
+    "independent_finance_and_art_review": "NOT_CHECKED",
+    "current_sha_browser_proof": "LOCAL_ONLY",
+    "base_figure_count": 12,
+    "reason": "恢复2026年三季报原件作为图文唯一财务来源",
+    "browser_proof_scope": "本地四档浏览器，10张图，40份当前SVG导出"
   }
 }

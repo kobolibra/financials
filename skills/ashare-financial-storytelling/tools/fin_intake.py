@@ -749,15 +749,6 @@ def has_cross_report_quarters(figure, ledger, story):
     return True
 
 
-def has_linked_income_partition(figure, ledger, story):
-    from source_publication import linked_income_partition
-    try:
-        linked_income_partition(ledger, figure, story)
-    except (KeyError, OSError, TypeError, ValueError):
-        return False
-    return True
-
-
 def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evidence=None) -> list:
     """V2 editorial audit: preserve legacy receipts, but make new figure choices evidence-led.
 
@@ -785,9 +776,7 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
             if (family in status
                     and status[family] != "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT"
                     and not (family == "period_columns" and period_evidence
-                             and has_cross_report_quarters(f, *period_evidence))
-                    and not (family == "income" and f.get("source_ledger") and period_evidence
-                             and has_linked_income_partition(f, *period_evidence))):
+                             and has_cross_report_quarters(f, *period_evidence))):
                 issues.append(f"V2_SOURCE_INELIGIBLE_FIGURE_{f.get('id')}:{family}")
         # Distinct research relationships are a minimum quality requirement, not
         # a demand to manufacture five graphic types from absent evidence.
