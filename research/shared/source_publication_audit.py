@@ -4,6 +4,8 @@ This never imports the publisher or calls a renderer. It resolves original
 source references and compares them to values physically encoded in geometry.
 """
 import json,xml.etree.ElementTree as ET
+import hashlib
+from pathlib import Path
 from decimal import Decimal as D
 N='{http://www.w3.org/2000/svg}'
 def expected(ledger,expr):
@@ -60,8 +62,55 @@ def check_exhibit_values(root,ledger):
             count+=1
     need(count>0,'NO_ORIGINAL_FACT_VALUES')
     return {'original_source_vector_values':'PASS','observed_values':count}
+def check_linked_income(root, ledger):
+    """Recompute every branch from the original pinned revenue and cost facts."""
+    spec = json.loads(root.attrib["data-linked-income-source"])
+    repo = Path(__file__).resolve().parents[2]
+    path = (repo / spec["path"]).resolve()
+    path.relative_to(repo)
+    other = json.loads(path.read_text())
+    pdf = (repo / other["source"]["source_path"]).resolve()
+    pdf.relative_to(repo)
+    if (root.get("data-chart-grammar") != "SOURCE_REVENUE_OUTCOME_CONNECTED_SANKEY"
+            or other["issuer"]["code"] != ledger["issuer"]["code"]
+            or root.get("data-issuer") != ledger["issuer"]["code"]
+            or other["issuer"]["fiscal_period"] == ledger["issuer"]["fiscal_period"]
+            or other["issuer"]["fiscal_period"] != spec["period"] or root.get("data-period") != spec["period"]
+            or other["source"]["original_bytes_sha256"] != spec["pdf_sha256"]
+            or root.get("data-original-pdf-sha256") != spec["pdf_sha256"]
+            or hashlib.sha256(pdf.read_bytes()).hexdigest() != spec["pdf_sha256"]):
+        raise ValueError("DOSSIER_LINKED_INCOME_ORIGINAL_IDENTITY")
+    facts = other["facts"]
+    branches = {}
+    for segment in other["segments"]:
+        rev, cost = segment["rev"], segment["cost"]
+        if any(facts[k]["period"] != spec["period"] for k in (rev, cost)):
+            raise ValueError("DOSSIER_LINKED_INCOME_MIXED_PERIOD")
+        r, c = (D(facts[k]["yuan"]) for k in (rev, cost))
+        branches[rev] = (r, c)
+    nodes = {node.get("data-node-id"): D(node.get("data-node-yuan"))
+             for node in root.iter(N+"rect") if node.get("data-node-role") == "source"}
+    if nodes != {key: values[0] for key, values in branches.items()}:
+        raise ValueError("DOSSIER_LINKED_INCOME_COMPLETE_SOURCE_SET")
+    expected_edges = {}
+    for key, (revenue, cost) in branches.items():
+        if revenue:
+            expected_edges["source-to-revenue", key, None] = revenue
+        for outcome, value in (("group_cogs", cost), ("group_gp", revenue-cost)):
+            if value:
+                expected_edges["revenue-to-outcome", key, outcome] = value
+    edges = [(p.get("data-stage"), p.get("data-source-id"), p.get("data-outcome-id"),
+              D(p.get("data-ribbon-yuan"))) for p in root.iter(N+"path") if p.get("data-ribbon-yuan") is not None]
+    if len(edges) != len(expected_edges) or {e[:3]: e[3] for e in edges} != expected_edges:
+        raise ValueError("DOSSIER_LINKED_INCOME_BRANCH_VALUE")
+    return other
+
+
 def check_vector_source(markup,ledger):
-    root=ET.fromstring(markup);f=ledger['facts'];count=0
+    root=ET.fromstring(markup)
+    if root.get("data-linked-income-source"):
+        ledger = check_linked_income(root, ledger)
+    f=ledger['facts'];count=0
     if root.get('data-editorial-grammar') in EXHIBIT_GRAMMARS:
         if root.get('data-issuer')!=ledger['issuer']['code']:raise ValueError('DOSSIER_VECTOR_WRONG_ISSUER')
         return check_exhibit_values(root,ledger)

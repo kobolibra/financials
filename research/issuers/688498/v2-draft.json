@@ -86,6 +86,37 @@
       }
     },
     {
+      "id": "product-income-h1",
+      "family": "income",
+      "source_ledger": "h1",
+      "show_income_shares": true,
+      "detailed_sources": true,
+      "facts": [
+        "h1:rev",
+        "h1:cogs",
+        "h1:seg1_rev",
+        "h1:seg1_cost",
+        "h1:seg2_rev",
+        "h1:seg2_cost",
+        "h1:seg3_rev",
+        "h1:seg3_cost",
+        "h1:seg4_rev",
+        "h1:seg4_cost"
+      ],
+      "nav": "产品收入与毛利",
+      "eyebrow": "2026年上半年 · 合并产品结构",
+      "question": "上半年，哪些产品贡献了毛利？",
+      "takeaway": "数据中心类产品贡献{{h1_dcrev}}亿元收入，占{{h1_dcshare}}%。同一口径下留下{{h1_dcgp}}亿元毛利，占集团毛利{{h1_dcgpshare}}%。",
+      "analysis": "从左边读收入来源、份额与自身成本，再沿右侧流带看各产品如何汇入集团营业成本和毛利。数据中心毛利率{{h1_dcmargin}}%，电信类为{{h1_telmargin}}%，两类产品的盈利差距是理解合并毛利率的关键。",
+      "counter": "这张图覆盖2026年1至6月。三季报未披露同口径产品收入与成本，下一张图按前三季度合并利润表勾稽。产品组合、售价及产量分别贡献多少仍需进一步披露。",
+      "identity": "半年报原件第153页四类商品及服务各自收入减自身成本等于毛利，四类之和分别等于合并收入与成本。",
+      "chapter": {
+        "kicker": "从产品到利润",
+        "title": "先拆收入，再看利润去向",
+        "summary": "半年报给出了四类收入及各自成本。用这张图识别哪类产品留下毛利，再读三季报完整利润链。"
+      }
+    },
+    {
       "id": "quarters",
       "family": "period_columns",
       "nav": "季度节奏",
@@ -566,6 +597,7 @@
   ],
   "order": [
     "glance",
+    "product-income-h1",
     "quarters",
     "gross-change",
     "margins",
@@ -594,6 +626,7 @@
     "cash-operating": "reference",
     "working-capital": "secondary",
     "cash-close": "secondary",
-    "balance": "secondary"
+    "balance": "secondary",
+    "product-income-h1": "secondary"
   }
 }

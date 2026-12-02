@@ -278,6 +278,15 @@
         "rationale": "利润和现金已同步增加，但投资付现增加得更多。利润主线和现金对比能共同区分。"
       },
       {
+        "question": "哪类产品留下了上半年毛利？",
+        "decision": "support",
+        "source_fact_keys": [
+          "rev",
+          "cogs"
+        ],
+        "rationale": "半年报物理页153有四个互斥类别的完整收入和成本。独立桑基图追溯源格；本期三季报只支持合并层的利润链。"
+      },
+      {
         "question": "基金估值能解释单季利润跃升吗？",
         "decision": "support",
         "source_fact_keys": [

@@ -1,6 +1,6 @@
 {
   "schema": "financials.editorial_self_review.v1",
-  "reviewed_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "reviewed_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
   "reviewed_source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
   "author_role": "作者自审",
   "independent_human_review": "NOT_CHECKED",
@@ -8,38 +8,44 @@
     {
       "browser": "chromium",
       "width": 1440,
+      "full_article_screenshot_sha256": "fba914676fb82cb61523043b5d899283b98dbbdd4331e84225de5079a46e7375",
+      "home_screenshot_sha256": "fe349e749f453f067404d353859f869ba70acb9bfb3b684d8b20d833087c3119",
       "primary_image": "research/issuers/688498/visual-qa/chromium-1440-profit-chain.png",
-      "primary_sha256": "a411072380864d0bc87d28664eb7edfa758878d8119883bed3712c5c13562d3f",
-      "full_article_screenshot_sha256": "c6217f557c6ecff0ac5dadbd874ed71bc7218e09d4b5fef483f6077c27d34704",
-      "home_screenshot_sha256": "adc79c25e6f81ed2d5f451b3f5e305e39ce7b16ba0abaeac0af2a90d69e844b0"
+      "primary_sha256": "1b2025449e7bc65c9a1c99cbd3bbe47f2ec6c34324c993ca5980b2d19910dd2f",
+      "product_image": "research/issuers/688498/visual-qa/chromium-1440-product-income.png",
+      "product_sha256": "cc5fbfe8a81e2252bdbb78df0d30ae3d872437d3c92ab8904ce28c1fa41a8eed"
     },
     {
       "browser": "chromium",
       "width": 768,
+      "full_article_screenshot_sha256": "dea7d07041ec756321c228667521d8107fabbb08e6492306b5a4c075e7cc590e",
+      "home_screenshot_sha256": "0775a053f3c819a127e5343a735543e4cd04be0b2bebe9818696b605ec42fd35",
       "primary_image": "research/issuers/688498/visual-qa/chromium-768-profit-chain.png",
-      "primary_sha256": "62b96df908b7fe96b294f531a45a29ed0e51d72cbf77f8ab62d777fb556cc73c",
-      "full_article_screenshot_sha256": "c9b18f76b8fa00eeda099611f925c65d2af80c49c8611acb1782069d4885d566",
-      "home_screenshot_sha256": "8a3673e2d9ed8a75832684677d845383eaaeba5fcdf9fe45d2b76ee4f584326c"
+      "primary_sha256": "26cff14dd736c0ae1a22368c81aa8292f825bc685c265e28feadd501e01f8aef",
+      "product_sha256": "f993a929386e7c3e0ddf421bacaaac120c61aa99eeacd44ec1d2b01536e6f96e"
     },
     {
       "browser": "chromium",
       "width": 390,
+      "full_article_screenshot_sha256": "c82a5e12f73410ba2385e3d29f03bae4148c4747d097119467ee6eaca3ba4a6b",
+      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a",
       "primary_image": "research/issuers/688498/visual-qa/chromium-390-profit-chain.png",
-      "primary_sha256": "26f51d9ad88d4b7a8892d0a496c36b55d4f3a596b0c6930b0c81a17b4574b7c5",
-      "full_article_screenshot_sha256": "23a8034e2af836c75eca97e295a5282e29b8bb76da860a6a7e83138a0436ca77",
-      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a"
+      "primary_sha256": "63259e36f24e3f340600eff3daa9ebd1cbb26dd375175deef318eef81c9175b5",
+      "product_sha256": "c9217df06b631735dcfdc3d78de82888c505cb4bf907e05a2653aa51aedee76d"
     },
     {
       "browser": "webkit",
       "width": 375,
+      "full_article_screenshot_sha256": "c55ff72e506ba82ab9454e5c0c5f2cda79d260176a0205994e8b718501d3cd29",
+      "home_screenshot_sha256": "e6a132ee5fc0e2b104164eaa477a96045a0d4621228c7b1a0ef32d2e2a7d1326",
       "primary_image": "research/issuers/688498/visual-qa/webkit-375-profit-chain.png",
-      "primary_sha256": "77317dde9ab1f7a9974b285ac0ad56b3db796daca47817162efb36be8dc72990",
-      "full_article_screenshot_sha256": "1a55004b8032e359e6ffeae8963f33f376e38f417bb8539a001821aeefa7c62a",
-      "home_screenshot_sha256": "19c9d091379ec3cb864484c558f4c763cd476b74d2616706ae3045b39f04ed77"
+      "primary_sha256": "2691f464c3ad28792aa60583faaac2642af760318ed1b215c67330f5eb39623a",
+      "product_image": "research/issuers/688498/visual-qa/webkit-375-product-income.png",
+      "product_sha256": "e6f6bddab971de4bfe970f0998910097ca899920d1e47600d3eaa503062d5880"
     }
   ],
   "browser_evidence": {
-    "current_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+    "current_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
     "chromium_receipt": "research/issuers/688498/visual-qa/chromium-browser.json",
     "webkit_receipt": "research/issuers/688498/visual-qa/webkit-browser.json"
   },
@@ -59,7 +65,7 @@
         "period": "2026H1",
         "html_sha256": "cfb24fcbd9b7861b6226870d0eb9394c16daa6d2c74b4d4c0d83eca5d103a739",
         "research_delta": "长芯博创用业务分层及少数股东归属解释增长落点。源杰的合并和归母相等，半年报四类自身成本说明数通毛利，三季报的完整利润图保持同一个合并营收入口。",
-        "visual_delta": "长芯的手机图先列分区来源，源杰缩短入口以容纳归母线和费用，不把中报来源塞进季报图。现金覆盖图用同一零轴对比两项金额，接续现金与周转而非复制其利润与现金对照。"
+        "visual_delta": "两份报告均按已披露期间展示收入来源。源杰把逐业务标签和成本毛利同时放进半年报产品图，单列三季报合并利润，现金覆盖使用同一零轴。"
       }
     ]
   },
@@ -161,7 +167,16 @@
       "mobile_readability": "小额营业外增益由归母标签邻位上移，真流宽未变，底部标税前和合并净利。",
       "alternative_and_why_this_graph": "用全利润桑基交代形成，单季和分产品毛利用各自期间与来源解读。",
       "peer_design_delta": "比天孚同构主图缩短问题并加入税前及合并净利直标；与长芯的分业务来源依季度披露区别。",
-      "revision_decision": "首轮两处小额增益标签叠字，启用披露小计版式并改短标题，重新拍摄后通过。"
+      "revision_decision": "直接跟在半年报产品流后，区分期间。保留独立的三季报税前及合并净利标签和全部原值。"
+    },
+    "product-income-h1": {
+      "five_second_answer": "数通收入占83.69%，毛利贡献占87.39%，数通与电信产品毛利率分别83.99%和62.19%。",
+      "source_and_grammar": "半年报第153物理页，四项互斥收入各减自产成本得到四项毛利，收入和成本分别与集团逐元勾稽。",
+      "visual_hierarchy": "左边按金额降序，大额流带与小额流带在同一尺度汇入总收入。右侧先成本、后毛利，各组保持业务顺序。",
+      "mobile_readability": "375与390先读带色标的逐业务金额和比率，再看流向。细带使用真实尺度，极细项目仍有直接标签。",
+      "alternative_and_why_this_graph": "集团三季报利润流负责合并闭合。单独半年报产品流展示利润来源，按业务列出金额使贡献集中度可追溯。",
+      "peer_design_delta": "长芯同样核对业务来源。源杰依半年报逐业务成本，将收入、成本、毛利和毛利率同列，保留各业务独立流带。",
+      "revision_decision": "补全四项来源，桌面末项毛利率与口径说明扩距，手机使用匹配色标。复拍四档并下载48个当前SVG。"
     }
   },
   "rubric": {

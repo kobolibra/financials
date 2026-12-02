@@ -6,6 +6,7 @@ the sum closes to the actual consolidated original-yuan revenue and COGS.
 Do not substitute geography, contract stock, insurance premium or bank NII.
 """
 from __future__ import annotations
+from dataclasses import replace
 from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
 import re
@@ -33,7 +34,7 @@ def compile_disclosed_income(ledger: dict) -> FlowPlan:
     partition=ledger.get('income_partition',{})
     if not legacy_profile:
         declared = (issuer.get('accounting_route') == 'industrial_own_cost_income'
-                    and issuer.get('sector_adapter') in {'manufacturing','software','consumer','utility','pharma','semiconductor','energy','services'})
+                    and issuer.get('sector_adapter') in {'manufacturing','software','consumer','utility','pharma','semiconductor','optical','energy','services'})
         if issuer.get('offline_candidate') and not issuer.get('sector_adapter') and not issuer.get('accounting_route'):
             # A fresh single-PDF dossier has no curated sector label. Use the
             # same consolidated-format and financial-subsidiary gates as intake.
@@ -128,8 +129,10 @@ def compile_disclosed_income(ledger: dict) -> FlowPlan:
     return plan
 
 def render_sector_income(ledger:dict, *,mobile:bool=False,embedded:bool=True,
-                         show_income_shares:bool=False)->str:
+                         show_income_shares:bool=False, detailed_sources:bool=False)->str:
     plan=compile_disclosed_income(ledger)
+    if detailed_sources:
+        plan = replace(plan, sources=tuple(sorted(plan.sources, key=lambda row: D(row[2]), reverse=True)))
     # For two/three exclusive business sources, use native phone editorial
     # source-name and money rows. This is a data-structure driven layout
     # choice, never an issuer-specific invented cost/GP allocation.
@@ -138,4 +141,4 @@ def render_sector_income(ledger:dict, *,mobile:bool=False,embedded:bool=True,
     readable=bool(mobile and (2<=len(plan.sources)<=3 or ledger["issuer"].get("accounting_route")=="industrial_own_cost_income"))
     return render_income_sankey(plan,mobile=mobile,embedded=embedded,
                                 readable_source_rows=readable or (mobile and show_income_shares),
-                                show_income_shares=show_income_shares)
+                                show_income_shares=show_income_shares, detailed_sources=detailed_sources)

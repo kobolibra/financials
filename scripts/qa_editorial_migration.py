@@ -19,13 +19,21 @@ def check_vector(markup,issuer,pdf_sha):
     if svg.get('data-chart-grammar')=='FULL_PROFIT_CHAIN_V1':
         from profit_chain_audit import check_svg
         return check_svg(markup,issuer,pdf_sha)
-    issuer=issuer.split('@')[0]  # 'code@period' keys name later report periods of the same issuer
+    issuer, _, edition = issuer.partition('@')
     if svg.get('data-editorial-grammar'):return check_editorial_svg(markup,issuer=issuer,pdf_sha256=pdf_sha)
     grammar=svg.get('data-chart-grammar') or svg.get('data-signed-statement-grammar')
     def require(test,why):
         if not test:raise ValueError('CANONICAL_VECTOR_'+why)
     if grammar in ('SOURCE_REVENUE_OUTCOME_CONNECTED_SANKEY','INSURANCE_PREMIUM_SOURCE_NEW_RENEW_TOTAL'):
         require(svg.get('data-issuer')==issuer,'ISSUER')
+        if svg.get('data-linked-income-source'):
+            from source_publication_audit import check_linked_income
+            folder = ROOT / 'research/issuers' / issuer
+            if edition:
+                folder /= edition
+            ledger = json.loads((folder / 'source-ledger.json').read_text())
+            require(ledger['source']['original_bytes_sha256'] == pdf_sha, 'LINKED_INCOME_MAIN_PDF')
+            check_linked_income(svg, ledger)
         scale=D(svg.get('data-scale-yuan-per-svg-unit'))
         require(scale>0,'SCALE')
         total=D(svg.get('data-revenue-yuan') or svg.get('data-premium-yuan'))

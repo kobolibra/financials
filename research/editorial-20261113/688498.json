@@ -756,11 +756,12 @@
   "editorial": {
     "layout": "INCOME_FLOW_V3",
     "hero_position": "after_first",
-    "primary_question": "收入怎样变成归母利润？",
-    "income_basis": "三季报仅列合并营业收入及成本，产品专题采用半年报独立证据",
+    "primary_question": "前三季度收入怎样变成归母利润？",
+    "income_basis": "2026年1至9月合并口径；分产品数据见上方标明期间的半年报拆解",
     "takeaway": "前三季度的完整损益链把收入、毛利、营业利润、税前、合并净利与归母逐层连起。",
     "counter": "营业层含联营投资收益及减值，不能把图中的利润全部解释为主营现金回报。",
     "show_disclosed_checkpoints": true,
+    "hero_after": "product-income-h1",
     "full_reconciliation": "REFERENCE_EXPANDABLE_NOT_PRIMARY",
     "human_review": "NOT_CHECKED",
     "figures": [
@@ -775,6 +776,15 @@
       },
       {
         "index": 1,
+        "id": "product-income-h1",
+        "title": "上半年，哪些产品贡献了毛利？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：产品收入与毛利",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
         "id": "quarters",
         "title": "放量延续到第三季度了吗？",
         "role": "secondary",
@@ -783,7 +793,7 @@
         "focus": []
       },
       {
-        "index": 2,
+        "index": 3,
         "id": "gross-change",
         "title": "收入增加转成了多少毛利？",
         "role": "reference",
@@ -792,7 +802,7 @@
         "focus": []
       },
       {
-        "index": 3,
+        "index": 4,
         "id": "margins",
         "title": "毛利与费用率如何共同变化？",
         "role": "secondary",
@@ -801,7 +811,7 @@
         "focus": []
       },
       {
-        "index": 4,
+        "index": 5,
         "id": "quality",
         "title": "累计与单季，扣非差额有多大？",
         "role": "secondary",
@@ -810,7 +820,7 @@
         "focus": []
       },
       {
-        "index": 5,
+        "index": 6,
         "id": "reinvestment",
         "title": "经营现金能覆盖现金购建吗？",
         "role": "secondary",
@@ -819,7 +829,7 @@
         "focus": []
       },
       {
-        "index": 6,
+        "index": 7,
         "id": "cash-operating",
         "title": "销售收现扣掉哪些支付？",
         "role": "reference",
@@ -828,7 +838,7 @@
         "focus": []
       },
       {
-        "index": 7,
+        "index": 8,
         "id": "working-capital",
         "title": "应收存货增加，谁提供了资金？",
         "role": "secondary",
@@ -837,7 +847,7 @@
         "focus": []
       },
       {
-        "index": 8,
+        "index": 9,
         "id": "cash-close",
         "title": "购建支出超过经营现金，期末现金为何仍增长？",
         "role": "secondary",
@@ -846,7 +856,7 @@
         "focus": []
       },
       {
-        "index": 9,
+        "index": 10,
         "id": "balance",
         "title": "资产扩张需要多少负债？",
         "role": "secondary",
