@@ -1,6 +1,6 @@
 # ACTIVE PROJECT STATE — 源杰科技 2026 年三季报 · 2026-12-02
 
-新增源杰科技候选报告及同库路由 `/688498.html`。以三季报完整原件和四份跨期原件核对产品盈利、股权投资收益、现金转换和扩产资金。新稿的精确账本、作者图审、生产状态及发布边界以[公司发布门槛](research/issuers/688498/release-gates.json)为准。
+[源杰科技三季报](https://financials-in-visuals.pages.dev/688498.html)已由 [PR #121](https://github.com/kobolibra/financials/pull/121) 合并上线。[生产验收](https://github.com/kobolibra/financials/actions/runs/46805182081)在主分支提交 `55c8bdc` 上核对公开首页和报告的完整字节，并完成四档浏览器、全部十一图和导出。独立人类财经与视觉二审待完成。[原件与发布回执](research/issuers/688498/release-gates.json)。
 
 # ACTIVE PROJECT STATE — Skill 10.6.0 · 2026-11-28
 
