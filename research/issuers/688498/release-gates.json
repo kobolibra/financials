@@ -91,29 +91,19 @@
     },
     "CLOUDFLARE_LIVE": {
       "status": "PASS",
-      "proof": "https://github.com/kobolibra/financials/actions/runs/46805182081",
-      "scope": "主分支生产任务已核验公开首页和报告完整字节、全部11图、Chromium三档及WebKit375实际导出和同一首页往返。"
+      "proof": "https://github.com/kobolibra/financials/actions/runs/46818517615",
+      "scope": "主分支生产任务核对公开首页和报告完整字节，并复验全部12图在Chromium三档及WebKit375的实际SVG导出和首页往返。"
     }
   },
-  "published_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "published_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
   "blockers": [],
   "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-  "live_release_fingerprint": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
-  "actual_main_release_commit": "55c8bdc9684e4ec0b65ce0992c6d4c0ce9c67450",
+  "live_release_fingerprint": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+  "actual_main_release_commit": "266e5b9f18a57c06a40fac83abcb6a0367b8c95c",
   "actual_directory_fingerprint": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
   "live_receipt_file": "research/issuers/688498/live-release-receipt.json",
   "production_artifact": {
-    "id": 15568478324,
-    "zip_sha256": "2d38fa7a583c1c84670aa50e3ccbf3fcacd89e1295524e509ef5eac2aaca7d6a"
-  },
-  "unmerged_candidate": {
-    "base_deployed_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
-    "candidate_full_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
-    "promotion_status": "UNMERGED_NOT_DEPLOYED",
-    "independent_finance_and_art_review": "NOT_CHECKED",
-    "current_sha_browser_proof": "LOCAL_ONLY",
-    "base_figure_count": 11,
-    "reason": "恢复半年报原件支持的逐产品收入和毛利结构",
-    "browser_proof_scope": "本地四档浏览器，12张图，48份当前SVG导出"
+    "id": 15575325196,
+    "zip_sha256": "a8039a6c7d0944e826c1b50a887bb5bb17427083f916b4031e0153f918554f07"
   }
 }
