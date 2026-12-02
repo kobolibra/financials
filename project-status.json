@@ -1911,6 +1911,8 @@
     "live_receipt": "research/issuers/688498/live-release-receipt.json",
     "production_url": "https://financials-in-visuals.pages.dev/688498.html",
     "profit_chain_exhibit": "/688498.html#profit-chain-overview",
-    "financial_source_scope": "PRIMARY_FILING_ONLY"
+    "financial_source_scope": "PRIMARY_FILING_ONLY",
+    "revenue_axis_candidate_html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
+    "revenue_axis_candidate_status": "LOCAL_NATIVE_BROWSER_VERIFIED"
   }
 }

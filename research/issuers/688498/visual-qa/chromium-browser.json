@@ -1,7 +1,7 @@
 {
   "browser": "chromium",
   "version": "151.0.7922.34",
-  "sha256": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
+  "sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
   "viewports": [
     {
       "width": 1440,
@@ -96,6 +96,30 @@
           "issues": [],
           "overlap": [],
           "values": [
+            {
+              "period": null,
+              "value": "925150462.56",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"q3_rev\",-1]]",
+              "width": 12,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "683856788.03",
+              "min": null,
+              "max": null,
+              "source": "[[\"q3_rev\",1]]",
+              "width": 12,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
             {
               "period": null,
               "value": "1609007250.59",
@@ -265,8 +289,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "ddb14eaccc35f8c124e5a2deec3f1d7f52972bef785c6172d0ffbc384ebd22d1",
-          "exported_svg_sha256": "f7abf66521f44c87b4f70118da8df7b7f4ff83a9845b49f679c08ec187c2fac2"
+          "screenshot_sha256": "dfd5f3865778bb3ce0d73409031566a534e822e9777accbef3ed0d606be5545b",
+          "exported_svg_sha256": "948b2c240a42741dd3f6e0a58d5d1f4147bbf05db1869329f33bcbb9077b2457"
         },
         {
           "id": "margins",
@@ -921,8 +945,8 @@
           "exported_svg_sha256": "080d64b1f5fa983baa9e996cbe2fc2990adc8a3e744c78112010f4662ac21ec1"
         }
       ],
-      "article_url": "http://127.0.0.1:18759/688498.html",
-      "directory_url": "http://127.0.0.1:18759/#companies"
+      "article_url": "http://127.0.0.1:18761/688498.html",
+      "directory_url": "http://127.0.0.1:18761/#companies"
     },
     {
       "width": 768,
@@ -1019,6 +1043,30 @@
           "values": [
             {
               "period": null,
+              "value": "925150462.56",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"q3_rev\",-1]]",
+              "width": 171.344683,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "683856788.03",
+              "min": null,
+              "max": null,
+              "source": "[[\"q3_rev\",1]]",
+              "width": 126.655317,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
               "value": "1609007250.59",
               "min": null,
               "max": null,
@@ -1186,8 +1234,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "6d7de281b7c9816a85c466f8259cfc500f5a85bacca44d94a9a246020632fcb3",
-          "exported_svg_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988"
+          "screenshot_sha256": "1fbaa991e42f66e4ca6370ef16cc1fbb09ab0ef0706826a89218b2c6fe8a1734",
+          "exported_svg_sha256": "7c1896c3f14ea03258855f2b5e1e0c1f962207ec67ac2bfc9b0924ba104a15c6"
         },
         {
           "id": "margins",
@@ -1293,7 +1341,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "6d61ae90aec4cf8c1b8b45a65fcda7dd5e6ff97fb198dcc9533c3bfeb948c839",
+          "screenshot_sha256": "74e6daea9487730b059d58d08dcdec8df44724dc8d84de6fa5ef7cc21548fe0d",
           "exported_svg_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223"
         },
         {
@@ -1352,7 +1400,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "769e37b7151eec66fa84245279c2a71a7abafcc9375775f6c1b2e052b980b7c1",
+          "screenshot_sha256": "c5d08a7c9757e02d24ca139c817f8df884c69bd9686fe3ae26e4f1573167ad8e",
           "exported_svg_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b"
         },
         {
@@ -1411,7 +1459,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "1862e30841a04ecdeab1732e2779d0a729fa28af7fcc36f6cfcaaa1e0262436a",
+          "screenshot_sha256": "6e52aa3d9352b441637998733c354fe491c6da1542f6d1940033c1e3187d66c4",
           "exported_svg_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3"
         },
         {
@@ -1518,7 +1566,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "52ee1d7a1304f0354497500d8d0e58913ba915f13e6f309352f0c12fa0d3c9cd",
+          "screenshot_sha256": "9ca41357c3897233ab74a61d05a90f662287a3bbe62d3c62971957228757944d",
           "exported_svg_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98"
         },
         {
@@ -1601,7 +1649,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "131adca4e712db4b9fbd2634cc21298c2a4c3a4e7060a32cb27819969e969e4f",
+          "screenshot_sha256": "edaa3b276e88489e79740a88e515017ee91fb790413aed9984311f1773d064be",
           "exported_svg_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631"
         },
         {
@@ -1684,7 +1732,7 @@
               "stock_role": "equity"
             }
           ],
-          "screenshot_sha256": "5437eada95221b0dad70ac57d94be7e2bc5ffa79d3fe25de6aa47af6f258e881",
+          "screenshot_sha256": "7e658572b4ef0b207b82e217a2fe1fcfeae8c5d7a220e6766b941334d66dd28f",
           "exported_svg_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4"
         },
         {
@@ -1743,7 +1791,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "f3e016c970e30e8cd673cb4d4eb8db626e2c231bf40369f37646cd6d84bdd3d8",
+          "screenshot_sha256": "745350b591219b82a0939094b5c7996cdd502e262b20666278a4d56ac20bea6f",
           "exported_svg_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e"
         },
         {
@@ -1838,12 +1886,12 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "7590bb586b59e70ddf43a9850e6a01bfe97d6435dc037f42fc5624881e4aea4a",
+          "screenshot_sha256": "0ea7f16a1bb799caf6f3c922c1b32cbc896da190bae025c8855f38b3f4e325d1",
           "exported_svg_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef"
         }
       ],
-      "article_url": "http://127.0.0.1:18759/688498.html",
-      "directory_url": "http://127.0.0.1:18759/#companies"
+      "article_url": "http://127.0.0.1:18761/688498.html",
+      "directory_url": "http://127.0.0.1:18761/#companies"
     },
     {
       "width": 390,
@@ -1940,6 +1988,30 @@
           "values": [
             {
               "period": null,
+              "value": "925150462.56",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"q3_rev\",-1]]",
+              "width": 171.344683,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "683856788.03",
+              "min": null,
+              "max": null,
+              "source": "[[\"q3_rev\",1]]",
+              "width": 126.655317,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
               "value": "1609007250.59",
               "min": null,
               "max": null,
@@ -2107,8 +2179,8 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "16b8f4bcf1c95ebcc0d867003e90e90a92bf3e4527d96cf0d8e8a2d3b4659afc",
-          "exported_svg_sha256": "b534a7b66536e364f862832e6f665f0ab96152fffa83fff9138eabd9ad3a7988"
+          "screenshot_sha256": "5d94cd4ceb4fa72ea70411758c6cb7353ef3090de8bba0068b7c977ef80b3c28",
+          "exported_svg_sha256": "7c1896c3f14ea03258855f2b5e1e0c1f962207ec67ac2bfc9b0924ba104a15c6"
         },
         {
           "id": "margins",
@@ -2214,7 +2286,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "e1fd78061f6ab7a68a39d6305e02deaa1334786dc4a3616ba10a8aea401f36f2",
+          "screenshot_sha256": "f01f618740264499a0b880e534177c7a0d454bffbc30fdbf0b9c092faa2e8425",
           "exported_svg_sha256": "a9491dd8d09437ab44cf8c6dc5a65e4f0a2ebf4ec749b0193024ef66dfe5f223"
         },
         {
@@ -2273,7 +2345,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "42643ace636bf434aa2d3ca6a69cf2532544c697f57159d3395d23d945796538",
+          "screenshot_sha256": "bd5ce9b198f8872c0f616c12c94de8649a8b171397b31fb10e42bb8b4bbaf7b3",
           "exported_svg_sha256": "921c85b36c7a1de7a69d95caf263a30641625ba4724057427c0fea073c86b51b"
         },
         {
@@ -2332,7 +2404,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "4952de463bf09b18dc4878a71773164e073833fa7b12dafdff721ec329b761ec",
+          "screenshot_sha256": "3b8815bd98d698bc8241a2478e507123257e46db679b62307823d97b7e3f9fee",
           "exported_svg_sha256": "27e342b338239b976e3dad03a1f8b28d5fad2bac12092826a3d751545e0a55b3"
         },
         {
@@ -2439,7 +2511,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "6de750f0b0db804a93a62a3c99b54b41da83aabf54585bf012fc397f47554985",
+          "screenshot_sha256": "ffb62029099085c782110a24d18058dc2c25c61827359762e70143f075ac4f68",
           "exported_svg_sha256": "214a0ecffbf71f04d6b7198b7d3a28799dd47234894d4a31f41f4cc377b05b98"
         },
         {
@@ -2522,7 +2594,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "b503c8d97dc37f46bdf7c56e498b8f552a87d538d9cac7ca0b9146010445d317",
+          "screenshot_sha256": "0ff389ff1dc2d79c5842e3e79ca1f3812b6db8416e72182f8a954135bf017e99",
           "exported_svg_sha256": "1e21fda663334d0a86bfea6f014f085dc05c419e963cb1e478a1b9ab5aec4631"
         },
         {
@@ -2605,7 +2677,7 @@
               "stock_role": "equity"
             }
           ],
-          "screenshot_sha256": "ccc139bdb1329a655e7057d285b69f015d9083362d94f460a8285ce1433c0cb6",
+          "screenshot_sha256": "8027d7aae98cf061cb1086982313407ec8a42975e1bba92b6b317f083f443d9a",
           "exported_svg_sha256": "47e48dc2c29e90acd4e4ba784ddca9eb814f530231c564d880b89b2d067c13c4"
         },
         {
@@ -2664,7 +2736,7 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "35e3d7acd575f189f44f2db1749c57ff15a7b67243297486af1d6e7b8c907496",
+          "screenshot_sha256": "02121a903a00b740ac3063dea9045d86ed312a174d2a93d3d1cba0a53368c799",
           "exported_svg_sha256": "009421e91a07615e0e6e0ebc2f7408a70653f7834a39efcade65e9600158211e"
         },
         {
@@ -2759,12 +2831,12 @@
               "stock_role": null
             }
           ],
-          "screenshot_sha256": "b0af2f278b8485bdb31c31c23ee049182fa907774fd26b9cdf9c82e64f73523c",
+          "screenshot_sha256": "488ccc53800833692ef1c125aaf75ca0a39fc95b5bff4517917fc8c80d3ed22a",
           "exported_svg_sha256": "b9f656ddb69b9626e240635696c83bdeaf44aca592ad7636871ba63562b146ef"
         }
       ],
-      "article_url": "http://127.0.0.1:18759/688498.html",
-      "directory_url": "http://127.0.0.1:18759/#companies"
+      "article_url": "http://127.0.0.1:18761/688498.html",
+      "directory_url": "http://127.0.0.1:18761/#companies"
     }
   ]
 }

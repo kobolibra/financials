@@ -1,13 +1,28 @@
 {
  "sources": [
   {
-   "label": "合并营业收入",
+   "label": "1–6月营收",
    "terms": [
     [
      "rev",
      1
+    ],
+    [
+     "q3_rev",
+     -1
     ]
-   ]
+   ],
+   "basis": "季报差额"
+  },
+  {
+   "label": "7–9月营收",
+   "terms": [
+    [
+     "q3_rev",
+     1
+    ]
+   ],
+   "basis": "原文披露"
   }
  ],
  "stages": [
@@ -201,9 +216,9 @@
   "layout": "INCOME_FLOW_V3",
   "hero_position": "after_first",
   "primary_question": "前三季度收入怎样变成归母利润？",
-  "income_basis": "利润表第9至11页，营业收入仅披露集团合计",
-  "takeaway": "营业收入扣除成本，依次核对营业利润、税前利润、合并净利润和归母净利润。",
-  "counter": "三季报只定性解释数据中心业务增长，未披露分产品收入及成本。营业利润包含投资收益与减值。",
+  "income_basis": "营收按时段拆解。1–6月取同份三季报累计减单季，7–9月为原报披露",
+  "takeaway": "左侧两段营收汇成前三季度合并营收，随后按累计利润表核对营业毛利、营业利润、税前利润、合并净利润和归母净利润。",
+  "counter": "原件未披露分产品收入与成本，也未单列7–9月营业成本。营收时段份额不用于分摊成本或毛利。",
   "show_disclosed_checkpoints": true
  },
  "figure_roles": {
@@ -354,5 +369,6 @@
    "finding": "本次季度财务报表未经审计。",
    "boundary": "三季报未列客户销售集中度和外部同业估值。"
   }
- ]
+ ],
+ "revenue_source_axis": "NINE_MONTHS_AND_THIRD_QUARTER"
 }

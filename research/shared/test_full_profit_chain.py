@@ -9,6 +9,26 @@ from profit_chain_audit import validate_source,check_svg
 from unified_income_sankey import render_full_profit_chain
 NS='{http://www.w3.org/2000/svg}'
 class FullProfitChainTests(unittest.TestCase):
+ def test_quarterly_revenue_branches_use_only_same_filing_and_exact_period_values(self):
+  b=load('688498')
+  self.assertEqual(validate_source(b)['status'],'PASS')
+  plan=compile_chain(b)
+  self.assertEqual([n['value'] for n in plan['sources']],[D('925150462.56'),D('683856788.03')])
+  for mobile in (False,True):
+   svg=render_full_profit_chain(b,mobile=mobile)
+   self.assertIn('占累计 57.5% · 季报差额',svg)
+   self.assertIn('占累计 42.5% · 原文披露',svg)
+   self.assertEqual(check_svg(svg,'688498',b['source_pdf']['source_sha256'])['status'],'PASS')
+   with self.assertRaisesRegex(ValueError,'ANNOTATION_MISSING'):
+    check_svg(svg.replace('占累计 57.5%','占累计 58.0%'),'688498',b['source_pdf']['source_sha256'])
+  for changed in ('period','column','terms','stage'):
+   bad=copy.deepcopy(b)
+   if changed=='period':bad['facts']['q3_rev']['period']='2026H1'
+   if changed=='column':bad['facts']['q3_rev']['source_column']='上年同期'
+   if changed=='terms':bad['sources'][0]['terms']=[['rev',1]]
+   if changed=='stage':bad['stages'][1]['terms']=[['q3_rev',1]]
+   with self.subTest(changed=changed),self.assertRaisesRegex(ValueError,'CHAIN_REVENUE_AXIS'):
+    compile_chain(bad)
  def test_all14_original_source_cells_and_both_actual_vectors(self):
   codes=[r['code'] for r in json.loads((ROOT/'site/research_catalog.json').read_text())['issuers'] if r.get('editorial_contract')=='FULL_PROFIT_CHAIN_V1']
   self.assertTrue({'300394','300308','300502','600036','688111','600519','000333','688220','600900','600276','601628','600690','300548','300570'}.issubset(codes))

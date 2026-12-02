@@ -14,6 +14,14 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def figure(bundle):
  code=bundle['issuer'];pdf=bundle['source_pdf'];pages=sorted({f['page'] for f in bundle['facts'].values()});table=[]
+ if bundle.get('revenue_source_axis'):
+  for group in bundle['sources']:
+   operands=[]
+   for key, coefficient in group['terms']:
+    fact=bundle['facts'][key];page=str(fact['page']);link=H(bundle['source_url']+'#page='+page,quote=True)
+    sign=' − ' if coefficient<0 else ' + ' if operands else ''
+    operands.append(sign+'<a href="'+link+'">'+H(fact['label']+' '+fact['yuan']+'（第'+page+'页）')+'</a>')
+   table.append('<tr><th>'+H(group['label'])+'</th><td>'+H(str(amount(bundle,group['terms'])))+'</td><td>'+H(group['basis'])+' · '+''.join(operands)+'</td></tr>')
  for stage in bundle['stages']:
   table.append('<tr><th>'+H(stage['label'])+'</th><td>'+H(str(amount(bundle,stage['terms'])))+'</td><td>合并小计；不重复累加</td></tr>')
   for a in stage['adjustments']:

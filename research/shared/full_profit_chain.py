@@ -10,6 +10,7 @@ from pathlib import Path
 import hashlib,json,re
 from unified_income_sankey import PALETTE as P
 from editorial_bridge import money,wrap_label
+from revenue_period_axis import standalone_revenue_key
 ROOT=Path(__file__).resolve().parents[2]
 
 def amount(bundle,terms):return sum((D(bundle['facts'][k]['yuan'])*D(str(c)) for k,c in terms),D(0))
@@ -57,11 +58,12 @@ def annotations(bundle,mains):
 def compile_chain(bundle):
  if bundle['scope']!='consolidated' or bundle['currency']!='CNY' or bundle['unit']!='元':raise ValueError('CHAIN_ACCOUNTING_BASIS')
  facts=bundle['facts'];period=bundle['period'];nodes=[];edges=[]
+ standalone=standalone_revenue_key(bundle)
  def add(id,label,terms,role,stage):
   v=amount(bundle,terms)
   if not v.is_finite() or v<0:raise ValueError('CHAIN_NEGATIVE_SUBTOTAL_REQUIRES_SIGNED_EXCEPTION '+id)
   for k,c in terms:
-   if facts[k]['period']!=period:raise ValueError('CHAIN_MIXED_PERIOD '+k)
+   if facts[k]['period']!=period and not (role=='source' and k==standalone):raise ValueError('CHAIN_MIXED_PERIOD '+k)
   n={'id':id,'label':label,'terms':terms,'value':v,'role':role,'stage':stage};nodes.append(n);return n
  def edge(a,b,v):
   if v<0 or not v.is_finite():raise ValueError('CHAIN_NEGATIVE_EDGE')

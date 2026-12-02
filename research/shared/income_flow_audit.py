@@ -117,6 +117,9 @@ def expected_lines(b, nodes):
         p = _v(b, terms, True)
         out = []
         share = value / rev * 100
+        if b.get('revenue_source_axis') and role == 'source':
+            g = b['sources'][int(i.split('-')[1])]
+            out.append(f"占累计 {_r(share)}% · {g['basis']}")
         if role in ('cost', 'cost-leaf') and share < D('0.05'):
             lines[i] = out
             continue
@@ -201,6 +204,10 @@ def check(markup, b):
             need(cursor <= D(rects[i].get(axis)) + D('.00001'), 'PORT_EXCEEDS_NODE ' + i)
     lines = expected_lines(b, nodes)
     texts = [t.text or '' for t in root.iter(NS + 'text')]
+    if b.get('revenue_source_axis'):
+        for source in b['sources']:
+            want = source['label']
+            need(any(t == want or t.startswith(want + '　') for t in texts), 'REVENUE_PERIOD_LABEL_MISSING')
     pieces = [p for t in texts for p in re.split('　', t)]
     for i, want in lines.items():
         if phone and i in leaves:
@@ -208,7 +215,7 @@ def check(markup, b):
         for w in want:
             need(w in pieces or any(w in t for t in texts), 'ANNOTATION_MISSING ' + i + ' ' + w)
     allowed = {w for ws in lines.values() for w in ws}
-    printed = [p for t in texts for p in re.findall(r'(?:毛利率|营业利润率|归母净利率) [-0-9.]+%（[+-][0-9.]+pp）|同比 [+-][0-9.]+%|占营收 [0-9.]+%(?:（[+-][0-9.]+pp）)?', t)]
+    printed = [p for t in texts for p in re.findall(r'(?:毛利率|营业利润率|归母净利率) [-0-9.]+%（[+-][0-9.]+pp）|同比 [+-][0-9.]+%|占营收 [0-9.]+%(?:（[+-][0-9.]+pp）)?|占累计 [0-9.]+% · (?:季报差额|原文披露)', t)]
     need(all(p in allowed for p in printed), 'ANNOTATION_NOT_RECOMPUTED')
     if b.get('editorial', {}).get('show_disclosed_checkpoints'):
         stages = {stage['id']: stage for stage in b['stages']}

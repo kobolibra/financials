@@ -6,6 +6,7 @@ relationships from source facts, and measures the actual exported SVG paths.
 from pathlib import Path
 from decimal import Decimal as D
 import hashlib,json,re,xml.etree.ElementTree as ET
+from revenue_period_axis import standalone_revenue_key
 ROOT=Path(__file__).resolve().parents[2];NS='{http://www.w3.org/2000/svg}'
 def bundle_for(code):
  # Resolve independently of the rendering loader. 'code@period' selects a later report period.
@@ -25,6 +26,7 @@ def key_for(code,period):
 def value(b,terms):return sum((D(b['facts'][k]['yuan'])*D(str(c)) for k,c in terms),D(0))
 def validate_source(b,*,_comparative=False):
  import pymupdf
+ standalone=standalone_revenue_key(b)
  path=(ROOT/b['source_pdf']['source_path']).resolve();path.relative_to(ROOT.resolve());raw=path.read_bytes()
  if hashlib.sha256(raw).hexdigest()!=b['source_pdf']['source_sha256']:raise ValueError('CHAIN_SOURCE_PDF_DRIFT')
  doc=pymupdf.open(path)
@@ -39,7 +41,7 @@ def validate_source(b,*,_comparative=False):
   if k in done:return
   if k in visiting:raise ValueError('CHAIN_SOURCE_CYCLIC_DERIVATION')
   visiting.add(k);f=b['facts'][k];want=D(f['yuan'])
-  if not want.is_finite() or f['period']!=b['period']:raise ValueError('CHAIN_SOURCE_FACT_PERIOD_OR_NUMBER')
+  if not want.is_finite() or (f['period']!=b['period'] and k!=standalone):raise ValueError('CHAIN_SOURCE_FACT_PERIOD_OR_NUMBER')
   if f.get('classification')=='DERIVED':
    for key,c in f['terms']:fact(key)
    if value(b,f['terms'])!=want:raise ValueError('CHAIN_SOURCE_DERIVATION_FALSE')
@@ -103,6 +105,7 @@ def check_svg(markup,code,pdf_sha):
   edge(from_id,nxt['id'],value(b,nxt['terms']))
  declared=b.get('editorial',{}).get('layout')
  if root.get('data-chain-layout')=='INCOME_FLOW_V3' or declared=='INCOME_FLOW_V3':
+  standalone_revenue_key(b)
   need(root.get('data-chain-layout')==declared=='INCOME_FLOW_V3','LAYOUT_DECLARATION')
   need(root.get('data-chart-grammar')=='FULL_PROFIT_CHAIN_V1' and root.get('data-issuer')==code.split('@')[0] and root.get('data-period')==b['period'],'ISSUER_PERIOD')
   need(root.get('data-original-pdf-sha256')==pdf_sha==b['source_pdf']['source_sha256'],'PDF')
