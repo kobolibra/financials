@@ -254,14 +254,34 @@ def validate_release(root: Path, catalog_issuer: dict, record: dict,
                         if len(str(item.get(required) or "")) < 10:
                             errors.append(f"FIGURE_RESEARCH_BRIEF_MISSING {code}/{fid}/{required}")
                     pages = item.get("source_pages", [])
-                    if not pages or any(not isinstance(x, int) or x < 1 or x > pdf.get("physical_pages", 0) for x in pages):
-                        errors.append(f"FIGURE_SOURCE_PAGE_INVALID {code}/{fid}")
+                    figure_facts = (ledger_data or {}).get("facts", {})
+                    physical_pages = pdf.get("physical_pages", 0)
                     cited = item.get("facts", [])
-                    if not cited or (ledger_data and any(x not in ledger_data.get("facts", {}) for x in cited)):
+                    if item.get("source_ledger"):
+                        publication = read_json(briefs_file.parent / "publication.json")
+                        alias = item["source_ledger"]
+                        spec = publication["external_ledgers"][alias]
+                        external = read_json(checked_path(root, spec["path"]))
+                        es = external["source"]
+                        archived = checked_path(root, es["source_path"])
+                        if (external["issuer"]["code"] != code
+                                or external["issuer"]["fiscal_period"] != spec["period"]
+                                or item.get("figure_period") != spec["period"]
+                                or item.get("figure_source_sha256") != spec["pdf_sha256"]
+                                or es["original_bytes_sha256"] != spec["pdf_sha256"]
+                                or hashlib.sha256(archived.read_bytes()).hexdigest() != spec["pdf_sha256"]):
+                            errors.append(f"FIGURE_LINKED_ORIGINAL_IDENTITY {code}/{fid}")
+                        physical_pages = es["physical_pages_observed"]
+                        figure_facts = {alias + ":" + k: v for k, v in external["facts"].items()}
+                    if not pages or any(not isinstance(x, int) or x < 1 or x > physical_pages for x in pages):
+                        errors.append(f"FIGURE_SOURCE_PAGE_INVALID {code}/{fid}")
+                    if not cited or (ledger_data and any(x not in figure_facts for x in cited)):
                         errors.append(f"FIGURE_UNGROUNDED_FACT_ID {code}/{fid}")
+                    elif item.get("source_ledger") and ledger_data and set(pages) != {figure_facts[k]["page"] for k in cited}:
+                        errors.append(f"FIGURE_LINKED_SOURCE_PAGE_DRIFT {code}/{fid}")
                 if len(unique_families) < 2:
                     errors.append(f"GENERIC_REPEATED_FIGURE_GRAMMAR {code}")
-    except (ValueError, KeyError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         errors.append(f"ISSUER_FIGURE_BRIEFS_INVALID {code}: {exc}")
 
     # The published offline file is itself a financial dataset. When an issuer

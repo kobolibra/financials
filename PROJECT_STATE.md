@@ -2,6 +2,8 @@
 
 [源杰科技三季报](https://financials-in-visuals.pages.dev/688498.html)已由 [PR #121](https://github.com/kobolibra/financials/pull/121) 合并上线。[生产验收](https://github.com/kobolibra/financials/actions/runs/46805182081)在主分支提交 `55c8bdc` 上核对公开首页和报告的完整字节，并完成四档浏览器、全部十一图和导出。独立人类财经与视觉二审待完成。[原件与发布回执](research/issuers/688498/release-gates.json)。
 
+源杰科技的半年报逐产品收入与毛利桑基已从第153物理页重建。本地复验当前候选页的12图及四档48份SVG导出，正式站回执仍指向已部署版本。
+
 # ACTIVE PROJECT STATE — Skill 10.6.0 · 2026-11-28
 
 单 PDF 入口按合并报表和来源分区验证完整利润桑基，按原件生成现金调节、毛利变化和银行利息分析候选。银行期间比率的小数精度和共同比例尺随数值确定。招商银行与有研新材的离线重建、四视口逐图验收及华能水电冷启动边界见[本轮复验记录](research/quality/editorial-generalization/verification-10.6.json)。独立人工财经与视觉审稿为 NOT_CHECKED。

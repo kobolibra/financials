@@ -21,7 +21,7 @@
   "sankey": {
     "decision": "USED_CONSERVED",
     "proof": "research/editorial-20261113/688498.json",
-    "scope": "合并营业收入至归母净利润，六阶段逐元勾稽。季度缺独立分产品损益，半年报产品毛利在正文另行注明。"
+    "scope": "半年报四类收入及各自成本、毛利独立守恒；三季报合并营业收入至归母净利润按本期六阶段逐元勾稽。"
   },
   "gates": {
     "PDF_BYTES": {
@@ -47,7 +47,7 @@
     "CHART_SEMANTICS": {
       "status": "PASS",
       "proof": "research/issuers/688498/figure-briefs.json",
-      "scope": "完整正向利润桑基逐层闭合，现金桥符号、共享对照尺度、营运存量及跨期来源经过独立SVG复验。"
+      "scope": "半年报产品桑基以原件核对四项收入、各自成本及毛利的所有分支；三季报完整利润桑基与现金桥按原报核验。"
     },
     "VISUAL_EDITORIAL_SELF": {
       "status": "PASS",
@@ -57,7 +57,7 @@
     "BROWSER_LOCAL": {
       "status": "PASS",
       "proof": "research/issuers/688498/visual-qa/result.json",
-      "scope": "Chromium 1440、768、390及WebKit 375的全部11图、44次SVG导出、报告首页往返与全文字节本地实测通过。"
+      "scope": "Chromium 1440、768、390及WebKit 375实测全部12图、48次SVG导出、首页往返与完整字节。"
     },
     "OFFLINE_REBUILD": {
       "status": "PASS",
@@ -105,5 +105,15 @@
   "production_artifact": {
     "id": 15568478324,
     "zip_sha256": "2d38fa7a583c1c84670aa50e3ccbf3fcacd89e1295524e509ef5eac2aaca7d6a"
+  },
+  "unmerged_candidate": {
+    "base_deployed_html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+    "candidate_full_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+    "promotion_status": "UNMERGED_NOT_DEPLOYED",
+    "independent_finance_and_art_review": "NOT_CHECKED",
+    "current_sha_browser_proof": "LOCAL_ONLY",
+    "base_figure_count": 11,
+    "reason": "恢复半年报原件支持的逐产品收入和毛利结构",
+    "browser_proof_scope": "本地四档浏览器，12张图，48份当前SVG导出"
   }
 }

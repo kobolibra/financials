@@ -4,7 +4,7 @@
   "源杰科技的高毛利，",
   "能为扩产买单吗？"
  ],
- "deck": "2026年前三季度营收{{rev}}亿元、集团毛利率{{gm}}%。三季度扣非归母{{q3_adj}}亿元。经营现金快速增加，前三季度仍少于长期资产购建付现。",
+ "deck": "前三季度营收{{rev}}亿元、集团毛利率{{gm}}%。用半年报的四类产品收入和成本拆出毛利来源，再用三季报检验利润与扩产现金的缺口。",
  "thesis": {
   "title": "利润与现金已共同改善，扩产覆盖仍需验证",
   "body": "数通激光芯片的产品结构在半年报得到验证，三季报则显示扣非和收现继续增长。前三季度经营现金{{cash}}亿元，现金购建{{capex}}亿元。在新产线投产前，客户集中、供应商账期和借款共同决定增长的现金成本。"
@@ -109,6 +109,37 @@
     "kicker": "本期概览",
     "title": "收入放量，利润和收现同时增厚",
     "summary": "从合并利润主线开始，追踪这轮增长如何变成实际资金。"
+   }
+  },
+  {
+   "id": "product-income-h1",
+   "family": "income",
+   "source_ledger": "h1",
+   "show_income_shares": true,
+   "detailed_sources": true,
+   "facts": [
+    "h1:rev",
+    "h1:cogs",
+    "h1:seg1_rev",
+    "h1:seg1_cost",
+    "h1:seg2_rev",
+    "h1:seg2_cost",
+    "h1:seg3_rev",
+    "h1:seg3_cost",
+    "h1:seg4_rev",
+    "h1:seg4_cost"
+   ],
+   "nav": "产品收入与毛利",
+   "eyebrow": "2026年上半年 · 合并产品结构",
+   "question": "上半年，哪些产品贡献了毛利？",
+   "takeaway": "数据中心类产品贡献{{h1_dcrev}}亿元收入，占{{h1_dcshare}}%。同一口径下留下{{h1_dcgp}}亿元毛利，占集团毛利{{h1_dcgpshare}}%。",
+   "analysis": "从左边读收入来源、份额与自身成本，再沿右侧流带看各产品如何汇入集团营业成本和毛利。数据中心毛利率{{h1_dcmargin}}%，电信类为{{h1_telmargin}}%，两类产品的盈利差距是理解合并毛利率的关键。",
+   "counter": "这张图覆盖2026年1至6月。三季报未披露同口径产品收入与成本，下一张图按前三季度合并利润表勾稽。产品组合、售价及产量分别贡献多少仍需进一步披露。",
+   "identity": "半年报原件第153页四类商品及服务各自收入减自身成本等于毛利，四类之和分别等于合并收入与成本。",
+   "chapter": {
+    "kicker": "从产品到利润",
+    "title": "先拆收入，再看利润去向",
+    "summary": "半年报给出了四类收入及各自成本。用这张图识别哪类产品留下毛利，再读三季报完整利润链。"
    }
   },
   {
@@ -2722,7 +2753,7 @@
  },
  "research_evidence_gate": {
   "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-  "brief_sha256": "0484f9c4cc49698c0b7b9e76324face63c28e44fb74397a84e1b79d288a1abc5",
+  "brief_sha256": "04593886698cee05cf45b1cbb83154ac340f19cf303e34572e86798374f500e0",
   "source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
   "professional_causal_inference": "NOT_CHECKED",
   "independent_financial_reviewer": "NOT_CHECKED",

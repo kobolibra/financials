@@ -475,6 +475,22 @@ def has_source_amount(region, printed):
     return re.search(r'(?<![0-9.+−(（-])' + token + r'(?![0-9.])', region) is not None
 
 
+def linked_income_partition(ledger, figure, story, root=ROOT):
+    """An income exhibit from a single, explicitly pinned supplemental filing."""
+    alias = figure["source_ledger"]
+    if figure["family"] != "income":
+        raise ValueError("DOSSIER_LINKED_PARTITION_INCOME_ONLY")
+    spec = story.get("external_ledgers", {}).get(alias)
+    if spec is None:
+        raise ValueError("DOSSIER_LINKED_PARTITION_UNDECLARED")
+    other = with_externals(ledger, {"external_ledgers": {alias: spec}}, root=root)["_external"][alias]
+    plan = compile_disclosed_income(other)
+    keys = {"rev", "cogs", *(row[key] for row in other["segments"] for key in ("rev", "cost"))}
+    if set(cited(figure)) != {alias + ":" + key for key in keys}:
+        raise ValueError("DOSSIER_LINKED_PARTITION_FACTS_INCOMPLETE")
+    return other, spec, plan
+
+
 def validate(ledger,story,root=ROOT):
     expand_claims(story,ledger);check_cross_period_claims(ledger,story)
     source=ledger['source'];issuer=ledger['issuer'];path=(root/source['source_path']).resolve();path.relative_to(root.resolve())
@@ -568,7 +584,12 @@ def validate(ledger,story,root=ROOT):
         if amount(ledger,test['left'])!=amount(ledger,test['right']):raise ValueError('DOSSIER_ACCOUNTING_IDENTITY '+test['name'])
     # Quarterly reports usually omit product revenue/cost notes; the income
     # Sankey is compiled (and fail-closed) only when the dossier asks for it.
-    if any(f['family']=='income' for f in story['figures']):compile_disclosed_income(ledger)
+    for figure in story["figures"]:
+        if "source_ledger" in figure:
+            other, _, _ = linked_income_partition(ledger, figure, story, root=root)
+            validate(other, {"figures": [], "accounting_identities": []}, root=root)
+        elif figure["family"] == "income":
+            compile_disclosed_income(ledger)
     ids=[f['id'] for f in story['figures']]
     for f in story['figures']:
         if f['family']=='signed_bridge':
@@ -585,8 +606,16 @@ def chart(ledger,figure,mobile):
         plan = bank_income_flow(ledger, title)
         return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True)
     if family=='income':
-        return render_sector_income(ledger,mobile=mobile,
-                                    show_income_shares=figure.get('show_income_shares') is True)
+        alias = figure.get('source_ledger')
+        source_ledger = ledger['_external'][alias] if alias else ledger
+        svg = render_sector_income(source_ledger, mobile=mobile,
+                                   show_income_shares=figure.get('show_income_shares') is True,
+                                   detailed_sources=figure.get('detailed_sources') is True)
+        if alias:
+            spec = figure['_external_specs'][alias]
+            meta = H(json.dumps(spec, ensure_ascii=False, separators=(',',':')), quote=True)
+            return svg.replace('<svg ', f'<svg data-linked-income-source="{meta}" data-original-pdf-sha256="{spec["pdf_sha256"]}" ', 1)
+        return svg
     if family=='income_flow_v3':
         from income_flow_v3 import render
         return render(build_profit_chain(ledger), mobile=mobile).replace(
@@ -708,17 +737,23 @@ def publish(folder,out=None,*,catalog_report=False):
         alias,name=k.split(':',1);other=lx['_external'][alias];fx=other['facts'][name]
         return '<tr><th>'+H(fx['label'])+'</th><td>'+H(fx['period'])+'</td><td class="number">'+H(fx['yuan'])+'</td><td>另一期原件披露</td><td><a href="'+other['source']['official_announcement']+'#page='+str(fx['page'])+'">'+H(other['issuer']['fiscal_period'])+' 原件 p.'+str(fx['page'])+'</a></td></tr>'
     for i,f in enumerate(story['figures']):
-        if f['family']=='period_columns':f=dict(f,_external_specs=story.get('external_ledgers',{}))
+        if f['family']=='period_columns' or f.get('source_ledger'):f=dict(f,_external_specs=story.get('external_ledgers',{}))
         allkeys=cited(f);keys=[k for k in allkeys if ':' not in k];external_rows=''.join(source_row(k) for k in dict.fromkeys(allkeys) if ':' in k)
         pages=sorted({ledger['facts'][k]['page'] for k in keys})
+        source_line = '来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))
+        if f.get('source_ledger'):
+            linked=lx['_external'][f['source_ledger']]
+            pages=sorted({fact_of(lx,k)['page'] for k in allkeys})
+            link=H(linked['source']['official_announcement']+'#page='+str(max(pages)), quote=True)
+            source_line='来源：<a href="'+link+'">'+H(linked['issuer']['period_label'])+'原件 ↗</a> · 物理页 '+', '.join(map(str,pages))
         table=external_rows+''.join('<tr><th>'+H(ledger['facts'][k]['label'])+'</th><td>'+H(ledger['facts'][k]['period'])+'</td><td class="number">'+H(ledger['facts'][k]['yuan'])+'</td><td>'+('原文披露' if ledger['facts'][k]['classification']=='DISCLOSED' else '原值计算')+'</td><td><a href="'+source['official_announcement']+'#page='+str(ledger['facts'][k]['page'])+'">原件 p.'+str(ledger['facts'][k]['page'])+'</a></td></tr>' for k in keys)
         v2=story.get('design')=='EDITORIAL_V2'
         if v2:
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
             trend=('<p><b>趋势</b>'+H(f['trend'])+'</p>') if f.get('trend') else ''
-            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{trend}<p><b>重点</b>{H(f["analysis"])}</p><p><b>反证</b>{H(f["counter"])}</p><span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
-        else:parts.append(f'<figure id="{f["id"]}"><div class="figure-head"><span>FIGURE / {i+1:02d} · {H(f["eyebrow"])}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p><button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption><b>读图结论</b> / {H(f["analysis"])}<br><b>反证与边界</b> / {H(f["counter"])}<br><span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。</span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
+            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{trend}<p><b>重点</b>{H(f["analysis"])}</p><p><b>反证</b>{H(f["counter"])}</p><span>'+source_line+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
+        else:parts.append(f'<figure id="{f["id"]}"><div class="figure-head"><span>FIGURE / {i+1:02d} · {H(f["eyebrow"])}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p><button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption><b>读图结论</b> / {H(f["analysis"])}<br><b>反证与边界</b> / {H(f["counter"])}<br><span>'+source_line+' · 人民币原始元；图中金额适度舍入。</span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
             parts[-1] = parts[-1].replace('</figcaption>', '<p>' + H(f['identity']) + '</p></figcaption>', 1)
@@ -726,6 +761,10 @@ def publish(folder,out=None,*,catalog_report=False):
             full_rows=''.join('<tr><td>'+H(label)+'</td><td>'+H(str(amount(ledger,expr)))+'</td><td>'+H(role)+'</td></tr>' for label,expr,role in f['rows'])
             parts[-1]=parts[-1].replace('</figure>','<details><summary>展开完整原始变动逐项对账（人民币元）</summary><div class="table-scroll"><table><tr><th>原始变动项目</th><th>精确金额</th><th>会计角色</th></tr>'+full_rows+'</table></div></details></figure>')
         briefs.append({'id':f['id'],'family':f['family'],'question':f['question'],'takeaway':f['takeaway'],'identity':f['identity'],'counter':f['counter'],'mobile':'桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。','source_pages':pages,'facts':keys})
+        if f.get('source_ledger'):
+            briefs[-1].update(source_ledger=f['source_ledger'], facts=allkeys,
+                              figure_period=linked['issuer']['fiscal_period'],
+                              figure_source_sha256=linked['source']['original_bytes_sha256'])
         if offline:
             briefs[-1]['source_expressions'] = {k: f[k] for k in ('periods', 'pairs', 'rows', 'flow', 'average_balance', 'products') if k in f}
     def essay(s):return '<section id="'+s['id']+'" class="essay"><div class="eyebrow">'+H(s['eyebrow'])+'</div><h2>'+H(s['title'])+'</h2>'+''.join('<p>'+H(p)+'</p>' for p in s['paragraphs'])+'</section>'

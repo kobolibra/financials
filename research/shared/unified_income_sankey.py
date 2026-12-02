@@ -148,10 +148,23 @@ class FlowPlan:
         return total
 
 def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=False,
-                       readable_source_rows:bool=False, show_income_shares:bool=False):
+                       readable_source_rows:bool=False, show_income_shares:bool=False,
+                       detailed_sources:bool=False):
     total=plan.check()
     if show_income_shares and plan.kind != "TYPE_A_SOURCE_OWN_COST_GP":
         raise ValueError("INCOME_SHARES_REQUIRE_DISCLOSED_SOURCE_COST_AND_GROSS_PROFIT")
+    if detailed_sources and not show_income_shares:
+        raise ValueError("DETAILED_INCOME_SOURCES_REQUIRE_SHARE_LAYOUT")
+    allocation = {(source, outcome): yuan(val) for source, outcome, val in plan.allocations}
+    source_colors = ("#627D91", "#829582", "#8C7C95", "#9A8572")
+
+    def source_detail(source, value):
+        cost, gross = (allocation.get((source, key), D(0)) for key in ("group_cogs", "group_gp"))
+        def amount(v):
+            return f"{v / 10000:,.2f}万" if 0 < v < 10000000 else fmt(v)
+        margin = f"毛利率 {gross / value * 100:.2f}%" if value else "毛利率不适用"
+        return (f"收入 {amount(value)} · {value / total * 100:.2f}%",
+                f"成本 {amount(cost)} · 毛利 {amount(gross)}", margin)
     # Use a darker ink for financial labels while retaining the original
     # ribbon palette and geometry. Percentages use the same revenue denominator.
     label_ink = {"cost": "#9A4B4C", "profit": "#126A54"}
@@ -163,7 +176,7 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     # Desktop has three distinct editorial rows per source (name/amount/GP).
     # 43-unit spacing makes near-zero disclosed sources collide with the prior
     # business label even though zero-width ribbon geometry remains correct.
-    gap_src=D(25 if mobile else 70)
+    gap_src=D(25 if mobile else 93 if detailed_sources else 70)
     gap_out=D(31 if mobile else 55)
     if mobile:
         xsrc,xrev,xout=D(15),D(149),D(260)
@@ -172,6 +185,8 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
         # The source legend has one line per real source. Give it its
         # own height instead of drawing the fourth company over the header.
         top=(D(193)+D(44)*D(max(0,len(plan.sources)-2)) if readable_source_rows else D(165)+D(18)*D(max(0,len(plan.sources)-2)))
+        if detailed_sources:
+            top = D(105) + D(66) * len(plan.sources)
         src_base=top; mid_base=top+D(7); sink_base=top+D(7)
         title_size=14
     else:
@@ -203,13 +218,22 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     if mobile:
         if not embedded:
             out.append(text(12,24,title[:23],title_size,weight=700))
-        out.append(text(12,43,f'{plan.period} · 人民币亿元 · 金额按同一比例',11.5,PALETTE["muted"]))
+        unit = "人民币" if detailed_sources else "人民币亿元"
+        out.append(text(12,43,f'{plan.period} · {unit} · 金额按同一比例',11.5,PALETTE["muted"]))
         if show_income_shares:
             out.append('<path d="M12 63H315" stroke="#DCE1DD" fill="none"/>')
         else:
             out.append(text(12,64,"灰色：收入来源    红色：成本    绿色：利润",11.5,PALETTE["muted"]))
         for i,(sid,name,v,_,__) in enumerate(src_nodes):
-            leg_y=D(89+i*(44 if readable_source_rows else 21))
+            leg_y=D(89+i*(66 if detailed_sources else 44 if readable_source_rows else 21))
+            if detailed_sources:
+                revenue, split, margin = source_detail(sid, v)
+                out.append(rect(12,leg_y-9,6,8,source_colors[i % len(source_colors)]))
+                out.append(text(24,leg_y,name,13,PALETTE["ink"],700,role="source-summary"))
+                out.append(text(315,leg_y,margin,12,label_ink["profit"],700,"end",role="source-item-margin"))
+                out.append(text(12,leg_y+D(20),revenue,12,PALETTE["ink"],600,role="source-item-money"))
+                out.append(text(12,leg_y+D(39),split,11.5,PALETTE["muted"],600,role="source-item-split"))
+                continue
             # Genuine CJK glyph bbox is often ~16px tall at 11 SVG font-size.
             # Use 20-unit within-row and 44-unit between-source spacing,
             # not the former visually overlapping 15/32 layout. Physical
@@ -244,7 +268,8 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     else:
         if not embedded:
             out.append(text(26,46,title,28,PALETTE["ink"],700))
-        out.append(text(26,76,f'{plan.period}  ·  CNY 亿元  ·  真实原始元面积守恒',15,PALETTE["muted"]))
+        context = "人民币  ·  流带宽度按金额等比例" if detailed_sources else "CNY 亿元  ·  真实原始元面积守恒"
+        out.append(text(26,76,f'{plan.period}  ·  {context}',15,PALETTE["muted"]))
         if show_income_shares:
             out.append(text(26,103,"成本与毛利的百分比均以合并营业收入为分母",14,PALETTE["muted"]))
         else:
@@ -259,8 +284,9 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     for i,(sid,name,value,sy,thick) in enumerate(src_nodes):
         src_center[sid]=(rev_cursor,thick)
         if value>0:
+            color = source_colors[i % len(source_colors)] if detailed_sources else PALETTE["source"]
             out.append(path(xsrc+left_width,sy,sy+thick,
-                            xrev,rev_cursor,rev_cursor+thick,PALETTE["source"],
+                            xrev,rev_cursor,rev_cursor+thick,color,
                             value,scale,sid,"source-to-revenue"))
         rev_cursor+=thick
     # REVENUE -> COST/GP in exact source-aware allocations when known;
@@ -309,9 +335,16 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
             cursor+=thick
     # Overlay exact, semantically meaningful three-column nodes.
     for i,(sid,name,v,sy,thick) in enumerate(src_nodes):
-        out.append(rect(xsrc,sy,left_width,thick,PALETTE["source_dark"],
+        source_ink = source_colors[i % len(source_colors)] if detailed_sources else PALETTE["source_dark"]
+        out.append(rect(xsrc,sy,left_width,thick,source_ink,
                         f'data-node-id="{esc(sid)}" data-node-yuan="{esc(v)}" data-node-role="source"'))
-        if not mobile:
+        if detailed_sources and not mobile:
+            revenue, split, margin = source_detail(sid, v)
+            out.append(text(24,sy-10,name,17,PALETTE["ink"],700,role="source-item-title"))
+            out.append(text(24,sy+13,revenue,15,PALETTE["ink"],600,role="source-item-money"))
+            out.append(text(24,sy+35,split,14,PALETTE["muted"],600,role="source-item-split"))
+            out.append(text(24,sy+56,margin,13,label_ink["profit"],700,role="source-item-margin"))
+        elif not mobile:
             out.append(text(24,sy-10,name,16,PALETTE["ink"],700,role="source-item-title"))
             out.append(text(24,sy+13,fmt(v),15,PALETTE["muted"],600,role="source-item-money"))
             if plan.allocations:
@@ -368,7 +401,7 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     else:
         # Give the last small source's directly labeled margin enough air
         # before a second hierarchy of accounting/editorial caveats.
-        y=chart_bottom+D(67 if embedded else 47)
+        y=chart_bottom+D(90 if detailed_sources else 67 if embedded else 47)
         if plan.kind=="TYPE_B_GROUP_ONLY_GROSS_ALLOCATION":
             out.append(text(26,y,"重要边界：仅集团合计成本和毛利，无法由此倒推各分部毛利率",16,PALETTE["cost"],700))
         elif plan.kind=="BANK_NET_INCOME_TO_OPERATING_PROFIT":

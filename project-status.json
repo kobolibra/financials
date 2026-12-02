@@ -1909,6 +1909,9 @@
     "release_pr": "https://github.com/kobolibra/financials/pull/121",
     "cloudflare_action": "https://github.com/kobolibra/financials/actions/runs/46805182081",
     "live_receipt": "research/issuers/688498/live-release-receipt.json",
-    "production_url": "https://financials-in-visuals.pages.dev/688498.html"
+    "production_url": "https://financials-in-visuals.pages.dev/688498.html",
+    "linked_income_candidate_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+    "linked_income_candidate_status": "LOCAL_NATIVE_BROWSER_VERIFIED",
+    "linked_income_candidate_figure": "product-income-h1"
   }
 }

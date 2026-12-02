@@ -200,16 +200,23 @@
  "editorial": {
   "layout": "INCOME_FLOW_V3",
   "hero_position": "after_first",
-  "primary_question": "收入怎样变成归母利润？",
-  "income_basis": "三季报仅列合并营业收入及成本，产品专题采用半年报独立证据",
+  "primary_question": "前三季度收入怎样变成归母利润？",
+  "income_basis": "2026年1至9月合并口径；分产品数据见上方标明期间的半年报拆解",
   "takeaway": "前三季度的完整损益链把收入、毛利、营业利润、税前、合并净利与归母逐层连起。",
   "counter": "营业层含联营投资收益及减值，不能把图中的利润全部解释为主营现金回报。",
-  "show_disclosed_checkpoints": true
+  "show_disclosed_checkpoints": true,
+  "hero_after": "product-income-h1"
  },
  "figure_roles": {
   "glance": {
    "role": "secondary",
    "rationale": "金额和比率均与上年同期比较。",
+   "summary": false,
+   "focus": []
+  },
+  "product-income-h1": {
+   "role": "secondary",
+   "rationale": "EDITORIAL_V2 图族：产品收入与毛利",
    "summary": false,
    "focus": []
   },
