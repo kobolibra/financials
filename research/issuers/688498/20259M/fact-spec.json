@@ -1,0 +1,49 @@
+{
+  "q3_rev": {
+    "page": 1,
+    "y": [
+      584.5,
+      586.0999999999999
+    ],
+    "column": 1,
+    "label": "单季营业收入",
+    "type": "flow",
+    "expect": "178298608.24",
+    "source_column": "本报告期"
+  },
+  "q3_parent_net": {
+    "page": 1,
+    "y": [
+      624.4000000000001,
+      626.0
+    ],
+    "column": 1,
+    "label": "单季归母净利润",
+    "type": "flow",
+    "expect": "59628884.23",
+    "source_column": "本报告期"
+  },
+  "q3_adjusted_parent": {
+    "page": 1,
+    "y": [
+      663.9000000000001,
+      665.5
+    ],
+    "column": 1,
+    "label": "单季扣非归母净利润",
+    "type": "flow",
+    "expect": "51385020.86",
+    "source_column": "本报告期"
+  },
+  "adjusted_parent": {
+    "page": 1,
+    "y": [
+      663.9000000000001,
+      665.5
+    ],
+    "column": 2,
+    "label": "前三季度扣非归母净利润",
+    "type": "flow",
+    "expect": "96762382.30"
+  }
+}

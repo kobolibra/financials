@@ -1,0 +1,36 @@
+{
+  "asset_provision_cf": {
+    "page": 161,
+    "y": [
+      469.9,
+      471.5
+    ],
+    "column": 1,
+    "label": "现金调节：资产减值准备",
+    "type": "flow",
+    "expect": "6409894.72"
+  },
+  "asset_provision_cf_prior": {
+    "page": 161,
+    "y": [
+      469.9,
+      471.5
+    ],
+    "column": 2,
+    "label": "现金调节：资产减值准备",
+    "type": "flow",
+    "expect": "3543005.32",
+    "prior": true
+  },
+  "noncash_capex_notes": {
+    "page": 161,
+    "y": [
+      296.8,
+      298.40000000000003
+    ],
+    "column": 5,
+    "label": "应收票据背书支付工程设备款",
+    "type": "flow",
+    "expect": "67544023.27"
+  }
+}

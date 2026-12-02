@@ -1,0 +1,5455 @@
+{
+  "issuer": {
+    "code": "688498",
+    "name": "陕西源杰半导体科技股份有限公司",
+    "short": "源杰科技",
+    "industry": "光通信",
+    "sector_adapter": "optical",
+    "accounting_route": "industrial_own_cost_income",
+    "fiscal_period": "20269M",
+    "comparative_period": "20259M",
+    "base_unit": "人民币元",
+    "audit": "未经审计",
+    "income_figure_title": "",
+    "flow_columns": {
+      "本报告期": "2026Q3",
+      "上年同期本报告期": "2025Q3"
+    },
+    "statement_format": "general",
+    "period_label": "2026年三季报（前三季度累计）",
+    "route": "/688498.html",
+    "period_names": {
+      "20269M": "2026年前三季度",
+      "20259M": "2025年前三季度"
+    },
+    "editorial_selection_version": 2
+  },
+  "source": {
+    "official_announcement": "https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-10-31/688498_20261031_KH5F.pdf",
+    "original_bytes_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+    "original_bytes_gate": "COMPLETE_ARCHIVED_PDF_SHA_PASS",
+    "source_path": "research/issuers/688498/source/688498_20269M_complete_original.pdf",
+    "physical_pages_observed": 13,
+    "issuer_identity_page": 1,
+    "source_provider": "上交所与巨潮资讯完整三季报 PDF 逐字节一致",
+    "alternate_official_announcement": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225648199.PDF"
+  },
+  "income_partition": {},
+  "facts": {
+    "total_rev": {
+      "yuan": "1609007250.59",
+      "label": "营业总收入",
+      "page": 9,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            566.3773193359375,
+            387.6598815917969,
+            580.0877075195312
+          ],
+          "printed": "1,609,007,250.59",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "一、营业总收入",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "total_rev_prior": {
+      "yuan": "383249487.47",
+      "label": "营业总收入（比较期）",
+      "page": 9,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            566.3773193359375,
+            525.7806396484375,
+            580.0877075195312
+          ],
+          "printed": "383,249,487.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "一、营业总收入",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rev": {
+      "yuan": "1609007250.59",
+      "label": "营业收入",
+      "page": 9,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            582.6962890625,
+            387.6598815917969,
+            596.4066772460938
+          ],
+          "printed": "1,609,007,250.59",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：营业收入",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rev_prior": {
+      "yuan": "383249487.47",
+      "label": "营业收入（比较期）",
+      "page": 9,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            582.6962890625,
+            525.7806396484375,
+            596.4066772460938
+          ],
+          "printed": "383,249,487.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：营业收入",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "total_cost": {
+      "yuan": "501352369.66",
+      "label": "营业总成本",
+      "page": 9,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            322.0799865722656,
+            648.0963134765625,
+            387.6606140136719,
+            661.8067016601562
+          ],
+          "printed": "501,352,369.66",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "二、营业总成本",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "total_cost_prior": {
+      "yuan": "262501946.00",
+      "label": "营业总成本（比较期）",
+      "page": 9,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            648.0963134765625,
+            525.7806396484375,
+            661.8067016601562
+          ],
+          "printed": "262,501,946.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "二、营业总成本",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cogs": {
+      "yuan": "294462930.70",
+      "label": "营业成本",
+      "page": 9,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            322.0799865722656,
+            664.5372924804688,
+            387.6606140136719,
+            678.2476806640625
+          ],
+          "printed": "294,462,930.70",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：营业成本",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cogs_prior": {
+      "yuan": "173372662.36",
+      "label": "营业成本（比较期）",
+      "page": 9,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            664.5372924804688,
+            525.7806396484375,
+            678.2476806640625
+          ],
+          "printed": "173,372,662.36",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：营业成本",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "tax_surcharge": {
+      "yuan": "12867323.09",
+      "label": "税金及附加",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            110.73729705810547,
+            387.6599426269531,
+            124.44770050048828
+          ],
+          "printed": "12,867,323.09",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "税金及附加",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "tax_surcharge_prior": {
+      "yuan": "2499208.65",
+      "label": "税金及附加（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            110.73729705810547,
+            525.6612548828125,
+            124.44770050048828
+          ],
+          "printed": "2,499,208.65",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "税金及附加",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "selling": {
+      "yuan": "42457480.07",
+      "label": "销售费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            127.05730438232422,
+            387.6599426269531,
+            140.7677001953125
+          ],
+          "printed": "42,457,480.07",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "销售费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "selling_prior": {
+      "yuan": "15293185.36",
+      "label": "销售费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            127.05730438232422,
+            525.7809448242188,
+            140.7677001953125
+          ],
+          "printed": "15,293,185.36",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "销售费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "admin": {
+      "yuan": "67435922.47",
+      "label": "管理费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            143.37730407714844,
+            387.6599426269531,
+            157.0876922607422
+          ],
+          "printed": "67,435,922.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "管理费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "admin_prior": {
+      "yuan": "27305251.87",
+      "label": "管理费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            143.37730407714844,
+            525.7809448242188,
+            157.0876922607422
+          ],
+          "printed": "27,305,251.87",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "管理费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rd_expense": {
+      "yuan": "78188272.28",
+      "label": "研发费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            159.8173065185547,
+            387.6599426269531,
+            173.52769470214844
+          ],
+          "printed": "78,188,272.28",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "研发费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rd_expense_prior": {
+      "yuan": "54743577.47",
+      "label": "研发费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            159.8173065185547,
+            525.7809448242188,
+            173.52769470214844
+          ],
+          "printed": "54,743,577.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "研发费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "finance": {
+      "yuan": "5940441.05",
+      "label": "财务费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            332.6400146484375,
+            176.13729858398438,
+            387.6612548828125,
+            189.84768676757812
+          ],
+          "printed": "5,940,441.05",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "财务费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "finance_prior": {
+      "yuan": "-10711939.71",
+      "label": "财务费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            462.0,
+            176.13729858398438,
+            525.7806396484375,
+            189.84768676757812
+          ],
+          "printed": "-10,711,939.71",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "财务费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "interest_expense": {
+      "yuan": "5614882.34",
+      "label": "利息费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            332.6400146484375,
+            192.45730590820312,
+            387.6612548828125,
+            206.16769409179688
+          ],
+          "printed": "5,614,882.34",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：利息费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "interest_expense_prior": {
+      "yuan": "1250979.46",
+      "label": "利息费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            192.45730590820312,
+            525.6612548828125,
+            206.16769409179688
+          ],
+          "printed": "1,250,979.46",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：利息费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "interest_income": {
+      "yuan": "-5180889.57",
+      "label": "利息收入",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            208.7772979736328,
+            387.6599426269531,
+            222.48768615722656
+          ],
+          "printed": "-5,180,889.57",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "利息收入",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "interest_income_prior": {
+      "yuan": "12177793.03",
+      "label": "利息收入（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            208.7772979736328,
+            525.7809448242188,
+            222.48768615722656
+          ],
+          "printed": "12,177,793.03",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "利息收入",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_income": {
+      "yuan": "6787663.61",
+      "label": "其他收益",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            332.6400146484375,
+            225.21730041503906,
+            387.6612548828125,
+            238.9276885986328
+          ],
+          "printed": "6,787,663.61",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：其他收益",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_income_prior": {
+      "yuan": "10484025.77",
+      "label": "其他收益（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            225.21730041503906,
+            525.7809448242188,
+            238.9276885986328
+          ],
+          "printed": "10,484,025.77",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：其他收益",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "investment_income": {
+      "yuan": "96307853.81",
+      "label": "投资收益",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            249.33731079101562,
+            387.6599426269531,
+            263.0476989746094
+          ],
+          "printed": "96,307,853.81",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资收益（损失以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "investment_income_prior": {
+      "yuan": "-1118924.69",
+      "label": "投资收益（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            249.33731079101562,
+            525.7809448242188,
+            263.0476989746094
+          ],
+          "printed": "-1,118,924.69",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资收益（损失以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "associate_income": {
+      "yuan": "96171742.70",
+      "label": "对联营企业和合营企业的投资收益",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            281.2572937011719,
+            387.6599426269531,
+            294.9676818847656
+          ],
+          "printed": "96,171,742.70",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：对联营企业和合营企业的投资收益",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "associate_income_prior": {
+      "yuan": "-1343253.45",
+      "label": "对联营企业和合营企业的投资收益（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            281.2572937011719,
+            525.7809448242188,
+            294.9676818847656
+          ],
+          "printed": "-1,343,253.45",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其中：对联营企业和合营企业的投资收益",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fair_value": {
+      "yuan": "-197599.78",
+      "label": "公允价值变动收益",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            336.9590148925781,
+            409.0563049316406,
+            387.66070556640625,
+            422.7666931152344
+          ],
+          "printed": "-197,599.78",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "公允价值变动收益（损失以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fair_value_prior": {
+      "yuan": "23659.11",
+      "label": "公允价值变动收益（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            483.8399963378906,
+            409.0563049316406,
+            525.7822875976562,
+            422.7666931152344
+          ],
+          "printed": "23,659.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "公允价值变动收益（损失以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "credit_impairment": {
+      "yuan": "-19335962.08",
+      "label": "信用减值损失",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            323.8800048828125,
+            440.977294921875,
+            387.66064453125,
+            454.68768310546875
+          ],
+          "printed": "-19,335,962.08",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "信用减值损失（损失以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "credit_impairment_prior": {
+      "yuan": "-5117311.60",
+      "label": "信用减值损失（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            440.977294921875,
+            525.7809448242188,
+            454.68768310546875
+          ],
+          "printed": "-5,117,311.60",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "信用减值损失（损失以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "asset_impairment": {
+      "yuan": "-8527520.73",
+      "label": "资产减值损失",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            473.0173034667969,
+            387.6599426269531,
+            486.7276916503906
+          ],
+          "printed": "-8,527,520.73",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产减值损失（损失以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "asset_impairment_prior": {
+      "yuan": "-8036873.97",
+      "label": "资产减值损失（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            473.0173034667969,
+            525.7809448242188,
+            486.7276916503906
+          ],
+          "printed": "-8,036,873.97",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产减值损失（损失以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "operating_profit": {
+      "yuan": "1182689315.76",
+      "label": "营业利润",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            529.0562744140625,
+            387.6598815917969,
+            542.7666625976562
+          ],
+          "printed": "1,182,689,315.76",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "三、营业利润（亏损以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "operating_profit_prior": {
+      "yuan": "116982116.09",
+      "label": "营业利润（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            529.0562744140625,
+            525.7806396484375,
+            542.7666625976562
+          ],
+          "printed": "116,982,116.09",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "三、营业利润（亏损以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "nonop_income": {
+      "yuan": "31289.93",
+      "label": "营业外收入",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            345.7200012207031,
+            545.3773193359375,
+            387.66229248046875,
+            559.0877075195312
+          ],
+          "printed": "31,289.93",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：营业外收入",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "nonop_income_prior": {
+      "yuan": "12000.00",
+      "label": "营业外收入（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            483.8399963378906,
+            545.3773193359375,
+            525.7822875976562,
+            559.0877075195312
+          ],
+          "printed": "12,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：营业外收入",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "nonop_expense": {
+      "yuan": "745168.29",
+      "label": "营业外支出",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            340.44000244140625,
+            561.8173217773438,
+            387.54168701171875,
+            575.5277099609375
+          ],
+          "printed": "745,168.29",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：营业外支出",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "nonop_expense_prior": {
+      "yuan": "2353.42",
+      "label": "营业外支出（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            489.1199951171875,
+            561.8173217773438,
+            525.7825927734375,
+            575.5277099609375
+          ],
+          "printed": "2,353.42",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：营业外支出",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "pretax": {
+      "yuan": "1181975437.40",
+      "label": "利润总额",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            585.9373168945312,
+            387.6598815917969,
+            599.647705078125
+          ],
+          "printed": "1,181,975,437.40",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "四、利润总额（亏损总额以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "pretax_prior": {
+      "yuan": "116991762.67",
+      "label": "利润总额（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            585.9373168945312,
+            525.7806396484375,
+            599.647705078125
+          ],
+          "printed": "116,991,762.67",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "四、利润总额（亏损总额以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "income_tax": {
+      "yuan": "158121844.96",
+      "label": "所得税费用",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            322.0799865722656,
+            610.0562744140625,
+            387.6606140136719,
+            623.7666625976562
+          ],
+          "printed": "158,121,844.96",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：所得税费用",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "income_tax_prior": {
+      "yuan": "11098969.18",
+      "label": "所得税费用（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            610.0562744140625,
+            525.7809448242188,
+            623.7666625976562
+          ],
+          "printed": "11,098,969.18",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：所得税费用",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "net_profit": {
+      "yuan": "1023853592.44",
+      "label": "净利润",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            626.3773193359375,
+            387.6598815917969,
+            640.0877075195312
+          ],
+          "printed": "1,023,853,592.44",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "五、净利润（净亏损以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "net_profit_prior": {
+      "yuan": "105892793.49",
+      "label": "净利润（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            626.3773193359375,
+            525.7806396484375,
+            640.0877075195312
+          ],
+          "printed": "105,892,793.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "五、净利润（净亏损以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "continuing_profit": {
+      "yuan": "1023853592.44",
+      "label": "持续经营净利润",
+      "page": 10,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            666.9373168945312,
+            387.6598815917969,
+            680.647705078125
+          ],
+          "printed": "1,023,853,592.44",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "1.持续经营净利润（净亏损以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "continuing_profit_prior": {
+      "yuan": "105892793.49",
+      "label": "持续经营净利润（比较期）",
+      "page": 10,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            666.9373168945312,
+            525.7806396484375,
+            680.647705078125
+          ],
+          "printed": "105,892,793.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "1.持续经营净利润（净亏损以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "parent_net": {
+      "yuan": "1023853592.44",
+      "label": "归属于母公司股东的净利润",
+      "page": 11,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            85.77729797363281,
+            387.6598815917969,
+            99.48770141601562
+          ],
+          "printed": "1,023,853,592.44",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "1.归属于母公司股东的净利润（净亏损以“-”号填列）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "parent_net_prior": {
+      "yuan": "105892793.49",
+      "label": "归属于母公司股东的净利润（比较期）",
+      "page": 11,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            85.77729797363281,
+            525.7806396484375,
+            99.48770141601562
+          ],
+          "printed": "105,892,793.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "1.归属于母公司股东的净利润（净亏损以“-”号填列）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "oci_net": {
+      "yuan": "45010847.51",
+      "label": "其他综合收益的税后净额",
+      "page": 11,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            327.3590087890625,
+            141.9373016357422,
+            387.6599426269531,
+            155.64768981933594
+          ],
+          "printed": "45,010,847.51",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "六、其他综合收益的税后净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "oci_net_prior": {
+      "yuan": "-7242454.55",
+      "label": "其他综合收益的税后净额（比较期）",
+      "page": 11,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            141.9373016357422,
+            525.7809448242188,
+            155.64768981933594
+          ],
+          "printed": "-7,242,454.55",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "六、其他综合收益的税后净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "comprehensive": {
+      "yuan": "1068864439.95",
+      "label": "综合收益总额",
+      "page": 11,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            314.2799987792969,
+            560.2562866210938,
+            387.6598815917969,
+            573.9666748046875
+          ],
+          "printed": "1,068,864,439.95",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "七、综合收益总额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "comprehensive_prior": {
+      "yuan": "98650338.94",
+      "label": "综合收益总额（比较期）",
+      "page": 11,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            560.2562866210938,
+            525.7809448242188,
+            573.9666748046875
+          ],
+          "printed": "98,650,338.94",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "七、综合收益总额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "money_funds": {
+      "yuan": "940007543.91",
+      "label": "货币资金",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            110.73729705810547,
+            394.7396240234375,
+            124.44770050048828
+          ],
+          "printed": "940,007,543.91",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "货币资金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "money_funds_prior": {
+      "yuan": "822274737.83",
+      "label": "货币资金（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            110.73729705810547,
+            525.7806396484375,
+            124.44770050048828
+          ],
+          "printed": "822,274,737.83",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "货币资金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "notes_receivable": {
+      "yuan": "29068936.01",
+      "label": "应收票据",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            192.45730590820312,
+            394.7409362792969,
+            206.16769409179688
+          ],
+          "printed": "29,068,936.01",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收票据",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "notes_receivable_prior": {
+      "yuan": "24335754.60",
+      "label": "应收票据（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            192.45730590820312,
+            525.7809448242188,
+            206.16769409179688
+          ],
+          "printed": "24,335,754.60",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收票据",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "ar": {
+      "yuan": "601330526.67",
+      "label": "应收账款",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            208.7772979736328,
+            394.7396240234375,
+            222.48768615722656
+          ],
+          "printed": "601,330,526.67",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收账款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "ar_prior": {
+      "yuan": "264477694.83",
+      "label": "应收账款（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            208.7772979736328,
+            525.7806396484375,
+            222.48768615722656
+          ],
+          "printed": "264,477,694.83",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收账款",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "receivable_financing": {
+      "yuan": "1142272.41",
+      "label": "应收款项融资",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            339.7200012207031,
+            225.21730041503906,
+            394.7412414550781,
+            238.9276885986328
+          ],
+          "printed": "1,142,272.41",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收款项融资",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "receivable_financing_prior": {
+      "yuan": "5210999.45",
+      "label": "应收款项融资（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            225.21730041503906,
+            525.6612548828125,
+            238.9276885986328
+          ],
+          "printed": "5,210,999.45",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应收款项融资",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "prepayments": {
+      "yuan": "15088795.31",
+      "label": "预付款项",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            241.5373077392578,
+            394.7409362792969,
+            255.24769592285156
+          ],
+          "printed": "15,088,795.31",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "预付款项",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "prepayments_prior": {
+      "yuan": "8362495.91",
+      "label": "预付款项（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            241.5373077392578,
+            525.6612548828125,
+            255.24769592285156
+          ],
+          "printed": "8,362,495.91",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "预付款项",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_receivables": {
+      "yuan": "17357223.70",
+      "label": "其他应收款",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            306.93731689453125,
+            394.7409362792969,
+            320.647705078125
+          ],
+          "printed": "17,357,223.70",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他应收款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_receivables_prior": {
+      "yuan": "5970.75",
+      "label": "其他应收款（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            489.1199951171875,
+            306.93731689453125,
+            525.7825927734375,
+            320.647705078125
+          ],
+          "printed": "5,970.75",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他应收款",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "inventory": {
+      "yuan": "288421615.85",
+      "label": "存货",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            372.3373107910156,
+            394.7396240234375,
+            386.0476989746094
+          ],
+          "printed": "288,421,615.85",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "存货",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "inventory_prior": {
+      "yuan": "133695531.27",
+      "label": "存货（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            372.3373107910156,
+            525.7806396484375,
+            386.0476989746094
+          ],
+          "printed": "133,695,531.27",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "存货",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_assets": {
+      "yuan": "1921841132.84",
+      "label": "流动资产合计",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            470.3773193359375,
+            394.7388916015625,
+            484.08770751953125
+          ],
+          "printed": "1,921,841,132.84",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "流动资产合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_assets_prior": {
+      "yuan": "1262177947.23",
+      "label": "流动资产合计（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            470.3773193359375,
+            525.7798461914062,
+            484.08770751953125
+          ],
+          "printed": "1,262,177,947.23",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "流动资产合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "long_equity_investment": {
+      "yuan": "227108479.69",
+      "label": "长期股权投资",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            568.5372924804688,
+            394.7396240234375,
+            582.2476806640625
+          ],
+          "printed": "227,108,479.69",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "长期股权投资",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "long_equity_investment_prior": {
+      "yuan": "134372815.96",
+      "label": "长期股权投资（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            568.5372924804688,
+            525.7806396484375,
+            582.2476806640625
+          ],
+          "printed": "134,372,815.96",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "长期股权投资",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_equity_investments": {
+      "yuan": "123497811.37",
+      "label": "其他权益工具投资",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            584.8572998046875,
+            394.7396240234375,
+            598.5676879882812
+          ],
+          "printed": "123,497,811.37",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他权益工具投资",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_equity_investments_prior": {
+      "yuan": "31291448.74",
+      "label": "其他权益工具投资（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            584.8572998046875,
+            525.7809448242188,
+            598.5676879882812
+          ],
+          "printed": "31,291,448.74",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他权益工具投资",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_noncurrent_fin_assets": {
+      "yuan": "29802400.22",
+      "label": "其他非流动金融资产",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            601.1773071289062,
+            394.7409362792969,
+            614.8876953125
+          ],
+          "printed": "29,802,400.22",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他非流动金融资产",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fixed_assets": {
+      "yuan": "1245273459.48",
+      "label": "固定资产",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            633.9373168945312,
+            394.7388916015625,
+            647.647705078125
+          ],
+          "printed": "1,245,273,459.48",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "固定资产",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fixed_assets_prior": {
+      "yuan": "672144920.41",
+      "label": "固定资产（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            633.9373168945312,
+            525.7806396484375,
+            647.647705078125
+          ],
+          "printed": "672,144,920.41",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "固定资产",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "construction": {
+      "yuan": "615881190.51",
+      "label": "在建工程",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            650.2562866210938,
+            394.7396240234375,
+            663.9666748046875
+          ],
+          "printed": "615,881,190.51",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "在建工程",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "construction_prior": {
+      "yuan": "156386588.52",
+      "label": "在建工程（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            650.2562866210938,
+            525.7806396484375,
+            663.9666748046875
+          ],
+          "printed": "156,386,588.52",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "在建工程",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rou_assets": {
+      "yuan": "56105671.82",
+      "label": "使用权资产",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            699.3372802734375,
+            394.7409362792969,
+            713.0476684570312
+          ],
+          "printed": "56,105,671.82",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "使用权资产",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "rou_assets_prior": {
+      "yuan": "63799867.75",
+      "label": "使用权资产（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            699.3372802734375,
+            525.7809448242188,
+            713.0476684570312
+          ],
+          "printed": "63,799,867.75",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "使用权资产",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "intangible": {
+      "yuan": "15710592.93",
+      "label": "无形资产",
+      "page": 7,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            715.6563110351562,
+            394.7409362792969,
+            729.36669921875
+          ],
+          "printed": "15,710,592.93",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "无形资产",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "intangible_prior": {
+      "yuan": "14320216.55",
+      "label": "无形资产（比较期）",
+      "page": 7,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            715.6563110351562,
+            525.7809448242188,
+            729.36669921875
+          ],
+          "printed": "14,320,216.55",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "无形资产",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "dta": {
+      "yuan": "224451964.53",
+      "label": "递延所得税资产",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            127.05730438232422,
+            394.7396240234375,
+            140.7677001953125
+          ],
+          "printed": "224,451,964.53",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "递延所得税资产",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "dta_prior": {
+      "yuan": "40760347.14",
+      "label": "递延所得税资产（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            127.05730438232422,
+            525.7809448242188,
+            140.7677001953125
+          ],
+          "printed": "40,760,347.14",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "递延所得税资产",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "noncurrent_assets": {
+      "yuan": "2946959446.96",
+      "label": "非流动资产合计",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            159.8173065185547,
+            394.7388916015625,
+            173.52769470214844
+          ],
+          "printed": "2,946,959,446.96",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "非流动资产合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "noncurrent_assets_prior": {
+      "yuan": "1315311009.47",
+      "label": "非流动资产合计（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            159.8173065185547,
+            525.7798461914062,
+            173.52769470214844
+          ],
+          "printed": "1,315,311,009.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "非流动资产合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "assets": {
+      "yuan": "4868800579.80",
+      "label": "资产总计",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            176.13729858398438,
+            394.7388916015625,
+            189.84768676757812
+          ],
+          "printed": "4,868,800,579.80",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产总计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "assets_prior": {
+      "yuan": "2577488956.70",
+      "label": "资产总计（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            176.13729858398438,
+            525.7798461914062,
+            189.84768676757812
+          ],
+          "printed": "2,577,488,956.70",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产总计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "short_debt": {
+      "yuan": "158264148.90",
+      "label": "短期借款",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            208.7772979736328,
+            394.7396240234375,
+            222.48768615722656
+          ],
+          "printed": "158,264,148.90",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "短期借款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "notes_payable": {
+      "yuan": "84301011.47",
+      "label": "应付票据",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            290.6173095703125,
+            394.7409362792969,
+            304.32769775390625
+          ],
+          "printed": "84,301,011.47",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付票据",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "notes_payable_prior": {
+      "yuan": "20547803.59",
+      "label": "应付票据（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            290.6173095703125,
+            525.7809448242188,
+            304.32769775390625
+          ],
+          "printed": "20,547,803.59",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付票据",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "ap": {
+      "yuan": "343006142.10",
+      "label": "应付账款",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            306.93731689453125,
+            394.7396240234375,
+            320.647705078125
+          ],
+          "printed": "343,006,142.10",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付账款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "ap_prior": {
+      "yuan": "95196497.41",
+      "label": "应付账款（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            306.93731689453125,
+            525.7809448242188,
+            320.647705078125
+          ],
+          "printed": "95,196,497.41",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付账款",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "contract_liabilities": {
+      "yuan": "145711999.40",
+      "label": "合同负债",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            339.5773010253906,
+            394.7396240234375,
+            353.2876892089844
+          ],
+          "printed": "145,711,999.40",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "合同负债",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "contract_liabilities_prior": {
+      "yuan": "1861737.15",
+      "label": "合同负债（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            339.5773010253906,
+            525.6612548828125,
+            353.2876892089844
+          ],
+          "printed": "1,861,737.15",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "合同负债",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "payroll": {
+      "yuan": "42582367.94",
+      "label": "应付职工薪酬",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            421.41729736328125,
+            394.7409362792969,
+            435.127685546875
+          ],
+          "printed": "42,582,367.94",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付职工薪酬",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "payroll_prior": {
+      "yuan": "19975050.09",
+      "label": "应付职工薪酬（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            421.41729736328125,
+            525.7809448242188,
+            435.127685546875
+          ],
+          "printed": "19,975,050.09",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应付职工薪酬",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "taxes_payable": {
+      "yuan": "77687307.96",
+      "label": "应交税费",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            437.7373046875,
+            394.7409362792969,
+            451.44769287109375
+          ],
+          "printed": "77,687,307.96",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应交税费",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "taxes_payable_prior": {
+      "yuan": "2899837.26",
+      "label": "应交税费（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            437.7373046875,
+            525.6612548828125,
+            451.44769287109375
+          ],
+          "printed": "2,899,837.26",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "应交税费",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_payables": {
+      "yuan": "2662155.25",
+      "label": "其他应付款",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            339.7200012207031,
+            454.0563049316406,
+            394.7412414550781,
+            467.7666931152344
+          ],
+          "printed": "2,662,155.25",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他应付款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_payables_prior": {
+      "yuan": "748091.11",
+      "label": "其他应付款（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            478.5589904785156,
+            454.0563049316406,
+            525.66064453125,
+            467.7666931152344
+          ],
+          "printed": "748,091.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他应付款",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_debt": {
+      "yuan": "32658469.05",
+      "label": "一年内到期的非流动负债",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            552.21728515625,
+            394.7409362792969,
+            565.9276733398438
+          ],
+          "printed": "32,658,469.05",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "一年内到期的非流动负债",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_debt_prior": {
+      "yuan": "5504950.77",
+      "label": "一年内到期的非流动负债（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            552.21728515625,
+            525.6612548828125,
+            565.9276733398438
+          ],
+          "printed": "5,504,950.77",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "一年内到期的非流动负债",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_liabilities": {
+      "yuan": "912208004.33",
+      "label": "流动负债合计",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            584.8572998046875,
+            394.7396240234375,
+            598.5676879882812
+          ],
+          "printed": "912,208,004.33",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "流动负债合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "current_liabilities_prior": {
+      "yuan": "170942690.20",
+      "label": "流动负债合计（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            584.8572998046875,
+            525.7806396484375,
+            598.5676879882812
+          ],
+          "printed": "170,942,690.20",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "流动负债合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "long_debt": {
+      "yuan": "388103325.53",
+      "label": "长期借款",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            633.9373168945312,
+            394.7396240234375,
+            647.647705078125
+          ],
+          "printed": "388,103,325.53",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "长期借款",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "lease": {
+      "yuan": "54873588.12",
+      "label": "租赁负债",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            699.3372802734375,
+            394.7409362792969,
+            713.0476684570312
+          ],
+          "printed": "54,873,588.12",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "租赁负债",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "lease_prior": {
+      "yuan": "62520752.11",
+      "label": "租赁负债（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            699.3372802734375,
+            525.7809448242188,
+            713.0476684570312
+          ],
+          "printed": "62,520,752.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "租赁负债",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "provisions": {
+      "yuan": "1207795.92",
+      "label": "预计负债",
+      "page": 8,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            339.7200012207031,
+            748.4172973632812,
+            394.7412414550781,
+            762.127685546875
+          ],
+          "printed": "1,207,795.92",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "预计负债",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "provisions_prior": {
+      "yuan": "1140945.31",
+      "label": "预计负债（比较期）",
+      "page": 8,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            748.4172973632812,
+            525.6612548828125,
+            762.127685546875
+          ],
+          "printed": "1,140,945.31",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "预计负债",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "deferred_income": {
+      "yuan": "10326547.71",
+      "label": "递延收益",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            77.977294921875,
+            394.7409362792969,
+            91.68769836425781
+          ],
+          "printed": "10,326,547.71",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "递延收益",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "deferred_income_prior": {
+      "yuan": "10599885.87",
+      "label": "递延收益（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            77.977294921875,
+            525.7809448242188,
+            91.68769836425781
+          ],
+          "printed": "10,599,885.87",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "递延收益",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "noncurrent_liabilities": {
+      "yuan": "454511257.28",
+      "label": "非流动负债合计",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            127.05730438232422,
+            394.7396240234375,
+            140.7677001953125
+          ],
+          "printed": "454,511,257.28",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "非流动负债合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "noncurrent_liabilities_prior": {
+      "yuan": "74261583.29",
+      "label": "非流动负债合计（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            127.05730438232422,
+            525.7809448242188,
+            140.7677001953125
+          ],
+          "printed": "74,261,583.29",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "非流动负债合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "liabilities": {
+      "yuan": "1366719261.61",
+      "label": "负债合计",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            143.37730407714844,
+            394.7388916015625,
+            157.0876922607422
+          ],
+          "printed": "1,366,719,261.61",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "负债合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "liabilities_prior": {
+      "yuan": "245204273.49",
+      "label": "负债合计（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            143.37730407714844,
+            525.7806396484375,
+            157.0876922607422
+          ],
+          "printed": "245,204,273.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "负债合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "share_capital": {
+      "yuan": "124500377.00",
+      "label": "实收资本（或股本）",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            176.13729858398438,
+            394.7396240234375,
+            189.84768676757812
+          ],
+          "printed": "124,500,377.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "实收资本（或股本）",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "share_capital_prior": {
+      "yuan": "85947726.00",
+      "label": "实收资本（或股本）（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            176.13729858398438,
+            525.7809448242188,
+            189.84768676757812
+          ],
+          "printed": "85,947,726.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "实收资本（或股本）",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "capital_reserve": {
+      "yuan": "2215997818.96",
+      "label": "资本公积",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            241.5373077392578,
+            394.7388916015625,
+            255.24769592285156
+          ],
+          "printed": "2,215,997,818.96",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资本公积",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "capital_reserve_prior": {
+      "yuan": "1969422277.03",
+      "label": "资本公积（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            241.5373077392578,
+            525.7798461914062,
+            255.24769592285156
+          ],
+          "printed": "1,969,422,277.03",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资本公积",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "treasury_stock": {
+      "yuan": "33727449.27",
+      "label": "库存股",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            257.8572998046875,
+            394.7409362792969,
+            271.56768798828125
+          ],
+          "printed": "33,727,449.27",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：库存股",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "treasury_stock_prior": {
+      "yuan": "33727449.27",
+      "label": "库存股（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            257.8572998046875,
+            525.7809448242188,
+            271.56768798828125
+          ],
+          "printed": "33,727,449.27",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：库存股",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "oci_reserve": {
+      "yuan": "34693614.40",
+      "label": "其他综合收益",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            274.17730712890625,
+            394.7409362792969,
+            287.8876953125
+          ],
+          "printed": "34,693,614.40",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他综合收益",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "oci_reserve_prior": {
+      "yuan": "-10317233.11",
+      "label": "其他综合收益（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            462.0,
+            274.17730712890625,
+            525.7806396484375,
+            287.8876953125
+          ],
+          "printed": "-10,317,233.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "其他综合收益",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "surplus_reserve": {
+      "yuan": "42973863.00",
+      "label": "盈余公积",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            306.93731689453125,
+            394.7409362792969,
+            320.647705078125
+          ],
+          "printed": "42,973,863.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "盈余公积",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "surplus_reserve_prior": {
+      "yuan": "42973863.00",
+      "label": "盈余公积（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            306.93731689453125,
+            525.7809448242188,
+            320.647705078125
+          ],
+          "printed": "42,973,863.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "盈余公积",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "retained": {
+      "yuan": "1117643094.10",
+      "label": "未分配利润",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            339.5773010253906,
+            394.7388916015625,
+            353.2876892089844
+          ],
+          "printed": "1,117,643,094.10",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "未分配利润",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "retained_prior": {
+      "yuan": "277985499.56",
+      "label": "未分配利润（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            339.5773010253906,
+            525.7806396484375,
+            353.2876892089844
+          ],
+          "printed": "277,985,499.56",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "未分配利润",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "parent_equity": {
+      "yuan": "3502081318.19",
+      "label": "归属于母公司所有者权益（或股东权益）合计",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            363.8172912597656,
+            394.7388916015625,
+            377.5276794433594
+          ],
+          "printed": "3,502,081,318.19",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "归属于母公司所有者权益（或股东权益）合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "parent_equity_prior": {
+      "yuan": "2332284683.21",
+      "label": "归属于母公司所有者权益（或股东权益）合计（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            363.8172912597656,
+            525.7798461914062,
+            377.5276794433594
+          ],
+          "printed": "2,332,284,683.21",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "归属于母公司所有者权益（或股东权益）合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "equity": {
+      "yuan": "3502081318.19",
+      "label": "所有者权益（或股东权益）合计",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            404.2572937011719,
+            394.7388916015625,
+            417.9676818847656
+          ],
+          "printed": "3,502,081,318.19",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "所有者权益（或股东权益）合计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "equity_prior": {
+      "yuan": "2332284683.21",
+      "label": "所有者权益（或股东权益）合计（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            404.2572937011719,
+            525.7798461914062,
+            417.9676818847656
+          ],
+          "printed": "2,332,284,683.21",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "所有者权益（或股东权益）合计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "liabilities_equity": {
+      "yuan": "4868800579.80",
+      "label": "负债和所有者权益（或股东权益）总计",
+      "page": 9,
+      "type": "stock",
+      "period": "2026-09-30",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            420.5773010253906,
+            394.7388916015625,
+            434.2876892089844
+          ],
+          "printed": "4,868,800,579.80",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "负债和所有者权益（或股东权益）总计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "liabilities_equity_prior": {
+      "yuan": "2577488956.70",
+      "label": "负债和所有者权益（或股东权益）总计（比较期）",
+      "page": 9,
+      "type": "stock",
+      "period": "2025-12-31",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            420.5773010253906,
+            525.7798461914062,
+            434.2876892089844
+          ],
+          "printed": "2,577,488,956.70",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "负债和所有者权益（或股东权益）总计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "sales_cash": {
+      "yuan": "1413969344.52",
+      "label": "销售商品、提供劳务收到的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            173.13729858398438,
+            394.7388916015625,
+            186.84768676757812
+          ],
+          "printed": "1,413,969,344.52",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "销售商品、提供劳务收到的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "sales_cash_prior": {
+      "yuan": "223827641.27",
+      "label": "销售商品、提供劳务收到的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            173.13729858398438,
+            525.7806396484375,
+            186.84768676757812
+          ],
+          "printed": "223,827,641.27",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "销售商品、提供劳务收到的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "tax_refund_prior": {
+      "yuan": "340714.79",
+      "label": "收到的税费返还（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            478.5589904785156,
+            353.0173034667969,
+            525.66064453125,
+            366.7276916503906
+          ],
+          "printed": "340,714.79",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收到的税费返还",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_op_in": {
+      "yuan": "11047919.50",
+      "label": "收到其他与经营活动有关的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            369.3373107910156,
+            394.7409362792969,
+            383.0476989746094
+          ],
+          "printed": "11,047,919.50",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收到其他与经营活动有关的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_op_in_prior": {
+      "yuan": "38951607.73",
+      "label": "收到其他与经营活动有关的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            369.3373107910156,
+            525.7809448242188,
+            383.0476989746094
+          ],
+          "printed": "38,951,607.73",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收到其他与经营活动有关的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "op_inflow": {
+      "yuan": "1425017264.02",
+      "label": "经营活动现金流入小计",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            385.65631103515625,
+            394.7388916015625,
+            399.36669921875
+          ],
+          "printed": "1,425,017,264.02",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动现金流入小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "op_inflow_prior": {
+      "yuan": "263119963.79",
+      "label": "经营活动现金流入小计（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            385.65631103515625,
+            525.7806396484375,
+            399.36669921875
+          ],
+          "printed": "263,119,963.79",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动现金流入小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "purchase_cash": {
+      "yuan": "232152138.54",
+      "label": "购买商品、接受劳务支付的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            401.977294921875,
+            394.7396240234375,
+            415.68768310546875
+          ],
+          "printed": "232,152,138.54",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "购买商品、接受劳务支付的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "purchase_cash_prior": {
+      "yuan": "78959340.35",
+      "label": "购买商品、接受劳务支付的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            401.977294921875,
+            525.7809448242188,
+            415.68768310546875
+          ],
+          "printed": "78,959,340.35",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "购买商品、接受劳务支付的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "employee_cash": {
+      "yuan": "103767836.95",
+      "label": "支付给职工及为职工支付的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            516.456298828125,
+            394.7396240234375,
+            530.1666870117188
+          ],
+          "printed": "103,767,836.95",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付给职工及为职工支付的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "employee_cash_prior": {
+      "yuan": "61815862.30",
+      "label": "支付给职工及为职工支付的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            516.456298828125,
+            525.7809448242188,
+            530.1666870117188
+          ],
+          "printed": "61,815,862.30",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付给职工及为职工支付的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "tax_paid": {
+      "yuan": "146629785.41",
+      "label": "支付的各项税费",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            532.7772827148438,
+            394.7396240234375,
+            546.4876708984375
+          ],
+          "printed": "146,629,785.41",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付的各项税费",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "tax_paid_prior": {
+      "yuan": "7646913.19",
+      "label": "支付的各项税费（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            470.6400146484375,
+            532.7772827148438,
+            525.6612548828125,
+            546.4876708984375
+          ],
+          "printed": "7,646,913.19",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付的各项税费",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_op_out": {
+      "yuan": "79654578.29",
+      "label": "支付其他与经营活动有关的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            549.21728515625,
+            394.7409362792969,
+            562.9276733398438
+          ],
+          "printed": "79,654,578.29",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付其他与经营活动有关的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_op_out_prior": {
+      "yuan": "47760460.91",
+      "label": "支付其他与经营活动有关的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            549.21728515625,
+            525.7809448242188,
+            562.9276733398438
+          ],
+          "printed": "47,760,460.91",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付其他与经营活动有关的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "op_outflow": {
+      "yuan": "562204339.19",
+      "label": "经营活动现金流出小计",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            565.5372924804688,
+            394.7396240234375,
+            579.2476806640625
+          ],
+          "printed": "562,204,339.19",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动现金流出小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "op_outflow_prior": {
+      "yuan": "196182576.75",
+      "label": "经营活动现金流出小计（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            565.5372924804688,
+            525.7806396484375,
+            579.2476806640625
+          ],
+          "printed": "196,182,576.75",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动现金流出小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cfo": {
+      "yuan": "862812924.83",
+      "label": "经营活动产生的现金流量净额",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            581.8572998046875,
+            394.7396240234375,
+            595.5676879882812
+          ],
+          "printed": "862,812,924.83",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动产生的现金流量净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cfo_prior": {
+      "yuan": "66937387.04",
+      "label": "经营活动产生的现金流量净额（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            581.8572998046875,
+            525.7809448242188,
+            595.5676879882812
+          ],
+          "printed": "66,937,387.04",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "经营活动产生的现金流量净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_recover": {
+      "yuan": "104000000.00",
+      "label": "收回投资收到的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            614.6173095703125,
+            394.7396240234375,
+            628.3276977539062
+          ],
+          "printed": "104,000,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收回投资收到的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_recover_prior": {
+      "yuan": "183350000.00",
+      "label": "收回投资收到的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            614.6173095703125,
+            525.7806396484375,
+            628.3276977539062
+          ],
+          "printed": "183,350,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收回投资收到的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_income_cash": {
+      "yuan": "536111.11",
+      "label": "取得投资收益收到的现金",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            347.6400146484375,
+            630.9373168945312,
+            394.74169921875,
+            644.647705078125
+          ],
+          "printed": "536,111.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "取得投资收益收到的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_income_cash_prior": {
+      "yuan": "247987.87",
+      "label": "取得投资收益收到的现金（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            478.5589904785156,
+            630.9373168945312,
+            525.66064453125,
+            644.647705078125
+          ],
+          "printed": "247,987.87",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "取得投资收益收到的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_inflow": {
+      "yuan": "104536111.11",
+      "label": "投资活动现金流入小计",
+      "page": 12,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            727.5372924804688,
+            394.7396240234375,
+            741.2476806640625
+          ],
+          "printed": "104,536,111.11",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动现金流入小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_inflow_prior": {
+      "yuan": "183597987.87",
+      "label": "投资活动现金流入小计（比较期）",
+      "page": 12,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            727.5372924804688,
+            525.7806396484375,
+            741.2476806640625
+          ],
+          "printed": "183,597,987.87",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动现金流入小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_capex": {
+      "yuan": "1052767177.85",
+      "label": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            85.77729797363281,
+            394.7388916015625,
+            99.48770141601562
+          ],
+          "printed": "1,052,767,177.85",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_capex_prior": {
+      "yuan": "213500393.73",
+      "label": "购建固定资产、无形资产和其他长期资产支付的现金（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            85.77729797363281,
+            525.7806396484375,
+            99.48770141601562
+          ],
+          "printed": "213,500,393.73",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "购建固定资产、无形资产和其他长期资产支付的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_pay": {
+      "yuan": "150000000.00",
+      "label": "投资支付的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            110.01729583740234,
+            394.7396240234375,
+            123.72769927978516
+          ],
+          "printed": "150,000,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资支付的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_pay_prior": {
+      "yuan": "178190000.00",
+      "label": "投资支付的现金（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            110.01729583740234,
+            525.7806396484375,
+            123.72769927978516
+          ],
+          "printed": "178,190,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资支付的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_outflow": {
+      "yuan": "1203267177.85",
+      "label": "投资活动现金流出小计",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            321.3590087890625,
+            191.01730346679688,
+            394.7388916015625,
+            204.72769165039062
+          ],
+          "printed": "1,203,267,177.85",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动现金流出小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "invest_outflow_prior": {
+      "yuan": "391690393.73",
+      "label": "投资活动现金流出小计（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            191.01730346679688,
+            525.7806396484375,
+            204.72769165039062
+          ],
+          "printed": "391,690,393.73",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动现金流出小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cfi": {
+      "yuan": "-1098731066.74",
+      "label": "投资活动产生的现金流量净额",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            317.8800048828125,
+            207.33731079101562,
+            394.619873046875,
+            221.04769897460938
+          ],
+          "printed": "-1,098,731,066.74",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动产生的现金流量净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cfi_prior": {
+      "yuan": "-208092405.86",
+      "label": "投资活动产生的现金流量净额（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            456.7200012207031,
+            207.33731079101562,
+            525.7803344726562,
+            221.04769897460938
+          ],
+          "printed": "-208,092,405.86",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "投资活动产生的现金流量净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "equity_raise_cash_prior": {
+      "yuan": "29023055.84",
+      "label": "吸收投资收到的现金（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            239.97731018066406,
+            525.7809448242188,
+            253.6876983642578
+          ],
+          "printed": "29,023,055.84",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "吸收投资收到的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "borrow_cash": {
+      "yuan": "571695961.49",
+      "label": "取得借款收到的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            288.3373107910156,
+            394.7396240234375,
+            302.0476989746094
+          ],
+          "printed": "571,695,961.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "取得借款收到的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fin_inflow": {
+      "yuan": "571695961.49",
+      "label": "筹资活动现金流入小计",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            320.977294921875,
+            394.7396240234375,
+            334.68768310546875
+          ],
+          "printed": "571,695,961.49",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动现金流入小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fin_inflow_prior": {
+      "yuan": "43316455.84",
+      "label": "筹资活动现金流入小计（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            320.977294921875,
+            525.7809448242188,
+            334.68768310546875
+          ],
+          "printed": "43,316,455.84",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动现金流入小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "dividend_interest": {
+      "yuan": "187330164.30",
+      "label": "分配股利、利润或偿付利息支付的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            353.7373046875,
+            394.7396240234375,
+            367.44769287109375
+          ],
+          "printed": "187,330,164.30",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "分配股利、利润或偿付利息支付的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "dividend_interest_prior": {
+      "yuan": "42699182.90",
+      "label": "分配股利、利润或偿付利息支付的现金（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            353.7373046875,
+            525.7809448242188,
+            367.44769287109375
+          ],
+          "printed": "42,699,182.90",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "分配股利、利润或偿付利息支付的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_fin_pay": {
+      "yuan": "29511753.06",
+      "label": "支付其他与筹资活动有关的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            334.44000244140625,
+            401.977294921875,
+            394.7409362792969,
+            415.68768310546875
+          ],
+          "printed": "29,511,753.06",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付其他与筹资活动有关的现金",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "other_fin_pay_prior": {
+      "yuan": "17474657.79",
+      "label": "支付其他与筹资活动有关的现金（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            401.977294921875,
+            525.7809448242188,
+            415.68768310546875
+          ],
+          "printed": "17,474,657.79",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付其他与筹资活动有关的现金",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fin_outflow": {
+      "yuan": "216841917.36",
+      "label": "筹资活动现金流出小计",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            418.41729736328125,
+            394.7396240234375,
+            432.127685546875
+          ],
+          "printed": "216,841,917.36",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动现金流出小计",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "fin_outflow_prior": {
+      "yuan": "60173840.69",
+      "label": "筹资活动现金流出小计（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            418.41729736328125,
+            525.7809448242188,
+            432.127685546875
+          ],
+          "printed": "60,173,840.69",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动现金流出小计",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cff": {
+      "yuan": "354854044.13",
+      "label": "筹资活动产生的现金流量净额",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            434.7373046875,
+            394.7396240234375,
+            448.44769287109375
+          ],
+          "printed": "354,854,044.13",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动产生的现金流量净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cff_prior": {
+      "yuan": "-16857384.85",
+      "label": "筹资活动产生的现金流量净额（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            462.0,
+            434.7373046875,
+            525.7806396484375,
+            448.44769287109375
+          ],
+          "printed": "-16,857,384.85",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "筹资活动产生的现金流量净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_fx": {
+      "yuan": "-14230873.38",
+      "label": "汇率变动对现金及现金等价物的影响",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            330.9590148925781,
+            451.0563049316406,
+            394.7396545410156,
+            464.7666931152344
+          ],
+          "printed": "-14,230,873.38",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "四、汇率变动对现金及现金等价物的影响",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_fx_prior": {
+      "yuan": "-7184091.12",
+      "label": "汇率变动对现金及现金等价物的影响（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            467.2799987792969,
+            451.0563049316406,
+            525.7809448242188,
+            464.7666931152344
+          ],
+          "printed": "-7,184,091.12",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "四、汇率变动对现金及现金等价物的影响",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "net_cash_change": {
+      "yuan": "104705028.84",
+      "label": "现金及现金等价物净增加额",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            467.3773193359375,
+            394.7396240234375,
+            481.08770751953125
+          ],
+          "printed": "104,705,028.84",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "五、现金及现金等价物净增加额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "net_cash_change_prior": {
+      "yuan": "-165196494.79",
+      "label": "现金及现金等价物净增加额（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            456.7200012207031,
+            467.3773193359375,
+            525.7803344726562,
+            481.08770751953125
+          ],
+          "printed": "-165,196,494.79",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "五、现金及现金等价物净增加额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_open": {
+      "yuan": "795895693.09",
+      "label": "期初现金及现金等价物余额",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            483.8172912597656,
+            394.7396240234375,
+            497.5276794433594
+          ],
+          "printed": "795,895,693.09",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：期初现金及现金等价物余额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_open_prior": {
+      "yuan": "1077474825.50",
+      "label": "期初现金及现金等价物余额（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            452.3999938964844,
+            483.8172912597656,
+            525.7798461914062,
+            497.5276794433594
+          ],
+          "printed": "1,077,474,825.50",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "加：期初现金及现金等价物余额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_close": {
+      "yuan": "900600721.93",
+      "label": "期末现金及现金等价物余额",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            329.15899658203125,
+            500.1372985839844,
+            394.7396240234375,
+            513.8477172851562
+          ],
+          "printed": "900,600,721.93",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "六、期末现金及现金等价物余额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "cash_close_prior": {
+      "yuan": "912278330.71",
+      "label": "期末现金及现金等价物余额（比较期）",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            460.20001220703125,
+            500.1372985839844,
+            525.7806396484375,
+            513.8477172851562
+          ],
+          "printed": "912,278,330.71",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "六、期末现金及现金等价物余额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1"
+    },
+    "q3_rev": {
+      "yuan": "683856788.03",
+      "label": "单季营业收入",
+      "page": 1,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            224.52000427246094,
+            594.0963134765625,
+            290.1006164550781,
+            607.8067016601562
+          ],
+          "printed": "683,856,788.03",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "营业收入",
+      "source_column": "本报告期"
+    },
+    "q3_pretax": {
+      "yuan": "486937935.32",
+      "label": "单季利润总额",
+      "page": 1,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            224.52000427246094,
+            610.1773071289062,
+            290.1006164550781,
+            623.8876953125
+          ],
+          "printed": "486,937,935.32",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "利润总额",
+      "source_column": "本报告期"
+    },
+    "q3_parent_net": {
+      "yuan": "416780699.46",
+      "label": "单季归母净利润",
+      "page": 1,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            224.52000427246094,
+            634.0562744140625,
+            290.1006164550781,
+            647.7666625976562
+          ],
+          "printed": "416,780,699.46",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "q3_adjusted_parent": {
+      "yuan": "409473853.79",
+      "label": "单季扣非归母净利润",
+      "page": 1,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            224.52000427246094,
+            665.7373046875,
+            290.1006164550781,
+            679.4476928710938
+          ],
+          "printed": "409,473,853.79",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "adjusted_parent": {
+      "yuan": "923917641.34",
+      "label": "前三季度扣非归母净利润",
+      "page": 1,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            378.8399963378906,
+            665.7373046875,
+            444.4206237792969,
+            679.4476928710938
+          ],
+          "printed": "923,917,641.34",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本期/期末"
+    },
+    "nr_disposal": {
+      "yuan": "-721008.63",
+      "label": "非经常性资产处置",
+      "page": 2,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            377.8800048828125,
+            370.41729736328125,
+            428.5816955566406,
+            384.127685546875
+          ],
+          "printed": "-721,008.63",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_disposal": {
+      "yuan": "-293995.04",
+      "label": "单季非经常性资产处置",
+      "page": 2,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            284.3999938964844,
+            370.41729736328125,
+            335.1016845703125,
+            384.127685546875
+          ],
+          "printed": "-293,995.04",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "nr_subsidy": {
+      "yuan": "4571282.02",
+      "label": "非经常性政府补助",
+      "page": 2,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            373.44000244140625,
+            417.6963195800781,
+            428.46124267578125,
+            431.4067077636719
+          ],
+          "printed": "4,571,282.02",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_subsidy": {
+      "yuan": "3846952.58",
+      "label": "单季非经常性政府补助",
+      "page": 2,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            280.0799865722656,
+            417.6963195800781,
+            335.1012268066406,
+            431.4067077636719
+          ],
+          "printed": "3,846,952.58",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "nr_fair": {
+      "yuan": "-61488.67",
+      "label": "非经常性金融资产损益",
+      "page": 2,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            383.15899658203125,
+            488.3773193359375,
+            428.58099365234375,
+            502.08770751953125
+          ],
+          "printed": "-61,488.67",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产和金融负债产生的公允价值变动",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_fair": {
+      "yuan": "19661.55",
+      "label": "单季非经常性金融资产损益",
+      "page": 2,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            293.15899658203125,
+            488.3773193359375,
+            335.1012878417969,
+            502.08770751953125
+          ],
+          "printed": "19,661.55",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "资产和金融负债产生的公允价值变动",
+      "source_column": "本报告期"
+    },
+    "nr_nonop": {
+      "yuan": "7130.27",
+      "label": "非经常性其他营业外收支",
+      "page": 3,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            391.91900634765625,
+            355.7773132324219,
+            428.58160400390625,
+            369.4877014160156
+          ],
+          "printed": "7,130.27",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_nonop": {
+      "yuan": "1.76",
+      "label": "单季非经常性其他营业外收支",
+      "page": 3,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            316.79998779296875,
+            355.7773132324219,
+            335.10394287109375,
+            369.4877014160156
+          ],
+          "printed": "1.76",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "nr_investment": {
+      "yuan": "96709423.36",
+      "label": "其他非经常性损益（主要为投资收益）",
+      "page": 3,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            368.2799987792969,
+            387.456298828125,
+            428.5809326171875,
+            401.16668701171875
+          ],
+          "printed": "96,709,423.36",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_investment": {
+      "yuan": "4270117.95",
+      "label": "单季其他非经常性损益（主要为投资收益）",
+      "page": 3,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            280.0799865722656,
+            387.456298828125,
+            335.1012268066406,
+            401.16668701171875
+          ],
+          "printed": "4,270,117.95",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "",
+      "source_column": "本报告期"
+    },
+    "nr_tax": {
+      "yuan": "569387.25",
+      "label": "非经常性损益所得税影响",
+      "page": 3,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            381.3590087890625,
+            411.3373107910156,
+            428.460693359375,
+            425.0476989746094
+          ],
+          "printed": "569,387.25",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：所得税影响额",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_tax": {
+      "yuan": "535893.13",
+      "label": "单季非经常性损益所得税影响",
+      "page": 3,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            288.0,
+            411.3373107910156,
+            335.1016845703125,
+            425.0476989746094
+          ],
+          "printed": "535,893.13",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "减：所得税影响额",
+      "source_column": "本报告期"
+    },
+    "nr_net": {
+      "yuan": "99935951.10",
+      "label": "税后归属非经常性损益",
+      "page": 3,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            368.2799987792969,
+            443.6173095703125,
+            428.5809326171875,
+            457.32769775390625
+          ],
+          "printed": "99,935,951.10",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "合计",
+      "source_column": "本期/期末"
+    },
+    "q3_nr_net": {
+      "yuan": "7306845.67",
+      "label": "单季税后归属非经常性损益",
+      "page": 3,
+      "type": "flow",
+      "period": "2026Q3",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            280.0799865722656,
+            443.6173095703125,
+            335.1012268066406,
+            457.32769775390625
+          ],
+          "printed": "7,306,845.67",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "合计",
+      "source_column": "本报告期"
+    },
+    "other_fin_in_prior": {
+      "yuan": "14293400.00",
+      "label": "收到其他与筹资活动有关的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20259M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            465.4800109863281,
+            304.65631103515625,
+            525.7809448242188,
+            318.36669921875
+          ],
+          "printed": "14,293,400.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "收到其他与筹资活动有关的现金",
+      "source_column": "上期/期初"
+    },
+    "other_invest_pay": {
+      "yuan": "500000.00",
+      "label": "支付其他与投资活动有关的现金",
+      "page": 13,
+      "type": "flow",
+      "period": "20269M",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            347.6400146484375,
+            174.57730102539062,
+            394.74169921875,
+            188.28768920898438
+          ],
+          "printed": "500,000.00",
+          "wrapped_number": false
+        }
+      ],
+      "source_row_label": "支付其他与投资活动有关的现金",
+      "source_column": "本期/期末"
+    }
+  },
+  "segments": [],
+  "cfo_adjustments": []
+}

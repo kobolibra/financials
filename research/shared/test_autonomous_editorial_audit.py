@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from autonomous_editorial_audit import (
     ROOT, SELF_REVIEW_FIELDS, _peer_candidates, audit, audit_issuer,
-    changed_issuers, figure_source_refs,
+    changed_issuers, figure_source_refs, _quarterly_direct_cash_keys,
 )
 
 DOSSIER = ROOT / "research/issuers/600206"
@@ -34,6 +34,18 @@ def codes(report):
 
 
 class AutonomousEditorialAuditTest(unittest.TestCase):
+    def test_quarterly_direct_cash_cannot_substitute_an_available_indirect_note(self):
+        required = {"sales_cash", "purchase_cash", "employee_cash", "tax_paid", "cfo"}
+        ledger = {"issuer": {"statement_format": "general"},
+                  "facts": {key: {} for key in required | {"other_op_in", "other_op_out"}}}
+        self.assertEqual(_quarterly_direct_cash_keys({"period": "20269M"}, ledger),
+                         ledger["facts"].keys())
+        self.assertFalse(_quarterly_direct_cash_keys({"period": "2026H1"}, ledger))
+        self.assertFalse(_quarterly_direct_cash_keys({"period": "20269M"},
+                         {**ledger, "cash_reconciliation_keys": ["inventory_release"]}))
+        del ledger["facts"]["employee_cash"]
+        self.assertFalse(_quarterly_direct_cash_keys({"period": "20269M"}, ledger))
+
     def test_peer_ranking_prefers_actual_industry_and_excludes_the_same_issuer(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -284,6 +296,24 @@ class AutonomousEditorialAuditTest(unittest.TestCase):
                 type("Base", (), {"stdout": json.dumps(before)})(),
             ]
             self.assertEqual(changed_issuers(ROOT, "origin/main"), ["600206"])
+
+    def test_changed_linked_ledger_reaudits_the_report_that_uses_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / "research/issuers/688498"
+            folder.mkdir(parents=True)
+            (root / "site").mkdir()
+            (root / "site/research_catalog.json").write_text(json.dumps({"issuers": [{
+                "code": "688498", "href": "/688498.html",
+                "source_publication": "research/issuers/688498",
+            }]}))
+            linked = "research/issuers/688498/2026H1/source-ledger.json"
+            (folder / "publication.json").write_text(json.dumps({
+                "external_ledgers": {"h1": {"path": linked}},
+            }))
+            with patch("autonomous_editorial_audit.subprocess.run") as cmd:
+                cmd.return_value.stdout = linked + "\n"
+                self.assertEqual(changed_issuers(root, "origin/main"), ["688498"])
 
     def test_uncataloged_public_report_is_a_hard_error(self):
         with patch("autonomous_editorial_audit.subprocess.run") as cmd:

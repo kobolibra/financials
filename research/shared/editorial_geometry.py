@@ -88,12 +88,21 @@ def check_editorial_svg(markup,*,issuer,pdf_sha256):
             bars=[r for r in rects if r.get('data-comparison-pair') is not None]
             require(bool(bars),'COMPARISON_EMPTY')
             left,right=(D(16),D(314)) if mobile else (D(310),D(790))
+            policy=node.get('data-scale-policy')
+            require(policy in {'COMMON_ZERO_AXIS','INDEPENDENT_PER_PAIR'},'COMPARISON_SCALE_POLICY')
+            shared_domain=None
+            if policy=='COMMON_ZERO_AXIS':
+                require(len({r.get('data-unit') for r in bars})==1,'COMPARISON_COMMON_UNIT')
+                amounts=[D(0),*(num(r.get('data-exact-value')) for r in bars)]
+                shared_domain=(min(amounts),max(amounts))
             for pair in {r.get('data-comparison-pair') for r in bars}:
                 items=[r for r in bars if r.get('data-comparison-pair')==pair]
                 require(len(items)==2 and len({r.get('data-period') for r in items})==2,'COMPARISON_PERIODS')
                 require(len({r.get('data-unit') for r in items})==1 and bool(items[0].get('data-unit')),'COMPARISON_UNITS')
-                values=[num(r.get('data-exact-value')) for r in items];low=min([D(0)]+values);high=max([D(0)]+values)
+                values=[num(r.get('data-exact-value')) for r in items]
+                low,high=shared_domain if shared_domain is not None else (min(D(0),*values),max(D(0),*values))
                 for r,value in zip(items,values):
+                    require(num(r.get('data-domain-min'))==low and num(r.get('data-domain-max'))==high,'COMPARISON_DOMAIN')
                     expected=abs(value)/(high-low)*(right-left) if high!=low else D(0)
                     require(close(r.get('width'),expected),'COMPARISON_WIDTH')
                     require(close(r.get('x'),left+(min(D(0),value)-low)/(high-low)*(right-left) if high!=low else left),'COMPARISON_POSITION')

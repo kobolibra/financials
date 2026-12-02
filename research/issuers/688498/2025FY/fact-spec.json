@@ -1,0 +1,26 @@
+{
+  "largest_customer_sales": {
+    "page": 34,
+    "y": [
+      603.8000000000001,
+      605.4
+    ],
+    "column": 2,
+    "label": "第一大客户销售额",
+    "type": "flow",
+    "expect": "32084.71",
+    "unit_scale": "10000"
+  },
+  "top_five_customer_sales": {
+    "page": 34,
+    "y": [
+      674.3000000000001,
+      675.9
+    ],
+    "column": 2,
+    "label": "前五大客户销售额",
+    "type": "flow",
+    "expect": "43185.68",
+    "unit_scale": "10000"
+  }
+}

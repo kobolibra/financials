@@ -763,7 +763,8 @@ def cmd_apply(a):
         for k in TEXT:
             if k in fg:
                 fg[k] = walk(fg[k])
-        fg.setdefault('identity', {'comparison': '按图例所列期间核对相同项目。',
+        if 'identity' not in fg:
+            fg['identity'] = {'comparison': '按图例所列期间核对相同项目。',
                                    'signed_bridge': '起点加有符号变动等于终点。',
                                    'income': '同一收入分区加总至集团收入，各项成本与披露营业成本勾稽。',
                                    'balance': '各报告日资产等于负债加所有者权益。',
@@ -773,7 +774,8 @@ def cmd_apply(a):
                                    'volume_rate': '规模影响按上期实际比率估算，其余变动含比率、结构及交互影响。',
                                    'bank_income_sankey': '净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。',
                                    'kpi_board': '各格为合并口径；流量与上年同期比较，余额与年初比较。', 'growth_bars': '各条为本期相对上年同期的同比增速；成本费用类增加标红。',
-                                   'ratio_dumbbell': '空心点为上年同期，实心点为本期。', 'stock_delta': '各条为期末余额减年初余额；资产增加或负债减少占用资金。'}[fg['family']])
+                                   'ratio_dumbbell': '空心点为上年同期，实心点为本期。', 'stock_delta': '各条为期末余额减年初余额；资产增加或负债减少占用资金。',
+                                   'period_columns': '各柱为独立列示或由同年度累计披露计算的单季金额。'}[fg['family']]
         new[fg['id']] = fg
     for fid, ch in draft.get('existing_chapters', {}).items():
         old[fid]['chapter'] = walk(ch)
@@ -827,7 +829,7 @@ def cmd_apply(a):
         r.update(index=i, id=f['id'], title=shown[f['id']])
         figs.append({k: r[k] for k in ('index', 'id', 'title', 'role', 'rationale', 'summary', 'focus') if k in r})
     roles = {f['id']: f['role'] for f in figs}
-    issues = fi.lint(story, expand_claims(story, ledger), roles, capabilities=capability_plan)
+    issues = fi.lint(story, expand_claims(story, ledger), roles, capabilities=capability_plan, ledger=ledger)
     if issues:
         raise SystemExit('V2_LINT ' + json.dumps(issues, ensure_ascii=False))
     if offline:

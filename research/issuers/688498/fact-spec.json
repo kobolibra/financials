@@ -1,0 +1,245 @@
+{
+  "q3_rev": {
+    "page": 1,
+    "y": [
+      600.1,
+      601.6999999999999
+    ],
+    "column": 1,
+    "label": "单季营业收入",
+    "type": "flow",
+    "expect": "683856788.03",
+    "source_column": "本报告期"
+  },
+  "q3_pretax": {
+    "page": 1,
+    "y": [
+      616.1,
+      617.6999999999999
+    ],
+    "column": 1,
+    "label": "单季利润总额",
+    "type": "flow",
+    "expect": "486937935.32",
+    "source_column": "本报告期"
+  },
+  "q3_parent_net": {
+    "page": 1,
+    "y": [
+      640.1,
+      641.6999999999999
+    ],
+    "column": 1,
+    "label": "单季归母净利润",
+    "type": "flow",
+    "expect": "416780699.46",
+    "source_column": "本报告期"
+  },
+  "q3_adjusted_parent": {
+    "page": 1,
+    "y": [
+      671.8000000000001,
+      673.4
+    ],
+    "column": 1,
+    "label": "单季扣非归母净利润",
+    "type": "flow",
+    "expect": "409473853.79",
+    "source_column": "本报告期"
+  },
+  "adjusted_parent": {
+    "page": 1,
+    "y": [
+      671.8000000000001,
+      673.4
+    ],
+    "column": 3,
+    "label": "前三季度扣非归母净利润",
+    "type": "flow",
+    "expect": "923917641.34"
+  },
+  "nr_disposal": {
+    "page": 2,
+    "y": [
+      376.5,
+      378.1
+    ],
+    "column": 2,
+    "label": "非经常性资产处置",
+    "type": "flow",
+    "expect": "-721008.63"
+  },
+  "q3_nr_disposal": {
+    "page": 2,
+    "y": [
+      376.5,
+      378.1
+    ],
+    "column": 1,
+    "label": "单季非经常性资产处置",
+    "type": "flow",
+    "expect": "-293995.04",
+    "source_column": "本报告期"
+  },
+  "nr_subsidy": {
+    "page": 2,
+    "y": [
+      423.8,
+      425.40000000000003
+    ],
+    "column": 2,
+    "label": "非经常性政府补助",
+    "type": "flow",
+    "expect": "4571282.02"
+  },
+  "q3_nr_subsidy": {
+    "page": 2,
+    "y": [
+      423.8,
+      425.40000000000003
+    ],
+    "column": 1,
+    "label": "单季非经常性政府补助",
+    "type": "flow",
+    "expect": "3846952.58",
+    "source_column": "本报告期"
+  },
+  "nr_fair": {
+    "page": 2,
+    "y": [
+      494.3,
+      495.90000000000003
+    ],
+    "column": 2,
+    "label": "非经常性金融资产损益",
+    "type": "flow",
+    "expect": "-61488.67"
+  },
+  "q3_nr_fair": {
+    "page": 2,
+    "y": [
+      494.3,
+      495.90000000000003
+    ],
+    "column": 1,
+    "label": "单季非经常性金融资产损益",
+    "type": "flow",
+    "expect": "19661.55",
+    "source_column": "本报告期"
+  },
+  "nr_nonop": {
+    "page": 3,
+    "y": [
+      361.8,
+      363.40000000000003
+    ],
+    "column": 2,
+    "label": "非经常性其他营业外收支",
+    "type": "flow",
+    "expect": "7130.27"
+  },
+  "q3_nr_nonop": {
+    "page": 3,
+    "y": [
+      361.8,
+      363.40000000000003
+    ],
+    "column": 1,
+    "label": "单季非经常性其他营业外收支",
+    "type": "flow",
+    "expect": "1.76",
+    "source_column": "本报告期"
+  },
+  "nr_investment": {
+    "page": 3,
+    "y": [
+      393.5,
+      395.1
+    ],
+    "column": 2,
+    "label": "其他非经常性损益（主要为投资收益）",
+    "type": "flow",
+    "expect": "96709423.36"
+  },
+  "q3_nr_investment": {
+    "page": 3,
+    "y": [
+      393.5,
+      395.1
+    ],
+    "column": 1,
+    "label": "单季其他非经常性损益（主要为投资收益）",
+    "type": "flow",
+    "expect": "4270117.95",
+    "source_column": "本报告期"
+  },
+  "nr_tax": {
+    "page": 3,
+    "y": [
+      417.3,
+      418.90000000000003
+    ],
+    "column": 2,
+    "label": "非经常性损益所得税影响",
+    "type": "flow",
+    "expect": "569387.25"
+  },
+  "q3_nr_tax": {
+    "page": 3,
+    "y": [
+      417.3,
+      418.90000000000003
+    ],
+    "column": 1,
+    "label": "单季非经常性损益所得税影响",
+    "type": "flow",
+    "expect": "535893.13",
+    "source_column": "本报告期"
+  },
+  "nr_net": {
+    "page": 3,
+    "y": [
+      449.59999999999997,
+      451.2
+    ],
+    "column": 2,
+    "label": "税后归属非经常性损益",
+    "type": "flow",
+    "expect": "99935951.10"
+  },
+  "q3_nr_net": {
+    "page": 3,
+    "y": [
+      449.59999999999997,
+      451.2
+    ],
+    "column": 1,
+    "label": "单季税后归属非经常性损益",
+    "type": "flow",
+    "expect": "7306845.67",
+    "source_column": "本报告期"
+  },
+  "other_invest_pay": {
+    "page": 13,
+    "y": [
+      180.5,
+      182.10000000000002
+    ],
+    "column": 1,
+    "label": "支付其他与投资活动有关的现金",
+    "type": "flow",
+    "expect": "500000"
+  },
+  "other_fin_in_prior": {
+    "page": 13,
+    "y": [
+      310.59999999999997,
+      312.2
+    ],
+    "column": 2,
+    "label": "收到其他与筹资活动有关的现金",
+    "type": "flow",
+    "expect": "14293400",
+    "prior": true
+  }
+}

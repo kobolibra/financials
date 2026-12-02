@@ -1,7 +1,7 @@
 {
   "edition": "2026H1",
   "primary_home": "/",
-  "published_issuer_count": 15,
+  "published_issuer_count": 16,
   "unified_directory": true,
   "issuers": [
     {
@@ -402,6 +402,32 @@
       "rank": 15,
       "spark": [],
       "spark_names": []
+    },
+    {
+      "code": "688498",
+      "name": "源杰科技",
+      "period": "20269M",
+      "period_label": "2026年三季报",
+      "exchange": "SH",
+      "industry": "光通信",
+      "sub": "激光芯片、数据中心与现金资本开支",
+      "story": "高毛利能为扩产买单吗？",
+      "deck": "数通激光芯片放量带来利润与经营现金增长。结合完整三季报、半年报产品毛利与苏州扩产公告，检验资金能否覆盖扩产。",
+      "href": "/688498.html",
+      "kind": "原始财报研究",
+      "stage": "source-review",
+      "note": "原件与计算核验 · 独立二审未完成",
+      "figures": 11,
+      "signal": "81.70%",
+      "signal_label": "2026年前三季度集团毛利率",
+      "source": "2026年三季报完整原件",
+      "rank": 16,
+      "spark": [],
+      "spark_names": [],
+      "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
+      "source_publication": "research/issuers/688498",
+      "editorial_contract": "FULL_PROFIT_CHAIN_V1",
+      "editorial_manifest": "research/editorial-20261113/688498.json"
     }
   ],
   "topic": {
@@ -417,7 +443,8 @@
         "research/issuers/300548/material-notes-review.json",
         "research/issuers/300570/material-notes-review.json",
         "research/issuers/300394/20269M/material-notes-review.json",
-        "research/issuers/300394/2026Q1/material-notes-review.json"
+        "research/issuers/300394/2026Q1/material-notes-review.json",
+        "research/issuers/688498/material-notes-review.json"
       ],
       "local_migration_receipt": "research/quality/editorial-20261113-local/result.json",
       "policy": "Every current source financial figure, 1440/768/390, original PDF archive SHA, independent actual geometry and visible-edition SVG downloads. A profile flag alone is not a pass.",

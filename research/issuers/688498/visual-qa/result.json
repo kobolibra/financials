@@ -1,0 +1,42 @@
+{
+  "status": "PASS_LOCAL",
+  "html_sha256": "685cef40f8db6012b63728a8cf67735b95982254712727d48b87eaeb1eaa1d2e",
+  "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "native_views": [
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-1440-profit-chain.png",
+      "primary_sha256": "a411072380864d0bc87d28664eb7edfa758878d8119883bed3712c5c13562d3f",
+      "full_article_screenshot_sha256": "c6217f557c6ecff0ac5dadbd874ed71bc7218e09d4b5fef483f6077c27d34704",
+      "home_screenshot_sha256": "adc79c25e6f81ed2d5f451b3f5e305e39ce7b16ba0abaeac0af2a90d69e844b0"
+    },
+    {
+      "browser": "chromium",
+      "width": 768,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-768-profit-chain.png",
+      "primary_sha256": "62b96df908b7fe96b294f531a45a29ed0e51d72cbf77f8ab62d777fb556cc73c",
+      "full_article_screenshot_sha256": "c9b18f76b8fa00eeda099611f925c65d2af80c49c8611acb1782069d4885d566",
+      "home_screenshot_sha256": "8a3673e2d9ed8a75832684677d845383eaaeba5fcdf9fe45d2b76ee4f584326c"
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "primary_image": "research/issuers/688498/visual-qa/chromium-390-profit-chain.png",
+      "primary_sha256": "26f51d9ad88d4b7a8892d0a496c36b55d4f3a596b0c6930b0c81a17b4574b7c5",
+      "full_article_screenshot_sha256": "23a8034e2af836c75eca97e295a5282e29b8bb76da860a6a7e83138a0436ca77",
+      "home_screenshot_sha256": "bea4462ac61503fbdd6fc8f332073a0b7fb7a076b59d0ced990790b5d7ac1e4a"
+    },
+    {
+      "browser": "webkit",
+      "width": 375,
+      "primary_image": "research/issuers/688498/visual-qa/webkit-375-profit-chain.png",
+      "primary_sha256": "77317dde9ab1f7a9974b285ac0ad56b3db796daca47817162efb36be8dc72990",
+      "full_article_screenshot_sha256": "1a55004b8032e359e6ffeae8963f33f376e38f417bb8539a001821aeefa7c62a",
+      "home_screenshot_sha256": "19c9d091379ec3cb864484c558f4c763cd476b74d2616706ae3045b39f04ed77"
+    }
+  ],
+  "downloaded_current_svgs": 44,
+  "home_exact_bytes_sha256": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
+  "review": "research/issuers/688498/editorial-self-review.json"
+}
