@@ -1905,13 +1905,11 @@
     "release_gates": "research/issuers/688498/release-gates.json",
     "independent_human_review": "NOT_CHECKED",
     "current_release": "LIVE_EXACT_BYTES_NATIVE_BROWSER_VERIFIED",
-    "main_release_commit": "55c8bdc9684e4ec0b65ce0992c6d4c0ce9c67450",
-    "release_pr": "https://github.com/kobolibra/financials/pull/121",
-    "cloudflare_action": "https://github.com/kobolibra/financials/actions/runs/46805182081",
+    "main_release_commit": "266e5b9f18a57c06a40fac83abcb6a0367b8c95c",
+    "release_pr": "https://github.com/kobolibra/financials/pull/123",
+    "cloudflare_action": "https://github.com/kobolibra/financials/actions/runs/46818517615",
     "live_receipt": "research/issuers/688498/live-release-receipt.json",
     "production_url": "https://financials-in-visuals.pages.dev/688498.html",
-    "linked_income_candidate_html_sha256": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
-    "linked_income_candidate_status": "LOCAL_NATIVE_BROWSER_VERIFIED",
-    "linked_income_candidate_figure": "product-income-h1"
+    "product_income_exhibit": "/688498.html#product-income-h1"
   }
 }
