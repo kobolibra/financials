@@ -2,11 +2,11 @@
   "schema_version": 1,
   "issuer": "688498",
   "status": "PASS",
-  "verified_git_commit": "266e5b9f18a57c06a40fac83abcb6a0367b8c95c",
+  "verified_git_commit": "a2033a0e3313833f9da8a6db2041d0ef5552cc50",
   "pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
-  "actual_publication_action": "https://github.com/kobolibra/financials/actions/runs/46818517615",
+  "actual_publication_action": "https://github.com/kobolibra/financials/actions/runs/46832733724",
   "execution_provenance": "GITHUB_ACTIONS_REAL_PUBLIC_BROWSER",
-  "actual_full_content_sha256_equals_repository_main_688498": "fcde3a6d351280915ef7c1af73a7321ff1b94a8c399efee0fd6a14c58039f80e",
+  "actual_full_content_sha256_equals_repository_main_688498": "ce4358cf278a5ba45c44747c97c781a1e30d135b6fae930e7b71eaf90371cbf6",
   "actual_full_content_sha256_equals_repository_main_index": "8cd650e2b32b95680087285bddd1b9e780b32554645da21a59510e85aa692325",
   "all_11_issuer_external_routes": "PASS",
   "actual_catalog_issuer_count": 16,
@@ -19,7 +19,7 @@
       "back_to_same_home": "PASS",
       "no_page_horizontal_overflow": "PASS",
       "real_live_screenshots": "PASS",
-      "all_source_figures": 12
+      "all_source_figures": 10
     },
     {
       "width": 768,
@@ -29,7 +29,7 @@
       "back_to_same_home": "PASS",
       "no_page_horizontal_overflow": "PASS",
       "real_live_screenshots": "PASS",
-      "all_source_figures": 12
+      "all_source_figures": 10
     },
     {
       "width": 390,
@@ -39,35 +39,35 @@
       "back_to_same_home": "PASS",
       "no_page_horizontal_overflow": "PASS",
       "real_live_screenshots": "PASS",
-      "all_source_figures": 12
+      "all_source_figures": 10
     }
   ],
   "additional_webkit_checks": [
     {
       "engine": "webkit",
       "width": 375,
-      "all_source_figures": 12,
+      "all_source_figures": 10,
       "real_visible_svg_exports": "PASS",
       "text_bounds": "PASS",
       "supplemental_economics_exports": [],
-      "screenshot_sha256": "a8d7a8eaf427544f9916cd4689c4a28c67caeba9eb11d55d716f14008f382b07"
+      "screenshot_sha256": "17932913e676e53abde1f9b363b3c787d80ae826b2450eecd9e753727d1e28fd"
     }
   ],
   "screenshots": [
     {
       "name": "live_688498_1440.png",
-      "sha256": "f8c8c63a63599c17ba4b7f7f7640b8dd7fcc5d2091819131bc967ab03c8fbc30",
-      "bytes": 2446474
+      "sha256": "ff467ae47cab7989053b08d0946ed4d91b3611e85885b736df13002eefd99b81",
+      "bytes": 1916505
     },
     {
       "name": "live_688498_390.png",
-      "sha256": "f5cabebdf82b525e54a3023ff71d7655cf25479d106a2dd7b4e62ea3763f2763",
-      "bytes": 2181359
+      "sha256": "8e75325fcfe35a61822907c3237bd54105c3948a7b5e3e31d9c1afa2fe1a14e8",
+      "bytes": 1740072
     },
     {
       "name": "live_688498_768.png",
-      "sha256": "42fb02f69f93cd9c129148eb22861c6808e03b351fde17fabc37143a40c754e5",
-      "bytes": 2651034
+      "sha256": "52d374bf4dfeea96d987ac3265b70795333844aa5237249a7fef63d54b219c9d",
+      "bytes": 2091259
     },
     {
       "name": "live_directory_1440.png",
