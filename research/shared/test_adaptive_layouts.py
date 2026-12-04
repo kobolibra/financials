@@ -71,3 +71,9 @@ class BridgeLabelClearanceTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LegacyCanonicalKeyTests(unittest.TestCase):
+    def test_renamed_key_maps_to_the_name_older_ledgers_use(self):
+        import source_publication
+        self.assertEqual(source_publication.LEGACY_CANONICAL_KEYS, {'provision_liabilities': 'provisions'})
