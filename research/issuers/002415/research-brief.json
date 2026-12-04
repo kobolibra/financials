@@ -321,6 +321,88 @@
         "metric": "全年权益法投资收益中产业基金的贡献，以及全年汇兑损益",
         "falsifies_when": "若全年产业基金权益法收益仍保持同等量级且基金附注显示来自被投企业经营利润，则“非经营性抬升”判断应改为可重复收益。"
       }
+    },
+    {
+      "id": "cash-distribution",
+      "question": "现金余额大幅下降，是经营恶化还是分配股东？",
+      "conclusion": "不是经营恶化：经营现金扣除购建长期资产后仍为净流入，现金余额下降来自筹资活动，其中分配股利、利润或偿付利息支付的现金约占七成，其余主要是偿还借款。",
+      "mechanism": "现金流量表显示筹资活动净流出远大于经营现金扣除资本开支后的余额，管理层在资产变动说明中把货币资金下降归为分红；有息借款规模相对总资产很小。",
+      "strongest_alternative": "若下半年存货继续占用现金而分红节奏不变，经营现金不足以覆盖分配，现金余额会继续下降，届时分红能力而非存货才是约束。",
+      "evidence_status": "OBSERVATION",
+      "source_fact_keys": [
+        "cash_capex",
+        "cash_close",
+        "cash_open",
+        "cff",
+        "cfo",
+        "dividend_interest"
+      ],
+      "calculations": [
+        {
+          "id": "cash-since-year-start",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cash_close",
+              "1"
+            ],
+            [
+              "cash_open",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-8760839510.77"
+        },
+        {
+          "id": "cfo-less-capex",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cfo",
+              "1"
+            ],
+            [
+              "cash_capex",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "1736668894.45"
+        },
+        {
+          "id": "financing-net",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cff",
+              "1"
+            ]
+          ],
+          "expected_yuan": "-10341903127.42"
+        },
+        {
+          "id": "distribution-cash",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "dividend_interest",
+              "1"
+            ]
+          ],
+          "expected_yuan": "7233213844.10"
+        }
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "dividend_interest",
+          "cff"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "全年经营现金净额减购建长期资产付现，与全年分配股利、利润或偿付利息支付的现金之比",
+        "falsifies_when": "若全年经营现金扣除资本开支后低于全年分配现金，且货币资金继续下降，则“现金下降只是分配所致、经营无忧”的判断不成立。"
+      }
     }
   ],
   "editorial_selection": {
@@ -361,6 +443,17 @@
         "rationale": "两项非经营因素方向相反、量级接近，读者需要知道扣非增速的构成，但它们不改变现金主线。"
       },
       {
+        "question": "现金余额大幅下降，是经营恶化还是分配股东？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cash_open",
+          "cash_close",
+          "cff",
+          "dividend_interest"
+        ],
+        "rationale": "读者看到货币资金减少会联想到经营恶化；现金流量表能直接区分经营与筹资，作为主论点的补充。"
+      },
+      {
         "question": "境外收入增速放慢是否来自汇率？",
         "decision": "defer",
         "source_fact_keys": [],
@@ -399,6 +492,11 @@
       "decision": "thesis",
       "thesis_id": "mainline-margin",
       "reason": "分业务毛利占比与增量对比是 mainline-margin 的证据"
+    },
+    "capex-vs-cfo": {
+      "decision": "support",
+      "thesis_id": "cash-distribution",
+      "reason": "资本开支被经营现金覆盖，用于排除扩产吃掉现金的解释"
     }
   }
 }

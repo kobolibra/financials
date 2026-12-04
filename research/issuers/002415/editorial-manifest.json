@@ -39,6 +39,15 @@
       },
       {
         "index": 4,
+        "id": "margins",
+        "title": "毛利率的提升，有多少传到了利润率？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：利润率",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
         "id": "parent-profit-change",
         "title": "利润增速为何是收入的三倍多？",
         "role": "secondary",
@@ -47,7 +56,7 @@
         "focus": []
       },
       {
-        "index": 5,
+        "index": 6,
         "id": "disclosed-business-economics",
         "title": "三类业务各自留下多少毛利？",
         "role": "reference",
@@ -56,7 +65,7 @@
         "focus": []
       },
       {
-        "index": 6,
+        "index": 7,
         "id": "cash-close",
         "title": "经营、投资和融资如何改变现金余额？",
         "role": "reference",
@@ -65,7 +74,7 @@
         "focus": []
       },
       {
-        "index": 7,
+        "index": 8,
         "id": "gross-profit-change",
         "title": "收入与成本各影响了多少毛利？",
         "role": "reference",
@@ -74,7 +83,7 @@
         "focus": []
       },
       {
-        "index": 8,
+        "index": 9,
         "id": "profit-quality",
         "title": "非经常损益给归母利润增减多少？",
         "role": "reference",
@@ -83,7 +92,7 @@
         "focus": []
       },
       {
-        "index": 9,
+        "index": 10,
         "id": "cash-reinvestment",
         "title": "经营现金能覆盖多少现金购建支出？",
         "role": "reference",
@@ -92,7 +101,7 @@
         "focus": []
       },
       {
-        "index": 10,
+        "index": 11,
         "id": "working-capital",
         "title": "哪些经营余额改变了资金占用？",
         "role": "reference",
@@ -101,7 +110,7 @@
         "focus": []
       },
       {
-        "index": 11,
+        "index": 12,
         "id": "balance-structure",
         "title": "期末资产如何由负债与权益支撑？",
         "role": "reference",

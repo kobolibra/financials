@@ -343,6 +343,95 @@
       }
     },
     {
+      "id": "margins",
+      "family": "ratio_dumbbell",
+      "question": "毛利率的提升，有多少传到了利润率？",
+      "takeaway": "毛利率提高4.77 个百分点，营业利润率提高5.37 个百分点，归母净利率提高3.33 个百分点。",
+      "identity": "各比率分子与分母均为同期间合并口径，上年按相同定义重算。",
+      "counter": "比率改善同时受收入规模影响；费用绝对额仍在增长，费用率下降不等于费用控制。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        40
+      ],
+      "facts": [
+        "rev",
+        "cogs",
+        "rev_prior",
+        "cogs_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "parent_net",
+        "parent_net_prior",
+        "selling",
+        "selling_prior",
+        "rd_expense",
+        "rd_expense_prior"
+      ],
+      "source_expressions": {
+        "periods": [
+          "2025H1",
+          "2026H1"
+        ],
+        "rows": [
+          {
+            "label": "毛利率",
+            "num": [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "den": "rev",
+            "prior_num": [
+              [
+                "rev_prior",
+                1
+              ],
+              [
+                "cogs_prior",
+                -1
+              ]
+            ],
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "营业利润率",
+            "num": "operating_profit",
+            "den": "rev",
+            "prior_num": "operating_profit_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "归母净利率",
+            "num": "parent_net",
+            "den": "rev",
+            "prior_num": "parent_net_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "销售费用率",
+            "num": "selling",
+            "den": "rev",
+            "prior_num": "selling_prior",
+            "prior_den": "rev_prior",
+            "lower_is_better": true
+          },
+          {
+            "label": "研发费用率",
+            "num": "rd_expense",
+            "den": "rev",
+            "prior_num": "rd_expense_prior",
+            "prior_den": "rev_prior",
+            "lower_is_better": true
+          }
+        ]
+      }
+    },
+    {
       "id": "parent-profit-change",
       "family": "signed_bridge",
       "question": "利润增速为何是收入的三倍多？",
@@ -673,7 +762,7 @@
       "id": "cash-close",
       "family": "signed_bridge",
       "question": "经营、投资和融资如何改变现金余额？",
-      "takeaway": "期末现金比期初少 87.61 亿元：经营净流入不足以覆盖筹资净流出 103.42 亿元。",
+      "takeaway": "期末现金比期初少 87.61 亿元：经营现金扣除资本开支后仍为净流入，减少来自筹资净流出 103.42 亿元。",
       "identity": "起点加有符号变动等于终点。",
       "counter": "现金及现金等价物不含受限资金，与资产负债表货币资金口径不同。",
       "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",

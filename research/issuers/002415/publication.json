@@ -371,6 +371,78 @@
    }
   },
   {
+   "id": "margins",
+   "family": "ratio_dumbbell",
+   "nav": "利润率",
+   "eyebrow": "两期比率",
+   "periods": [
+    "2025H1",
+    "2026H1"
+   ],
+   "question": "毛利率的提升，有多少传到了利润率？",
+   "rows": [
+    {
+     "label": "毛利率",
+     "num": [
+      [
+       "rev",
+       1
+      ],
+      [
+       "cogs",
+       -1
+      ]
+     ],
+     "den": "rev",
+     "prior_num": [
+      [
+       "rev_prior",
+       1
+      ],
+      [
+       "cogs_prior",
+       -1
+      ]
+     ],
+     "prior_den": "rev_prior"
+    },
+    {
+     "label": "营业利润率",
+     "num": "operating_profit",
+     "den": "rev",
+     "prior_num": "operating_profit_prior",
+     "prior_den": "rev_prior"
+    },
+    {
+     "label": "归母净利率",
+     "num": "parent_net",
+     "den": "rev",
+     "prior_num": "parent_net_prior",
+     "prior_den": "rev_prior"
+    },
+    {
+     "label": "销售费用率",
+     "num": "selling",
+     "den": "rev",
+     "prior_num": "selling_prior",
+     "prior_den": "rev_prior",
+     "lower_is_better": true
+    },
+    {
+     "label": "研发费用率",
+     "num": "rd_expense",
+     "den": "rev",
+     "prior_num": "rd_expense_prior",
+     "prior_den": "rev_prior",
+     "lower_is_better": true
+    }
+   ],
+   "takeaway": "毛利率提高{{v2p_gm_abs}} 个百分点，营业利润率提高{{v2p_op_abs}} 个百分点，归母净利率提高{{v2p_parent_abs}} 个百分点。",
+   "analysis": "销售与研发费用率小幅下降，营业利润率升幅略高于毛利率，投资收益增加也有贡献；所得税与少数股东损益使归母净利率升幅较小。",
+   "counter": "比率改善同时受收入规模影响；费用绝对额仍在增长，费用率下降不等于费用控制。",
+   "identity": "各比率分子与分母均为同期间合并口径，上年按相同定义重算。"
+  },
+  {
    "id": "parent-profit-change",
    "family": "signed_bridge",
    "nav": "归母利润桥",
@@ -765,7 +837,7 @@
      "total"
     ]
    ],
-   "takeaway": "期末现金比期初少 {{cash_drop}} 亿元：经营净流入不足以覆盖筹资净流出 {{cff_out}} 亿元。",
+   "takeaway": "期末现金比期初少 {{cash_drop}} 亿元：经营现金扣除资本开支后仍为净流入，减少来自筹资净流出 {{cff_out}} 亿元。",
    "analysis": "经营现金扣除购建长期资产后仍有 {{fcf}} 亿元；现金减少主要来自筹资活动，管理层把货币资金下降归因于分红。",
    "counter": "现金及现金等价物不含受限资金，与资产负债表货币资金口径不同。",
    "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
@@ -1334,6 +1406,12 @@
    "decimals": 2,
    "signed": false
   },
+  "dist": {
+   "expression": "dividend_interest",
+   "scale": "100000000",
+   "decimals": 2,
+   "signed": false
+  },
   "v2g_parent_net": {
    "expression": [
     [
@@ -1538,6 +1616,116 @@
    "decimals": 2,
    "absolute": true
   },
+  "v2b_op": {
+   "expression": [
+    [
+     "operating_profit_prior",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev_prior",
+     1
+    ]
+   ],
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2
+  },
+  "v2p_op": {
+   "expression": [
+    [
+     "operating_profit",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev",
+     1
+    ]
+   ],
+   "less": "v2b_op",
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2b_parent": {
+   "expression": [
+    [
+     "parent_net_prior",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev_prior",
+     1
+    ]
+   ],
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2
+  },
+  "v2p_parent": {
+   "expression": [
+    [
+     "parent_net",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev",
+     1
+    ]
+   ],
+   "less": "v2b_parent",
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2,
+   "signed": true
+  },
+  "v2p_op_abs": {
+   "expression": [
+    [
+     "operating_profit",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev",
+     1
+    ]
+   ],
+   "less": "v2b_op",
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2,
+   "absolute": true
+  },
+  "v2p_parent_abs": {
+   "expression": [
+    [
+     "parent_net",
+     1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev",
+     1
+    ]
+   ],
+   "less": "v2b_parent",
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2,
+   "absolute": true
+  },
   "v2r_seg1_gm": {
    "expression": [
     [
@@ -1579,6 +1767,28 @@
    "scale": "1",
    "multiplier": "100",
    "decimals": 2
+  },
+  "v2g_rev_abs": {
+   "expression": [
+    [
+     "rev",
+     1
+    ],
+    [
+     "rev_prior",
+     -1
+    ]
+   ],
+   "denominator": [
+    [
+     "rev_prior",
+     1
+    ]
+   ],
+   "scale": "1",
+   "multiplier": "100",
+   "decimals": 2,
+   "absolute": true
   }
  },
  "title": "毛利率接近五成，海康威视的现金为何只有利润的三成？",
@@ -1633,6 +1843,16 @@
    "paragraphs": [
     "归母净利润同比增加 {{parent_delta}} 亿元，其中两项与主营无关：汇兑由上年同期收益 {{fx_prior_gain}} 亿元转为本期损失 {{fx_now}} 亿元，合计拖累 {{fx_swing}} 亿元；合营企业杭州海康智慧产业股权投资基金贡献权益法收益 {{jv_income}} 亿元。",
     "非经常性损益表没有把这笔基金收益列入非经常项目，所以扣非与归母只相差 {{nonrec}} 亿元。若基金收益来自所投企业的估值变化，它的可重复性弱于主业；若来自被投企业经营利润，则与主业同属经常性收益。附注没有披露基金收益的构成。"
+   ]
+  },
+  {
+   "id": "next-tests",
+   "eyebrow": "研究判断",
+   "title": "年报要回答的三个问题",
+   "after": "parent-profit-change",
+   "paragraphs": [
+    "第一，存货：年末产成品余额能否回落、跌价准备是否明显上升。这决定上半年的存货是储备还是积压。第二，毛利：主业产品及服务的全年毛利率能否守住，若随原材料余额下降而回落，上半年的改善来自低价物料结转。",
+    "第三，现金：本期现金余额下降来自分配而非经营——经营现金扣除资本开支后仍有 {{fcf}} 亿元，分配股利、利润或偿付利息支付的现金为 {{dist}} 亿元。若全年经营现金扣除资本开支仍低于分配现金，分红能力会取代存货成为约束。"
    ]
   }
  ],
@@ -1903,12 +2123,19 @@
  },
  "research_evidence_gate": {
   "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-  "brief_sha256": "28626096e12ab9ef09385aaa3f9c03f8a687c0789ff291d522920dfb54111c85",
+  "brief_sha256": "ef41162471ad704e93facc3469dcb2bd5cd881b540cbb621ad42e5c53a05ab98",
   "source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
   "professional_causal_inference": "NOT_CHECKED",
   "independent_financial_reviewer": "NOT_CHECKED",
   "independent_visual_editor": "NOT_CHECKED",
   "release_authorization": "NOT_GRANTED_BY_THIS_GATE"
  },
- "glance": []
+ "glance": [
+  "营业收入 {{v2y_rev}} 亿元，同比增长{{v2g_rev_abs}}%；毛利率 {{v2r_gm}}%，同比提高{{v2p_gm_abs}} 个百分点。",
+  "归母净利润 {{v2y_parent_net}} 亿元，同比增长{{v2g_parent_net_abs}}%；扣非与归母只差 {{nonrec}} 亿元。",
+  "经营现金只有净利润的 {{cfo_np}}%，上年同期为 {{cfo_np_p}}%。",
+  "存货账面余额较年初增加 {{inv_gross_delta}} 亿元，原材料与产成品各占约一半。",
+  "主业毛利增加 {{main_gp_delta}} 亿元，与创新业务的 {{inno_gp_delta}} 亿元相当。",
+  "汇兑转亏拖累 {{fx_swing}} 亿元，合营产业基金贡献权益法收益 {{jv_income}} 亿元。"
+ ]
 }
