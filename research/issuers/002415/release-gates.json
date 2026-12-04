@@ -90,10 +90,18 @@
       "scope": "第二位独立人类研究和视觉审阅待核。"
     },
     "CLOUDFLARE_LIVE": {
-      "status": "NOT_CHECKED",
-      "proof": "",
-      "scope": "尚未合并部署，生产站字节与浏览器回执待合并后核验。"
+      "status": "PASS",
+      "proof": "https://github.com/kobolibra/financials/actions/runs/47338039548",
+      "scope": "主分支生产站验收：首页与海康威视全文与仓库逐字节一致，Chromium 1440/768/390 与 WebKit 375 对生产站逐图（13 张）验收与导出通过；生产锁定工作流 47334783089 通过。独立人类审核待核。"
     }
   },
-  "published_html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230"
+  "published_html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+  "live_release_fingerprint": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+  "actual_main_release_commit": "302e17a4d5bf2d7d9ec79c92668c7634cc6888ed",
+  "actual_directory_fingerprint": "46443b2143a64eafdcc91f38dd5f9fe8187ab6ef409f94af84b00282f8636e69",
+  "live_receipt_file": "research/issuers/002415/live-release-receipt.json",
+  "production_artifact": {
+    "id": 15843040711,
+    "zip_sha256": "b8eeeb945ed69d8979591c942896e3dc0ae346556662d0717596c35fe045e6e9"
+  }
 }

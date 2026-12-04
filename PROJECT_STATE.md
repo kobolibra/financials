@@ -1,6 +1,6 @@
 # ACTIVE PROJECT STATE — 海康威视 2026 年半年报（Skill 10.8 全流程首稿）· 2026-12-04
 
-按 Skill 10.8 从一份未入库原件做完[海康威视半年报研究](public/002415.html)：分析工作底稿 5 条 HIGH 线索全部处置，4 个论点（存货占用现金、主业成本撑起一半毛利增量、汇兑与合营产业基金改写利润增速、现金下降来自分配），13 张图，CI 对当前字节采集 Chromium 1440/768/390 与 WebKit 375 回执，`autonomous_editorial_audit --strict` 为 READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED。实测成稿暴露并修复的通用缺陷：预计负债与资产减值准备键冲突使 38 份原件中 12 份丢失现金调节桥（FIN-124）、现金净增加同义词（SRC-125）、半年报审计状态（SRC-126）、桥与余额图的可选布局（VIS-127、VIS-128）。尚未合并部署；独立人类财经与视觉二审为 NOT_CHECKED。
+按 Skill 10.8 从一份未入库原件做完[海康威视半年报研究](public/002415.html)：分析工作底稿 5 条 HIGH 线索全部处置，4 个论点（存货占用现金、主业成本撑起一半毛利增量、汇兑与合营产业基金改写利润增速、现金下降来自分配），13 张图，CI 对当前字节采集 Chromium 1440/768/390 与 WebKit 375 回执，`autonomous_editorial_audit --strict` 为 READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED。实测成稿暴露并修复的通用缺陷：预计负债与资产减值准备键冲突使 38 份原件中 12 份丢失现金调节桥（FIN-124）、现金净增加同义词（SRC-125）、半年报审计状态（SRC-126）、桥与余额图的可选布局（VIS-127、VIS-128）。已由 PR #130、#131、#132 合并上线：生产站全文 SHA `bfa0c292fcb1…` 与仓库一致，[生产锁定](https://github.com/kobolibra/financials/actions/runs/47334783089)与[线上 Chromium/WebKit 逐图验收](https://github.com/kobolibra/financials/actions/runs/47338039548)通过。独立人类财经与视觉二审为 NOT_CHECKED。
 
 # ACTIVE PROJECT STATE — Skill 10.8.0 · 2026-12-04
 
