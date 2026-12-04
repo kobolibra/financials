@@ -63,7 +63,15 @@ def check_identity(issuer,period,pdf_sha256,title):
         raise ValueError('BRIDGE_PDF_FINGERPRINT_REQUIRED')
 
 
-def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False):
+BRIDGE_LABEL_CLEARANCE='BRIDGE_LABEL_CLEARANCE_V1'
+
+
+def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None):
+    """``layout=BRIDGE_LABEL_CLEARANCE_V1`` (opt-in; historical SVG bytes unchanged): connectors are drawn
+    beneath the labels and every label carries a paper-coloured halo, so a dashed connector that runs
+    through the right-aligned phone amount column can no longer strike through a number."""
+    if layout not in (None,BRIDGE_LABEL_CLEARANCE):raise ValueError('BRIDGE_UNKNOWN_LAYOUT '+str(layout))
+    clear=layout==BRIDGE_LABEL_CLEARANCE
     check_identity(issuer,period,pdf_sha256,title)
     values=compile_rows(rows)
     width=330 if mobile else 1040
@@ -76,8 +84,9 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False):
     span=high-low;scale=span/(right-left) if span else None
     def x(v):return left+(v-low)/scale if scale else left
     def f(v):return format(number(v),'f')
+    halo=' stroke="#FFFEFB" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' if clear else ''
     def text(xx,yy,label,size=13,anchor='start',color=None):
-        return f'<text x="{f(xx)}" y="{yy}" text-anchor="{anchor}" fill="{color or P["ink"]}" font-size="{size}" style="font-size:{size}px" font-weight="600" font-family="Noto Sans CJK SC,PingFang SC,Arial,sans-serif">{E(label)}</text>'
+        return f'<text x="{f(xx)}" y="{yy}" text-anchor="{anchor}" fill="{color or P["ink"]}" font-size="{size}" style="font-size:{size}px" font-weight="600" font-family="Noto Sans CJK SC,PingFang SC,Arial,sans-serif"{halo}>{E(label)}</text>'
     out=[text(16 if mobile else 32,24,'同一金额轴 · 有符号累计桥',14),text(16 if mobile else 32,48,'合计不重复加总；小额不放大',12,color=P['muted'])]
     if scale:out.append(f'<path d="M{f(x(0))},64 V{h-12}" stroke="{P["rule"]}" stroke-dasharray="4 5" data-zero-axis="0"/>')
     else:out.append(text(16 if mobile else 32,70,'全部原始金额为零；不绘制虚构比例尺',12,color=P['muted']))
@@ -91,7 +100,9 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False):
         out.append(text(314 if mobile else 1008,yy+21+extra if mobile else yy,shown,13 if mobile else 16,'end',color))
         bar_y=yy+36+extra if mobile else yy+12
         if previous_bar is not None and kind=='step' and scale:
-            out.append(f'<path d="M{f(x(before))},{previous_bar+16} V{bar_y}" stroke="{P["muted"]}" stroke-dasharray="3 4" fill="none"/>')
+            connector=f'<path d="M{f(x(before))},{previous_bar+16} V{bar_y}" stroke="{P["muted"]}" stroke-dasharray="3 4" fill="none"/>'
+            if clear:out.insert(2,connector)  # beneath every label: after the two header texts
+            else:out.append(connector)
         previous_bar=bar_y
         out.append(f'<rect class="editorial-bridge-money" x="{f(x(min(before,after)))}" y="{bar_y}" width="{f(abs(after-before)/scale if scale else 0)}" height="16" fill="{color}" data-step="{i}" data-kind="{kind}" data-signed-yuan="{value}" data-before-yuan="{before}" data-after-yuan="{after}" data-cumulative-yuan="{cumulative}" data-scale-yuan-per-unit="{scale if scale else "ZERO_ONLY"}" data-source-reference="{E(source,quote=True)}"><title>{E(label)}；{value}元；{E(source)}</title></rect>')
         out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+money(cumulative),12,color=P['muted']))

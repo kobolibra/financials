@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-02",
+  "updated_date": "2026-12-04",
   "offline_pdf_research_candidate_20261120": {
     "scope": "CATALOG_CANDIDATE_PENDING_LIVE",
     "evidence": "research/quality/pdf-generalization-20261120/README.md",
@@ -176,7 +176,7 @@
   "editorial_product_type": "SOURCE_LIMITED_EQUITY_RESEARCH_PREVIEWS_NOT_COMPLETE_INSTITUTIONAL_CERTIFICATION",
   "skill": {
     "path": "skills/ashare-financial-storytelling/SKILL.md",
-    "version": "10.7.0",
+    "version": "10.8.0",
     "single_filing_quality_evidence": "research/quality/editorial-generalization/10.7/README.md",
     "loading": "REPO_CANONICAL_V10_CONTROL_PLANE_WITH_PLAYBOOKS_NOT_AUTOMATIC_CHATGPT_INSTALLED_SKILL",
     "read_required": true,
@@ -1914,5 +1914,38 @@
     "profit_chain_exhibit": "/688498.html#profit-chain-overview",
     "financial_source_scope": "PRIMARY_FILING_ONLY",
     "revenue_source_axis": "NINE_MONTHS_AND_THIRD_QUARTER"
+  },
+  "skill_10_8_blind_intake_and_workbook_20261204": {
+    "scope": "SKILL_AND_INTAKE_TOOLS_ONLY_NO_REPORT_HTML_CHANGED",
+    "delivery_blueprint": "skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md",
+    "analysis_workbook": "skills/ashare-financial-storytelling/tools/analysis_workbook.py",
+    "blind_unseen_filings": [
+      "002415@2026H1",
+      "002415@20269M",
+      "002475@2026Q1",
+      "000651@2025FY",
+      "600733@2026H1",
+      "601012@20269M",
+      "600048@2026H1",
+      "920185@2026H1"
+    ],
+    "authoring_route_before": "4/8",
+    "authoring_route_after": "6/8",
+    "correctly_blocked_after": {
+      "000651": "INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED",
+      "600048": "REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION"
+    },
+    "historical_30_reference_probe_rows_changed": 0,
+    "new_regressions": [
+      "SRC-117",
+      "SRC-118",
+      "SRC-119",
+      "FIN-120",
+      "IND-121",
+      "EDT-122",
+      "EDT-123"
+    ],
+    "blind_filings_research_html_browser_review": "NOT_CHECKED",
+    "independent_human_finance_and_visual_review": "NOT_CHECKED"
   }
 }

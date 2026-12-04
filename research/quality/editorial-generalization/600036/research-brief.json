@@ -207,5 +207,17 @@
         "falsifies_when": "若阶段迁徙继续好转且贷款减值回落，则本期减值增量更可能偏阶段性的覆盖。"
       }
     }
-  ]
+  ],
+  "workbook_review": {
+    "nii-vs-revenue": {
+      "decision": "thesis",
+      "thesis_id": "thesis-1",
+      "reason": "净利息收入增长由 thesis-1 按平均生息资产与付息负债两侧拆解"
+    },
+    "credit-cost": {
+      "decision": "thesis",
+      "thesis_id": "thesis-2",
+      "reason": "信用减值增加对归母利润的抵消由 thesis-2 量化"
+    }
+  }
 }

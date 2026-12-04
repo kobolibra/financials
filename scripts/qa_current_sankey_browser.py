@@ -100,6 +100,11 @@ def run(root, out):
                         if count == 0:
                             raise ValueError("SOURCE_GRAPH_MISSING " + route)
                         screenshot_count=0
+                        if not any(locator.nth(i).is_visible() for i in range(count)):
+                            # A Sankey demoted to the offline dossier's folded reference layer
+                            # (details.source-reference) is still published: open it and verify.
+                            page.evaluate("document.querySelectorAll('details.source-reference').forEach(d=>d.open=true)")
+                            page.wait_for_timeout(100)
                         for i in range(count):
                             svg=locator.nth(i)
                             source=svg.evaluate("(x)=>x.outerHTML")

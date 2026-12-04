@@ -207,7 +207,7 @@ def resolve_candidate(figure, candidates):
     # Source operands and presentation groups come from the current ledger.
     # An author can choose the visual, its name, placement and interpretation.
     editable = {'id', 'nav', 'chapter', 'eyebrow', 'question', 'takeaway', 'analysis',
-                'trend', 'counter', 'identity', 'from_candidate'}
+                'trend', 'counter', 'identity', 'from_candidate', 'adaptive_layout'}  # presentation-only opt-ins
     if figure.keys() - editable:
         raise ValueError('EXHIBIT_SOURCE_OVERRIDE ' + str(candidate_id))
     resolved = {k: v for k, v in candidates[candidate_id].items() if v not in (TODO, 'TODO？')}

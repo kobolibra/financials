@@ -148,5 +148,35 @@
         "falsifies_when": "若存货与应收回收，同时毛利率改善，则资金占用主要属于阶段性节奏。"
       }
     }
-  ]
+  ],
+  "workbook_review": {
+    "cash-vs-profit": {
+      "decision": "thesis",
+      "thesis_id": "thesis-1",
+      "reason": "净利润转正而经营现金为负正是 thesis-1 的主问题"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "thesis-1",
+      "reason": "毛利率修复是 thesis-1 的前提，在 earnings 与 product-profit 图中呈现"
+    },
+    "profit-vs-revenue": {
+      "decision": "support",
+      "thesis_id": "thesis-1",
+      "reason": "归母增速远超收入由利润主图逐层呈现，作为 thesis-1 的背景"
+    },
+    "impairment-shift": {
+      "decision": "support",
+      "thesis_id": "thesis-1",
+      "reason": "减值损失收窄在 profit-formation 利润链中逐项列示，属于利润修复的组成"
+    },
+    "capex-vs-cfo": {
+      "decision": "defer",
+      "reason": "本回放稿早于来源覆盖合同，未画现金再投资；正式稿须用 cash-reinvestment 图补齐"
+    },
+    "leverage-shift": {
+      "decision": "defer",
+      "reason": "本回放稿聚焦现金转换，资产负债率上升未单独分析；正式稿须补融资与负债结构"
+    }
+  }
 }

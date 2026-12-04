@@ -33,7 +33,7 @@ STATEMENTS = {'资产负债表': 'bs', '利润表': 'is', '现金流量表': 'cf
 UNITS = [('百万元', D(1000000)), ('千元', D(1000)), ('万元', D(10000)), ('元', D(1))]
 PREFIX = re.compile(r'^(?:[一二三四五六七八九十]+[、.．]|[（(][一二三四五六七八九十0-9]+[)）]|[0-9]+[.、．]|其中[:：]|加[:：]|减[:：]|：)+')
 NOTE = re.compile(r'[（(](?:[^（）()]*(?:号填列|以“|以"|损失以|亏损|净亏损|号$)[^（）()]*(?:[）)]|$)|(?:损失|亏损|净亏损|收益|亏损总额)以.*?填列[）)])')
-NOTE_REF = re.compile(r'(?:附注)?(?:[一二三四五六七八九十]+[、.．])?[0-9]+(?:[（(][0-9一二三四五六七八九十]+[)）])?$')
+NOTE_REF = re.compile(r'(?:附注)?(?:(?:[一二三四五六七八九十]+[、.．])?[0-9]+(?:[（(][0-9一二三四五六七八九十]+[)）])?|[一二三四五六七八九十]+[、.．][（(][0-9一二三四五六七八九十]+[)）])$')  # 五、（四十七）: Chinese-numbered note column
 AMOUNT = re.compile(r'^[(（]?-?[0-9][0-9,]*(?:\.[0-9]+)?[)）]?$')
 
 
@@ -44,11 +44,15 @@ def norm(label: str) -> str:
         return ''
     if re.search(r'[一-龥]', s):
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
-        ref = r'(?:附注)?(?:[一二三四五六七八九十]+(?:[、.．][0-9]+|[（(][0-9]+[)）])|[（(][一二三四五六七八九十]+[)）][0-9]+)(?:[（(][0-9a-z]+[)）])*'
+        # 营业收入五、（四十七）: the note number itself written in Chinese numerals inside brackets
+        ref = r'(?:附注)?(?:[一二三四五六七八九十]+(?:[、.．][0-9]+|[、.．][（(][一二三四五六七八九十0-9]+[)）]|[（(][0-9]+[)）])|[（(][一二三四五六七八九十]+[)）][0-9]+)(?:[（(][0-9a-z]+[)）])*'
         s = re.sub(r'(?<=[一-龥）)])' + ref + r'(?:[,，、]' + ref + r')*$', '', s)
         # loss hints on subtotals: 营业利润(亏损) / 利润总额(亏损总额) / 净利润(净亏损)
         s = re.sub(r'[（(](?:净)?亏损(?:总额)?[)）]', '', s)
         s = re.sub(r'[（(](?:转回|损失|收益)以负号列示[)）]', '', s)
+        # trailing loss hint on a gain line: 投资收益(损失) / 信用减值利得(损失) mean the line prints gains
+        # positive and losses negative, exactly like the CAS general format; the hint is not part of the name
+        s = re.sub(r'(收益|利得|损益)[（(](损失|亏损)[)）]$', r'\1', s)
         # sign hints: 财务(费用)/收入, 公允价值变动收益/(损失), 资产处置(损失)/收益
         s = re.sub(r'[（(](费用|损失|收益|亏损|收入)[)）]', r'\1', s)
         s = re.sub(r'/(费用|损失|收益|亏损|收入)$', '', s)
@@ -93,8 +97,8 @@ CANON = [
     ('fx_gain', 'is', r'^汇兑(净)?(收益|损益)$', None),
     ('hedge_gain', 'is', r'^净敞口套期(收益|损益)$', None),
     ('fair_value', 'is', r'^公允价值变动(收益|损益)$', None),
-    ('credit_impairment', 'is', r'^信用减值损失$', None),
-    ('asset_impairment', 'is', r'^(资产减值损失|其他资产减值损失)$', None),
+    ('credit_impairment', 'is', r'^信用减值(损失|利得)$', None),  # 信用减值利得(损失): same sign convention
+    ('asset_impairment', 'is', r'^(资产减值(损失|利得)|其他资产减值损失)$', None),
     ('asset_disposal', 'is', r'^资产处置(收益|损益|损失)$', None),
     ('operating_profit', 'is', r'^营业利润$', None),
     ('nonop_income', 'is', r'^营业外收入$', None),
@@ -180,7 +184,7 @@ CANON = [
     ('lease', 'bs', r'^租赁负债$', None),
     ('dtl', 'bs', r'^递延所得税负债$', None),
     ('deferred_income', 'bs', r'^递延收益$', None),
-    ('provisions', 'bs', r'^预计负债$', None),
+    ('provision_liabilities', 'bs', r'^预计负债$', None),  # not 'provisions': that key is the CFO-reconciliation 资产减值准备 row
     ('noncurrent_liabilities', 'bs', r'^非流动负债合计$', None),
     ('liabilities', 'bs', r'^负债合计$', None),
     ('share_capital', 'bs', r'^(实收资本|股本)(（或股本）)?$', None),
@@ -227,7 +231,7 @@ CANON = [
     ('fin_outflow', 'cf', r'^筹资活动现金流出小计$', None),
     ('cff', 'cf', r'^筹资活动(产生|使用)的现金流量净额$', None),
     ('cash_fx', 'cf', r'^汇率变动对现金及现金等价物的影响(额)?$', None),
-    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动)(/（减少）|/\(减少\))?(额)?$', None),
+    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动)(/?（减少）|/?\(减少\))?(额)?$', None),  # 净增加(减少)额
     ('cash_open', 'cf', r'^(加：)?期初现金及现金等价物余额$', None),
     ('cash_close', 'cf', r'^期末现金及现金等价物余额$', None),
 ]
@@ -379,7 +383,7 @@ def extract(doc, rows_on_page, squash):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
     doc_unit = next(iter(units.values()), None)
-    facts, unmapped, notes = {}, [], []
+    facts, unmapped, notes, aliases = {}, [], [], []
     pages = {st: sorted(ps) for st, ps in segs.items()}
     for st in ('is', 'bs', 'cf'):
         if st not in segs:
@@ -439,9 +443,27 @@ def extract(doc, rows_on_page, squash):
                 break
     # Sign convention: CAS general format prints expenses as positive numbers; some (IFRS-style)
     # financial statements print them negative. Decided from the large cost lines, never per item.
+    aliases.extend(alias_total_revenue(fmt, facts, unmapped))
     probe = [value(facts[k]['current']['printed']) for k in ('cogs', 'opex_total', 'total_cost', 'admin_fin', 'income_tax') if k in facts and facts[k]['current']]
     convention = 'expenses_negative' if probe and all(v < 0 for v in probe) else 'expenses_positive'
-    return {'format': fmt, 'convention': convention, 'pages': pages, 'facts': facts, 'unmapped': unmapped, 'notes': notes}
+    return {'format': fmt, 'convention': convention, 'pages': pages, 'facts': facts, 'unmapped': unmapped, 'notes': notes,
+            'aliases': aliases}
+
+
+def alias_total_revenue(fmt, facts, unmapped):
+    """营业总收入 printed without any 其中 line is the statement's operating revenue.
+
+    Hikvision-style statements have no 财务公司 interest, fees or premiums under 营业总收入, so no
+    "其中：营业收入" row is printed. The same printed cell then serves as ``rev``; no new number is
+    created. Refused when an unmapped income-statement row sits directly under the total (an
+    unrecognised 其中 line) or when any financial-format income line exists.
+    """
+    if (fmt != 'general' or 'rev' in facts or 'total_rev' not in facts
+            or any(k in facts for k in ('fin_interest_income', 'fee_income', 'earned_premium'))
+            or any(u['statement'] == 'is' and u['after'] == 'total_rev' for u in unmapped)):
+        return []
+    facts['rev'] = dict(facts['total_rev'], label='营业收入', alias_of='total_rev')
+    return ['rev=total_rev 营业总收入未列其中项']
 
 
 def flipped(result, key):
@@ -495,6 +517,9 @@ def identities(result):
                 subtotals.append(('营业总收入=营业收入+金融类收入', v['total_rev'], top))
             if g('total_cost'):
                 subtotals.append(('营业总成本=各成本费用项', v['total_cost'], cost))
+        elif result['format'] == 'general' and g('operating_profit'):
+            # never let the core operating-profit identity pass by silence
+            bad.append(f'{side}:营业利润恒等式无法执行 缺营业收入行')
         if result['format'] != 'general' and g('operating_profit', 'rev', 'opex_total'):
             tests.append(('营业利润=营业收入-营业支出', v['operating_profit'], v['rev'] - ded('opex_total')))
         scale = max((f['scale'] for f in result['facts'].values()), default=D(1))

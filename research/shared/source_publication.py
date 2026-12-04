@@ -11,6 +11,9 @@ from editorial_bridge import render_product_economics,render_bridge,render_compa
 from source_income_adapter import render_sector_income,compile_disclosed_income
 from dossier_profit_chain import build as build_profit_chain
 ROOT=Path(__file__).resolve().parents[2]
+# Renamed canonical statement keys -> name used by ledgers written before the rename.
+LEGACY_CANONICAL_KEYS = {'provision_liabilities': 'provisions'}
+
 def read(p):return json.loads(p.read_text())
 def fact_of(ledger,key):
     """A fact of this dossier, or of a declared external dossier written 'alias:key'."""
@@ -534,6 +537,12 @@ def validate(ledger,story,root=ROOT):
                         raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_CELL_DRIFT ' + key)
         for key, fact in replay.items():
             observed = ledger['facts'].get(key)
+            base, suffix = (key[:-6], '_prior') if key.endswith('_prior') else (key, '')
+            if observed is None and base in LEGACY_CANONICAL_KEYS:
+                # Ledgers written before a canonical key was renamed keep the old name; the
+                # source cell must still match exactly (FIN-124: 预计负债 left the 'provisions' key).
+                legacy = ledger['facts'].get(LEGACY_CANONICAL_KEYS[base] + suffix)
+                observed = legacy if legacy and legacy.get('type') == fact.get('type') else None
             if observed is None or any(fact[field] != observed.get(field)
                                        for field in ('page', 'yuan', 'source_cells', 'source_column', 'period')):
                 raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)
@@ -613,7 +622,7 @@ def chart(ledger,figure,mobile):
         from income_flow_v3 import render
         return render(build_profit_chain(ledger), mobile=mobile).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
-    if family=='signed_bridge':return render_bridge([(l,v(e),role,reference(e)) for l,e,role in presentation_rows(figure)],title,period=figure.get('period',period),**kw)
+    if family=='signed_bridge':return render_bridge([(l,v(e),role,reference(e)) for l,e,role in presentation_rows(figure)],title,period=figure.get('period',period),**({'layout':figure['adaptive_layout']} if figure.get('adaptive_layout') else {}),**kw)
     if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
@@ -650,7 +659,7 @@ def render_exhibit(ledger,figure,mobile,kw,title,period):
         return X.render_period_columns(series,title,unit_label=figure['unit_label'],mobile=mobile,external=ext or None,**ident)
     if family=='stock_delta':
         rows=[dict(label=l,side=s,prior=amount(ledger,p),value=amount(ledger,c),prior_ref=p,value_ref=c) for l,s,p,c in figure['items']]
-        return X.render_stock_delta(rows,title,dates=figure['dates'],mobile=mobile,**ident)
+        return X.render_stock_delta(rows,title,dates=figure['dates'],mobile=mobile,layout=figure.get('adaptive_layout'),**ident)
     raise ValueError('DOSSIER_UNKNOWN_FINANCIAL_GRAMMAR '+family)
 def cited(figure):
     if figure.get('family') == 'bank_income_sankey':
@@ -785,7 +794,7 @@ def publish(folder,out=None,*,catalog_report=False):
                                        'path': Path(fact['archival_source']['path']).name}}
                                        if fact.get('archival_source') else fact)
                                      for key, fact in ledger['facts'].items()}}
-    html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(issuer['short']+'｜'+story['title'])+'</title><style>'+(style_v2 if story.get('design')=='EDITORIAL_V2' else style)+'</style><body data-issuer="'+code+'" data-period="'+issuer['fiscal_period']+'"><header><a href="/#companies">← 返回公司研究目录</a><span>FINANCIALS IN VISUALS</span></header><main><div class="eyebrow">'+H(issuer['short']+' / '+code+' / '+issuer.get('period_label',issuer['fiscal_period']))+'</div><h1>'+title_markup(story)+'</h1><p class="deck">'+H(story['deck'])+'</p><p class="status">来源限定研究 · '+H(issuer['audit'])+' · 原始披露、管理层解释和研究计算分列 · 独立人类二审尚未完成。</p><div class="metrics">'+metrics+'</div>'+(('<section class="glance" aria-label="本期一览"><h2>本期一览</h2><ul>'+glance+'</ul></section>') if glance else '')+'<nav aria-label="报告章节">'+nav+'<a href="#research">研究判断</a><a href="#notes">重大附注</a></nav><aside class="thesis"><h2>'+H(story['thesis']['title'])+'</h2><p>'+H(story['thesis']['body'])+'</p></aside>'+(body+''.join(parts[2:]) if body is not None else ''.join(p+''.join(placed.get(fid,[])) for p,fid in zip(parts,figure_ids))+''.join(placed.get('end',[])))+'<section id="notes"><div class="eyebrow">SOURCE NOTES / COUNTEREVIDENCE</div><h2>重大附注：哪些事实会改变判断？</h2><p>逐项阅读范围及计算边界如下。源金额校验不等于审计意见或独立人类二审。</p><div class="table-scroll"><table><tr><th>主题</th><th>核查发现</th><th>影响与边界</th><th>原件</th></tr>'+notes+'</table></div></section><footer><a href="'+source['official_announcement']+'">完整原始报告 ↗</a><p>归档原件 SHA256：'+source['original_bytes_sha256']+'</p><p>本报告不提供未经来源支持的估值目标、价格预测、销量归因或行业认证，不构成投资建议。</p><a href="/#companies">返回同一公司研究目录</a></footer></main><script type="application/json" id="ledger-data">'+json.dumps(embedded_ledger,ensure_ascii=False).replace('</','<\\/')+'</script><script>'+scripts+'</script></body></html>'
+    html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(issuer['short']+'｜'+story['title'])+'</title><style>'+(style_v2 if story.get('design')=='EDITORIAL_V2' else style)+'</style><body data-issuer="'+code+'" data-period="'+issuer['fiscal_period']+'"><header><a href="/#companies">← 返回公司研究目录</a><span>FINANCIALS IN VISUALS</span></header><main><div class="eyebrow">'+H(issuer['short']+' / '+code+' / '+issuer.get('period_label',issuer['fiscal_period']))+'</div><h1>'+title_markup(story)+'</h1><p class="deck">'+H(story['deck'])+'</p><p class="status">来源限定研究 · '+H({'NOT_DETERMINED':'审计状态未在原件中确认'}.get(issuer['audit'],issuer['audit']))+' · 原始披露、管理层解释和研究计算分列 · 独立人类二审尚未完成。</p><div class="metrics">'+metrics+'</div>'+(('<section class="glance" aria-label="本期一览"><h2>本期一览</h2><ul>'+glance+'</ul></section>') if glance else '')+'<nav aria-label="报告章节">'+nav+'<a href="#research">研究判断</a><a href="#notes">重大附注</a></nav><aside class="thesis"><h2>'+H(story['thesis']['title'])+'</h2><p>'+H(story['thesis']['body'])+'</p></aside>'+(body+''.join(parts[2:]) if body is not None else ''.join(p+''.join(placed.get(fid,[])) for p,fid in zip(parts,figure_ids))+''.join(placed.get('end',[])))+'<section id="notes"><div class="eyebrow">SOURCE NOTES / COUNTEREVIDENCE</div><h2>重大附注：哪些事实会改变判断？</h2><p>逐项阅读范围及计算边界如下。源金额校验不等于审计意见或独立人类二审。</p><div class="table-scroll"><table><tr><th>主题</th><th>核查发现</th><th>影响与边界</th><th>原件</th></tr>'+notes+'</table></div></section><footer><a href="'+source['official_announcement']+'">完整原始报告 ↗</a><p>归档原件 SHA256：'+source['original_bytes_sha256']+'</p><p>本报告不提供未经来源支持的估值目标、价格预测、销量归因或行业认证，不构成投资建议。</p><a href="/#companies">返回同一公司研究目录</a></footer></main><script type="application/json" id="ledger-data">'+json.dumps(embedded_ledger,ensure_ascii=False).replace('</','<\\/')+'</script><script>'+scripts+'</script></body></html>'
     route=issuer.get('route',f'/{code}.html')
     if not re.fullmatch(r'/[0-9]{6}(-[a-z0-9]+)?\.html',route):raise ValueError('DOSSIER_INVALID_ROUTE')
     target=Path(out) if out else ROOT/'public'/route.lstrip('/');target.parent.mkdir(exist_ok=True,parents=True)

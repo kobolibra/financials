@@ -1,6 +1,6 @@
 # A股财报研究与可视化技能 · 目录说明
 
-执行合同只有一个：[SKILL.md](SKILL.md)（v10）。本 README 只说明文件布局。
+执行合同只有一个：[SKILL.md](SKILL.md)（v10.8）。新公司先读 [Playbook 10 交付蓝图](playbooks/10_DELIVERY_BLUEPRINT.md)。本 README 只说明文件布局。
 
 | 路径 | 作用 | 何时读 |
 |---|---|---|
@@ -10,7 +10,11 @@
 | `playbooks/03_EXHIBIT_SYSTEM.md` | 图形清单、节点标注规范、设计 token、能力缺口、版式自评 | 选图/改图 |
 | `playbooks/04_PRODUCTION_RUNBOOK.md` | 从 PDF 到上线的逐条命令 | 生产 |
 | `playbooks/05_QUALITY_RUBRIC.md` | P0、评分表、逐图截图自评 | 发布前 |
-| `tools/fin_intake.py` | `init / find / scan / facts / preflight` 原件入库与源格账本工具 | P1–P4 |
+| `playbooks/06`–`09` | 泛化、证据到编辑、选题与主图、自驱返工闭环 | 新公司/新行业 |
+| `playbooks/10_DELIVERY_BLUEPRINT.md` | 交付包、开工前决定、工作底稿到论点、唯一首屏规则、写作与视觉清单、能力地图 | 新稿先读 |
+| `tools/start_report.py` | 单 PDF 入口：档案、账本、能力计划、分析工作底稿、简报草稿、NEXT_STEPS | P1–P3 |
+| `tools/analysis_workbook.py` | 逐元闭合的分析工作底稿与 HIGH 线索处置门禁 | P3 |
+| `tools/fin_intake.py` | `init / find / scan / facts / coverage / basis / preflight` 原件入库与源格账本工具 | P1–P4 |
 | `templates/` | 出版稿模板、事实规格示例、研究备忘录模板 | P2–P4 |
 | `research/01–05` | 一手来源与推理依据的背景手册 | 判断有争议时 |
 | `quality-regressions.json` | 历史真实错误的可执行回归登记 | 改进技能时 |

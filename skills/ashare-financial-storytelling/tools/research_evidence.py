@@ -253,9 +253,24 @@ def validate_editorial_selection(ledger, brief, *, required=False, figures=None)
     return selection
 
 
+def _unfinished(value, path='brief'):
+    """Template or workbook-draft placeholders must never validate as research."""
+    if isinstance(value, str):
+        if 'TODO' in value:
+            raise ValueError('RESEARCH_BRIEF_CONTAINS_TODO ' + path)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if k not in ('machine_lead', 'competing_explanations', 'pages_to_read'):
+                _unfinished(v, path + '.' + str(k))
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            _unfinished(v, f'{path}[{i}]')
+
+
 def validate(ledger, brief):
     if not isinstance(brief, dict) or not isinstance(ledger, dict):
         raise ValueError('RESEARCH_BRIEF_OBJECT_REQUIRED')
+    _unfinished(brief)
     if brief.get('schema') != SCHEMA:
         raise ValueError('RESEARCH_BRIEF_SCHEMA_INVALID')
     issuer = ledger.get('issuer', {})
@@ -275,7 +290,13 @@ def validate(ledger, brief):
     if len({r['id'] for r in reviewed}) != len(reviewed):
         raise ValueError('RESEARCH_DUPLICATE_THESIS_ID')
     validate_editorial_selection(ledger, brief, required=issuer.get("editorial_selection_version") == 2)
+    workbook = None
+    if issuer.get('analysis_workbook_version') == 1:
+        # New dossiers: every HIGH-materiality machine lead is answered, supported or consciously deferred.
+        import analysis_workbook
+        workbook = analysis_workbook.validate_review(ledger, brief)
     return {'schema': 'financials.research_evidence_review.v1',
+            'workbook_review': workbook or 'NOT_REQUIRED_LEGACY_DOSSIER',
             'status': 'PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY',
             'issuer': brief['issuer'], 'fiscal_period': brief['fiscal_period'],
             'source_pdf_sha256': brief['source_pdf_sha256'], 'theses': reviewed,

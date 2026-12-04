@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — Skill 10.8.0 · 2026-12-04
+
+用 8 份未入库的真实原件（海康威视半年报与三季报、立讯精密一季报、格力电器年报、北汽蓝谷与隆基绿能亏损期、保利发展、北交所贝特瑞）盲测单 PDF 入口：修复前 4/8 能进入撰稿，修复后 6/8；格力（财务公司范围未拆分）与保利（房地产信号）按正确原因阻断。修复包括无冒号与北交所代码识别、“收益(损失)”行名、汉字附注号、营业总收入无其中项、营业利润恒等式不再静默通过、开发商识别（SRC-117–119、FIN-120、IND-121）。历史 30 份参照原件的探针结果前后逐行一致。入口新增逐元闭合的[分析工作底稿](skills/ashare-financial-storytelling/tools/analysis_workbook.py)和研究简报草稿，新档案必须逐条处置 HIGH 线索且不得残留 TODO（EDT-122、EDT-123）。[Playbook 10 交付蓝图](skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md)统一首屏规则、来源范围与交付包。本轮未改任何已发布 HTML；盲测公司的研究成稿、浏览器图证与独立财经和视觉二审为 NOT_CHECKED。历史发布回执见 [PR35 历史交接](docs/ACTIVE_PR35_HANDOFF.md)。
+
 # ACTIVE PROJECT STATE — Skill 10.7.0 · 2026-12-04
 
 单 PDF 入口复用本期原件的收入拆解，工业编稿默认按源表达式核对利润、扣非和现金关系。离线档案在注册目录前可用相同原件和浏览器证据审稿。源杰科技三季报和华能水电半年报的复验范围、来源与结果见[本轮证据](research/quality/editorial-generalization/10.7/README.md)。首页源杰科技摘要与同份三季报口径对齐。独立财经和视觉二审为 NOT_CHECKED。

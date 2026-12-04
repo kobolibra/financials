@@ -1,6 +1,6 @@
 # 开新 ChatGPT 对话时的启动指令（可直接复制）
 
-现行执行合同为 Skill v10.1.0。**首先读取 Playbook 09 自主研究/视觉审美返工流程**，用原始 PDF 和当前目录自己识别有证据的重要研究问题，对照两份成熟同库作品的实际桌面/手机截图，生成并修完逐图审稿清单。CI 源数学、浏览器和部署通过不是顶级研究或审美认证。v9 和历史 PR35 的“十一家”或迁移结论均是过去快照，今天只以 main、当前 catalog、现时原件和 SHA 为准。
+现行执行合同以 main 上 `SKILL.md` 的 Contract version 为准（2026-12-04 为 10.8.0）。**新公司先读 Playbook 10 交付蓝图，再执行 Playbook 09 自主研究/视觉审美返工流程**，用原始 PDF 和当前目录自己识别有证据的重要研究问题，对照两份成熟同库作品的实际桌面/手机截图，生成并修完逐图审稿清单。CI 源数学、浏览器和部署通过不是顶级研究或审美认证。v9 和历史 PR35 的“十一家”或迁移结论均是过去快照，今天只以 main、当前 catalog、现时原件和 SHA 为准。
 
 
 
@@ -20,7 +20,7 @@ https://github.com/kobolibra/financials
 4. `skills/ashare-financial-storytelling/SKILL.md` **全文**
 5. 该 Skill 的 `research/01`、`02`、`03`、`04`、`05` **五份全文**
 6. `site/research_catalog.json`、两份最相关的现时完整公司报告与桌面/手机截图、数据账本、最新 GitHub Actions 和 Cloudflare 实际状态
-7. `skills/ashare-financial-storytelling/playbooks/09_SELF_DIRECTED_DELIVERY.md` 和 `research/shared/autonomous_editorial_audit.py`，完成自主缺口识别及返工
+7. `skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md`、`playbooks/09_SELF_DIRECTED_DELIVERY.md` 和 `research/shared/autonomous_editorial_audit.py`，完成自主缺口识别及返工
 
 **不要假设 `SKILL.md` 已经装成 ChatGPT 全局 Skill。读不了就明确指出；绝不可说“我已经严格按 Skill”但实际上没读。**
 
@@ -30,7 +30,7 @@ https://github.com/kobolibra/financials
 - 原始 PDF 完整字节、报告期/币种/合并口径/修订版/SHA 与原始行列、重大附注、三张报表勾稽必须准确；任何未知标为 NOT_CHECKED，不能猜。
 - 两条基线并列：深入的公司/行业会计和经营实质研究，以及至少同等重视 AEI/FT 风格的高水平财务信息设计；研究论点和反证先于图表。
 - 根据关系选择真财务桑基图（金额严格守恒才画）、带符号瀑布、完整利润/现金/资本/分部/增长/历史图等。不同会计维度不能相加，不能制造“未披露差额”业务；不是简单堆图表。
-- 新公司要在**同一个** https://financials-in-visuals.pages.dev/ 七家公司（未来为 N 家）公司研究库添加新的**独立、离线可用的完整 HTML**。不得再次做独立四公司/新版本入口，不得破坏已有报告。
+- 新公司要在**同一个** https://financials-in-visuals.pages.dev/ 公司研究库（公司清单以 `site/research_catalog.json` 为准）添加新的**独立、离线可用的完整 HTML**。不得再次做独立四公司/新版本入口，不得破坏已有报告。
 - 强制真实页面截图审查（1440/768/390），尤其中文字体、图形标注、Sankey 尺度/数据源、手机端阅读；测试导航、SVG、源码重新生成、GitHub 和 Cloudflare 公开部署。
 - 财务研究审查、原创设计审查和工程/浏览器审查为不同的质量门槛；每项 PASS/FAIL/NOT_CHECKED。不能用“CI PASS”、“图表数量”冒充“顶级研究交付”，也不能假装另一名人类审稿人已经签字。
 

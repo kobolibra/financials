@@ -6,12 +6,16 @@ import json
 import os
 import re
 
+import analysis_workbook as workbook
 import editorial_discovery as discovery
 import fin_intake as intake
 import v2_builder as builder
 
-IDENTITY = re.compile(r'(?:A股股票代码|A股代码|公司代码|证券代码|股票代码)[:：]\s*([036]\d{5})(?!\d)')
-FALLBACK_CODE = re.compile(r'\b([036]\d{5})\.(?:SH|SZ)\b', re.IGNORECASE)
+# Shanghai 60/68, Shenzhen 00/30, Beijing 4x/8x/92x. Annual and interim reports print the code in a
+# table cell without a colon ("股票代码000651股票上市证券交易所…" once squashed), quarterlies with one.
+A_SHARE = r'(?:[03468]\d{5}|92\d{4})'
+IDENTITY = re.compile(r'(?:A股股票代码|A股代码|公司代码|证券代码|股票代码)[:：]?\s*(' + A_SHARE + r')(?!\d)')
+FALLBACK_CODE = re.compile(r'\b(' + A_SHARE + r')\.(?:SH|SZ|BJ)\b', re.IGNORECASE)
 COMPANY = re.compile(
     r'[\u3400-\u9fff]{2,40}(?:[（(][\u3400-\u9fff]{1,20}[）)][\u3400-\u9fff]{0,20})?'
     r'(?:股份有限公司|集团有限公司)'
@@ -54,10 +58,19 @@ def main(argv=None, *, require_source_coverage=True):
                         editorial_selection_version=2, require_source_coverage=require_source_coverage)
     intake.cmd_init(dossier)
     base = intake.folder(code, period)
+    ledger = json.loads((base / 'source-ledger.json').read_text())
+    ledger['issuer']['analysis_workbook_version'] = workbook.VERSION
+    (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     try:
         intake.cmd_auto(dossier)
     finally:
         ledger = json.loads((base / 'source-ledger.json').read_text())
+        pages = {int(p.stem[1:]): re.sub(r'\s+', '', p.read_text(encoding='utf-8'))
+                 for p in sorted((base / 'extracted').glob('p*.txt'))}
+        signals = builder.rc.text_sector_signals(pages)
+        if signals != ledger['issuer'].get('sector_text_signals', {}):
+            ledger['issuer']['sector_text_signals'] = signals
+            (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
         plan = builder.rc.assess(ledger)
         opportunities = discovery.build_index(base, plan, ledger['source']['physical_pages_observed'])
         (base / discovery.INDEX_FILE).write_text(
@@ -65,8 +78,32 @@ def main(argv=None, *, require_source_coverage=True):
         print('READING_LEADS', base / discovery.INDEX_FILE)
     (base / 'capabilities.json').write_text(json.dumps(plan, ensure_ascii=False, indent=2) + '\n')
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
+    book = workbook.write(base, ledger, opportunities)
+    print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
+          'high', len(workbook.material_ids(book)))
     if not (base / 'v2-draft.json').is_file() and plan['publication_route'] in builder.rc.AUTHORING_ROUTES.values():
         builder.cmd_scaffold(dossier)
+    next_steps(base, code, period, args.work_root, plan)
+
+
+def next_steps(base, code, period, root, plan):
+    """Write the exact follow-up commands for this dossier (the env var is easy to forget)."""
+    env = f'FINANCIALS_DOSSIER_ROOT={root}'
+    ready = plan['publication_route'] in builder.rc.AUTHORING_ROUTES.values()
+    lines = [f'# {code} {period} · 下一步', '',
+             f'路由：`{plan["publication_route"]}`' + ('' if ready else f'，阻断：{", ".join(plan["blockers"])}'), '',
+             '1. 读 `analysis-workbook.md`（按重大性排序的研究张力）与 `editorial-opportunities.json` 指向的原页。',
+             '2. 复核未映射行：', f'   `{env} python skills/ashare-financial-storytelling/tools/fin_intake.py coverage --code {code} --period {period}`',
+             '3. 把 `research-brief.draft.json` 改写为 `research-brief.json`：删除全部 TODO，逐条处理 `workbook_review` 中的 HIGH 线索。',
+             f'   `{env} python skills/ashare-financial-storytelling/tools/research_evidence.py --code {code} --period {period}`',
+             '4. 在 `v2-draft.json` 选图（`new_figures`/`order`/`roles`），按 Playbook 10 的交付蓝图写正文。',
+             f'   `{env} python skills/ashare-financial-storytelling/tools/v2_builder.py apply --code {code} --period {period}`',
+             f'   `{env} python skills/ashare-financial-storytelling/tools/fin_intake.py preflight --code {code} --period {period} --require-research-evidence`',
+             f'   `python research/shared/source_publication.py {base} {base}/report.html`',
+             '5. 浏览器四视口图证、逐图自评、对标两份同库报告，然后：',
+             f'   `python research/shared/autonomous_editorial_audit.py --dossier {base} --html {base}/report.html --strict`', '']
+    (base / 'NEXT_STEPS.md').write_text('\n'.join(lines), encoding='utf-8')
+    print('NEXT_STEPS', base / 'NEXT_STEPS.md')
 
 
 if __name__ == '__main__':

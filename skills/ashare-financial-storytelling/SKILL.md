@@ -5,7 +5,11 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 # A股财报深度研究与可视化 · 统一生产技能
 
-Contract version: 10.7.0
+Contract version: 10.8.0
+
+### 新公司、新报告期先读交付蓝图
+
+[Playbook 10 · 交付蓝图](playbooks/10_DELIVERY_BLUEPRINT.md) 是新稿的默认做法：交付包文件、开工前的来源范围与行业路由决定、从分析工作底稿到论点的步骤、唯一的首屏与图序规则、写作与视觉清单、校准样本和当前能力地图。它与其他 playbook 冲突时以它为准。单 PDF 入口会生成逐元闭合的 `analysis-workbook.md`（按重大性排序的研究张力）和 `research-brief.draft.json`；新档案的研究简报必须逐条处置全部 HIGH 线索（`workbook_review`），并且不得残留 TODO，否则研究证据门禁失败。
 
 ### 必须先走自主主编闭环：不用用户反复指出漏项
 
@@ -44,7 +48,10 @@ P6 除真实 Chromium/WebKit 原生截图与金额守恒外，必须交付可追
 ```bash
 T=skills/ashare-financial-storytelling/tools
 python "$T/start_report.py" /absolute/path/filing.pdf
+# 之后的命令都要带 FINANCIALS_DOSSIER_ROOT=work/dossiers 和 --code/--period；档案内 NEXT_STEPS.md 列出准确命令
 ```
+
+入口识别沪、深、北交所 A 股代码（年报表格中不带冒号的“股票代码”同样识别），写出 `analysis-workbook.json/.md`、`research-brief.draft.json` 与 `NEXT_STEPS.md`。工作底稿只给线索：归母同比变动逐行贡献（闭合到元）、毛利规模与利润率效应、费用率、分业务毛利占比、利润质量、现金含量与再投资、营运资本较年初、有息负债与净现金。研究结论、替代解释和取舍仍由作者回读原件后决定。
 
 新档案按当前源证据生成 `required_relationships`。编译、预检与出版核对这些关系实际绘制的操作数。首张财务图须呈现可勾稽的利润形成路径。毛利、扣非、现金及再投资有实证时，遗漏、改错来源或只在图注写科目名称会阻断。正文保留最能区分假说的图，完整对账图可设为 `reference`，读者按需展开并导出。比较期源格缺失时，可呈现独立闭合的本期利润链，省略同比标注，比较项另按可证口径写明。
 
@@ -68,7 +75,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 
 | 场景 | 必读 |
 |---|---|
-| 新公司 / 新报告期 / 新行业 | `playbooks/06_GENERALIZATION.md` + `playbooks/07_EVIDENCE_TO_EDITORIAL.md`（先编译能力再设计研究问题和合法图种）、`playbooks/01_REPORT_TYPES.md`、`playbooks/02_ANALYSIS_FRAMEWORK.md`、`playbooks/03_EXHIBIT_SYSTEM.md`、`playbooks/04_PRODUCTION_RUNBOOK.md`、`playbooks/05_QUALITY_RUBRIC.md` |
+| 新公司 / 新报告期 / 新行业 | `playbooks/10_DELIVERY_BLUEPRINT.md`（先读）、`playbooks/06_GENERALIZATION.md` + `playbooks/07_EVIDENCE_TO_EDITORIAL.md`（先编译能力再设计研究问题和合法图种）、`playbooks/01_REPORT_TYPES.md`、`playbooks/02_ANALYSIS_FRAMEWORK.md`、`playbooks/03_EXHIBIT_SYSTEM.md`、`playbooks/04_PRODUCTION_RUNBOOK.md`、`playbooks/05_QUALITY_RUBRIC.md` |
 | 只改图形/版式 | `playbooks/03_EXHIBIT_SYSTEM.md`、`docs/UNIFIED_FINANCIALS_VISUAL_STANDARD.md`、`docs/PROFIT_CHAIN_EDITORIAL_STANDARD.md` |
 | 银行/保险/券商/地产 | `playbooks/02_ANALYSIS_FRAMEWORK.md` 第5节 + `research/05_CROSS_SECTOR_GENERALIZATION.md` |
 | 发布/验收 | `docs/REPORT_RELEASE_CHECKLIST.md`、`docs/HANDOFF_PROTOCOL.md`、`playbooks/05_QUALITY_RUBRIC.md` |
@@ -94,7 +101,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 0. **先检查** `python $T2 capabilities --code <c> [--period P]`：类型化事实、同比/余额期间、行业路由、候选图种和欠缺的研究证据逐项列出。新金融/地产出版器未实现时拒绝通用工业出版；`scaffold --source-probe` 只作原件技术诊断，永远不能直接发布。详细见 Playbook 07。
 1. `python $T2 numbers --code <c> [--period P]`：打印每行同比、占收入比例、分部/地区增速与毛利率、营运资本余额变动。**叙事只按这里的方向写**。
 2. `python $T2 scaffold …`：生成经过能力筛选的 `v2-draft.json`；只有证据足够的图才保留候选，原因写入 `omitted_for_evidence`。分析师先完成 `research-brief.json`，再根据核心问题筛选图形与图序。
-3. 只写文字：结论、趋势、重点、反证、章节、本期一览。数字一律写宏：`[g:rev]` 同比、`[r:gm]` 比率、`[p:gm]` 百分点变化、`[y:parent_net]` 亿元、`[d:ar]` 余额变动。正文签名桥 ≤2，其余在 `roles` 设为 reference；与新图重复的两期表放进 `remove`。
+3. 只写文字：结论、趋势、重点、反证、章节、本期一览。数字一律写宏：`[g:rev]` 同比、`[r:gm]` 比率、`[p:gm]` 百分点变化、`[y:parent_net]` 亿元、`[d:ar]` 余额变动；大写 `[G:]` `[P:]` `[D:]` 输出绝对值，前面必须带方向词；原文引用写 `[quote:键]`（`article.source_quotes`）。正文签名桥 ≤2，其余在 `roles` 设为 reference；与新图重复的两期表放进 `remove`。
 4. **研究证据门禁：** `python skills/ashare-financial-storytelling/tools/research_evidence.py --code <c> [--period P]` 校验独立于绘图的源事实、精确算式、反解释和下一期证伪；这是**机器证据合同**，并非独立人类审稿。`python $T2 apply …` 在写 `publication.json` 前强制验证 `research-brief.json`；同时拒绝 TODO、手写金额、未知宏或错期，跑编辑 lint，同步编辑清单。
 5. 出版 → 目录 `figures` 改为 `qa.json` 的图数 → 浏览器验收（§6）。
 
@@ -149,7 +156,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 
 1. 标题 = 一个可被回答的问题；导语给出答案方向；3个首屏指标（含同比或口径）。
 2. 核心判断卡（thesis）。
-3. 完整利润主线（主图）。原件允许时，单 PDF 新稿以完整损益流向作主图。前置的关键数字可用简短文字或指标摘要，也可另设 KPI 专题。既有 EDITORIAL_V2 样式允许 KPI 看板先呈现，完整利润仍必须有自己的主图角色。之后按增长、盈利、现金与资本等重要问题组织。
+3. 完整利润主线（主图）。单 PDF 新档案的第一张财务图由编稿器强制：工业为 `profit-formation`（合法时用 `INCOME_FLOW_V3` 贯通到归母，亏损时用带检查点的利润桥），银行为 `bank_income_sankey`；第二张放直接回答标题的 `lead_exhibit`（Playbook 10 §4）。KPI 看板先出只适用于既有目录 EDITORIAL_V2 报告。之后按增长、盈利、现金与资本等重要问题组织。
 4. 同比变化桥：为何利润与收入增速不同。
 5. 利润质量：扣非 vs 归母 vs 合并 vs CFO。
 6. 现金：净利→CFO 全部间接调节（季报无补充资料时用直接法主要收支），期初→期末现金。
@@ -159,7 +166,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 10. 重大附注表（≥6个主题：收入确认、应收、存货、CFO、债务/现金受限、非经常损益；年报加审计意见与关键审计事项）。
 11. 完整核对区：所有原图与逐项对账默认折叠、锚点可展开、可导出当前可见 SVG。
 
-每图必须有：问题式标题（≤28字）、一句话答案（≤90字）、读图结论、反证与边界、恒等式、来源页、单位/期间/口径、原始数据表。机器标记只放 DOM 属性，不露在中文正文。
+每图必须有：问题式标题（≤28字）、一句话答案（≤100字，lint 强制）、读图结论、反证与边界、恒等式、来源页、单位/期间/口径、原始数据表。机器标记只放 DOM 属性，不露在中文正文。
 
 ## 6. 验收门槛（对**当前字节**执行，不继承昨天的结果）
 
