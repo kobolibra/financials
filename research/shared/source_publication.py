@@ -11,6 +11,9 @@ from editorial_bridge import render_product_economics,render_bridge,render_compa
 from source_income_adapter import render_sector_income,compile_disclosed_income
 from dossier_profit_chain import build as build_profit_chain
 ROOT=Path(__file__).resolve().parents[2]
+# Renamed canonical statement keys -> name used by ledgers written before the rename.
+LEGACY_CANONICAL_KEYS = {'provision_liabilities': 'provisions'}
+
 def read(p):return json.loads(p.read_text())
 def fact_of(ledger,key):
     """A fact of this dossier, or of a declared external dossier written 'alias:key'."""
@@ -534,6 +537,12 @@ def validate(ledger,story,root=ROOT):
                         raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_CELL_DRIFT ' + key)
         for key, fact in replay.items():
             observed = ledger['facts'].get(key)
+            base, suffix = (key[:-6], '_prior') if key.endswith('_prior') else (key, '')
+            if observed is None and base in LEGACY_CANONICAL_KEYS:
+                # Ledgers written before a canonical key was renamed keep the old name; the
+                # source cell must still match exactly (FIN-124: 预计负债 left the 'provisions' key).
+                legacy = ledger['facts'].get(LEGACY_CANONICAL_KEYS[base] + suffix)
+                observed = legacy if legacy and legacy.get('type') == fact.get('type') else None
             if observed is None or any(fact[field] != observed.get(field)
                                        for field in ('page', 'yuan', 'source_cells', 'source_column', 'period')):
                 raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)
