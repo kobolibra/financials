@@ -47,6 +47,8 @@ python "$T/research_evidence.py" --code <code> [--period <period>]
 
 ## 5. 自动生成修订清单，作者自己返工
 
+尚未入目录的新档案使用 `--dossier <目录> --html <目录内的报告文件>`。把两种浏览器的 `qa_offline_candidate.py` 输出置于档案子目录，在 `browser_evidence` 记录两个 `browser.json` 的仓库相对路径。审核按成稿的实际图序复建并核对完整 HTML、逐图 PNG 与导出 SVG 指纹。报告首页导航链接到对账区，QA 先拍默认阅读层，再逐个展开并查验对账图。目录内成稿继续用下列方式核查。
+
 ```bash
 python research/shared/autonomous_editorial_audit.py --code <code> \
   --out work/editorial/<code>-issues.json \

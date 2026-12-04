@@ -512,6 +512,81 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
 UNIT_NAMES = [('百万元', D(1000000)), ('千元', D(1000)), ('万元', D(10000)), ('元', D(1))]
 
 
+def quarterly_key_figures(doc, rows_on_page, squash, unit_of, facts):
+    """Bind the two 9M headline amounts to their printed period columns."""
+    rev = facts.get('rev', {})
+    period = rev.get('period', '')
+    if not re.fullmatch(r'20[0-9]{2}9M', period):
+        return {}
+    for index, page in enumerate(doc):
+        if index >= 5:
+            break
+        headings = page.search_for('主要会计数据和财务指标')
+        if not headings:
+            continue
+        quarter_headers = page.search_for('本报告期')
+        cumulative_headers = page.search_for('年初至报') + page.search_for('年初到报')
+        rows = rows_on_page(page)
+        page_unit = unit_of(squash(page.get_text()), strict=True)
+
+        def money_cells(row):
+            return [c for c in row['numbers'] if AMT.fullmatch(c['printed'].strip())]
+
+        for i, row in enumerate(rows):
+            if not re.search(r'营业收入(?:[（(](?:元|千元|万元|百万元)[）)])?$', row['label']):
+                continue
+            cells = money_cells(row)
+            if len(cells) < 2:
+                continue
+            label_unit = re.search(r'[（(](元|千元|万元|百万元)[）)]$', row['label'])
+            unit = dict(UNIT_NAMES)[label_unit[1]] if label_unit else page_unit
+            quarter = cells[0]
+
+            def in_column(cell, headers):
+                left, _, right, _ = cell['bbox']
+                return any(any(h.y1 < head.y0 < row['y'] for h in headings)
+                           and left - 5 <= (head.x0 + head.x1) / 2 <= right + 5
+                           for head in headers)
+
+            matches = [c for c in cells[1:] if num(c['printed']) * unit == D(rev['yuan'])
+                       and in_column(c, cumulative_headers)]
+            if len(matches) != 1 or not in_column(quarter, quarter_headers):
+                continue
+            cumulative = matches[0]
+            q3 = _fact(quarter, unit, '三季度单季营业收入', index + 1, period[:4] + 'Q3',
+                       False, '营业收入')
+            q3['source_column'] = '本报告期'
+            q3['source_cells'][0]['wrapped_number'] = quarter.get('wrapped', False)
+            if not rereads(doc, q3):
+                continue
+            result = {'q3_rev': q3}
+            # Some quarterly summaries have a prior growth rate but no prior
+            # amount. Anchor the YTD column using both revenue and parent profit.
+            if 'parent_net' not in facts:
+                return result
+            parent_seen = False
+            for j in range(i + 1, min(i + 14, len(rows))):
+                current = rows[j]
+                label = ''.join(r['label'] for r in rows[max(i + 1, j - 1):j + 2]
+                                if r is current or not r['numbers'])
+                aligned = [c for c in money_cells(current)
+                           if abs(c['bbox'][2] - cumulative['bbox'][2]) <= 3]
+                if len(aligned) != 1 or '净利' not in label:
+                    continue
+                cell = aligned[0]
+                if '扣除非经常性损益' in label and parent_seen:
+                    adjusted = _fact(cell, unit, '扣非归母净利润', index + 1, period,
+                                     False, label)
+                    adjusted['source_cells'][0]['wrapped_number'] = cell.get('wrapped', False)
+                    if rereads(doc, adjusted):
+                        result['adjusted_parent'] = adjusted
+                    break
+                if '归属于' in label and '扣除' not in label:
+                    parent_seen = num(cell['printed']) * unit == D(facts['parent_net']['yuan'])
+            return result
+    return {}
+
+
 def bank_average_balances(doc, rows_on_page, squash, facts):
     """Recover matched group average balances from a two-period interest analysis table.
 
@@ -628,10 +703,29 @@ def extract_notes(doc, rows_on_page, squash, unit_of, norm, facts):
             partition = {'axis': AXIS[s['dimension']], 'period': facts['rev']['period'], 'scope': 'consolidated',
                          'completeness': 'SOURCE_EXHAUSTIVE_MUTUALLY_EXCLUSIVE', 'proof': 'NOTES_EXTRACT_V1: revenue and cost rows add up to 营业收入 and 营业成本'}
             break
+    # A named revenue axis can be exhaustive even when site or product costs
+    # are absent or signed. Its inputs support the left of the group P&L only.
+    revenue_partition = None
+    for item in sorted(summary, key=lambda x: PREFER.index(x['dimension'])):
+        if item['dimension'] == 'unlabelled' or 'rev' not in facts:
+            continue
+        rows = [{'label': e['label'], 'rev': e['key'] + '_rev'} for e in item['entries']]
+        if item['scope'] == 'main_rev':
+            rows.append({'label': '其他业务', 'rev': 'other_business_rev'})
+        labels = {r['label'] for r in rows}
+        if (not 2 <= len(rows) <= 8 or len(labels) != len(rows)
+                or any(r['rev'] not in out or D(out[r['rev']]['yuan']) <= 0 for r in rows)):
+            continue
+        if sum(D(out[r['rev']]['yuan']) for r in rows) == D(facts['rev']['yuan']):
+            revenue_partition = {'axis': AXIS[item['dimension']], 'period': facts['rev']['period'],
+                                 'scope': 'consolidated', 'rows': rows}
+            break
     report = {'dimensions': [{k: v for k, v in s.items() if k != 'entries'} | {'labels': [e['label'] for e in s['entries']]} for s in summary],
               'unproven_segment_tables': [f'p{p} {k}' for p, k in rejected][:12],
               'cash_reconciliation': rec_status, 'adjusted_parent': 'adjusted_parent' in kf,
               'income_partition': partition['axis'] if partition else None, 'dropped_unreadable_cells': dropped[:12]}
+    if revenue_partition:
+        report['revenue_partition'] = revenue_partition
     return out, segments, partition, report
 
 
@@ -639,6 +733,8 @@ def rereads(doc, f):
     import pymupdf
     c = f['source_cells'][0]
     region = doc[f['page'] - 1].get_textbox(pymupdf.Rect(c['bbox']) + (-.5, -.5, .5, .5)).replace(',', '')
+    if c.get('wrapped_number'):
+        region = re.sub(r'\s+', '', region)
     p = c['printed'].strip().replace(',', '')
     try:
         shown = num(c['printed'])

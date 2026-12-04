@@ -48,7 +48,13 @@ def rebuild(code, input_dir, out, proof=PROOF):
             subprocess.run([sys.executable, *map(str, params)], cwd=ROOT, env=env, check=True, stdout=log)
         durations[stage] = round(perf_counter() - start, 3)
 
-    run('intake', TOOLS / 'start_report.py', pdf, '--url', url, '--short', short, '--work-root', dossier_root)
+    # These frozen authorships predate the current source-coverage contract.
+    # Keep their replay distinct from a fresh editorial run.
+    legacy_start = (
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); "
+        "from start_report import main; main(require_source_coverage=False)"
+    )
+    run('intake', '-c', legacy_start, TOOLS, pdf, '--url', url, '--short', short, '--work-root', dossier_root)
     for name, command in (('facts', 'facts'), ('coverage', 'coverage')):
         spec = proof / code / (name + '.json')
         if (ROOT / spec).exists():

@@ -1,0 +1,110 @@
+{
+  "status": "AUTHOR_SELF_REVIEW",
+  "reviewed_html_sha256": "00799573ccb41cc4ab9991e070c300e4273cdc85687041c9117ea0598a06c50e",
+  "reviewed_source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "300394",
+        "html_sha256": "ef5f6629c63e09d05e9cd98b3005cce23349dbefa46475933e19b9f03d9033a6",
+        "research_delta": "同行同报期的天孚从收入及归母增长差追问毛利率和应收，本稿从真实现金购建缺口追问扩张融资。",
+        "visual_delta": "天孚手机从单一收入入口纵向发展。本稿使用两段来自同原件的收入色块，头部显示累计份额和来源性质。"
+      },
+      {
+        "code": "600206",
+        "html_sha256": "b30f2da5906c4be45a6b075fba2bf56d7fb3bde306cd6c5ab4eaf1d0c088795f",
+        "research_delta": "有研由毛利修复和负经营现金形成核心矛盾。源杰经营现金为正，新增付款压力来自购建环节，改用可复算差额。",
+        "visual_delta": "沿用有研首屏关键金额高对比，删掉重复的本期一览，第一张图之后直接进入现金覆盖主题。"
+      }
+    ]
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "browser_evidence": {
+    "current_html_sha256": "00799573ccb41cc4ab9991e070c300e4273cdc85687041c9117ea0598a06c50e",
+    "chromium_receipt": "work/10-7-candidate/688498/20269M/chromium/browser.json",
+    "webkit_receipt": "work/10-7-candidate/688498/20269M/webkit/browser.json"
+  },
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "左侧两段营收进入年度累计口径右侧，主线可一路追到归母。",
+      "source_and_grammar": "两段只用季报累计和单季。后续成本与费用一直是累计列。",
+      "visual_hierarchy": "灰蓝与浅紫分开收入时段，绿、红继续编码利润和费用。",
+      "mobile_readability": "手机在两段并排头部直接标占累计比例，纵向下行至归母。",
+      "alternative_and_why_this_graph": "单节点会遮掉本期季报已经披露的季度节奏。",
+      "peer_design_delta": "天孚手机主图以单个合并节点开场。本稿按同份季报增加两段证据。",
+      "revision_decision": "保留两条入口，源值与计算性质直标。产品经济性与左侧时段无关。"
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "现金购建扣除后的余缺可以从符号和落点立即定位。",
+      "source_and_grammar": "经营现金和购建支出用同一期原值，终点为正负差额。",
+      "visual_hierarchy": "台阶标明总流入、实际付现和余缺，避免把百分比当金额。",
+      "mobile_readability": "手机分行显示起始、一步扣除和余额，图后解释边界。",
+      "alternative_and_why_this_graph": "两条并排可以看量级，差额还需要读者自行计算。",
+      "peer_design_delta": "对比有研用首页指标突出资本开支后差额。本稿同时提供可复算图。",
+      "revision_decision": "资金缺口为核心论点时在正文，覆盖为正的水电样本将对账折叠。"
+    },
+    "gross-profit-change": {
+      "five_second_answer": "两期营业毛利的变化直接分成收入增量与新增成本抵消。",
+      "source_and_grammar": "两期均取合并收入减成本，费用变化不是售价或销量。",
+      "visual_hierarchy": "起点和终点用深色，收入和成本贡献用不同符号与颜色。",
+      "mobile_readability": "手机在同一比例尺下分行显示四项，量级和箭头均清楚。",
+      "alternative_and_why_this_graph": "同比百分比更紧凑，但难比较收入和成本的原币贡献。",
+      "peer_design_delta": "对标有研的首屏毛利变化，将该金额移到本图终点并解释构成。",
+      "revision_decision": "保留双期间桥，配正文明确经营原因须由实际量价或成本证实。"
+    },
+    "working-capital": {
+      "five_second_answer": "应收和存货为占用，付款相关余额同时提供资金来源。",
+      "source_and_grammar": "期末与年初同科目余额，资产与负债变化只按占用方向编码。",
+      "visual_hierarchy": "零轴隔开相反的占用方向，增减金额与增幅一起写。",
+      "mobile_readability": "窄屏金额直标，合同负债小基数的较高增幅不压缩其他条形。",
+      "alternative_and_why_this_graph": "双时点资产负债图适合总量，无法同轴解释个别经营余额。",
+      "peer_design_delta": "天孚首屏强调应收账款及应收融资，当前季报单独保留存货与应付变化。",
+      "revision_decision": "在叙事里保留经营余额的限制，图下直说余额变化不能倒推出现金。"
+    },
+    "profit-quality": {
+      "five_second_answer": "读出归母与扣非之间税后净影响及其相对于利润的量级。",
+      "source_and_grammar": "差额只使用合并的归母及扣非确值，读取同栏披露。",
+      "visual_hierarchy": "用深色端点保留两口径，用绿色显示本期非经常性净影响。",
+      "mobile_readability": "端点文字和差额分行直接标记，打开对账可回核两行原件。",
+      "alternative_and_why_this_graph": "单列利润和扣非无法让读者快速识别两口径的净额差。",
+      "peer_design_delta": "有研先叙述利润修复后再查质量。本稿将扣非差额独立收录。",
+      "revision_decision": "差额可用正文一句交代，保留可展开的完整比照以复算。"
+    },
+    "operating-cash-direct": {
+      "five_second_answer": "销售收现为最大正向流入，采购、职工、税费构成扣除。",
+      "source_and_grammar": "用合并现金流量表直接法逐项算到经营现金净额。",
+      "visual_hierarchy": "长条标签分行，支出始终按负向原始现金作用显示。",
+      "mobile_readability": "现金项目多、手机图较长，默认折叠可保留主论点阅读节奏。",
+      "alternative_and_why_this_graph": "净利润对经营现金桥需要间接调节，季报正文仅给直接法原表。",
+      "peer_design_delta": "有研有间接现金流附注。来源能力不同，需保留真实收支语法。",
+      "revision_decision": "按报表流量顺序保留直接法，放入对账区避免与购建缺口抢注意力。"
+    },
+    "cash-close": {
+      "five_second_answer": "最大流量分列经营、投资和筹资，再从累计余额辨别期末增减。",
+      "source_and_grammar": "同一报告的现金等价物滚动，对比实际现金流和原列汇率影响。",
+      "visual_hierarchy": "按时间顺序读深色起点与终点，其间正向为绿、流出为红。",
+      "mobile_readability": "手机将本步金额与滚动累计拆成两行，横条与文案可直接核对。",
+      "alternative_and_why_this_graph": "单列期初期末会丢失经营、投资和筹资对余额的贡献。",
+      "peer_design_delta": "有研材料把筹资和投入并列校验，本稿把这些不同来源留在有符号桥。",
+      "revision_decision": "在默认阅读层保留资金结论，完整滚动桥收入对账区。"
+    }
+  }
+}

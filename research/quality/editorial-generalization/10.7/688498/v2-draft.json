@@ -1,0 +1,304 @@
+{
+  "article": {
+    "title": "毛利已经兑现，源杰科技的扩产为何仍要融资？",
+    "deck": "前三季度销售收现支撑了经营现金，但购建长期资产耗用的现金更多。利润率、资金占用和筹资流量提供了三种不同的检验。",
+    "thesis": {
+      "title": "关键约束在再投资",
+      "body": "本期经营现金净流入 {{cfo_amt}} 亿元，购建长期资产付现 {{capex_amt}} 亿元。现金缺口与期末现金上升可以同时成立，筹资和其余投资流量决定了后者。"
+    },
+    "metrics": [
+      {
+        "label": "集团营收",
+        "value": "[y:rev] 亿元",
+        "context": "前三季度累计"
+      },
+      {
+        "label": "营业毛利率",
+        "value": "[r:gm]%",
+        "context": "同口径合并利润表"
+      },
+      {
+        "label": "购建后差额",
+        "value": "{{cap_gap}} 亿元",
+        "context": "经营现金净额减现金购建支出"
+      }
+    ],
+    "quantified_claims": {
+      "cap_gap": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cash_capex",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "gp_change": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      },
+      "rev_delta": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "cost_delta": {
+        "expression": [
+          [
+            "cogs",
+            1
+          ],
+          [
+            "cogs_prior",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "adj_amt": {
+        "expression": "adjusted_parent",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "nonrec": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ],
+          [
+            "adjusted_parent",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "cfo_amt": {
+        "expression": "cfo",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "capex_amt": {
+        "expression": "cash_capex",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      }
+    },
+    "source_quotes": {},
+    "essays": [
+      {
+        "id": "research",
+        "eyebrow": "研究判断",
+        "title": "融资能力尚未回答投入回收期",
+        "after": "cash-reinvestment",
+        "paragraphs": [
+          "收入扩张已传导到毛利和较高的销售收现。资产购建却先于可能的回报，不能把期末现金余额升高直接解读为内部造血覆盖。",
+          "原件列明借款收现 [y:borrow_cash] 亿元。把融资现金纳入对账后，才能同时解释购建后现金差额为负与期末现金增加。观察下一次披露的应收周转、库存与分产品毛利，特别是收入增长放缓时购建付现能否仍被经营现金覆盖。"
+        ]
+      },
+      {
+        "id": "quality",
+        "eyebrow": "研究判断",
+        "title": "毛利扩张和收入确认需要各自复核",
+        "after": "working-capital",
+        "paragraphs": [
+          "期末应收 [y:ar] 亿元，存货 [y:inventory] 亿元。与销售收现相比，余额增加提示跨期结算可能影响观察到的现金兑现。",
+          "替代解释是交付集中与账期结构变化暂时抬高现金表现。季报对产品收入、成本和交货验收节奏的披露有限，后续要以分产品毛利和客户账期变化区分结构升级与集中放量。"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "theme": "收入时段",
+        "finding": "首页披露三季度单季及前三季度累计金额，前六月用两者相减。",
+        "boundary": "产品组合与单季成本缺证。",
+        "pages": [
+          1,
+          9
+        ]
+      },
+      {
+        "theme": "利润质量",
+        "finding": "归母与扣非的差额对应税后归母口径的非经常性损益。",
+        "boundary": "不能据此判断未来收益是否可重复。",
+        "pages": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "theme": "经营收现",
+        "finding": "直接法原表可逐项回算经营净流入。",
+        "boundary": "原件缺净利到经营现金的完整间接调节。",
+        "pages": [
+          12
+        ]
+      },
+      {
+        "theme": "营运资本",
+        "finding": "应收、存货及合同负债均使用合并时点余额。",
+        "boundary": "回款分布和存货库龄缺充分披露。",
+        "pages": [
+          7,
+          8
+        ]
+      },
+      {
+        "theme": "长期资产投入",
+        "finding": "采用购建固定资产、无形资产和其他长期资产的付现。",
+        "boundary": "披露没有拆维护与扩张。",
+        "pages": [
+          13
+        ]
+      },
+      {
+        "theme": "融资与现金",
+        "finding": "借款、付息及分配与经营现金来自不同小计。",
+        "boundary": "现金及等价物与货币资金口径有别。",
+        "pages": [
+          7,
+          13
+        ]
+      }
+    ],
+    "accounting_identities": [
+      {
+        "name": "资产等于负债与权益之和",
+        "left": "assets",
+        "right": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "equity",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "glance": [],
+  "order": [
+    "profit-formation",
+    "cash-reinvestment",
+    "gross-profit-change",
+    "working-capital",
+    "profit-quality",
+    "operating-cash-direct",
+    "cash-close"
+  ],
+  "new_figures": [
+    {
+      "id": "profit-formation",
+      "from_candidate": "profit-formation",
+      "takeaway": "前三季度累计营收中，三季度单季在左侧独立进入；右侧追到归母 [y:parent_net] 亿元。",
+      "analysis": "两个入口来自同一份季报。前六月为累计减单季，费用、税项和归母均为前三季度累计。",
+      "counter": "单季收入占比没有产品含义。季度报告没有披露可用于闭合的分产品收入和成本。"
+    },
+    {
+      "id": "cash-reinvestment",
+      "from_candidate": "cash-reinvestment",
+      "takeaway": "购建支出超过经营净流入，累计差额为 {{cap_gap}} 亿元。",
+      "analysis": "经营现金 {{cfo_amt}} 亿元与购建付现 {{capex_amt}} 亿元属于相同累计期间。该差额直接检验扩张资金覆盖。",
+      "counter": "购建付现不等于所有投资活动净额，也不能区分当期维护与扩张。",
+      "chapter": {
+        "kicker": "资金约束",
+        "title": "现金兑现之后，扩产还差多少？",
+        "summary": "先比较经营现金和购建付现，再回看现金余额为何仍然增加。"
+      }
+    },
+    {
+      "id": "gross-profit-change",
+      "from_candidate": "gross-profit-change",
+      "takeaway": "收入增量贡献 {{rev_delta}} 亿元，新增成本抵去 {{cost_delta}} 亿元。",
+      "analysis": "新增收入远大于新增成本，合并毛利净增 {{gp_change}} 亿元。按同期合并表拆解金额贡献。",
+      "counter": "价格、销量和组合均可能影响毛利，本期原件没有可用于分解三者的同口径产品数据。",
+      "chapter": {
+        "kicker": "利润来源",
+        "title": "成本增量远低于收入增量",
+        "summary": "本期高毛利能否延续，要看产品结构和交付规模在下次披露中的组合变化。"
+      }
+    },
+    {
+      "id": "working-capital",
+      "from_candidate": "working-capital",
+      "takeaway": "应收、库存和合同负债应分开读，资产增量与负债增量对资金占用方向相反。",
+      "analysis": "销售收现与累计收入采用流量口径。图中应收和存货用期末与年初余额，映射占用变化。",
+      "counter": "余额变化受结算、账期和业务增长共同影响。不能用余额直接反推出经营现金净额。"
+    },
+    {
+      "id": "profit-quality",
+      "from_candidate": "profit-quality",
+      "takeaway": "扣非归母 {{adj_amt}} 亿元，非经常性损益净影响 {{nonrec}} 亿元。",
+      "analysis": "首页累计扣非和归母列可直接相减，较高扣非利润仍然需要独立检验现金覆盖。",
+      "counter": "差额是税后归母口径。投资收益、政府补助和所得税影响需回到非经常性损益表。"
+    },
+    {
+      "id": "operating-cash-direct",
+      "from_candidate": "operating-cash-direct",
+      "takeaway": "销售收现是主要入口，采购、职工及税费支出之后留成 {{cfo_amt}} 亿元。",
+      "analysis": "图按季报合并现金流量表逐项列示真实收付。",
+      "counter": "直接法解释实际收付，不等于净利润到经营现金的间接调节。"
+    },
+    {
+      "id": "cash-close",
+      "from_candidate": "cash-close",
+      "takeaway": "投资净流出与经营流入抵消后，筹资净流入使期末余额高于期初。",
+      "analysis": "把经营、投资、筹资和汇率影响独立拆解，期末现金及等价物为 [y:cash_close] 亿元。",
+      "counter": "现金等价物期末余额不同于资产负债表的货币资金余额。"
+    }
+  ],
+  "roles": {
+    "profit-formation": "primary",
+    "cash-reinvestment": "secondary",
+    "gross-profit-change": "secondary",
+    "working-capital": "secondary",
+    "profit-quality": "reference",
+    "operating-cash-direct": "reference",
+    "cash-close": "reference"
+  }
+}

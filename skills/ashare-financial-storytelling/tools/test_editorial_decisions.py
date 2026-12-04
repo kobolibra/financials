@@ -171,3 +171,86 @@ class EditorialDecisions(unittest.TestCase):
         self.ledger['facts']['average'].update(product='乙', measure='cost')
         with self.assertRaisesRegex(ValueError, 'ROW_OR_MEASURE_MISMATCH'):
             product_rows(self.ledger, {'products': [['甲','income','average']]})
+
+
+class CurrentDossierTests(unittest.TestCase):
+    def test_real_new_dossiers_require_complete_primary_and_exact_bridges(self):
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+
+        from dossier_profit_chain import build
+        from mechanism_exhibits import require_industrial_coverage
+        from source_publication import validate
+
+        root = v2_builder.ROOT
+        tools = root / 'skills/ashare-financial-storytelling/tools'
+        examples = root / 'research/quality/editorial-generalization/10.7'
+        samples = (
+            ('688498', '20269M', '源杰科技',
+             'research/issuers/688498/source/688498_20269M_complete_original.pdf'),
+            ('600025', '2026H1', '华能水电',
+             'research/quality/historical-peer-evidence/600025_2026H1.pdf'),
+        )
+        (root / 'work').mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root / 'work') as temporary:
+            dossiers = Path(temporary)
+            env = {**os.environ, 'FINANCIALS_DOSSIER_ROOT': str(dossiers)}
+            for code, period, name, pdf in samples:
+                with self.subTest(code=code):
+                    subprocess.run([sys.executable, tools / 'start_report.py', pdf, '--short', name,
+                                    '--work-root', dossiers], cwd=root, env=env, check=True,
+                                   stdout=subprocess.DEVNULL)
+                    folder = dossiers / code / period
+                    for artifact in ('v2-draft.json', 'research-brief.json'):
+                        shutil.copyfile(examples / code / artifact, folder / artifact)
+                    subprocess.run([sys.executable, tools / 'v2_builder.py', 'apply',
+                                    '--code', code, '--period', period], cwd=root, env=env, check=True,
+                                   stdout=subprocess.DEVNULL)
+                    ledger = json.loads((folder / 'source-ledger.json').read_text())
+                    publication = json.loads((folder / 'publication.json').read_text())
+                    bundle = build(ledger)
+                    require_industrial_coverage(ledger, publication['figures'])
+                    figures = publication['figures']
+                    for ident in ('profit-formation', 'gross-profit-change', 'profit-quality', 'cash-close'):
+                        with self.assertRaisesRegex(ValueError, ident):
+                            require_industrial_coverage(ledger, [f for f in figures if f['id'] != ident])
+                    forged = deepcopy(publication)
+                    cash = next(f for f in forged['figures'] if f['id'] == 'cash-close')
+                    cash['rows'][1][1] = cash['rows'][2][1]
+                    cash['facts'] = ['cash_open', 'cash_close', 'cfo', 'cfi', 'cff', 'cash_fx']
+                    with self.assertRaisesRegex(ValueError, 'cash-close'):
+                        validate(ledger, forged)
+
+                    if code == '688498':
+                        self.assertEqual(ledger['facts']['q3_rev']['yuan'], '683856788.03')
+                        self.assertEqual(ledger['facts']['adjusted_parent']['yuan'], '923917641.34')
+                        self.assertEqual([s['terms'] for s in bundle['sources']],
+                                         [[['rev', 1], ['q3_rev', -1]], [['q3_rev', 1]]])
+                        poisoned = deepcopy(ledger)
+                        poisoned['facts']['q3_rev']['source_cells'] = poisoned['facts']['rev']['source_cells']
+                        with self.assertRaisesRegex(ValueError, 'QUARTER_REVENUE_SOURCE_COLUMN_DRIFT'):
+                            validate(poisoned, publication)
+                    else:
+                        self.assertEqual(bundle['comparatives']['facts'], {})
+                        self.assertEqual(bundle['stages'][-1]['terms'], [['parent_net', 1]])
+
+    def test_wrapped_restated_quarter_stays_bound_to_current_quarter_column(self):
+        import pymupdf
+        import fin_intake as intake
+        import notes_extract
+        import statement_extract
+
+        folder = v2_builder.ROOT / 'research/issuers/300394/20269M'
+        ledger = json.loads((folder / 'source-ledger.json').read_text())
+        with pymupdf.open(next((folder / 'source').glob('*.pdf'))) as doc:
+            result = notes_extract.quarterly_key_figures(
+                doc, intake.rows_on_page, intake.squash, statement_extract.unit_of, ledger['facts'])
+            self.assertEqual(result['q3_rev']['yuan'], '1923161156.63')
+            self.assertEqual(result['q3_rev']['period'], '2026Q3')
+            self.assertTrue(result['q3_rev']['source_cells'][0]['wrapped_number'])
+            foreign = deepcopy(ledger['facts'])
+            foreign['rev']['yuan'] = '1'
+            self.assertEqual(notes_extract.quarterly_key_figures(
+                doc, intake.rows_on_page, intake.squash, statement_extract.unit_of, foreign), {})

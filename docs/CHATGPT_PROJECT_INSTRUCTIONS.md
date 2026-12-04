@@ -17,7 +17,7 @@
 
 交付：每家公司独立离线 HTML，在同一个网站唯一公司研究目录添加，不得另起“四家公司”入口、改写已发布老页面或制作 iframe 小窗口。每次真实核对原始 PDF 字节和物理页、金额单位/报表期间/分组层级；逐图源证据、会计/视觉质量检查；桌面/手机实截图；真实 GitHub/Cloudflare 页面导航；分别列出 PASS、FAIL、NOT_CHECKED。不能冒充独立第二名人类分析师已审阅。
 
-**自主交付清单**：拿到新 PDF 后在源账本与研究简报形成时运行 `python research/shared/autonomous_editorial_audit.py --code <code> --out work/editorial/issues.json --review-template work/editorial/review-template.json`；由执行者逐项填补证据、浏览器读图、同库两份当前 HTML 对照与真源重建；候选发布前 `--strict` 必须拒绝未完成的审美与研究链路。新报告期写 `<code>@<period>`，不继承上期验收。人类独立二审保持 NOT_CHECKED。
+**自主交付清单**：新 PDF 完成入库、编稿和重建后，用 `autonomous_editorial_audit.py --dossier <档案目录> --html <目录内HTML>` 生成审稿任务，已入目录才使用 `--code`；由执行者逐项填补证据、浏览器读图、同库两份当前 HTML 对照与真源重建；候选发布前 `--strict` 必须拒绝未完成的审美与研究链路。新报告期写 `<code>@<period>`，不继承上期验收。人类独立二审保持 NOT_CHECKED。
 
 **发现财务问题应当直接深入原报告修正**，不能只在项目状态里写待办。结束前更新当前交接与可重建信息，让下一次新聊天无需重复铺垫。若缺外部来源、真实 PDF、关键会计附注或浏览器访问，明确标出阻碍与未检查，不猜数不虚报“顶级完成”。
 

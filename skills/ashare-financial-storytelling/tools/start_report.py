@@ -37,7 +37,7 @@ def identity(pdf, supplied_code=None, supplied_name=None):
         return code, supplied_name or names[0], ident['fiscal_period']
 
 
-def main(argv=None):
+def main(argv=None, *, require_source_coverage=True):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('pdf', type=Path)
     parser.add_argument('--code')
@@ -51,7 +51,7 @@ def main(argv=None):
     dossier = Namespace(code=code, period=period, name=name, short=args.short or name,
                         pdf=args.pdf, url=args.url, candidate=True, route=None, force=False,
                         write=True, allow_residual=False, out=None, source_probe=False,
-                        editorial_selection_version=2)
+                        editorial_selection_version=2, require_source_coverage=require_source_coverage)
     intake.cmd_init(dossier)
     base = intake.folder(code, period)
     try:

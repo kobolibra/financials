@@ -5,16 +5,18 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 # A股财报深度研究与可视化 · 统一生产技能
 
-Contract version: 10.6.0
+Contract version: 10.7.0
 
 ### 必须先走自主主编闭环：不用用户反复指出漏项
 
 **所有首次编稿与新增报告期均先执行 [Playbook 09 · 自驱研究与审美返工闭环](playbooks/09_SELF_DIRECTED_DELIVERY.md)。** 自动盘点源事实所支持的重大问题，运行 `research/shared/autonomous_editorial_audit.py` 获取事实覆盖、现行同库参照、逐图视觉复核和需要主动返工的缺口。编辑自己查看真实桌面/手机截图、跟至少两份成熟作品对照后修改；不能拿图表数量、字数、分数、自信措辞或 CI 全绿代替论证深度/审美判断。作者自评与独立研究审稿必须分开。新稿如审稿未完成保持草稿，不等待用户充当审稿员。
 
 ```bash
-python research/shared/autonomous_editorial_audit.py --code <code> \
-  --out work/editorial/issues.json --review-template work/editorial/author-tasks.json
-python research/shared/autonomous_editorial_audit.py --code <code> --strict
+dossier=work/dossiers/600036/2026Q1
+python research/shared/autonomous_editorial_audit.py --dossier "$dossier" \
+  --html "$dossier/report.html" --out "$dossier/issues.json" \
+  --review-template "$dossier/author-tasks.json"
+# 作者逐图复核完毕后用相同档案和 HTML 参数加 --strict 重跑。
 ```
 
 ### 泛化与质量门禁的新增约束
@@ -44,7 +46,9 @@ T=skills/ashare-financial-storytelling/tools
 python "$T/start_report.py" /absolute/path/filing.pdf
 ```
 
-从 `editorial-opportunities.json` 打开值得回读的物理页。把两个竞争解释带到原件里：先选能区分它们的观察，再决定哪张图值得占据首屏。单 PDF 草稿里的 `figure_candidates` 已按本期原值编制可用的毛利变动、经营现金调节、银行收付息分解及期间收益率对照。选中后以 `from_candidate` 引用，补入调查结论、替代解释及原件边界；编译时重读当前账本。见 [选题与编稿示例](playbooks/08_EDITORIAL_DECISIONS.md#从已验证的关系编稿)。打开能力计划，按 Playbook 07 的离线流程完成原页复核、研究简报、图序和验收。独立成稿支持合并工业报表和具备核心源格的银行报表。需要识别无法自动确认的封面时，从原页读取代码或全称并传入 `--code` 或 `--name`。金融行业仍需专门分析，保险、券商和地产保留现有适配边界。既有目录报告继续使用其发布合同。 当前成稿的离线编译执行 `v2_builder.py apply --require-editorial-coverage`。完整银行损益可勾稽时，该入口要求数值利润归因桥。离线回放与正式交付的验收证据分别记录。
+新档案按当前源证据生成 `required_relationships`。编译、预检与出版核对这些关系实际绘制的操作数。首张财务图须呈现可勾稽的利润形成路径。毛利、扣非、现金及再投资有实证时，遗漏、改错来源或只在图注写科目名称会阻断。正文保留最能区分假说的图，完整对账图可设为 `reference`，读者按需展开并导出。比较期源格缺失时，可呈现独立闭合的本期利润链，省略同比标注，比较项另按可证口径写明。
+
+从 `editorial-opportunities.json` 打开值得回读的物理页。把两个竞争解释带到原件里：先选能区分它们的观察，再决定哪张图值得占据首屏。单 PDF 草稿里的 `figure_candidates` 已按本期原值编制可用的毛利变动、经营现金调节、银行收付息分解及期间收益率对照。选中后以 `from_candidate` 引用，补入调查结论、替代解释及原件边界；编译时重读当前账本。见 [选题与编稿示例](playbooks/08_EDITORIAL_DECISIONS.md#从已验证的关系编稿)。打开能力计划，按 Playbook 07 的离线流程完成原页复核、研究简报、图序和验收。独立成稿支持合并工业报表和具备核心源格的银行报表。需要识别无法自动确认的封面时，从原页读取代码或全称并传入 `--code` 或 `--name`。金融行业仍需专门分析，保险、券商和地产保留现有适配边界。既有目录报告继续使用其发布合同。 离线编译执行 `v2_builder.py apply`，新档案默认启用来源覆盖核对。完整银行损益可勾稽时，要求数值利润归因桥。目录注册前用 `autonomous_editorial_audit.py --dossier <档案目录> --html <该目录内HTML>` 审稿，详见 Playbook 09。离线回放与正式交付的验收证据分别记录。
 
 ## 0. 交付目标与质量线
 
@@ -111,7 +115,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 **收入/利润流向的合法性（先分类再画形状）**：完整源字节+物理页 → Decimal 原始元事实 → 互斥性/期间/合并口径/符号 → 流向类型。共享类型合同在 `research/shared/editorial_financial_flow.py`。
 
 - **TYPE A**（逐业务收入+各自披露成本）：来源 → **一个**收入合计节点 → 各自成本/毛利 → 合计成本/毛利。逐业务毛利真实。生成器 `research/shared/source_income_adapter.py` → `research/shared/unified_income_sankey.py`。
-- **收入来源必须对应报告期**：同一季报按本期原件支持的互斥维度展开入口。有当期逐业务收入时按业务拆；缺业务金额而原件同列前三季度累计和第三季度单季收入时，可按1–6月与7–9月拆解，前者为同份季报累计减单季，后者为原文披露。左侧标金额、累计份额及各自依据，汇合后仍按三季报累计集团利润表闭合；未披露的分产品或分时段成本和利润不推估。单原件研究设 `source_scope=PRIMARY_FILING_ONLY`，原件明列的比较列继续保留。
+- **收入来源必须对应报告期**：同一季报按本期原件支持的互斥维度展开入口。有当期互斥且闭合的业务收入时按业务拆，只有集团成本时左侧仍保留业务来源；缺业务金额而原件同列前三季度累计和第三季度单季收入时，可按1–6月与7–9月拆解，前者为同份季报累计减单季，后者为原文披露。左侧标金额、累计份额及各自依据，汇合后仍按三季报累计集团利润表闭合；未披露的分产品或分时段成本和利润不推估。单原件研究设 `source_scope=PRIMARY_FILING_ONLY`，原件明列的比较列继续保留。
 - **TYPE A 桑基的不可交叉端口规范**：共享总收入节点的左侧按来源排列；右侧**先按去向（成本、毛利）成组，再在每组内维持来源顺序**。严禁按“来源 A 成本→来源 A 毛利→来源 B 成本→来源 B 毛利”交错出线导致红绿流带交叉；即使金额、节点和带宽全部守恒，也必须判作视觉结构 FAIL。每张图保留统一线性金额比例、真实极细流带及源值标签，不准用假最低线宽掩饰小额来源。以 `test_income_generalization.py` 的真实六公司双端无交叉测试和浏览器实图共同验收。
 - **TYPE B**（互斥收入+仅集团成本）：来源 → 合计 → 集团成本/毛利；图中直写"无法倒推分部毛利"。只有真实缺成本时使用。
 - **BANK**：净利息收入（已扣利息支出）+净手续费+其他净收入 → 营业收入 → 业务及管理费/信用减值/其余营业支出/营业利润。合并报表可闭合并支持正向分流时，单 PDF 成稿以 `bank_income_sankey` 作第一张财务图；另用归母同比桥解释变化。净利息已扣息，银行不使用毛利口径。

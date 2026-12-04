@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — Skill 10.7.0 · 2026-12-04
+
+单 PDF 入口复用本期原件的收入拆解，工业编稿默认按源表达式核对利润、扣非和现金关系。离线档案在注册目录前可用相同原件和浏览器证据审稿。源杰科技三季报和华能水电半年报的复验范围、来源与结果见[本轮证据](research/quality/editorial-generalization/10.7/README.md)。首页源杰科技摘要与同份三季报口径对齐。独立财经和视觉二审为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 源杰科技 2026 年三季报 · 2026-12-02
 
 [源杰科技三季报](https://financials-in-visuals.pages.dev/688498.html)已由 [PR #127](https://github.com/kobolibra/financials/pull/127) 发布收入时段拆解。两条收入分支分别来自同份三季报累计减单季以及原文单季列。[利润主图](https://financials-in-visuals.pages.dev/688498.html#profit-chain-overview)从1–6月和7–9月两段营收汇入累计集团营业收入，逐层核对到归母净利润。[生产验收](https://github.com/kobolibra/financials/actions/runs/46837298147)核对提交 `11213ce` 的公开报告及首页完整字节、四档全部10图与导出。独立人类财经与视觉二审待完成。[原件与发布回执](research/issuers/688498/release-gates.json)。

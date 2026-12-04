@@ -8,11 +8,11 @@
 
 ## 0. 从单份 PDF 到离线成稿
 
-1. 用 `start_report.py PDF` 启动。后续命令统一在仓库根目录运行，设置 `FINANCIALS_DOSSIER_ROOT=work/dossiers`，传入入口识别的 `--code` 和 `--period`。按 [研究与主编决策](08_EDITORIAL_DECISIONS.md) 选题。草案只预填候选关系，作者确定主图和图序。离线路径支持两期对照、签名桥、平均规模与比率分解、同口径产品收入与毛利。
+1. 用 `start_report.py PDF` 启动。后续命令统一在仓库根目录运行，设置 `FINANCIALS_DOSSIER_ROOT=work/dossiers`，传入入口识别的 `--code` 和 `--period`。按 [研究与主编决策](08_EDITORIAL_DECISIONS.md) 选题。草案预填候选和 `required_relationships`。公司特有的首要问题与正文取舍由作者决定，已闭合的必要关系保留在正文或可展开的对账区。离线路径支持两期对照、签名桥、平均规模与比率分解、同口径产品收入与毛利。
 2. 查阅 `fin_intake.py coverage`，在原页确认遗漏行影响；用 `coverage --spec` 写入以源 SHA 和行 ID 绑定的复核。用 `scan / facts` 绑定附注的源格和单位倍数。重大遗漏须列受影响键，校验会阻断依赖它的观点或图。没有逐项复核的行继续显示待查。
 3. 重述发生时用 `fin_intake.py basis --spec` 写指标级比较决定。每项附原因和物理页。重述项同时保留原披露源格、重述比较源格。前期原件补齐时记录 URL、SHA、获取日期和物理页。缺少分部或成本的原披露时把该指标标为未确认。
 4. 写 `research-brief.json`。列出两个竞争问题及决定首屏的附注或事实，给出最强替代解释、区分证据和下一披露检验。已有研究时对照其判断。再填写 `v2-draft.json`。正文宏、精确表达式、图、数据区都使用账本键。银行的利息分解需要两期平均余额与相匹配的收益或成本，有则复算，无则保留收支变化及证据限制。
-5. 运行 `v2_builder.py apply`、`fin_intake.py preflight --require-research-evidence` 和 `python research/shared/source_publication.py work/dossiers/<code>/<period> work/reports/<code>.html`。离线输出路径需要显式指定。用 `scripts/qa_offline_candidate.py` 在断网浏览器验收，逐张看实图，记录作者自评、独立 AI 和真人审阅。编辑时记录阶段耗时、干预与返工。
+5. 运行 `v2_builder.py apply`、`fin_intake.py preflight --require-research-evidence` 和 `python research/shared/source_publication.py work/dossiers/<code>/<period> work/dossiers/<code>/<period>/report.html`。离线输出路径需要显式指定。用 `scripts/qa_offline_candidate.py` 在断网浏览器验收，将截图和导出写入档案子目录。逐张复核实图后执行 `autonomous_editorial_audit.py --dossier <档案目录> --html <目录内HTML> --strict`。作者自评和独立审阅分别登记。编辑时记录阶段耗时、干预与返工。
 
 下面的目录发布合同仍适用于既有生产路径。其旧技术状态按注明时间读取。
 
@@ -53,7 +53,7 @@ python $T/v2_builder.py capabilities --code <新公司代码> --out /tmp/capabil
 | 问题 | 证据充分时可选 | 明确拒绝 |
 |---|---|---|
 | 哪个业务留下了毛利？ | income:同一维度互斥业务收入和成本逐元合计闭合 | 仅集团成本、分部交叉叠加、负业务毛利 |
-| 法定收入如何形成归母？ | income_flow_v3:六阶段累计财务源格两期合法 | 负数语法不成立或不属于工业会计模型时改签名桥并独立审计 |
+| 法定收入如何形成归母？ | income_flow_v3:本期六阶段精确闭合，比较期源格不足时省略同比标注 | 负数语法不成立或不属于工业会计模型时改签名桥并独立审计 |
 | 哪些损益项目增速分化？ | growth_bars:同一累计期间且比较基数正 | 负/零基期、单季与累计混搭、把存量当同比 |
 | 毛利率/费用率怎么变？ | ratio_dumbbell:非负比率、合并口径、两期相同分母 | 负毛利或缺证据则不画正区间比例图 |
 | 资金沉淀在何处？ | stock_delta:工业营运资产/负债报告日与上年末两时点 | 把银行贷款/存款、保险合同负债套工业现金语义 |

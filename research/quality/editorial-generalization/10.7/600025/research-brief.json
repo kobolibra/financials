@@ -1,0 +1,144 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "issuer": "600025",
+  "fiscal_period": "2026H1",
+  "sector_route": "industrial",
+  "source_pdf_sha256": "9e26512d5899d8738e81c6a6d258dfbfa03924d34c9e44883d6da6541bcbc48b",
+  "theses": [
+    {
+      "id": "dispatch",
+      "question": "为什么发电增长却少赚毛利？",
+      "conclusion": "集团成本增额大于收入增额，业务成因还取决于电价结构和新投产折旧。",
+      "mechanism": "以合并收入和营业成本增量检验集团毛利，再回管理层调度解释。",
+      "strongest_alternative": "电价与电站结构的影响可能被新机组投产的折旧影响掩盖。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "gross-change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "rev_prior",
+              -1
+            ],
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "expected_yuan": "-256172352.41"
+        }
+      ],
+      "source_fact_keys": [
+        "cogs",
+        "cogs_prior",
+        "depreciation",
+        "parent_net",
+        "rev",
+        "rev_prior"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "depreciation",
+          "parent_net"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "实际结算电价、上网结算量和营业成本折旧",
+        "falsifies_when": "若高价机组出力恢复后毛利仍收窄，而营业成本折旧增加，则折旧约束更强。"
+      }
+    },
+    {
+      "id": "cash",
+      "question": "经营现金能否覆盖项目投资付现？",
+      "conclusion": "经营现金覆盖本期购建付现，但经营性应收调节形成明显拖累。",
+      "mechanism": "分组读净利润到现金的调节，再扣除披露的长期资产购建付现。",
+      "strongest_alternative": "经营性应收占用可能反映正常结算季节性，未必代表收款能力恶化。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "cash-gap",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cfo",
+              1
+            ],
+            [
+              "cash_capex",
+              -1
+            ]
+          ],
+          "expected_yuan": "1835991177.61"
+        }
+      ],
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo",
+        "depreciation",
+        "net_profit",
+        "operating_ar_change"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "net_profit",
+          "operating_ar_change",
+          "depreciation"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "应收调节、经营现金和现金购建付现",
+        "falsifies_when": "若经营性应收调节收窄而购建支出持续高于经营现金，则现金约束转为投资付现主导。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "dispatch",
+    "candidates": [
+      {
+        "question": "为什么发电增长却少赚毛利？",
+        "decision": "lead",
+        "rationale": "以合并收入和营业成本增量检验集团毛利，再回管理层调度解释。",
+        "source_fact_keys": [
+          "cogs",
+          "cogs_prior",
+          "depreciation",
+          "parent_net",
+          "rev",
+          "rev_prior"
+        ]
+      },
+      {
+        "question": "经营现金能否覆盖项目投资付现？",
+        "decision": "support",
+        "rationale": "分组读净利润到现金的调节，再扣除披露的长期资产购建付现。",
+        "source_fact_keys": [
+          "cash_capex",
+          "cfo",
+          "depreciation",
+          "net_profit",
+          "operating_ar_change"
+        ]
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "gross-profit-change",
+      "answer": "集团成本增额大于收入增额，业务成因还取决于电价结构和新投产折旧。",
+      "alternative": "将两个项目用同一尺度的两期金额并排比较。",
+      "tradeoff": "金额桥在同一坐标上显示收入增量与成本增量，能解释毛利收窄的金额构成。"
+    }
+  }
+}

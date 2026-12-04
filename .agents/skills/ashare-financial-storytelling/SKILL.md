@@ -13,7 +13,7 @@ This is a discovery pointer, not a second Skill. The canonical contract is `skil
 2. Read current state from `project-status.json` and the issuer list from `site/research_catalog.json`. Do not trust dated summaries in other files over these.
 3. Load the playbooks that match the task (`skills/ashare-financial-storytelling/playbooks/01`–`09`): report types, analysis framework, exhibit system, production runbook, quality rubric.
 4. Consult the five background manuals only when a judgement needs their first-party evidence: `research/01_APP_ECONOMY_INSIGHTS_RESEARCH.md` through `research/05_CROSS_SECTOR_GENERALIZATION.md` under the Skill folder.
-5. Mandatory for any new filing: execute [Playbook 09](../../../skills/ashare-financial-storytelling/playbooks/09_SELF_DIRECTED_DELIVERY.md) and `python research/shared/autonomous_editorial_audit.py --code <code> --out work/editorial/issues.json --review-template work/editorial/author-tasks.json`; read its current-HTML/source opportunities, two peer references and per-figure editorial debt, repair without waiting for user QA, then use `--strict` before promotion.
+5. Execute [Playbook 09](../../../skills/ashare-financial-storytelling/playbooks/09_SELF_DIRECTED_DELIVERY.md). For a new PDF dossier use the audit's `--dossier` and `--html` arguments before catalog registration. Use `--code` for a report already in the catalog. Resolve source coverage, both peer comparisons and each browser figure review, then run `--strict` on the current build.
 6. For whole-library visual status, run `scripts/audit_unified_visual_corpus.py` on the current catalog instead of relying on old snapshots.
 
 ## Non-negotiables (details in the canonical Skill)

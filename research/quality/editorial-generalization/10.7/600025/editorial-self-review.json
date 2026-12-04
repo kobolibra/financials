@@ -1,0 +1,110 @@
+{
+  "status": "AUTHOR_SELF_REVIEW",
+  "reviewed_html_sha256": "b8efbe2c52481f3d17572c4a89204ae95e14bf76198687fb12feca7f14cb83da",
+  "reviewed_source_pdf_sha256": "9e26512d5899d8738e81c6a6d258dfbfa03924d34c9e44883d6da6541bcbc48b",
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "600900",
+        "html_sha256": "b23e3258ce74fe37945fbf1786c123915cf9b17a5db2850d72610d9f55f13f26",
+        "research_delta": "长江电力同为水电现金研究，强调装机及合并口径影响。当前原件要额外区分高价电站出力与投产后折旧。",
+        "visual_delta": "对照其手机纵向主图，华能水电在当前构图保留金额标注；较长的现金滚动桥折叠，正文优先放同期毛利和现金兑现。"
+      },
+      {
+        "code": "600206",
+        "html_sha256": "b30f2da5906c4be45a6b075fba2bf56d7fb3bde306cd6c5ab4eaf1d0c088795f",
+        "research_delta": "有研的毛利修复需要分区验证。当前水电毛利收窄，证据集中在集团两期金额和原件的结算与折旧说明。",
+        "visual_delta": "保留有研式三指标首屏，明确第二个数字是金额变动，随后用同尺度的毛利桥承接首屏。"
+      }
+    ]
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "browser_evidence": {
+    "current_html_sha256": "b8efbe2c52481f3d17572c4a89204ae95e14bf76198687fb12feca7f14cb83da",
+    "chromium_receipt": "work/10-7-candidate/600025/2026H1/chromium/browser.json",
+    "webkit_receipt": "work/10-7-candidate/600025/2026H1/webkit/browser.json"
+  },
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "合并收入经成本及营业费用后抵达归母，右侧保留税和归属。",
+      "source_and_grammar": "各本期小计独立闭合。比较期缺信用减值金额，所以图面没有同比。",
+      "visual_hierarchy": "手机纵向阅读保留绿利润与红扣减，利息等较重要叶子可读。",
+      "mobile_readability": "用分比例的纵向带穿过各层，本期核对行保持可识读。",
+      "alternative_and_why_this_graph": "签名瀑布桥可保留负项，但分阶段读累计权重时主图更直接。",
+      "peer_design_delta": "长江电力用完整纵向利润主线追踪归母，本稿用本期链与同比贡献桥组合。",
+      "revision_decision": "保留同版主图，上一年的可比毛利移到独立同期金额桥。"
+    },
+    "gross-profit-change": {
+      "five_second_answer": "两期营业毛利的变化直接分成收入增量与新增成本抵消。",
+      "source_and_grammar": "两期均取合并收入减成本，费用变化不是售价或销量。",
+      "visual_hierarchy": "起点和终点用深色，收入和成本贡献用不同符号与颜色。",
+      "mobile_readability": "手机在同一比例尺下分行显示四项，量级和箭头均清楚。",
+      "alternative_and_why_this_graph": "同比百分比更紧凑，但难比较收入和成本的原币贡献。",
+      "peer_design_delta": "对标有研的首屏毛利变化，将该金额移到本图终点并解释构成。",
+      "revision_decision": "保留双期间桥，配正文明确经营原因须由实际量价或成本证实。"
+    },
+    "cash-formation": {
+      "five_second_answer": "折旧调增与经营性应收调减解释净利润与经营现金的主要跨度。",
+      "source_and_grammar": "按原件补充资料保留各行，金额最大调节直标，其余同号汇总。",
+      "visual_hierarchy": "高权重折旧与应收单独占一行，合计组无正负相消。",
+      "mobile_readability": "核心标签在窄屏可辨。展开核对时按原始列逐项展示。",
+      "alternative_and_why_this_graph": "经营现金两期柱能提供方向，却无法检验非现金折旧。",
+      "peer_design_delta": "长江电力分现金动因叙述，当前水电样本优先给出折旧和收款线索。",
+      "revision_decision": "把现金兑现放回正文，现金滚动与购建后余额留给核对区。"
+    },
+    "balance-structure": {
+      "five_second_answer": "负债与权益共同支撑期末资产，年初至期末使用同尺度。",
+      "source_and_grammar": "两时点逐元勾稽。该余额不能与筹资活动现金净额混为一体。",
+      "visual_hierarchy": "资产条和负债权益堆叠比对，不描绘存量之间的流动。",
+      "mobile_readability": "窄屏按日期上下排布，每个日期保留资产、负债与权益金额。",
+      "alternative_and_why_this_graph": "用营运资本变动表会把资方结构换成局部经营科目。",
+      "peer_design_delta": "长江电力正文专讲长期债务与投资。本稿保留来源结构可供追溯。",
+      "revision_decision": "保留本节的余额图，不据此估算再融资滚动需求和期限结构。"
+    },
+    "profit-quality": {
+      "five_second_answer": "读出归母与扣非之间税后净影响及其相对于利润的量级。",
+      "source_and_grammar": "差额只使用合并的归母及扣非确值，读取同栏披露。",
+      "visual_hierarchy": "用深色端点保留两口径，用绿色显示本期非经常性净影响。",
+      "mobile_readability": "端点文字和差额分行直接标记，打开对账可回核两行原件。",
+      "alternative_and_why_this_graph": "单列利润和扣非无法让读者快速识别两口径的净额差。",
+      "peer_design_delta": "有研先叙述利润修复后再查质量。本稿将扣非差额独立收录。",
+      "revision_decision": "差额可用正文一句交代，保留可展开的完整比照以复算。"
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "现金购建扣除后的余缺可以从符号和落点立即定位。",
+      "source_and_grammar": "经营现金和购建支出用同一期原值，终点为正负差额。",
+      "visual_hierarchy": "台阶标明总流入、实际付现和余缺，避免把百分比当金额。",
+      "mobile_readability": "手机分行显示起始、一步扣除和余额，图后解释边界。",
+      "alternative_and_why_this_graph": "两条并排可以看量级，差额还需要读者自行计算。",
+      "peer_design_delta": "对比有研用首页指标突出资本开支后差额。本稿同时提供可复算图。",
+      "revision_decision": "资金缺口为核心论点时在正文，覆盖为正的水电样本将对账折叠。"
+    },
+    "cash-close": {
+      "five_second_answer": "最大流量分列经营、投资和筹资，再从累计余额辨别期末增减。",
+      "source_and_grammar": "同一报告的现金等价物滚动，对比实际现金流和原列汇率影响。",
+      "visual_hierarchy": "按时间顺序读深色起点与终点，其间正向为绿、流出为红。",
+      "mobile_readability": "手机将本步金额与滚动累计拆成两行，横条与文案可直接核对。",
+      "alternative_and_why_this_graph": "单列期初期末会丢失经营、投资和筹资对余额的贡献。",
+      "peer_design_delta": "有研材料把筹资和投入并列校验，本稿把这些不同来源留在有符号桥。",
+      "revision_decision": "在默认阅读层保留资金结论，完整滚动桥收入对账区。"
+    }
+  }
+}

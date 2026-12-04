@@ -1,7 +1,10 @@
 """Adapt verified industrial dossier facts to the shared complete-profit flow."""
-from full_profit_chain import compile_chain
+from decimal import Decimal
+
+from full_profit_chain import amount, compile_chain
 from income_flow_v3 import plan
 from source_income_adapter import compile_disclosed_income
+from revenue_period_axis import AXIS, source_rows
 
 
 OPERATING_ADJUSTMENTS = (
@@ -13,19 +16,15 @@ OPERATING_ADJUSTMENTS = (
     ("其他收益", "other_income", 1),
     ("投资净损益", "investment_income", 1),
     ("公允价值变动", "fair_value", 1),
+    ("汇兑损益", "fx_gain", 1),
+    ("套期损益", "hedge_gain", 1),
     ("信用减值", "credit_impairment", 1),
     ("资产减值", "asset_impairment", 1),
     ("资产处置", "asset_disposal", 1),
 )
 
 
-def build(ledger):
-    issuer = ledger["issuer"]
-    if issuer.get("statement_format") != "general":
-        raise ValueError("DOSSIER_PROFIT_CHAIN_REQUIRES_INDUSTRIAL_STATEMENT")
-    facts, source = ledger["facts"], ledger["source"]
-    current, prior = issuer["fiscal_period"], issuer["comparative_period"]
-
+def statement_stages(facts):
     def stages_row(key, label, terms, adjustments=()):
         return {
             "id": key, "label": label, "terms": terms,
@@ -33,7 +32,7 @@ def build(ledger):
                             for name, fact, sign in adjustments if fact in facts],
         }
 
-    stages = [
+    return [
         stages_row("revenue", "营业收入", [["rev", 1]]),
         stages_row("gross", "营业毛利", [["rev", 1], ["cogs", -1]], [("营业成本", "cogs", -1)]),
         stages_row("operating", "营业利润", [["operating_profit", 1]], OPERATING_ADJUSTMENTS),
@@ -42,12 +41,32 @@ def build(ledger):
         stages_row("net", "合并净利润", [["net_profit", 1]], [("所得税费用", "income_tax", -1)]),
         stages_row("parent", "归母净利润", [["parent_net", 1]], [("少数股东损益", "nci", -1)]),
     ]
+
+
+def build(ledger):
+    issuer = ledger["issuer"]
+    if issuer.get("statement_format") != "general":
+        raise ValueError("DOSSIER_PROFIT_CHAIN_REQUIRES_INDUSTRIAL_STATEMENT")
+    facts, source = ledger["facts"], ledger["source"]
+    current, prior = issuer["fiscal_period"], issuer["comparative_period"]
+    stages = statement_stages(facts)
     stage_keys = {key for stage in stages for group in (stage, *stage["adjustments"])
                   for key, _ in group["terms"]}
-    if ledger.get("segments"):
+    revenue_parts = ledger.get("segments", [])
+    if revenue_parts:
         compile_disclosed_income(ledger)
-    sources = [{"label": row["label"], "terms": [[row["rev"], 1]]}
-               for row in ledger.get("segments", [])]
+    elif partition := ledger.get("revenue_partition"):
+        if (partition["period"] != current or partition["scope"] != "consolidated"
+                or len({r["rev"] for r in partition["rows"]}) != len(partition["rows"])
+                or any(facts[r["rev"]]["classification"] != "DISCLOSED" for r in partition["rows"])):
+            raise ValueError("DOSSIER_REVENUE_PARTITION_BASIS")
+        revenue_parts = partition["rows"]
+    sources = [{"label": row["label"], "terms": [[row["rev"], 1]]} for row in revenue_parts]
+    q3 = facts.get("q3_rev")
+    use_periods = (not sources and current.endswith("9M") and q3
+                   and 0 < Decimal(q3["yuan"]) < Decimal(facts["rev"]["yuan"]))
+    if use_periods:
+        sources = source_rows()
     if not sources:
         sources = [{"label": "合并营业收入", "terms": [["rev", 1]]}]
     source_keys = {key for group in sources for key, _ in group["terms"]}
@@ -61,21 +80,30 @@ def build(ledger):
 
     for key in sorted(stage_keys):
         flow(key, current)
-    comparatives = {key + "_prior": flow(key + "_prior", prior) for key in sorted(stage_keys)}
-    for key in sorted(source_keys - stage_keys):
-        other = key + "_prior"
-        if other in facts:
-            comparatives[other] = flow(other, prior)
+    # A current-date Sankey can stand on its own. Missing comparison cells
+    # suppress comparison annotations for new dossiers instead of implying zero.
+    compare_keys = {key + "_prior" for key in stage_keys}
+    allow_current_only = issuer.get("source_coverage_version") == 1
+    comparatives = {}
+    if compare_keys <= facts.keys() or not allow_current_only:
+        comparatives = {key: flow(key, prior) for key in sorted(compare_keys)}
+        for key in sorted(source_keys - stage_keys - {"q3_rev"}):
+            other = key + "_prior"
+            if other in facts:
+                comparatives[other] = flow(other, prior)
     bundle = {
         "issuer": issuer["code"], "period": current,
         "scope": "consolidated", "currency": "CNY", "unit": "元",
         "source_pdf": {"source_sha256": source["original_bytes_sha256"]},
-        "facts": {key: flow(key, current) for key in sorted(stage_keys | source_keys)},
+        "facts": {key: flow(key, current if key != "q3_rev" else current[:4] + "Q3")
+                  for key in sorted(stage_keys | source_keys)},
         "comparatives": {"period": prior, "facts": comparatives},
         "sources": sources,
         "stages": stages,
         "editorial": {"layout": "INCOME_FLOW_V3", "show_disclosed_checkpoints": True},
     }
+    if use_periods:
+        bundle["revenue_source_axis"] = AXIS
     compile_chain(bundle)
     # The same exact six-step closure must hold in the comparison column.
     prior_stages = [
@@ -84,12 +112,15 @@ def build(ledger):
                          for group in stage["adjustments"]]}
         for stage in stages
     ]
-    from full_profit_chain import amount
     comparison = {"facts": comparatives}
-    for previous, following in zip(prior_stages, prior_stages[1:]):
-        if (amount(comparison, previous["terms"])
-                + sum(amount(comparison, group["terms"]) for group in following["adjustments"])
-                != amount(comparison, following["terms"])):
-            raise ValueError("DOSSIER_PROFIT_CHAIN_PRIOR_STAGE_NOT_CLOSED " + following["id"])
+    if comparatives:
+        for previous, following in zip(prior_stages, prior_stages[1:]):
+            if (amount(comparison, previous["terms"])
+                    + sum(amount(comparison, group["terms"]) for group in following["adjustments"])
+                    != amount(comparison, following["terms"])):
+                if not allow_current_only:
+                    raise ValueError("DOSSIER_PROFIT_CHAIN_PRIOR_STAGE_NOT_CLOSED " + following["id"])
+                bundle["comparatives"]["facts"] = {}
+                break
     plan(bundle)
     return bundle
