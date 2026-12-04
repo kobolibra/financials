@@ -1,7 +1,7 @@
 {
   "edition": "2026H1",
   "primary_home": "/",
-  "published_issuer_count": 16,
+  "published_issuer_count": 17,
   "unified_directory": true,
   "issuers": [
     {
@@ -428,6 +428,28 @@
       "source_publication": "research/issuers/688498",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
       "editorial_manifest": "research/editorial-20261113/688498.json"
+    },
+    {
+      "code": "002415",
+      "name": "海康威视",
+      "period": "2026H1",
+      "period_label": "2026年半年报",
+      "exchange": "SZ",
+      "industry": "智能物联",
+      "sub": "主业毛利、存货储备与经营现金",
+      "story": "毛利率接近五成，现金为何只有利润的三成？",
+      "deck": "存货较年初增加约九十亿元，原材料与产成品各占约一半；主业成本下降撑起一半毛利增量，汇兑与一只合营产业基金从相反方向改写了利润增速。",
+      "href": "/002415.html",
+      "kind": "原始财报研究",
+      "stage": "source-review",
+      "note": "原件与计算核验 · 独立二审未完成",
+      "figures": 13,
+      "signal": "35.42%",
+      "signal_label": "2026年上半年经营现金/净利润",
+      "source": "2026年半年报完整原件",
+      "rank": 17,
+      "spark": [],
+      "spark_names": []
     }
   ],
   "topic": {

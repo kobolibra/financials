@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 海康威视 2026 年半年报（Skill 10.8 全流程首稿）· 2026-12-04
+
+按 Skill 10.8 从一份未入库原件做完[海康威视半年报研究](public/002415.html)：分析工作底稿 5 条 HIGH 线索全部处置，4 个论点（存货占用现金、主业成本撑起一半毛利增量、汇兑与合营产业基金改写利润增速、现金下降来自分配），13 张图，CI 对当前字节采集 Chromium 1440/768/390 与 WebKit 375 回执，`autonomous_editorial_audit --strict` 为 READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED。实测成稿暴露并修复的通用缺陷：预计负债与资产减值准备键冲突使 38 份原件中 12 份丢失现金调节桥（FIN-124）、现金净增加同义词（SRC-125）、半年报审计状态（SRC-126）、桥与余额图的可选布局（VIS-127、VIS-128）。尚未合并部署；独立人类财经与视觉二审为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — Skill 10.8.0 · 2026-12-04
 
 用 8 份未入库的真实原件（海康威视半年报与三季报、立讯精密一季报、格力电器年报、北汽蓝谷与隆基绿能亏损期、保利发展、北交所贝特瑞）盲测单 PDF 入口：修复前 4/8 能进入撰稿，修复后 6/8；格力（财务公司范围未拆分）与保利（房地产信号）按正确原因阻断。修复包括无冒号与北交所代码识别、“收益(损失)”行名、汉字附注号、营业总收入无其中项、营业利润恒等式不再静默通过、开发商识别（SRC-117–119、FIN-120、IND-121）。历史 30 份参照原件的探针结果前后逐行一致。入口新增逐元闭合的[分析工作底稿](skills/ashare-financial-storytelling/tools/analysis_workbook.py)和研究简报草稿，新档案必须逐条处置 HIGH 线索且不得残留 TODO（EDT-122、EDT-123）。[Playbook 10 交付蓝图](skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md)统一首屏规则、来源范围与交付包。本轮未改任何已发布 HTML；盲测公司的研究成稿、浏览器图证与独立财经和视觉二审为 NOT_CHECKED。历史发布回执见 [PR35 历史交接](docs/ACTIVE_PR35_HANDOFF.md)。

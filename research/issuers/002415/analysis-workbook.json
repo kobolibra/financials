@@ -1,0 +1,1083 @@
+{
+  "schema": "financials.analysis_workbook.v1",
+  "version": 1,
+  "issuer": "002415",
+  "fiscal_period": "2026H1",
+  "sector_route": "industrial",
+  "source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+  "period_basis": {
+    "flow_current": "2026H1",
+    "flow_prior": "2025H1",
+    "stock_current": "2026-06-30",
+    "stock_prior": "2025-12-31",
+    "flow_comparison": "SAME_CUMULATIVE_PERIOD_YOY",
+    "stock_comparison": "REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY"
+  },
+  "status": "MACHINE_LEADS_REQUIRE_ANALYST_REVIEW",
+  "publication_route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE",
+  "route_blockers": [],
+  "headline": [
+    {
+      "key": "rev",
+      "label": "营业收入",
+      "current_yi": "468.23",
+      "prior_yi": "418.18",
+      "delta_yi": "50.04",
+      "growth_pct": "11.97",
+      "sign_change": null,
+      "page": 40
+    },
+    {
+      "key": "gross_profit",
+      "label": "毛利（营业收入−营业成本）",
+      "current_yi": "233.96",
+      "prior_yi": "188.99",
+      "delta_yi": "44.97",
+      "growth_pct": "23.80",
+      "margin_pct": "49.97",
+      "margin_change_pp": "4.77"
+    },
+    {
+      "key": "operating_profit",
+      "label": "营业利润",
+      "current_yi": "103.69",
+      "prior_yi": "70.15",
+      "delta_yi": "33.54",
+      "growth_pct": "47.80",
+      "sign_change": null,
+      "page": 40
+    },
+    {
+      "key": "net_profit",
+      "label": "净利润",
+      "current_yi": "91.23",
+      "prior_yi": "62.81",
+      "delta_yi": "28.42",
+      "growth_pct": "45.24",
+      "sign_change": null,
+      "page": 40
+    },
+    {
+      "key": "parent_net",
+      "label": "归母净利润",
+      "current_yi": "78.96",
+      "prior_yi": "56.57",
+      "delta_yi": "22.38",
+      "growth_pct": "39.57",
+      "sign_change": null,
+      "page": 40
+    },
+    {
+      "key": "adjusted_parent",
+      "label": "扣非归母净利润",
+      "current_yi": "77.12",
+      "prior_yi": "54.89",
+      "delta_yi": "22.23",
+      "growth_pct": "40.50",
+      "sign_change": null,
+      "page": 7
+    },
+    {
+      "key": "cfo",
+      "label": "经营活动现金流量净额",
+      "current_yi": "32.31",
+      "prior_yi": "53.43",
+      "delta_yi": "-21.12",
+      "growth_pct": "-39.52",
+      "sign_change": null,
+      "page": 42
+    },
+    {
+      "key": "cash_capex",
+      "label": "购建长期资产支付的现金",
+      "current_yi": "14.95",
+      "prior_yi": "19.78",
+      "delta_yi": "-4.83",
+      "growth_pct": "-24.42",
+      "sign_change": null,
+      "page": 42
+    }
+  ],
+  "profit_bridge": {
+    "parent_change_yuan": "2238355651.43",
+    "parent_change_yi": "22.38",
+    "parent_growth_pct": "39.57",
+    "items": [
+      {
+        "key": "rev",
+        "label": "营业收入",
+        "sign": 1,
+        "impact_yuan": "5004497758.63",
+        "impact_yi": "50.04",
+        "page": 40,
+        "share_of_parent_change_pct": "223.58"
+      },
+      {
+        "key": "finance",
+        "label": "财务费用",
+        "sign": -1,
+        "impact_yuan": "-1085605854.38",
+        "impact_yi": "-10.86",
+        "page": 40,
+        "share_of_parent_change_pct": "48.50"
+      },
+      {
+        "key": "investment_income",
+        "label": "投资收益",
+        "sign": 1,
+        "impact_yuan": "695999363.33",
+        "impact_yi": "6.96",
+        "page": 40,
+        "share_of_parent_change_pct": "31.09"
+      },
+      {
+        "key": "nci",
+        "label": "少数股东损益",
+        "sign": -1,
+        "impact_yuan": "-603168271.62",
+        "impact_yi": "-6.03",
+        "page": 40,
+        "share_of_parent_change_pct": "26.95"
+      },
+      {
+        "key": "income_tax",
+        "label": "所得税费用",
+        "sign": -1,
+        "impact_yuan": "-522859449.73",
+        "impact_yi": "-5.23",
+        "page": 40,
+        "share_of_parent_change_pct": "23.36"
+      },
+      {
+        "key": "cogs",
+        "label": "营业成本",
+        "sign": -1,
+        "impact_yuan": "-507098567.31",
+        "impact_yi": "-5.07",
+        "page": 40,
+        "share_of_parent_change_pct": "22.65"
+      },
+      {
+        "key": "rd_expense",
+        "label": "研发费用",
+        "sign": -1,
+        "impact_yuan": "-499207394.69",
+        "impact_yi": "-4.99",
+        "page": 40,
+        "share_of_parent_change_pct": "22.30"
+      },
+      {
+        "key": "credit_impairment",
+        "label": "信用减值利得",
+        "sign": 1,
+        "impact_yuan": "-150922601.15",
+        "impact_yi": "-1.51",
+        "page": 40,
+        "share_of_parent_change_pct": "6.74"
+      },
+      {
+        "key": "other_income",
+        "label": "其他收益",
+        "sign": 1,
+        "impact_yuan": "115578984.63",
+        "impact_yi": "1.16",
+        "page": 40,
+        "share_of_parent_change_pct": "5.16"
+      },
+      {
+        "key": "selling",
+        "label": "销售费用",
+        "sign": -1,
+        "impact_yuan": "-113302718.56",
+        "impact_yi": "-1.13",
+        "page": 40,
+        "share_of_parent_change_pct": "5.06"
+      },
+      {
+        "key": "admin",
+        "label": "管理费用",
+        "sign": -1,
+        "impact_yuan": "-107146043.44",
+        "impact_yi": "-1.07",
+        "page": 40,
+        "share_of_parent_change_pct": "4.79"
+      },
+      {
+        "key": "fair_value",
+        "label": "公允价值变动收益",
+        "sign": 1,
+        "impact_yuan": "85668581.98",
+        "impact_yi": "0.86",
+        "page": 40,
+        "share_of_parent_change_pct": "3.83"
+      },
+      {
+        "key": "tax_surcharge",
+        "label": "税金及附加",
+        "sign": -1,
+        "impact_yuan": "-52966411.00",
+        "impact_yi": "-0.53",
+        "page": 40,
+        "share_of_parent_change_pct": "2.37"
+      },
+      {
+        "key": "asset_impairment",
+        "label": "资产减值利得",
+        "sign": 1,
+        "impact_yuan": "-24474329.57",
+        "impact_yi": "-0.24",
+        "page": 40,
+        "share_of_parent_change_pct": "1.09"
+      },
+      {
+        "key": "nonop_income",
+        "label": "营业外收入",
+        "sign": 1,
+        "impact_yuan": "23481837.50",
+        "impact_yi": "0.23",
+        "page": 40,
+        "share_of_parent_change_pct": "1.05"
+      },
+      {
+        "key": "nonop_expense",
+        "label": "营业外支出",
+        "sign": -1,
+        "impact_yuan": "-12694842.53",
+        "impact_yi": "-0.13",
+        "page": 40,
+        "share_of_parent_change_pct": "0.57"
+      },
+      {
+        "key": "asset_disposal",
+        "label": "资产处置收益",
+        "sign": 1,
+        "impact_yuan": "-7424390.66",
+        "impact_yi": "-0.07",
+        "page": 40,
+        "share_of_parent_change_pct": "0.33"
+      }
+    ],
+    "unexplained_yuan": "0.00",
+    "closure": "EXACT",
+    "note": "会计归因：各行同比变动对归母利润的有符号贡献，不是价格、销量或结构因果。"
+  },
+  "gross_profit": {
+    "current_yi": "233.96",
+    "prior_yi": "188.99",
+    "delta_yi": "44.97",
+    "growth_pct": "23.80",
+    "margin_pct": "49.97",
+    "prior_margin_pct": "45.19",
+    "margin_change_pp": "4.77",
+    "scale_effect_yi": "22.62",
+    "margin_effect_yi": "22.36",
+    "delta_yuan": "4497399191.32",
+    "note": "Δ毛利 = Δ收入×上期毛利率（规模）+ 本期收入×毛利率变化（利润率），两项逐元闭合；属会计拆解，非量价因果。"
+  },
+  "expense_ratios": [
+    {
+      "key": "selling",
+      "label": "销售费用率",
+      "current_pct": "12.43",
+      "prior_pct": "13.65",
+      "change_pp": "-1.22",
+      "expense_growth_pct": "1.98"
+    },
+    {
+      "key": "admin",
+      "label": "管理费用率",
+      "current_pct": "3.19",
+      "prior_pct": "3.31",
+      "change_pp": "-0.13",
+      "expense_growth_pct": "7.73"
+    },
+    {
+      "key": "rd_expense",
+      "label": "研发费用率",
+      "current_pct": "13.18",
+      "prior_pct": "13.56",
+      "change_pp": "-0.38",
+      "expense_growth_pct": "8.80"
+    },
+    {
+      "key": "finance",
+      "label": "财务费用率",
+      "current_pct": "0.74",
+      "prior_pct": "-1.77",
+      "change_pp": "2.51",
+      "expense_growth_pct": null
+    }
+  ],
+  "segments": {
+    "axis": "disclosed_product_axis",
+    "completeness": "SOURCE_EXHAUSTIVE_MUTUALLY_EXCLUSIVE",
+    "period": "2026H1",
+    "rows": [
+      {
+        "label": "主业产品及服务",
+        "rev_key": "seg1_rev",
+        "cost_key": "seg1_cost",
+        "rev_yi": "306.16",
+        "rev_share_pct": "65.39",
+        "rev_growth_pct": "4.59",
+        "gp_yi": "165.04",
+        "gp_yuan": "16503983767.85",
+        "margin_pct": "53.91",
+        "gp_delta_yi": "23.02",
+        "margin_change_pp": "5.39",
+        "gp_share_pct": "70.54"
+      },
+      {
+        "label": "主业建造工程",
+        "rev_key": "seg2_rev",
+        "cost_key": "seg2_cost",
+        "rev_yi": "10.36",
+        "rev_share_pct": "2.21",
+        "rev_growth_pct": "32.83",
+        "gp_yi": "1.64",
+        "gp_yuan": "164435271.61",
+        "margin_pct": "15.86",
+        "gp_delta_yi": "-0.29",
+        "margin_change_pp": "-8.88",
+        "gp_share_pct": "0.70"
+      },
+      {
+        "label": "创新业务",
+        "rev_key": "seg3_rev",
+        "cost_key": "seg3_cost",
+        "rev_yi": "151.70",
+        "rev_share_pct": "32.40",
+        "rev_growth_pct": "28.93",
+        "gp_yi": "67.28",
+        "gp_yuan": "6727520801.26",
+        "margin_pct": "44.35",
+        "gp_delta_yi": "22.24",
+        "margin_change_pp": "6.07",
+        "gp_share_pct": "28.76"
+      }
+    ],
+    "flags": [
+      "收入增长最快的「主业建造工程」（32.83%）不是毛利增量最大的「主业产品及服务」（毛利 +23.02 亿元，收入同比 4.59%）",
+      "毛利率最高的「主业产品及服务」53.91% 与最低的「主业建造工程」15.86% 相差 38.05 个百分点"
+    ],
+    "prior_period_by_segment": "AVAILABLE",
+    "note": "同一维度、互斥且闭合到合并营业收入/成本的业务才可比较毛利贡献；地区与产品不叠加。"
+  },
+  "earnings_quality": {
+    "nonrecurring": {
+      "current_yi": "1.84",
+      "prior_yi": "1.68",
+      "share_of_parent_pct": "2.33",
+      "adjusted_growth_pct": "40.50",
+      "parent_growth_pct": "39.57"
+    },
+    "non_operating_gains": {
+      "keys": [
+        "investment_income",
+        "fair_value",
+        "other_income",
+        "asset_disposal"
+      ],
+      "current_yi": "19.98",
+      "share_of_pretax_pct": "19.20"
+    },
+    "impairment": {
+      "keys": [
+        "credit_impairment",
+        "asset_impairment"
+      ],
+      "current_yi": "-7.63",
+      "prior_yi": "-5.87",
+      "change_yi": "-1.75",
+      "current_share_of_revenue_pct": "1.63",
+      "note": "减值按利润表原符号：负数为损失。"
+    },
+    "minority": {
+      "share_pct": "13.45",
+      "prior_share_pct": "9.94"
+    },
+    "effective_tax": {
+      "current_pct": "12.32",
+      "prior_pct": "10.79"
+    }
+  },
+  "cash": {
+    "conversion": {
+      "cfo_yi": "32.31",
+      "cfo_prior_yi": "53.43",
+      "cfo_to_net_profit_pct": "35.42",
+      "prior_cfo_to_net_profit_pct": "85.06",
+      "note": "净利润≤0 时不定义现金含量。"
+    },
+    "reinvestment": {
+      "capex_yi": "14.95",
+      "capex_prior_yi": "19.78",
+      "cfo_minus_capex_yi": "17.37",
+      "prior_cfo_minus_capex_yi": "33.65",
+      "capex_to_cfo_pct": "46.26",
+      "note": "简单自由现金流为分析师定义：经营现金净额−购建长期资产现金；不是公司披露口径。"
+    },
+    "collection": {
+      "sales_cash_to_revenue_pct": "115.19",
+      "prior_sales_cash_to_revenue_pct": "118.85",
+      "note": "收现含增值税且含以前期间应收回款，只作方向性对照。"
+    },
+    "reconciliation_top": [
+      {
+        "key": "recon_9",
+        "label": "存货的减少(增加)",
+        "yi": "-92.35",
+        "yuan": "-9234611953.97"
+      },
+      {
+        "key": "recon_10",
+        "label": "经营性应收项目的减少(增加)",
+        "yi": "18.53",
+        "yuan": "1853116763.58"
+      },
+      {
+        "key": "depreciation",
+        "label": "固定资产折旧",
+        "yi": "9.71",
+        "yuan": "971182154.39"
+      },
+      {
+        "key": "recon_5",
+        "label": "投资损失收益",
+        "yi": "-6.41",
+        "yuan": "-640844929.23"
+      },
+      {
+        "key": "recon_1",
+        "label": "信用损失准备",
+        "yi": "5.30",
+        "yuan": "529616772.52"
+      },
+      {
+        "key": "recon_11",
+        "label": "经营性应付项目的增加(减少)",
+        "yi": "3.87",
+        "yuan": "387487576.89"
+      }
+    ]
+  },
+  "working_capital": {
+    "rows": [
+      {
+        "key": "inventory",
+        "label": "存货",
+        "side": "asset",
+        "current_yi": "294.88",
+        "year_start_yi": "204.72",
+        "change_yi": "90.16",
+        "change_pct": "44.04",
+        "share_of_assets_pct": "21.42",
+        "cash_effect": "ABSORBS"
+      },
+      {
+        "key": "ar",
+        "label": "应收账款",
+        "side": "asset",
+        "current_yi": "277.84",
+        "year_start_yi": "298.12",
+        "change_yi": "-20.28",
+        "change_pct": "-6.80",
+        "share_of_assets_pct": "20.18",
+        "cash_effect": "RELEASES"
+      },
+      {
+        "key": "ap",
+        "label": "应付账款",
+        "side": "liability",
+        "current_yi": "208.33",
+        "year_start_yi": "198.44",
+        "change_yi": "9.89",
+        "change_pct": "4.98",
+        "share_of_assets_pct": "15.13",
+        "cash_effect": "RELEASES"
+      },
+      {
+        "key": "contract_liabilities",
+        "label": "合同负债",
+        "side": "liability",
+        "current_yi": "49.20",
+        "year_start_yi": "42.00",
+        "change_yi": "7.19",
+        "change_pct": "17.13",
+        "share_of_assets_pct": "3.57",
+        "cash_effect": "RELEASES"
+      },
+      {
+        "key": "notes_receivable",
+        "label": "应收票据",
+        "side": "asset",
+        "current_yi": "26.68",
+        "year_start_yi": "30.51",
+        "change_yi": "-3.84",
+        "change_pct": "-12.58",
+        "share_of_assets_pct": "1.94",
+        "cash_effect": "RELEASES"
+      },
+      {
+        "key": "notes_payable",
+        "label": "应付票据",
+        "side": "liability",
+        "current_yi": "6.13",
+        "year_start_yi": "7.84",
+        "change_yi": "-1.71",
+        "change_pct": "-21.80",
+        "share_of_assets_pct": "0.45",
+        "cash_effect": "ABSORBS"
+      },
+      {
+        "key": "prepayments",
+        "label": "预付款项",
+        "side": "asset",
+        "current_yi": "9.23",
+        "year_start_yi": "8.57",
+        "change_yi": "0.67",
+        "change_pct": "7.78",
+        "share_of_assets_pct": "0.67",
+        "cash_effect": "ABSORBS"
+      },
+      {
+        "key": "contract_assets",
+        "label": "合同资产",
+        "side": "asset",
+        "current_yi": "9.37",
+        "year_start_yi": "9.74",
+        "change_yi": "-0.37",
+        "change_pct": "-3.83",
+        "share_of_assets_pct": "0.68",
+        "cash_effect": "RELEASES"
+      },
+      {
+        "key": "receivable_financing",
+        "label": "应收款项融资",
+        "side": "asset",
+        "current_yi": "24.66",
+        "year_start_yi": "24.30",
+        "change_yi": "0.36",
+        "change_pct": "1.50",
+        "share_of_assets_pct": "1.79",
+        "cash_effect": "ABSORBS"
+      }
+    ],
+    "net_operating_capital_change_yi": "51.32",
+    "basis": "STOCK_REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY",
+    "note": "较年初余额变动；资产增加=占用资金，负债增加=提供资金。不据此推断备货、回款或需求原因。"
+  },
+  "balance": {
+    "leverage_pct": "32.36",
+    "year_start_leverage_pct": "33.92",
+    "interest_bearing_debt": {
+      "keys": [
+        "short_debt",
+        "current_debt",
+        "long_debt",
+        "lease"
+      ],
+      "current_yi": "50.34",
+      "year_start_yi": "81.35"
+    },
+    "net_cash": {
+      "current_yi": "328.17",
+      "year_start_yi": "383.73",
+      "note": "货币资金含受限资金，不等于现金及现金等价物；租赁负债计入有息负债。"
+    }
+  },
+  "tensions": [
+    {
+      "id": "working-capital",
+      "topic": "capital",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "存货较年初变动 90.16 亿元（44.04%），经营性营运资本净变动 51.32 亿元。",
+      "impact_yuan": "9016000000.00",
+      "competing_explanations": [
+        "业务扩张的正常占用",
+        "回款放缓或账期延长",
+        "备货/在途或呆滞（需库龄证据）",
+        "季节性"
+      ],
+      "evidence_to_read": [
+        "应收账款账龄与前五名",
+        "存货构成与跌价",
+        "合同负债"
+      ],
+      "suggested_candidates": [
+        "working-capital",
+        "cash-formation"
+      ],
+      "calculations": [
+        {
+          "id": "inventory-since-year-start",
+          "type": "STOCK_SINCE_YEAR_START",
+          "terms": [
+            [
+              "inventory",
+              "1"
+            ],
+            [
+              "inventory_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "9015954063.79"
+        }
+      ],
+      "source_fact_keys": [
+        "inventory",
+        "inventory_prior"
+      ],
+      "materiality_base": "revenue",
+      "impact_share_pct": "19.26",
+      "materiality": "HIGH",
+      "pages_to_read": [
+        13,
+        37,
+        39,
+        47,
+        48,
+        60,
+        66,
+        68
+      ]
+    },
+    {
+      "id": "cash-vs-profit",
+      "topic": "cash",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "经营现金净额相当于净利润的 35.42%（上年同期 85.06%）。",
+      "impact_yuan": "5891589229.30",
+      "competing_explanations": [
+        "营运资本占用（应收、存货增加或应付减少）",
+        "季节性回款或集中采购",
+        "收入确认早于收款（验收、账期政策）",
+        "非现金利润（投资收益、公允价值）"
+      ],
+      "evidence_to_read": [
+        "现金流量表补充资料",
+        "应收账款与存货附注",
+        "合同负债附注"
+      ],
+      "suggested_candidates": [
+        "cash-formation",
+        "operating-cash-direct",
+        "working-capital"
+      ],
+      "calculations": [
+        {
+          "id": "net-profit-less-cfo",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "net_profit",
+              "1"
+            ],
+            [
+              "cfo",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "5891589229.30"
+        },
+        {
+          "id": "cfo-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cfo",
+              "1"
+            ],
+            [
+              "cfo_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-2111608313.31"
+        }
+      ],
+      "source_fact_keys": [
+        "cfo",
+        "cfo_prior",
+        "net_profit"
+      ],
+      "materiality_base": "revenue",
+      "impact_share_pct": "12.58",
+      "materiality": "HIGH",
+      "pages_to_read": [
+        13,
+        37,
+        39,
+        47,
+        48,
+        60,
+        66,
+        68
+      ]
+    },
+    {
+      "id": "profit-vs-revenue",
+      "topic": "profit",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "归母净利润同比 39.57% 与营业收入同比 11.97% 相差 27.60 个百分点。毛利变动 44.97 亿元（利润率效应 22.36 亿元）；毛利之外对归母影响最大的是财务费用（-10.86 亿元）、投资收益（+6.96 亿元）。",
+      "impact_yuan": "2238355651.43",
+      "competing_explanations": [
+        "经营杠杆：收入增长摊薄固定成本与费用",
+        "非经营或一次性项目（投资收益、公允价值、减值转回、补贴）",
+        "比较期基数异常（上年一次性损失或收益）"
+      ],
+      "evidence_to_read": [
+        "利润表逐行",
+        "非经常性损益表",
+        "费用与减值附注"
+      ],
+      "suggested_candidates": [
+        "profit-formation",
+        "gross-profit-change",
+        "profit-quality"
+      ],
+      "calculations": [
+        {
+          "id": "parent-net-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "parent_net",
+              "1"
+            ],
+            [
+              "parent_net_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "2238355651.43"
+        },
+        {
+          "id": "finance-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "finance",
+              "1"
+            ],
+            [
+              "finance_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "1085605854.38"
+        },
+        {
+          "id": "investment-income-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "investment_income",
+              "1"
+            ],
+            [
+              "investment_income_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "695999363.33"
+        }
+      ],
+      "source_fact_keys": [
+        "finance",
+        "finance_prior",
+        "investment_income",
+        "investment_income_prior",
+        "parent_net",
+        "parent_net_prior"
+      ],
+      "materiality_base": "parent",
+      "impact_share_pct": "28.35",
+      "materiality": "HIGH",
+      "pages_to_read": [
+        7,
+        8,
+        11,
+        12,
+        14,
+        16,
+        40,
+        41
+      ]
+    },
+    {
+      "id": "margin-shift",
+      "topic": "margin",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "毛利率由 45.19% 变为 49.97%（4.77 个百分点）；毛利变化 44.97 亿元中，规模效应 22.62 亿元、利润率效应 22.36 亿元。",
+      "impact_yuan": "2236000000.00",
+      "competing_explanations": [
+        "产品/客户结构变化",
+        "原材料或产能利用率带来的单位成本变化",
+        "售价调整",
+        "会计口径（运费、质保入成本）变化"
+      ],
+      "evidence_to_read": [
+        "营业收入和营业成本附注",
+        "分产品/分地区表",
+        "成本构成表"
+      ],
+      "suggested_candidates": [
+        "gross-profit-change",
+        "disclosed-business-economics"
+      ],
+      "calculations": [
+        {
+          "id": "gross-profit-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              "1"
+            ],
+            [
+              "rev_prior",
+              "-1"
+            ],
+            [
+              "cogs",
+              "-1"
+            ],
+            [
+              "cogs_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "4497399191.32"
+        }
+      ],
+      "source_fact_keys": [
+        "cogs",
+        "cogs_prior",
+        "rev",
+        "rev_prior"
+      ],
+      "materiality_base": "parent",
+      "impact_share_pct": "28.32",
+      "materiality": "HIGH",
+      "pages_to_read": [
+        11,
+        12,
+        68
+      ]
+    },
+    {
+      "id": "segment-economics",
+      "topic": "segment",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "收入增长最快的「主业建造工程」（32.83%）不是毛利增量最大的「主业产品及服务」（毛利 +23.02 亿元，收入同比 4.59%）；毛利率最高的「主业产品及服务」53.91% 与最低的「主业建造工程」15.86% 相差 38.05 个百分点。",
+      "impact_yuan": "1204890901.797080",
+      "competing_explanations": [
+        "产品/地区定价能力差异",
+        "规模与产能利用率差异",
+        "口径：其他业务或内部抵销"
+      ],
+      "evidence_to_read": [
+        "分产品/分地区收入成本表"
+      ],
+      "suggested_candidates": [
+        "disclosed-business-economics"
+      ],
+      "calculations": [
+        {
+          "id": "segment-gross-profit",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "seg1_rev",
+              "1"
+            ],
+            [
+              "seg1_cost",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "16503983767.85"
+        }
+      ],
+      "source_fact_keys": [
+        "seg1_cost",
+        "seg1_rev"
+      ],
+      "materiality_reason": "EXPLAINS_MOST_OF_PARENT_PROFIT_CHANGE",
+      "materiality_base": "parent",
+      "impact_share_pct": "15.26",
+      "materiality": "HIGH",
+      "pages_to_read": [
+        11,
+        12,
+        68
+      ]
+    },
+    {
+      "id": "finance-ratio",
+      "topic": "profit",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "财务费用率由 -1.77% 变为 0.74%（2.51 个百分点）。",
+      "impact_yuan": "1085605854.38",
+      "competing_explanations": [
+        "汇兑损益方向变化",
+        "利息收入随存款或利率下降",
+        "有息负债增加"
+      ],
+      "evidence_to_read": [
+        "财务费用附注",
+        "借款附注"
+      ],
+      "suggested_candidates": [
+        "profit-formation"
+      ],
+      "calculations": [
+        {
+          "id": "finance-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "finance",
+              "1"
+            ],
+            [
+              "finance_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "1085605854.38"
+        }
+      ],
+      "source_fact_keys": [
+        "finance",
+        "finance_prior"
+      ],
+      "materiality_base": "parent",
+      "impact_share_pct": "13.75",
+      "materiality": "MEDIUM",
+      "pages_to_read": [
+        7,
+        8,
+        11,
+        12,
+        14,
+        16,
+        40,
+        41
+      ]
+    },
+    {
+      "id": "selling-ratio",
+      "topic": "profit",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "headline": "销售费用率由 13.65% 变为 12.43%（-1.22 个百分点）。",
+      "impact_yuan": "113302718.56",
+      "competing_explanations": [
+        "收入规模变化下的销售费用刚性",
+        "渠道/营销主动投入",
+        "股份支付等一次性费用"
+      ],
+      "evidence_to_read": [
+        "销售费用附注"
+      ],
+      "suggested_candidates": [
+        "profit-formation"
+      ],
+      "calculations": [
+        {
+          "id": "selling-yoy",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "selling",
+              "1"
+            ],
+            [
+              "selling_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "113302718.56"
+        }
+      ],
+      "source_fact_keys": [
+        "selling",
+        "selling_prior"
+      ],
+      "materiality_base": "parent",
+      "impact_share_pct": "1.43",
+      "materiality": "LOW",
+      "pages_to_read": [
+        7,
+        8,
+        11,
+        12,
+        14,
+        16,
+        40,
+        41
+      ]
+    }
+  ],
+  "question_matrix": [
+    {
+      "id": "Q1",
+      "question": "公司靠什么赚钱？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q2",
+      "question": "本期发生了什么？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q3",
+      "question": "利润为什么和收入走得不一样？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q4",
+      "question": "利润质量如何？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q5",
+      "question": "利润变成现金了吗？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q6",
+      "question": "增长占用了多少资本？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q7",
+      "question": "资产负债表能撑住吗？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    },
+    {
+      "id": "Q8",
+      "question": "下一次披露看什么？",
+      "machine_evidence": "AVAILABLE",
+      "author_decision": "TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON",
+      "note": null
+    }
+  ],
+  "independent_financial_judgment": "NOT_CHECKED"
+}

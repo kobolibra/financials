@@ -1,0 +1,262 @@
+{
+  "schema": "financials.editorial.self_review.v1",
+  "issuer": "002415",
+  "fiscal_period": "2026H1",
+  "status": "PASS_EXECUTOR_SELF_REVIEW_ONLY",
+  "executor": "assistant_editorial_self_assessment; not independent human reviewer",
+  "reviewed_html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+  "reviewed_source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+  "reviewed_figures": 13,
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "browser_evidence": {
+    "current_html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+    "chromium_receipt": "research/issuers/002415/visual-qa/chromium-browser.json",
+    "webkit_receipt": "research/issuers/002415/visual-qa/webkit-browser.json",
+    "caveat": "Chromium 1440/768/390 与 WebKit 375 由 CI 工作流对同一 HTML 字节采集；执行者另在本地真实 Chromium 与 Noto CJK 字体下逐图查看截图。"
+  },
+  "rubric_version": "skills/ashare-financial-storytelling/playbooks/05_QUALITY_RUBRIC.md",
+  "scores": {
+    "R1": {
+      "score": 3,
+      "evidence": "主判断为公司特有且可被年报推翻：利润与现金的落差几乎全部来自存货，其中产成品这一半不能用战略储备解释。"
+    },
+    "R2": {
+      "score": 3,
+      "evidence": "归母同比逐行桥闭合到元，毛利拆为分业务增量，现金按补充资料全部调节项闭合，存货拆到四类账面余额。"
+    },
+    "R3": {
+      "score": 3,
+      "evidence": "每个论点给出最强替代解释与区分证据：原材料与产成品各自的增量（页90）、合营基金收益的来源未披露、主业成本下降的结转时点。"
+    },
+    "R4": {
+      "score": 3,
+      "evidence": "覆盖毛利、扣非、合营收益、汇兑、减值、经营现金、资本开支、营运资本与资产负债结构。"
+    },
+    "R5": {
+      "score": 3,
+      "evidence": "单原件研究；量价、单位成本、库龄、基金收益构成、境外汇率影响均写明未披露或延期。"
+    },
+    "V1": {
+      "score": 3,
+      "evidence": "每张正文图的标题与一句话答案可在五秒内读出结论，见逐图 five_second_answer。"
+    },
+    "V2": {
+      "score": 2,
+      "evidence": "图种与关系匹配；分业务毛利增量用两期对照而非增量桥，读者需要一步心算，这是受正文签名桥上限约束的已知取舍。"
+    },
+    "V3": {
+      "score": 3,
+      "evidence": "关键金额直标，存货图列出年初→期末余额，归母桥合并次要项并保留完整行。"
+    },
+    "V4": {
+      "score": 2,
+      "evidence": "首图利润形成、第二图现金论证、第三图存货结构紧密衔接；第四章节节奏略平，短文与图交替。"
+    },
+    "V5": {
+      "score": 3,
+      "evidence": "1440/768/390 各自原生构图，手机桥启用标签避让，标题无单字孤行；WebKit 375 由 CI 复验。"
+    },
+    "V6": {
+      "score": 3,
+      "evidence": "五张正文图分别回答利润形成、现金落差、存货结构、毛利来源与利润质量，删去任一张都会丢失一项判断；重复图已下沉。"
+    }
+  },
+  "p0_findings": [],
+  "detailed_visual_findings": [
+    {
+      "figure": "parent-profit-change",
+      "issue": "手机端累计虚线穿过右侧金额文字",
+      "resolution": "共享桥新增可选布局 BRIDGE_LABEL_CLEARANCE_V1（VIS-127），本稿全部桥启用",
+      "retest": "本地 Chromium 390 截图复查金额完整"
+    },
+    {
+      "figure": "inventory-mix",
+      "issue": "桌面单向数据左半幅空白、看不到基数；手机标题单字孤行",
+      "resolution": "STOCK_DELTA_BALANCES_V2（VIS-128）并缩短标题",
+      "retest": "1440 与 390 截图复查"
+    },
+    {
+      "figure": "quality-judgement 短文",
+      "issue": "把归母净利润水平值写成同比增量",
+      "resolution": "改用 parent_delta 宏",
+      "retest": "正文复读"
+    },
+    {
+      "figure": "disclosed-business-economics",
+      "issue": "与首图的三类业务入口重复",
+      "resolution": "下沉到对账层，由分业务毛利两期对照接替",
+      "retest": "整页图序复读"
+    },
+    {
+      "figure": "首屏指标",
+      "issue": "WebKit 375 中“468.23 亿元”的“元”单独折到第二行",
+      "resolution": "单位移入指标标签“营业收入（亿元）”",
+      "retest": "CI WebKit 375 重新采集"
+    }
+  ],
+  "remaining_unverified": [
+    "独立人类财经审稿",
+    "独立人类视觉审稿",
+    "完整附注独立复核",
+    "交易所原件逐字节一致性",
+    "生产站部署后字节与浏览器复验"
+  ],
+  "release_scope": "source_limited_preview",
+  "result_reason": "执行者自评达标且无 P0；独立人类二审未发生。",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "600690",
+        "html_sha256": "a806fbf6bd02a07969cd22e9d1a27b5aaa2f3276e2bc7d5a54a1594bcea2a133",
+        "research_delta": "海尔用产品毛利增减桥直接量化各业务对毛利的贡献，并按地区和事业群展开增长；本稿同样拆分业务毛利，但没有展开境内三大事业群与境外的增长对比，只在正文作为结构线索。",
+        "visual_delta": "海尔首屏先放本期一览与六项看板，信息密集；本稿首屏只留三项主数字，第一张图直接讲利润形成，第二张进入现金论证，节奏更聚焦，但分业务增量需要读者心算。"
+      },
+      {
+        "code": "600206",
+        "html_sha256": "b30f2da5906c4be45a6b075fba2bf56d7fb3bde306cd6c5ab4eaf1d0c088795f",
+        "research_delta": "有研新材有五个论点和更多短文，覆盖产品、地区、现金与融资；本稿三个论点，但把现金落差拆到存货内部四类，并用附注识别出计入扣非的合营基金收益，这两点是有研稿没有做到的深度。",
+        "visual_delta": "两稿都以完整利润主图开篇、现金调节桥紧随；有研把现金余额与资本开支放在正文，本稿因海康资本开支不构成约束而下沉到对账层，正文图更少但每张对应一个判断。"
+      }
+    ]
+  },
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "营收468亿、毛利率接近五成，一路扣减到归母79亿；毛利层最宽的绿带是利润增速高于收入的起点。",
+      "source_and_grammar": "income_flow_v3，合并利润表本期与上年同期源格（物理页40），三类业务入口来自分产品表（页12–13），逐层闭合到归母。",
+      "visual_hierarchy": "收入灰、成本红、利润绿；营业利润、归母节点直标金额、利润率与同比，费用叶子按占营收排序。",
+      "mobile_readability": "390 原生纵向流，费用叶子转为带比例条的列表；截图中标签无裁切，WebKit 待 CI 复验。",
+      "alternative_and_why_this_graph": "签名利润桥可显示正负项，但不能让读者看到收入—成本—毛利的体量关系；本期为盈利且正向流合法，因此用流向图。",
+      "peer_design_delta": "与有研新材同为首图贯通到归母；海尔首屏先放六项看板，本稿把关键数字放在首屏三格，首图直接讲利润形成。",
+      "revision_decision": "修改：重点句“提高 +4.77”改为方向词加绝对值宏，“基本稳定”改为引用财务费用附注的汇兑说明。"
+    },
+    "cash-formation": {
+      "five_second_answer": "存货调节一项减少经营现金92亿，是净利润91亿只换来32亿经营现金的原因所在。",
+      "source_and_grammar": "signed_bridge，现金流量表补充资料（物理页113）全部调节行逐元闭合，前三大调节单列，其余按调增、调减分组。",
+      "visual_hierarchy": "起止为深色主干，存货调节红条与净利润等长，最大的视觉对比即主论点。",
+      "mobile_readability": "手机每行金额右对齐，已启用 BRIDGE_LABEL_CLEARANCE_V1，虚线位于文字之下。",
+      "alternative_and_why_this_graph": "两期净利润与经营现金并列图只能显示落差，桥能指出落差来自哪一项；完整原始行在折叠层可导出。",
+      "peer_design_delta": "有研新材同类图把存货与应收并列；海康的单一存货项远大于其余调节，本稿把它单列放在第二张图。",
+      "revision_decision": "保留；FIN-124 修复前该图因键冲突缺失，修复后作为 lead_exhibit。"
+    },
+    "inventory-mix": {
+      "five_second_answer": "存货增加的90亿，原材料与产成品各占一半，产成品这一半不能用备货解释。",
+      "source_and_grammar": "stock_delta，存货附注四类账面余额（物理页90）两时点，较年初变动，不称同比；四类合计与跌价准备勾稽。",
+      "visual_hierarchy": "增加均为占用资金的红条；桌面列出年初→期末余额，读者能看到原材料基数小、增速高。",
+      "mobile_readability": "手机保留原有单向满宽布局，标题缩短为一行以内，避免单字孤行。",
+      "alternative_and_why_this_graph": "构成堆叠图能显示结构但难以比较两类的增量；增量条最直接回答“落在哪类”。",
+      "peer_design_delta": "海尔的营运资本图列示应收、存货、合同负债；本稿进一步拆到存货内部，提供区分储备与积压的证据。",
+      "revision_decision": "修改：启用 STOCK_DELTA_BALANCES_V2 消除桌面左半幅空白并显示基数；标题缩短。"
+    },
+    "segment-gp-change": {
+      "five_second_answer": "主业毛利增量与创新业务几乎相当，尽管主业收入只增约5%。",
+      "source_and_grammar": "comparison（common_scale），分产品收入与成本两期源格（页11–13），各业务毛利＝同一业务收入－成本。",
+      "visual_hierarchy": "上年灰、本年绿，统一零基准；两类主要业务的条形延伸长度相近，直观对应增量相近。",
+      "mobile_readability": "手机纵向排列，期间标签在条形上方，建造工程条极短但保留真实长度与数值。",
+      "alternative_and_why_this_graph": "分业务毛利增量桥能直接显示增量，但正文签名桥已到上限两张；水平对比在统一尺度下同样能读出增量相近。",
+      "peer_design_delta": "海尔用产品毛利增减桥直接显示增量，比本图少一步心算；这是本稿已知的取舍。",
+      "revision_decision": "修改：重点句“原因是”改为“差别在于”，避免把会计差额写成因果。"
+    },
+    "parent-profit-change": {
+      "five_second_answer": "归母多赚的22亿主要来自毛利，汇兑转亏拖累12亿，合营产业基金收益补回约一半。",
+      "source_and_grammar": "signed_bridge，两期合并利润表逐行同比差额，财务费用附注的汇兑与投资收益附注的权益法收益单列（页40、109），闭合到元。",
+      "visual_hierarchy": "毛利绿条最长，汇兑红条为第二大单项；次要项合并为“其余调增（4项）”“其余调减”，完整行在折叠层。",
+      "mobile_readability": "手机启用标签避让布局，截图中“+3.26亿”等金额不再被虚线穿过。",
+      "alternative_and_why_this_graph": "利润率哑铃能显示比率变化，但不能把汇兑与权益法这两个非经营项分开计量。",
+      "peer_design_delta": "海尔的利润变化桥按报表项目列示；本稿把附注中的汇兑和权益法拆出，回答扣非增速的构成。",
+      "revision_decision": "修改：13 行合并为 10 行；正文把归母水平误写为增量的问题已改为增量宏。"
+    },
+    "disclosed-business-economics": {
+      "five_second_answer": "三类业务收入各自扣除成本后，主业产品及服务留下了大部分毛利。",
+      "source_and_grammar": "income（TYPE A），分产品收入与成本闭合至合并营业收入和营业成本（页12）。",
+      "visual_hierarchy": "真实线性带宽，建造工程为细带并直标金额与毛利率。",
+      "mobile_readability": "手机原生 330 构图，去向名称前四字可区分。",
+      "alternative_and_why_this_graph": "首图已有三类业务入口，本图与之重复；分业务毛利两期对照提供更多新信息。",
+      "peer_design_delta": "有研新材把地区桑基作为毛利专题放在正文；本稿因与首图重复而下沉。",
+      "revision_decision": "修改：从正文改为对账层（reference）。"
+    },
+    "cash-close": {
+      "five_second_answer": "期末现金比期初少88亿，主要因为筹资活动净流出103亿，经营现金不足以覆盖分红。",
+      "source_and_grammar": "signed_bridge，期初现金、经营、投资、筹资、汇率到期末现金逐元闭合（页42）。",
+      "visual_hierarchy": "筹资红条最长；经营绿条与之对比。",
+      "mobile_readability": "手机启用标签避让布局；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "正文签名桥上限两张；现金余额变化与主论点关联较弱，放入对账层。",
+      "peer_design_delta": "有研新材把现金余额桥放在正文，因为其经营现金为负而期末现金上升，是独立悬念；海康没有这一悬念。",
+      "revision_decision": "修改：改为 reference。"
+    },
+    "gross-profit-change": {
+      "five_second_answer": "收入增加50亿、成本只增加5亿，合并毛利增加45亿。",
+      "source_and_grammar": "signed_bridge，营业收入与营业成本两期同期源格。",
+      "visual_hierarchy": "收入增量绿、成本增量红，起止深色。",
+      "mobile_readability": "手机启用标签避让布局；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "分业务毛利对照已给出更细的拆分，本图作为必需关系保留在对账层。",
+      "peer_design_delta": "有研新材在正文保留此图；本稿用分业务对照替代。",
+      "revision_decision": "保留为 reference；该图位于对账层，供读者按需展开核对原始金额。"
+    },
+    "profit-quality": {
+      "five_second_answer": "扣非与归母只差1.84亿，非经常性损益对本期利润的影响很小。",
+      "source_and_grammar": "signed_bridge，主要会计数据表的归母与扣非（页7）。",
+      "visual_hierarchy": "两根深色主干几乎等长，中间小步表示非经常性损益。",
+      "mobile_readability": "手机启用标签避让布局；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "利润质量的关键是合营基金收益不在非经常性损益中，已在归母利润桥与短文说明。",
+      "peer_design_delta": "有研新材的扣非对照图放在正文；本稿差额太小，放入对账层。",
+      "revision_decision": "保留为 reference；该图位于对账层，供读者按需展开核对原始金额。"
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "经营现金扣除购建长期资产后仍有17亿，资本开支不是现金压力来源。",
+      "source_and_grammar": "signed_bridge，经营现金净额与购建长期资产付现（页42）。",
+      "visual_hierarchy": "起点绿色主干，红色付现，差额为正。",
+      "mobile_readability": "手机启用标签避让布局；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "与主论点关系较弱，但能排除“扩产吃掉现金”这一替代解释，放入对账层并在正文引用。",
+      "peer_design_delta": "有研新材在正文用该图证明经营现金为负时的资本开支压力；海康情形相反。",
+      "revision_decision": "保留为 reference；该图位于对账层，供读者按需展开核对原始金额。"
+    },
+    "working-capital": {
+      "five_second_answer": "较年初存货增加最多，应收账款减少释放了一部分资金。",
+      "source_and_grammar": "stock_delta，资产负债表两时点余额（页36–37），较年初，不称同比。",
+      "visual_hierarchy": "红绿表示占用与提供，存货红条最长。",
+      "mobile_readability": "手机原生单向布局；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "存货结构图已回答主问题，本图作为营运资本全貌放入对账层。",
+      "peer_design_delta": "海尔的营运资本图在正文；本稿把位置让给存货内部结构。",
+      "revision_decision": "保留为 reference；该图位于对账层，供读者按需展开核对原始金额。"
+    },
+    "balance-structure": {
+      "five_second_answer": "总资产与年初基本持平，负债与权益结构变化不大。",
+      "source_and_grammar": "balance，资产、负债、权益两时点同一比例尺。",
+      "visual_hierarchy": "两组堆叠条等高，结构差异直观。",
+      "mobile_readability": "手机原生构图；该图位于对账层，供读者按需展开核对原始金额。",
+      "alternative_and_why_this_graph": "资产负债表不是本期约束，放入对账层。",
+      "peer_design_delta": "有研新材的资金来源图在正文，因其负债率上升；海康无此问题。",
+      "revision_decision": "保留为 reference；该图位于对账层，供读者按需展开核对原始金额。"
+    },
+    "margins": {
+      "five_second_answer": "毛利率提升近五个百分点，营业利润率提升更多，归母净利率提升三个多百分点。",
+      "source_and_grammar": "ratio_dumbbell，两期合并利润表同口径分子分母（物理页40），费用率标注越低越好。",
+      "visual_hierarchy": "上年空心点、本年实心点，pp 变化在右侧直标；毛利率位于最右，层级清楚。",
+      "mobile_readability": "手机原生 330 构图逐行展示比率与变化，本地 Chromium 390 截图无重叠。",
+      "alternative_and_why_this_graph": "增速条只能比较增长率，不能显示利润率传导；哑铃图同轴展示每层利润率的变化。",
+      "peer_design_delta": "海尔与有研都用同类利润率哑铃；本稿加入营业利润率一层，显示投资收益对营业层的贡献。",
+      "revision_decision": "新增：按完整半年报的深度要求补齐利润率传导这一可证问题；重点句缩短以免末字孤行。"
+    }
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "score_total": 31,
+  "score_average": 2.818,
+  "min_score": 2
+}

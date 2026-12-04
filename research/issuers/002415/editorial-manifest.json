@@ -1,0 +1,128 @@
+{
+  "editorial": {
+    "figures": [
+      {
+        "index": 0,
+        "id": "profit-formation",
+        "title": "营业收入如何成为归母净利润？",
+        "role": "primary",
+        "rationale": "EDITORIAL_V2 图族：完整利润主图",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 1,
+        "id": "cash-formation",
+        "title": "净利润为何只换来三成多经营现金？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：利润兑现",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
+        "id": "inventory-mix",
+        "title": "存货增量落在原材料还是产成品？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：存货结构",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 3,
+        "id": "segment-gp-change",
+        "title": "合并毛利增量来自哪类业务？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：毛利增量",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 4,
+        "id": "margins",
+        "title": "毛利率的提升，有多少传到了利润率？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：利润率",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
+        "id": "parent-profit-change",
+        "title": "利润增速为何是收入的三倍多？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：归母利润桥",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 6,
+        "id": "disclosed-business-economics",
+        "title": "三类业务各自留下多少毛利？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：披露分部毛利",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 7,
+        "id": "cash-close",
+        "title": "经营、投资和融资如何改变现金余额？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：现金余额",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 8,
+        "id": "gross-profit-change",
+        "title": "收入与成本各影响了多少毛利？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：毛利变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 9,
+        "id": "profit-quality",
+        "title": "非经常损益给归母利润增减多少？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：扣非与归母",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 10,
+        "id": "cash-reinvestment",
+        "title": "经营现金能覆盖多少现金购建支出？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：再投资现金",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 11,
+        "id": "working-capital",
+        "title": "哪些经营余额改变了资金占用？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：营运资本占用",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 12,
+        "id": "balance-structure",
+        "title": "期末资产如何由负债与权益支撑？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：资产与资金来源",
+        "summary": false,
+        "focus": []
+      }
+    ],
+    "hero_position": "first"
+  },
+  "issuer": "002415",
+  "period": "2026H1",
+  "source_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+  "schema": "financials.offline_editorial.v1"
+}
