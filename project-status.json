@@ -1917,7 +1917,7 @@
     "revenue_source_axis": "NINE_MONTHS_AND_THIRD_QUARTER"
   },
   "skill_10_8_blind_intake_and_workbook_20261204": {
-    "scope": "SKILL_AND_INTAKE_TOOLS_ONLY_NO_REPORT_HTML_CHANGED",
+    "scope": "MERGED_MAIN_PR130",
     "delivery_blueprint": "skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md",
     "analysis_workbook": "skills/ashare-financial-storytelling/tools/analysis_workbook.py",
     "blind_unseen_filings": [
@@ -1947,6 +1947,19 @@
       "EDT-123"
     ],
     "blind_filings_research_html_browser_review": "NOT_CHECKED",
+    "independent_human_finance_and_visual_review": "NOT_CHECKED"
+  },
+  "hikvision_002415_2026h1_live_20261204": {
+    "route": "https://financials-in-visuals.pages.dev/002415.html",
+    "html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+    "merge_prs": [
+      130,
+      131,
+      132
+    ],
+    "production_lock": "https://github.com/kobolibra/financials/actions/runs/47334783089",
+    "live_browser": "https://github.com/kobolibra/financials/actions/runs/47338039548",
+    "cloudflare_live": "PASS",
     "independent_human_finance_and_visual_review": "NOT_CHECKED"
   }
 }
