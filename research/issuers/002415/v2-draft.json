@@ -164,8 +164,8 @@
   },
   "metrics": [
    {
-    "label": "营业收入",
-    "value": "[y:rev] 亿元",
+    "label": "营业收入（亿元）",
+    "value": "[y:rev]",
     "context": "同比 [g:rev]%"
    },
    {

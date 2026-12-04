@@ -4,7 +4,7 @@
   "fiscal_period": "2026H1",
   "status": "PASS_EXECUTOR_SELF_REVIEW_ONLY",
   "executor": "assistant_editorial_self_assessment; not independent human reviewer",
-  "reviewed_html_sha256": "db9677f5c77f7f9c8f89d2bc889012fe6359e7a8dac52912ebd3072f3bdc8b62",
+  "reviewed_html_sha256": "c2f3890c2383756ce910cc09f0551591263d72b3983733868de1b6dd7f2cc9d9",
   "reviewed_source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
   "reviewed_figures": 12,
   "required_viewports": [
@@ -26,7 +26,7 @@
     }
   ],
   "browser_evidence": {
-    "current_html_sha256": "db9677f5c77f7f9c8f89d2bc889012fe6359e7a8dac52912ebd3072f3bdc8b62",
+    "current_html_sha256": "c2f3890c2383756ce910cc09f0551591263d72b3983733868de1b6dd7f2cc9d9",
     "chromium_receipt": "research/issuers/002415/visual-qa/chromium-browser.json",
     "webkit_receipt": "research/issuers/002415/visual-qa/webkit-browser.json",
     "caveat": "Chromium 1440/768/390 与 WebKit 375 由 CI 工作流对同一 HTML 字节采集；执行者另在本地真实 Chromium 与 Noto CJK 字体下逐图查看截图。"
@@ -103,6 +103,12 @@
       "issue": "与首图的三类业务入口重复",
       "resolution": "下沉到对账层，由分业务毛利两期对照接替",
       "retest": "整页图序复读"
+    },
+    {
+      "figure": "首屏指标",
+      "issue": "WebKit 375 中“468.23 亿元”的“元”单独折到第二行",
+      "resolution": "单位移入指标标签“营业收入（亿元）”",
+      "retest": "CI WebKit 375 重新采集"
     }
   ],
   "remaining_unverified": [
