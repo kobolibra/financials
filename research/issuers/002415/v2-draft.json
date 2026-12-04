@@ -1,0 +1,1918 @@
+{
+ "required_relationships": [
+  "profit-formation",
+  "disclosed-business-economics",
+  "gross-profit-change",
+  "profit-quality",
+  "cash-reinvestment",
+  "cash-close",
+  "cash-formation"
+ ],
+ "generation_scope": "EDITORIAL_AUTHORING_CANDIDATE",
+ "capability_plan": {
+  "schema": "financials.research_capabilities.v1",
+  "issuer": "002415",
+  "fiscal_period": "2026H1",
+  "sector_route": "industrial",
+  "period_basis": {
+   "flow_current": "2026H1",
+   "flow_prior": "2025H1",
+   "stock_current": "2026-06-30",
+   "stock_prior": "2025-12-31",
+   "flow_comparison": "SAME_CUMULATIVE_PERIOD_YOY",
+   "stock_comparison": "REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY"
+  },
+  "source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+  "source_gate": "HASH_RECORDED_BYTES_NOT_REVERIFIED",
+  "publication_route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE",
+  "blockers": [],
+  "visual_candidates": [
+   {
+    "family": "kpi_board",
+    "question": "这一期可比较的核心指标是什么？",
+    "evidence": [
+     "rev",
+     "parent_net"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "Both flow years and balance dates must be explicit"
+   },
+   {
+    "family": "income_flow_v3",
+    "question": "法定收入如何逐层形成归母利润？",
+    "evidence": [
+     "rev",
+     "cogs",
+     "operating_profit",
+     "pretax",
+     "net_profit",
+     "parent_net"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "All six consolidated source lines required; V3 can still refuse negative layouts"
+   },
+   {
+    "family": "income",
+    "question": "哪些互斥业务真实留下毛利？",
+    "evidence": [
+     "seg1_rev",
+     "seg2_rev",
+     "seg3_rev"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "Source-declared partition numerically closes; still requires the independent SVG audit"
+   },
+   {
+    "family": "growth_bars",
+    "question": "在同一累计期间，哪些损益项目增速分化？",
+    "evidence": [
+     "rev",
+     "cogs",
+     "operating_profit",
+     "parent_net"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "Require comparable positive reference-year flow values; this does not imply a quarterly trend"
+   },
+   {
+    "family": "ratio_dumbbell",
+    "question": "利润率和费用率如何变化？",
+    "evidence": [
+     "rev",
+     "cogs"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "Negative ratios must fall back to signed bridges, not positive-only dumbbells"
+   },
+   {
+    "family": "stock_delta",
+    "question": "资产和负债余额相对年初怎样变化？",
+    "evidence": [
+     "ar",
+     "inventory",
+     "ap",
+     "contract_assets",
+     "contract_liabilities"
+    ],
+    "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+    "rationale": "Balance changes are snapshots, not CFO components or Y/Y flow growth"
+   },
+   {
+    "family": "period_columns",
+    "question": "单季走势是在加速还是放缓？",
+    "evidence": [],
+    "status": "OMIT_SOURCE_OR_ADAPTER_LIMITED",
+    "rationale": "At least three distinct, independently sourced single quarters are needed"
+   }
+  ],
+  "research_questions": [
+   {
+    "id": "BUSINESS_ECONOMICS",
+    "status": "REQUIRES_ANALYST_REVIEW",
+    "available_fact_keys": [
+     "rev",
+     "cogs"
+    ],
+    "unavailable_fact_keys": [],
+    "source_caveat": "Product/channel economics: require a proven mutually exclusive partition"
+   },
+   {
+    "id": "PROFIT_QUALITY",
+    "status": "REQUIRES_ANALYST_REVIEW",
+    "available_fact_keys": [
+     "parent_net",
+     "adjusted_parent"
+    ],
+    "unavailable_fact_keys": [],
+    "source_caveat": "Reconcile exceptional gains, tax and minority interest"
+   },
+   {
+    "id": "CASH_CONVERSION",
+    "status": "REQUIRES_ANALYST_REVIEW",
+    "available_fact_keys": [
+     "net_profit",
+     "cfo"
+    ],
+    "unavailable_fact_keys": [],
+    "source_caveat": "Use full CFO reconciliation if disclosed; never infer causality from stocks"
+   },
+   {
+    "id": "CAPITAL_INTENSITY",
+    "status": "REQUIRES_ANALYST_REVIEW",
+    "available_fact_keys": [
+     "assets",
+     "liabilities"
+    ],
+    "unavailable_fact_keys": [],
+    "source_caveat": "Investigate working capital, capex and restricted cash"
+   }
+  ],
+  "independent_financial_and_visual_review": "NOT_CHECKED",
+  "complete_footnote_materiality_review": "NOT_CHECKED",
+  "production_source_byte_and_browser_acceptance": "NOT_CHECKED"
+ },
+ "article": {
+  "title": "毛利率接近五成，海康威视的现金为何只有利润的三成？",
+  "title_lines": [
+   "毛利率接近五成，",
+   "海康威视的现金|为何只有利润的三成？"
+  ],
+  "deck": "上半年归母净利润增长[G:parent_net]%，经营现金却下降。存货较年初增加[D:inventory] 亿元，原材料与产成品各占约一半；主业成本下降撑起一半毛利增量，汇兑和一只合营产业基金从相反方向改写了利润增速。",
+  "thesis": {
+   "title": "利润兑现了，现金押进了库存",
+   "body": "经营现金只相当于净利润的 {{cfo_np}}%（上年同期 {{cfo_np_p}}%），两者相差 {{np_cfo_gap}} 亿元；补充资料里存货调节一项就减少经营现金 {{inv_recon}} 亿元。管理层称这是关键物料战略储备，原材料余额的增长支持这一说法；但产成品也增加 {{fin_delta}} 亿元，这一半不能用储备解释。最强替代解释是出货慢于生产。下一次检验看年报：年末产成品是否回落、跌价准备是否上升、全年经营现金能否回到净利润的一半以上。"
+  },
+  "metrics": [
+   {
+    "label": "营业收入",
+    "value": "[y:rev] 亿元",
+    "context": "同比 [g:rev]%"
+   },
+   {
+    "label": "毛利率",
+    "value": "[r:gm]%",
+    "context": "同比 [p:gm] 个百分点"
+   },
+   {
+    "label": "经营现金/净利润",
+    "value": "{{cfo_np}}%",
+    "context": "上年同期 {{cfo_np_p}}%"
+   }
+  ],
+  "quantified_claims": {
+   "cfo_np": {
+    "expression": "cfo",
+    "denominator": "net_profit",
+    "scale": "1",
+    "multiplier": "100",
+    "decimals": 2
+   },
+   "cfo_np_p": {
+    "expression": "cfo_prior",
+    "denominator": "net_profit_prior",
+    "scale": "1",
+    "multiplier": "100",
+    "decimals": 2
+   },
+   "np_cfo_gap": {
+    "expression": [
+     [
+      "net_profit",
+      1
+     ],
+     [
+      "cfo",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "inv_recon": {
+    "expression": "recon_9",
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false,
+    "absolute": true
+   },
+   "inv_gross_delta": {
+    "expression": [
+     [
+      "inventory_gross",
+      1
+     ],
+     [
+      "inventory_gross_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "raw_delta": {
+    "expression": [
+     [
+      "inv_raw",
+      1
+     ],
+     [
+      "inv_raw_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "fin_delta": {
+    "expression": [
+     [
+      "inv_finished",
+      1
+     ],
+     [
+      "inv_finished_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "raw_growth": {
+    "expression": [
+     [
+      "inv_raw",
+      1
+     ],
+     [
+      "inv_raw_prior",
+      -1
+     ]
+    ],
+    "denominator": "inv_raw_prior",
+    "scale": "1",
+    "multiplier": "100",
+    "decimals": 2
+   },
+   "fin_growth": {
+    "expression": [
+     [
+      "inv_finished",
+      1
+     ],
+     [
+      "inv_finished_prior",
+      -1
+     ]
+    ],
+    "denominator": "inv_finished_prior",
+    "scale": "1",
+    "multiplier": "100",
+    "decimals": 2
+   },
+   "vat_delta": {
+    "expression": [
+     [
+      "input_vat",
+      1
+     ],
+     [
+      "input_vat_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "gp_delta": {
+    "expression": [
+     [
+      "rev",
+      1
+     ],
+     [
+      "cogs",
+      -1
+     ],
+     [
+      "rev_prior",
+      -1
+     ],
+     [
+      "cogs_prior",
+      1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "main_gp_delta": {
+    "expression": [
+     [
+      "seg1_rev",
+      1
+     ],
+     [
+      "seg1_cost",
+      -1
+     ],
+     [
+      "seg1_rev_prior",
+      -1
+     ],
+     [
+      "seg1_cost_prior",
+      1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "inno_gp_delta": {
+    "expression": [
+     [
+      "seg3_rev",
+      1
+     ],
+     [
+      "seg3_cost",
+      -1
+     ],
+     [
+      "seg3_rev_prior",
+      -1
+     ],
+     [
+      "seg3_cost_prior",
+      1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "main_cost_cut": {
+    "expression": [
+     [
+      "seg1_cost_prior",
+      1
+     ],
+     [
+      "seg1_cost",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "main_rev_delta": {
+    "expression": [
+     [
+      "seg1_rev",
+      1
+     ],
+     [
+      "seg1_rev_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "fx_swing": {
+    "expression": [
+     [
+      "fx_loss",
+      1
+     ],
+     [
+      "fx_loss_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "fx_now": {
+    "expression": "fx_loss",
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "fx_prior_gain": {
+    "expression": "fx_loss_prior",
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false,
+    "absolute": true
+   },
+   "jv_income": {
+    "expression": "jv_fund_income",
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "em_delta": {
+    "expression": [
+     [
+      "equity_method_income",
+      1
+     ],
+     [
+      "equity_method_income_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "cff_out": {
+    "expression": "cff",
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false,
+    "absolute": true
+   },
+   "cash_drop": {
+    "expression": [
+     [
+      "cash_open",
+      1
+     ],
+     [
+      "cash_close",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "fcf": {
+    "expression": [
+     [
+      "cfo",
+      1
+     ],
+     [
+      "cash_capex",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "nonrec": {
+    "expression": [
+     [
+      "parent_net",
+      1
+     ],
+     [
+      "adjusted_parent",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   },
+   "parent_delta": {
+    "expression": [
+     [
+      "parent_net",
+      1
+     ],
+     [
+      "parent_net_prior",
+      -1
+     ]
+    ],
+    "scale": "100000000",
+    "decimals": 2,
+    "signed": false
+   }
+  },
+  "source_quotes": {
+   "reserve": {
+    "page": 9,
+    "text": "加强关键物料战略储备，提升产品交付保障能力"
+   },
+   "inv_reason": {
+    "page": 13,
+    "text": "生产销售规模扩大，采购备 货增加"
+   }
+  },
+  "essays": [
+   {
+    "id": "cash-judgement",
+    "eyebrow": "研究判断",
+    "title": "储备还是积压：存货结构给出一半答案",
+    "after": "inventory-mix",
+    "paragraphs": [
+     "管理层在经营讨论中写道[quote:reserve]，在资产变动说明里把存货增加写作[quote:inv_reason]，并在主要财务数据表中把经营现金下降归为采购备货支出增加。原件数字支持其中一半：原材料账面余额较年初增长 {{raw_growth}}%，待抵扣进项税同期增加 {{vat_delta}} 亿元，都是集中采购的痕迹。",
+     "另一半是产成品，账面余额较年初增加 {{fin_delta}} 亿元、增长 {{fin_growth}}%。物料储备不会直接变成产成品；产成品堆积更符合“生产快于出货”。两种解释对下半年的含义相反：储备会在生产中消耗并改善现金，积压则可能以跌价准备回到利润表。本期产成品跌价准备余额小幅上升，尚不足以判定。"
+    ]
+   },
+   {
+    "id": "margin-judgement",
+    "eyebrow": "研究判断",
+    "title": "主业成本为何下降，原件没有回答",
+    "after": "segment-gp-change",
+    "paragraphs": [
+     "主业产品及服务收入只增加 {{main_rev_delta}} 亿元，营业成本却减少 {{main_cost_cut}} 亿元，毛利增加 {{main_gp_delta}} 亿元；创新业务收入增速高得多，毛利增加 {{inno_gp_delta}} 亿元，两者几乎相当。",
+     "半年报没有披露主业的单价、销量或单位成本。成本下降可能来自渠道结构（中小企业事业群收入增长较快），也可能来自前期低价储备物料在本期结转。若是后者，新购高价物料结转后毛利率会回落，这正是年报要检验的地方。"
+    ]
+   },
+   {
+    "id": "quality-judgement",
+    "eyebrow": "研究判断",
+    "title": "扣非增速里有一只产业基金",
+    "after": "parent-profit-change",
+    "paragraphs": [
+     "归母净利润同比增加 {{parent_delta}} 亿元，其中两项与主营无关：汇兑由上年同期收益 {{fx_prior_gain}} 亿元转为本期损失 {{fx_now}} 亿元，合计拖累 {{fx_swing}} 亿元；合营企业杭州海康智慧产业股权投资基金贡献权益法收益 {{jv_income}} 亿元。",
+     "非经常性损益表没有把这笔基金收益列入非经常项目，所以扣非与归母只相差 {{nonrec}} 亿元。若基金收益来自所投企业的估值变化，它的可重复性弱于主业；若来自被投企业经营利润，则与主业同属经常性收益。附注没有披露基金收益的构成。"
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "theme": "收入与分产品",
+    "finding": "分产品表的主业产品及服务、主业建造工程、创新业务三项收入与成本闭合到合并营业收入与营业成本。",
+    "boundary": "创新业务内各子业务只披露收入，未披露成本。",
+    "pages": [
+     11,
+     12,
+     13
+    ]
+   },
+   {
+    "theme": "存货",
+    "finding": "原材料、在产品、产成品、合同履约成本四类账面余额合计等于存货账面余额，减跌价准备后等于资产负债表存货。",
+    "boundary": "未披露库龄与按产品的存货构成。",
+    "pages": [
+     13,
+     90
+    ]
+   },
+   {
+    "theme": "现金调节",
+    "finding": "补充资料由净利润逐项调节到经营现金净额，逐元闭合。",
+    "boundary": "经营性应收、应付为合计口径，不能拆到客户或供应商。",
+    "pages": [
+     113
+    ]
+   },
+   {
+    "theme": "汇兑与财务费用",
+    "finding": "财务费用附注单列汇兑损失(收益)，本期损失、上年同期收益。",
+    "boundary": "未披露外币敞口和套期安排的金额影响。",
+    "pages": [
+     10,
+     109
+    ]
+   },
+   {
+    "theme": "投资收益与合营基金",
+    "finding": "权益法收益几乎全部来自合营企业杭州海康智慧产业股权投资基金。",
+    "boundary": "基金收益的来源（估值或经营利润）未披露。",
+    "pages": [
+     94,
+     109
+    ]
+   },
+   {
+    "theme": "非经常性损益",
+    "finding": "非经常性损益主要是政府补助与金融资产公允价值变动，未包含合营基金收益。",
+    "boundary": "增值税即征即退列为经常性其他收益。",
+    "pages": [
+     8,
+     109
+    ]
+   },
+   {
+    "theme": "现金与分红",
+    "finding": "货币资金较年初减少，管理层说明为分红；筹资活动现金净流出大于经营与投资净额之和。",
+    "boundary": "分红明细在权益变动表，本文未逐项展开。",
+    "pages": [
+     11,
+     13,
+     42
+    ]
+   }
+  ],
+  "accounting_identities": [
+   {
+    "name": "资产等于负债与权益之和",
+    "left": "assets",
+    "right": [
+     [
+      "liabilities",
+      1
+     ],
+     [
+      "equity",
+      1
+     ]
+    ]
+   },
+   {
+    "name": "存货账面余额等于四类之和",
+    "left": "inventory_gross",
+    "right": [
+     [
+      "inv_raw",
+      1
+     ],
+     [
+      "inv_wip",
+      1
+     ],
+     [
+      "inv_finished",
+      1
+     ],
+     [
+      "inv_contract",
+      1
+     ]
+    ]
+   },
+   {
+    "name": "存货账面价值等于余额减跌价准备",
+    "left": "inventory",
+    "right": [
+     [
+      "inventory_gross",
+      1
+     ],
+     [
+      "inventory_allowance",
+      -1
+     ]
+    ]
+   }
+  ]
+ },
+ "glance": [],
+ "figure_candidates": [
+  {
+   "id": "performance",
+   "family": "comparison",
+   "nav": "损益与盈利",
+   "eyebrow": "两期对照",
+   "periods": [
+    "2025H1",
+    "2026H1"
+   ],
+   "pairs": [
+    [
+     "营业收入",
+     "rev_prior",
+     "rev"
+    ],
+    [
+     "营业成本",
+     "cogs_prior",
+     "cogs"
+    ],
+    [
+     "归母净利润",
+     "parent_net_prior",
+     "parent_net"
+    ],
+    [
+     "经营现金净额",
+     "cfo_prior",
+     "cfo"
+    ]
+   ],
+   "question": "TODO？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO"
+  },
+  {
+   "id": "balances",
+   "family": "comparison",
+   "nav": "期末余额",
+   "eyebrow": "两期对照",
+   "periods": [
+    "2025-12-31",
+    "2026-06-30"
+   ],
+   "pairs": [
+    [
+     "应收账款",
+     "ar_prior",
+     "ar"
+    ],
+    [
+     "存货",
+     "inventory_prior",
+     "inventory"
+    ]
+   ],
+   "question": "TODO？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO"
+  },
+  {
+   "question": "营业收入如何成为归母净利润？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "profit-formation",
+   "family": "income_flow_v3",
+   "nav": "完整利润主图",
+   "eyebrow": "本期合并利润表",
+   "facts": [
+    "admin",
+    "asset_disposal",
+    "asset_impairment",
+    "cogs",
+    "credit_impairment",
+    "fair_value",
+    "finance",
+    "income_tax",
+    "investment_income",
+    "nci",
+    "net_profit",
+    "nonop_expense",
+    "nonop_income",
+    "operating_profit",
+    "other_income",
+    "parent_net",
+    "pretax",
+    "rd_expense",
+    "rev",
+    "seg1_rev",
+    "seg2_rev",
+    "seg3_rev",
+    "selling",
+    "tax_surcharge",
+    "admin_prior",
+    "asset_disposal_prior",
+    "asset_impairment_prior",
+    "cogs_prior",
+    "credit_impairment_prior",
+    "fair_value_prior",
+    "finance_prior",
+    "income_tax_prior",
+    "investment_income_prior",
+    "nci_prior",
+    "net_profit_prior",
+    "nonop_expense_prior",
+    "nonop_income_prior",
+    "operating_profit_prior",
+    "other_income_prior",
+    "parent_net_prior",
+    "pretax_prior",
+    "rd_expense_prior",
+    "rev_prior",
+    "selling_prior",
+    "tax_surcharge_prior"
+   ]
+  },
+  {
+   "question": "收入与成本各影响了多少毛利？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "gross-profit-change",
+   "family": "signed_bridge",
+   "nav": "毛利变动",
+   "eyebrow": "同期收入与成本",
+   "rows": [
+    [
+     "上期毛利",
+     [
+      [
+       "rev_prior",
+       1
+      ],
+      [
+       "cogs_prior",
+       -1
+      ]
+     ],
+     "start"
+    ],
+    [
+     "收入变化",
+     [
+      [
+       "rev",
+       1
+      ],
+      [
+       "rev_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "成本变化影响",
+     [
+      [
+       "cogs_prior",
+       1
+      ],
+      [
+       "cogs",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "本期毛利",
+     [
+      [
+       "rev",
+       1
+      ],
+      [
+       "cogs",
+       -1
+      ]
+     ],
+     "total"
+    ]
+   ]
+  },
+  {
+   "question": "非经常损益给归母利润增减多少？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "profit-quality",
+   "family": "signed_bridge",
+   "nav": "扣非与归母",
+   "eyebrow": "本期法定披露",
+   "rows": [
+    [
+     "扣非归母净利润",
+     "adjusted_parent",
+     "start"
+    ],
+    [
+     "非经常性损益净影响",
+     [
+      [
+       "parent_net",
+       1
+      ],
+      [
+       "adjusted_parent",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "归母净利润",
+     "parent_net",
+     "total"
+    ]
+   ]
+  },
+  {
+   "question": "哪些调节拉开了利润与经营现金？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "cash-formation",
+   "family": "signed_bridge",
+   "nav": "利润兑现",
+   "eyebrow": "现金流补充资料",
+   "rows": [
+    [
+     "合并净利润",
+     "net_profit",
+     "start"
+    ],
+    [
+     "资产减值准备",
+     "provisions",
+     "step"
+    ],
+    [
+     "信用损失准备",
+     "recon_1",
+     "step"
+    ],
+    [
+     "固定资产折旧",
+     "depreciation",
+     "step"
+    ],
+    [
+     "使用权资产摊销",
+     "rou_amort",
+     "step"
+    ],
+    [
+     "无形资产摊销",
+     "intangible_amort",
+     "step"
+    ],
+    [
+     "长期待摊费用摊销",
+     "deferred_amort",
+     "step"
+    ],
+    [
+     "处置固定资产、无形资产和其他长期资产的损失收益",
+     "recon_2",
+     "step"
+    ],
+    [
+     "固定资产报废损失收益",
+     "recon_3",
+     "step"
+    ],
+    [
+     "公允价值变动损失收益",
+     "recon_4",
+     "step"
+    ],
+    [
+     "财务费用",
+     "finance_adjustment",
+     "step"
+    ],
+    [
+     "投资损失收益",
+     "recon_5",
+     "step"
+    ],
+    [
+     "以权益结算的股份支付",
+     "share_payment",
+     "step"
+    ],
+    [
+     "受限资金的减少(增加)",
+     "recon_6",
+     "step"
+    ],
+    [
+     "递延所得税资产减少(增加)",
+     "recon_7",
+     "step"
+    ],
+    [
+     "递延所得税负债增加(减少)",
+     "recon_8",
+     "step"
+    ],
+    [
+     "存货的减少(增加)",
+     "recon_9",
+     "step"
+    ],
+    [
+     "经营性应收项目的减少(增加)",
+     "recon_10",
+     "step"
+    ],
+    [
+     "经营性应付项目的增加(减少)",
+     "recon_11",
+     "step"
+    ],
+    [
+     "递延收益的增加(减少)",
+     "recon_12",
+     "step"
+    ],
+    [
+     "经营现金净额",
+     "cfo",
+     "total"
+    ]
+   ],
+   "editorial_groups": [
+    {
+     "label": "存货的减少(增加)",
+     "indices": [
+      16
+     ]
+    },
+    {
+     "label": "经营性应收项目的减少(增加)",
+     "indices": [
+      17
+     ]
+    },
+    {
+     "label": "折旧",
+     "indices": [
+      3
+     ]
+    },
+    {
+     "label": "其余调增",
+     "indices": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      12,
+      18,
+      19
+     ]
+    },
+    {
+     "label": "其余调减",
+     "indices": [
+      9,
+      11,
+      13,
+      14,
+      15
+     ]
+    }
+   ]
+  },
+  {
+   "question": "哪些收付留成了经营现金？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "operating-cash-direct",
+   "nav": "经营现金收支",
+   "family": "signed_bridge",
+   "eyebrow": "合并现金流量表",
+   "rows": [
+    [
+     "销售商品、提供劳务收到的现金",
+     "sales_cash",
+     "start"
+    ],
+    [
+     "收到的税费返还",
+     [
+      [
+       "tax_refund",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "收到其他与经营活动有关的现金",
+     [
+      [
+       "other_op_in",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "购买商品、接受劳务支付的现金",
+     [
+      [
+       "purchase_cash",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "支付给职工以及为职工支付的现金",
+     [
+      [
+       "employee_cash",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "支付的各项税费",
+     [
+      [
+       "tax_paid",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "支付其他与经营活动有关的现金",
+     [
+      [
+       "other_op_out",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "经营活动产生的现金流量净额",
+     "cfo",
+     "total"
+    ]
+   ]
+  },
+  {
+   "question": "经营、投资和融资如何改变现金余额？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "cash-close",
+   "nav": "现金余额",
+   "family": "signed_bridge",
+   "eyebrow": "合并现金流量表",
+   "rows": [
+    [
+     "期初现金及现金等价物余额",
+     "cash_open",
+     "start"
+    ],
+    [
+     "经营活动产生的现金流量净额",
+     [
+      [
+       "cfo",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "投资活动产生的现金流量净额",
+     [
+      [
+       "cfi",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "筹资活动产生的现金流量净额",
+     [
+      [
+       "cff",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "汇率变动对现金及现金等价物的影响额",
+     [
+      [
+       "cash_fx",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "期末现金及现金等价物余额",
+     "cash_close",
+     "total"
+    ]
+   ]
+  },
+  {
+   "question": "经营现金能覆盖多少现金购建支出？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "cash-reinvestment",
+   "nav": "再投资现金",
+   "family": "signed_bridge",
+   "eyebrow": "合并现金流量表",
+   "rows": [
+    [
+     "经营现金净额",
+     "cfo",
+     "start"
+    ],
+    [
+     "现金购建支出",
+     [
+      [
+       "cash_capex",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "购建后现金差额",
+     [
+      [
+       "cfo",
+       1
+      ],
+      [
+       "cash_capex",
+       -1
+      ]
+     ],
+     "total"
+    ]
+   ]
+  },
+  {
+   "question": "原始业务收入如何形成自身成本和毛利？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "disclosed-business-economics",
+   "family": "income",
+   "nav": "披露分部毛利",
+   "eyebrow": "同一互斥分区",
+   "facts": [
+    "rev",
+    "cogs",
+    "seg1_rev",
+    "seg1_cost",
+    "seg2_rev",
+    "seg2_cost",
+    "seg3_rev",
+    "seg3_cost"
+   ]
+  },
+  {
+   "question": "期末资产如何由负债与权益支撑？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "balance-structure",
+   "family": "balance",
+   "nav": "资产与资金来源",
+   "eyebrow": "期末与年初",
+   "dates": [
+    [
+     "2025-12-31",
+     "assets_prior",
+     "liabilities_prior",
+     "equity_prior"
+    ],
+    [
+     "2026-06-30",
+     "assets",
+     "liabilities",
+     "equity"
+    ]
+   ]
+  },
+  {
+   "question": "哪些经营余额改变了资金占用？",
+   "takeaway": "TODO",
+   "trend": "TODO",
+   "analysis": "TODO",
+   "counter": "TODO",
+   "id": "working-capital",
+   "family": "stock_delta",
+   "nav": "营运资本占用",
+   "eyebrow": "期末与年初",
+   "dates": [
+    "2025-12-31",
+    "2026-06-30"
+   ],
+   "items": [
+    [
+     "应收账款",
+     "asset",
+     "ar_prior",
+     "ar"
+    ],
+    [
+     "存货",
+     "asset",
+     "inventory_prior",
+     "inventory"
+    ],
+    [
+     "应付账款",
+     "liability",
+     "ap_prior",
+     "ap"
+    ],
+    [
+     "合同负债",
+     "liability",
+     "contract_liabilities_prior",
+     "contract_liabilities"
+    ]
+   ]
+  }
+ ],
+ "new_figures": [
+  {
+   "id": "profit-formation",
+   "from_candidate": "profit-formation",
+   "takeaway": "营业收入 [y:rev] 亿元，扣除成本后毛利率 [r:gm]%，经费用、税项和少数股东归属后，归母净利润 [y:parent_net] 亿元。",
+   "analysis": "三类业务从左侧汇入营业收入。毛利率同比提高[P:gm] 个百分点，是利润增速远高于收入增速的起点；期间费用及损失占营收的比例小幅上升，财务费用附注显示其中汇兑由收益转为损失。",
+   "counter": "这张图是会计形成关系，不是现金流。利润到现金之间还隔着一笔大额存货占用，见下一图。",
+   "chapter": {
+    "kicker": "01 / 利润形成",
+    "title": "收入怎样变成归母利润",
+    "summary": "先看完整利润链，再看利润为什么没有变成现金。"
+   }
+  },
+  {
+   "id": "cash-formation",
+   "from_candidate": "cash-formation",
+   "question": "净利润为何只换来三成多经营现金？",
+   "takeaway": "存货调节减少经营现金 {{inv_recon}} 亿元，是净利润到经营现金之间最大的一项；经营现金只有净利润的 {{cfo_np}}%。",
+   "analysis": "折旧、减值等非现金项调增，经营性应收减少也释放了现金；但这些加起来抵不过存货占用。上年同期经营现金相当于净利润的 {{cfo_np_p}}%。",
+   "counter": "补充资料的存货调节是余额变动口径，含跌价准备变化；它说明现金去了哪里，不说明为什么买。",
+   "chapter": {
+    "kicker": "02 / 现金兑现",
+    "title": "净利润到经营现金，差在存货",
+    "summary": "净利润到经营现金的调节、存货结构和现金余额三张图回答同一个问题。"
+   },
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "inventory-mix",
+   "family": "stock_delta",
+   "nav": "存货结构",
+   "eyebrow": "期末与年初账面余额",
+   "question": "存货增量落在原材料还是产成品？",
+   "dates": [
+    "2025-12-31",
+    "2026-06-30"
+   ],
+   "items": [
+    [
+     "原材料",
+     "asset",
+     "inv_raw_prior",
+     "inv_raw"
+    ],
+    [
+     "在产品",
+     "asset",
+     "inv_wip_prior",
+     "inv_wip"
+    ],
+    [
+     "产成品",
+     "asset",
+     "inv_finished_prior",
+     "inv_finished"
+    ],
+    [
+     "合同履约成本",
+     "asset",
+     "inv_contract_prior",
+     "inv_contract"
+    ]
+   ],
+   "takeaway": "存货账面余额较年初增加 {{inv_gross_delta}} 亿元：原材料增加 {{raw_delta}} 亿元，产成品增加 {{fin_delta}} 亿元，两者各占一半左右。",
+   "analysis": "原材料增长 {{raw_growth}}%，与管理层所说的关键物料战略储备一致；产成品增长 {{fin_growth}}%，需要用下半年的出货和跌价准备检验。",
+   "counter": "这是较年初的时点余额，不是同比；产成品增加也可能是为下半年旺季提前生产。",
+   "identity": "四类账面余额之和等于存货账面余额；减跌价准备后等于资产负债表存货。",
+   "adaptive_layout": "STOCK_DELTA_BALANCES_V2"
+  },
+  {
+   "id": "segment-gp-change",
+   "family": "comparison",
+   "nav": "毛利增量",
+   "eyebrow": "分产品两期毛利",
+   "question": "合并毛利增量来自哪类业务？",
+   "periods": [
+    "2025H1",
+    "2026H1"
+   ],
+   "common_scale": true,
+   "pairs": [
+    [
+     "主业产品及服务毛利",
+     [
+      [
+       "seg1_rev_prior",
+       1
+      ],
+      [
+       "seg1_cost_prior",
+       -1
+      ]
+     ],
+     [
+      [
+       "seg1_rev",
+       1
+      ],
+      [
+       "seg1_cost",
+       -1
+      ]
+     ]
+    ],
+    [
+     "创新业务毛利",
+     [
+      [
+       "seg3_rev_prior",
+       1
+      ],
+      [
+       "seg3_cost_prior",
+       -1
+      ]
+     ],
+     [
+      [
+       "seg3_rev",
+       1
+      ],
+      [
+       "seg3_cost",
+       -1
+      ]
+     ]
+    ],
+    [
+     "主业建造工程毛利",
+     [
+      [
+       "seg2_rev_prior",
+       1
+      ],
+      [
+       "seg2_cost_prior",
+       -1
+      ]
+     ],
+     [
+      [
+       "seg2_rev",
+       1
+      ],
+      [
+       "seg2_cost",
+       -1
+      ]
+     ]
+    ]
+   ],
+   "takeaway": "主业产品及服务毛利增加 {{main_gp_delta}} 亿元，与创新业务的 {{inno_gp_delta}} 亿元几乎相当，合并毛利增加 {{gp_delta}} 亿元。",
+   "analysis": "主业收入增速远低于创新业务，毛利增量却与之相当，差别在于主业营业成本减少 {{main_cost_cut}} 亿元。",
+   "counter": "会计拆解，不是量价因果；原件没有披露主业单价、销量或单位成本。",
+   "identity": "各业务毛利＝同一业务披露收入－同一业务披露成本；三类业务两期收入与成本均闭合到合并利润表。",
+   "chapter": {
+    "kicker": "03 / 毛利来源",
+    "title": "主业成本下降撑起一半毛利增量",
+    "summary": "先看三类业务的毛利结构，再看各自贡献了多少毛利增量。"
+   }
+  },
+  {
+   "id": "parent-profit-change",
+   "family": "signed_bridge",
+   "nav": "归母利润桥",
+   "eyebrow": "两期合并利润表",
+   "question": "利润增速为何是收入的三倍多？",
+   "rows": [
+    [
+     "上期归母净利润",
+     "parent_net_prior",
+     "start"
+    ],
+    [
+     "毛利变化",
+     [
+      [
+       "rev",
+       1
+      ],
+      [
+       "cogs",
+       -1
+      ],
+      [
+       "rev_prior",
+       -1
+      ],
+      [
+       "cogs_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "税金及三项费用",
+     [
+      [
+       "tax_surcharge",
+       -1
+      ],
+      [
+       "selling",
+       -1
+      ],
+      [
+       "admin",
+       -1
+      ],
+      [
+       "rd_expense",
+       -1
+      ],
+      [
+       "tax_surcharge_prior",
+       1
+      ],
+      [
+       "selling_prior",
+       1
+      ],
+      [
+       "admin_prior",
+       1
+      ],
+      [
+       "rd_expense_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "汇兑损益",
+     [
+      [
+       "fx_loss",
+       -1
+      ],
+      [
+       "fx_loss_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其余财务费用",
+     [
+      [
+       "finance",
+       -1
+      ],
+      [
+       "fx_loss",
+       1
+      ],
+      [
+       "finance_prior",
+       1
+      ],
+      [
+       "fx_loss_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "权益法投资收益",
+     [
+      [
+       "equity_method_income",
+       1
+      ],
+      [
+       "equity_method_income_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其余投资收益",
+     [
+      [
+       "investment_income",
+       1
+      ],
+      [
+       "equity_method_income",
+       -1
+      ],
+      [
+       "investment_income_prior",
+       -1
+      ],
+      [
+       "equity_method_income_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "其他收益",
+     [
+      [
+       "other_income",
+       1
+      ],
+      [
+       "other_income_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "公允价值、减值与处置",
+     [
+      [
+       "fair_value",
+       1
+      ],
+      [
+       "credit_impairment",
+       1
+      ],
+      [
+       "asset_impairment",
+       1
+      ],
+      [
+       "asset_disposal",
+       1
+      ],
+      [
+       "fair_value_prior",
+       -1
+      ],
+      [
+       "credit_impairment_prior",
+       -1
+      ],
+      [
+       "asset_impairment_prior",
+       -1
+      ],
+      [
+       "asset_disposal_prior",
+       -1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "营业外收支",
+     [
+      [
+       "nonop_income",
+       1
+      ],
+      [
+       "nonop_expense",
+       -1
+      ],
+      [
+       "nonop_income_prior",
+       -1
+      ],
+      [
+       "nonop_expense_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "所得税",
+     [
+      [
+       "income_tax",
+       -1
+      ],
+      [
+       "income_tax_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "少数股东损益",
+     [
+      [
+       "nci",
+       -1
+      ],
+      [
+       "nci_prior",
+       1
+      ]
+     ],
+     "step"
+    ],
+    [
+     "本期归母净利润",
+     "parent_net",
+     "total"
+    ]
+   ],
+   "takeaway": "毛利增加 {{gp_delta}} 亿元是最大的正向项；汇兑转亏拖累 {{fx_swing}} 亿元，权益法收益增加 {{em_delta}} 亿元。",
+   "analysis": "汇兑与权益法两项非经营因素方向相反，后者抵消了前者的一半；税金和三项费用增长有限，利润杠杆主要来自毛利率。",
+   "counter": "权益法收益几乎全部来自一只合营产业基金，其收益构成未披露；汇兑损益随汇率回摆可能反转。",
+   "identity": "上期归母净利润加各行同比变化等于本期归母净利润，逐元闭合。",
+   "chapter": {
+    "kicker": "04 / 利润质量",
+    "title": "扣非增速里有一只产业基金",
+    "summary": "把归母利润的同比变化逐行拆开，区分毛利、费用和非经营项目。"
+   },
+   "editorial_groups": [
+    {
+     "label": "毛利变化",
+     "indices": [
+      1
+     ]
+    },
+    {
+     "label": "税金及三项费用",
+     "indices": [
+      2
+     ]
+    },
+    {
+     "label": "汇兑损益",
+     "indices": [
+      3
+     ]
+    },
+    {
+     "label": "权益法投资收益",
+     "indices": [
+      5
+     ]
+    },
+    {
+     "label": "其余调增（4项）",
+     "indices": [
+      4,
+      6,
+      7,
+      9
+     ]
+    },
+    {
+     "label": "其余调减",
+     "indices": [
+      8
+     ]
+    },
+    {
+     "label": "所得税",
+     "indices": [
+      10
+     ]
+    },
+    {
+     "label": "少数股东损益",
+     "indices": [
+      11
+     ]
+    }
+   ],
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "disclosed-business-economics",
+   "from_candidate": "disclosed-business-economics",
+   "question": "三类业务各自留下多少毛利？",
+   "takeaway": "主业产品及服务贡献了大部分毛利，毛利率 [r:seg1_gm]%；创新业务毛利率 [r:seg3_gm]%，建造工程毛利率最低。",
+   "analysis": "三类收入与各自成本闭合到合并营业收入和营业成本，每条流带宽度按同一金额比例绘制。",
+   "counter": "创新业务内机器人、热成像、存储等子业务只披露收入，不能倒推各自毛利。"
+  },
+  {
+   "id": "cash-close",
+   "from_candidate": "cash-close",
+   "takeaway": "期末现金比期初少 {{cash_drop}} 亿元：经营净流入不足以覆盖筹资净流出 {{cff_out}} 亿元。",
+   "analysis": "经营现金扣除购建长期资产后仍有 {{fcf}} 亿元；现金减少主要来自筹资活动，管理层把货币资金下降归因于分红。",
+   "counter": "现金及现金等价物不含受限资金，与资产负债表货币资金口径不同。",
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "gross-profit-change",
+   "from_candidate": "gross-profit-change",
+   "takeaway": "收入增加带来毛利，成本只小幅增加，合并毛利增加 {{gp_delta}} 亿元。",
+   "analysis": "按同期合并利润表拆解金额贡献，分业务拆解见上文毛利增量图。",
+   "counter": "会计拆解，不是量价因果。",
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "profit-quality",
+   "from_candidate": "profit-quality",
+   "takeaway": "非经常性损益净额 {{nonrec}} 亿元，扣非与归母相差很小。",
+   "analysis": "合营产业基金的权益法收益不在非经常性损益中。",
+   "counter": "非经常性损益按证监会口径界定，不等于可重复性判断。",
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "cash-reinvestment",
+   "from_candidate": "cash-reinvestment",
+   "takeaway": "经营现金扣除购建长期资产付现后仍为正，差额 {{fcf}} 亿元。",
+   "analysis": "本期资本开支同比下降，现金压力来自营运资本而非扩产。",
+   "counter": "购建付现不区分维护与扩张。",
+   "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+  },
+  {
+   "id": "working-capital",
+   "from_candidate": "working-capital",
+   "takeaway": "较年初存货增加最多，应收账款下降释放了部分资金。",
+   "analysis": "经营性负债的增加有限，未能抵消存货占用。",
+   "counter": "时点余额，不是同比；不据此推断回款或需求原因。"
+  },
+  {
+   "id": "balance-structure",
+   "from_candidate": "balance-structure",
+   "takeaway": "总资产与年初基本持平，负债与权益结构变化不大。",
+   "analysis": "分红后货币资金减少，存货增加，资产内部结构发生变化。",
+   "counter": "有息负债规模小，资产负债表约束不是本期的主要问题。"
+  }
+ ],
+ "order": [
+  "profit-formation",
+  "cash-formation",
+  "inventory-mix",
+  "segment-gp-change",
+  "parent-profit-change",
+  "disclosed-business-economics",
+  "cash-close",
+  "gross-profit-change",
+  "profit-quality",
+  "cash-reinvestment",
+  "working-capital",
+  "balance-structure"
+ ],
+ "roles": {
+  "profit-formation": "primary",
+  "cash-formation": "secondary",
+  "inventory-mix": "secondary",
+  "cash-close": "reference",
+  "disclosed-business-economics": "reference",
+  "segment-gp-change": "secondary",
+  "parent-profit-change": "secondary",
+  "gross-profit-change": "reference",
+  "profit-quality": "reference",
+  "cash-reinvestment": "reference",
+  "working-capital": "reference",
+  "balance-structure": "reference"
+ }
+}

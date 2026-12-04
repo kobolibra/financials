@@ -307,7 +307,7 @@
     "catalog": "site/research_catalog.json",
     "builder": "site/portal_builder.py",
     "root_html": "public/index.html",
-    "company_count": 16,
+    "company_count": 17,
     "company_codes": [
       "300394",
       "300308",
@@ -324,7 +324,8 @@
       "300548",
       "300570",
       "600206",
-      "688498"
+      "688498",
+      "002415"
     ],
     "topic": "/optical-2026h1.html",
     "new_issuer_policy": "ONE_CANONICAL_HOMEPAGE_DYNAMIC_COMPANY_CATALOG_AND_INDEPENDENT_SOURCE_GATES_NO_HARDCODED_ISSUER_COUNT",

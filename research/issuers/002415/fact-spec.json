@@ -1,0 +1,241 @@
+{
+ "inv_raw": {
+  "page": 90,
+  "row": "^原材料$",
+  "column": 2,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货·原材料账面余额",
+  "expect": "10,304,835,730.05",
+  "occurrence": 1
+ },
+ "inv_raw_prior": {
+  "page": 90,
+  "row": "^原材料$",
+  "column": 8,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货·原材料账面余额（年初）",
+  "source_column": "上期/期初",
+  "occurrence": 1
+ },
+ "inv_wip": {
+  "page": 90,
+  "row": "^在产品$",
+  "column": 2,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货·在产品账面余额",
+  "occurrence": 1
+ },
+ "inv_wip_prior": {
+  "page": 90,
+  "row": "^在产品$",
+  "column": 8,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货·在产品账面余额（年初）",
+  "source_column": "上期/期初",
+  "occurrence": 1
+ },
+ "inv_finished": {
+  "page": 90,
+  "row": "^产成品$",
+  "column": 2,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货·产成品账面余额",
+  "occurrence": 1
+ },
+ "inv_finished_prior": {
+  "page": 90,
+  "row": "^产成品$",
+  "column": 8,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货·产成品账面余额（年初）",
+  "source_column": "上期/期初",
+  "occurrence": 1
+ },
+ "inv_contract": {
+  "page": 90,
+  "row": "^合同履约成本$",
+  "column": 2,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货·合同履约成本账面余额",
+  "occurrence": 1
+ },
+ "inv_contract_prior": {
+  "page": 90,
+  "row": "^合同履约成本$",
+  "column": 8,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货·合同履约成本账面余额（年初）",
+  "source_column": "上期/期初",
+  "occurrence": 1
+ },
+ "inventory_gross": {
+  "page": 90,
+  "row": "^合计$",
+  "occurrence": 2,
+  "column": 2,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货账面余额合计",
+  "expect": "30,978,508,442.84"
+ },
+ "inventory_gross_prior": {
+  "page": 90,
+  "row": "^合计$",
+  "occurrence": 2,
+  "column": 8,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货账面余额合计（年初）",
+  "source_column": "上期/期初"
+ },
+ "inventory_allowance": {
+  "page": 90,
+  "row": "^合计$",
+  "occurrence": 2,
+  "column": 4,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "存货跌价准备合计"
+ },
+ "inventory_allowance_prior": {
+  "page": 90,
+  "row": "^合计$",
+  "occurrence": 2,
+  "column": 10,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "存货跌价准备合计（年初）",
+  "source_column": "上期/期初"
+ },
+ "input_vat": {
+  "page": 91,
+  "row": "^待抵扣进项税$",
+  "column": 1,
+  "type": "stock",
+  "period": "2026-06-30",
+  "label": "其他流动资产·待抵扣进项税"
+ },
+ "input_vat_prior": {
+  "page": 91,
+  "row": "^待抵扣进项税$",
+  "column": 2,
+  "type": "stock",
+  "period": "2025-12-31",
+  "label": "其他流动资产·待抵扣进项税（年初）",
+  "source_column": "上期/期初"
+ },
+ "fx_loss": {
+  "page": 109,
+  "row": "^汇兑损失",
+  "column": 1,
+  "type": "flow",
+  "label": "财务费用·汇兑损失(收益)"
+ },
+ "fx_loss_prior": {
+  "page": 109,
+  "row": "^汇兑损失",
+  "column": 2,
+  "type": "flow",
+  "label": "财务费用·汇兑损失(收益)（比较期）",
+  "prior": true
+ },
+ "equity_method_income": {
+  "page": 109,
+  "row": "^权益法核算",
+  "column": 1,
+  "type": "flow",
+  "label": "投资收益·权益法核算的长期股权投资收益"
+ },
+ "equity_method_income_prior": {
+  "page": 109,
+  "row": "^权益法核算",
+  "column": 2,
+  "type": "flow",
+  "label": "投资收益·权益法核算的长期股权投资收益（比较期）",
+  "prior": true
+ },
+ "jv_fund_income": {
+  "page": 94,
+  "y": [
+   218,
+   223
+  ],
+  "column": 2,
+  "type": "flow",
+  "label": "杭州海康智慧产业股权投资基金合伙企业（合营）权益法收益",
+  "expect": "621,814,929.46"
+ },
+ "seg1_rev_prior": {
+  "page": 11,
+  "row": "^主业1产品及服务$",
+  "column": 3,
+  "type": "flow",
+  "label": "主业产品及服务（分产品收入，比较期）",
+  "prior": true
+ },
+ "seg2_rev_prior": {
+  "page": 11,
+  "row": "^主业建造工程$",
+  "column": 3,
+  "type": "flow",
+  "label": "主业建造工程（分产品收入，比较期）",
+  "prior": true
+ },
+ "seg3_rev_prior": {
+  "page": 11,
+  "row": "^小计$",
+  "occurrence": 2,
+  "column": 3,
+  "type": "flow",
+  "label": "创新业务（分产品收入，比较期）",
+  "prior": true,
+  "expect": "11,765,929,142.61"
+ },
+ "seg1_cost_prior": {
+  "page": 13,
+  "row": "^主业产品及服务营业成本$",
+  "column": 3,
+  "type": "flow",
+  "label": "主业产品及服务营业成本（比较期）",
+  "prior": true
+ },
+ "seg2_cost_prior": {
+  "page": 13,
+  "row": "^主业建造工程营业成本$",
+  "column": 3,
+  "type": "flow",
+  "label": "主业建造工程营业成本（比较期）",
+  "prior": true
+ },
+ "seg3_cost_prior": {
+  "page": 13,
+  "row": "^创新业务营业成本$",
+  "column": 3,
+  "type": "flow",
+  "label": "创新业务营业成本（比较期）",
+  "prior": true
+ },
+ "storage_rev": {
+  "page": 11,
+  "row": "^存储业务$",
+  "column": 1,
+  "type": "flow",
+  "label": "创新业务·存储业务收入"
+ },
+ "storage_rev_prior": {
+  "page": 11,
+  "row": "^存储业务$",
+  "column": 3,
+  "type": "flow",
+  "label": "创新业务·存储业务收入（比较期）",
+  "prior": true
+ }
+}

@@ -1,0 +1,181 @@
+{
+ "source_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+ "decisions": {
+  "d45517e547008acd84da7026": {
+   "classification": "COVERED",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页投资收益下的其中项，本期为空、上期4.94万元，集团投资收益已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "60fac4c78da2384513ad3534": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "c0afff39a4d233d90523002f": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "a3bb3032b6b3e0e21d0f5fdd": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "8ad863f03969a1f81de7476b": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "db7822bde6c966a31b1d99be": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "73b2723ce1c9c961661d3b23": {
+   "classification": "DUPLICATE_SUBTOTAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第40页位于净利润之后的其他综合收益及其归属拆分；本文不分析综合收益，净利润与归属已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "利润链与现金研究无影响。"
+  },
+  "e8a3f5c5f1e4795d33a32f47": {
+   "classification": "NON_AMOUNT",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "原页计量为每股人民币元，是每股指标而非利润表金额。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "069015cc0fb198c43c1ead68": {
+   "classification": "NON_AMOUNT",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "原页计量为每股人民币元，是每股指标而非利润表金额。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "14ff17a137102cae15ccde14": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "2ce388167a9ce3e59ee572fd": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "90a9db4733d32ffe271350ed": {
+   "classification": "COVERED",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第91页附注拆分：待抵扣进项税较年初增加约9.06亿元，已按原格单独入账（input_vat），用于营运资本讨论。",
+   "affected_keys": [],
+   "affected_conclusions": "作为采购备货的辅证，不单独成图。"
+  },
+  "1034cec8e35e56c304b59af5": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "c36c9a0a504864ad25a6c6b5": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "fc92a7b8a682ded8b060b98a": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "7f8f5591cbb827cd0bf83960": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "09a4d65c69762b4c73563b34": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "40a81c1d99c7210aee3cae0c": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "b7b68619526e2bdde82d0954": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "927e70a759d67746697eb0ac": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "58a537cf1e2067a8fbf377ba": {
+   "classification": "NONMATERIAL",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理页余额低于总资产的1.5%且较年初变化有限，不改变利润、现金或营运资本结论。",
+   "affected_keys": [],
+   "affected_conclusions": "无影响。"
+  },
+  "8e08e023ad2412aa598e8c2e": {
+   "classification": "COVERED",
+   "reviewer": "本轮报告作者，原页复核",
+   "date": "2026-12-04",
+   "reason": "物理第42页“分配股利、利润或偿付利息支付的现金”的其中项，上级行已入账。",
+   "affected_keys": [],
+   "affected_conclusions": "现金余额桥无影响。"
+  }
+ }
+}

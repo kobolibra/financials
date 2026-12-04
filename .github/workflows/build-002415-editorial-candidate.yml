@@ -1,0 +1,79 @@
+name: Build 002415 source-bound editorial candidate (Chromium + WebKit evidence)
+
+on:
+  push:
+    branches:
+      - research/002415-2026h1
+    paths:
+      - research/issuers/002415/**
+      - public/002415.html
+      - research/shared/source_publication.py
+      - research/shared/editorial_bridge.py
+      - research/shared/exhibits.py
+      - scripts/qa_offline_candidate.py
+      - .github/workflows/build-002415-editorial-candidate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild-and-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install source PDF and browser dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pymupdf==1.26.6 playwright==1.65.2
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          python -m playwright install --with-deps chromium webkit
+      - name: Research evidence, preflight and byte-identical clean rebuild
+        run: |
+          T=skills/ashare-financial-storytelling/tools
+          python $T/research_evidence.py --code 002415
+          python $T/fin_intake.py preflight --code 002415 --require-research-evidence
+          python research/shared/source_publication.py research/issuers/002415 work/002415.html --catalog-report
+          cmp work/002415.html public/002415.html
+          git checkout -- research/issuers/002415/qa.json research/issuers/002415/figure-briefs.json
+      - name: Capture Chromium 1440/768/390 and WebKit 375 on the committed bytes
+        run: |
+          python scripts/qa_offline_candidate.py public/002415.html --engine chromium --out work/002415-visual/chromium
+          python scripts/qa_offline_candidate.py public/002415.html --engine webkit --out work/002415-visual/webkit
+          mkdir -p research/issuers/002415/visual-qa
+          cp work/002415-visual/chromium/browser.json research/issuers/002415/visual-qa/chromium-browser.json
+          cp work/002415-visual/webkit/browser.json research/issuers/002415/visual-qa/webkit-browser.json
+          python - <<'PY'
+          import hashlib, json, pathlib
+          sha = hashlib.sha256(pathlib.Path('public/002415.html').read_bytes()).hexdigest()
+          for engine in ('chromium', 'webkit'):
+              r = json.loads(pathlib.Path(f'research/issuers/002415/visual-qa/{engine}-browser.json').read_text())
+              assert r['sha256'] == sha, (engine, 'STALE_HTML')
+              bad = [(v['width'], f['id']) for v in r['viewports'] for f in v['figures'] if f.get('issues') or f.get('overlap')]
+              assert not bad, (engine, bad)
+              print('BROWSER_PASS', engine, [v['width'] for v in r['viewports']], sha)
+          PY
+      - name: Commit current-byte browser receipts back to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/issuers/002415/visual-qa/chromium-browser.json research/issuers/002415/visual-qa/webkit-browser.json
+          if ! git diff --cached --quiet; then
+            git commit -m "evidence: 002415 Chromium and WebKit receipts for the current HTML"
+            git push origin HEAD:research/002415-2026h1
+          else
+            echo "RECEIPTS_ALREADY_CURRENT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 002415-desktop-and-mobile-screens
+          path: work/002415-visual/
+          retention-days: 14
+          if-no-files-found: warn

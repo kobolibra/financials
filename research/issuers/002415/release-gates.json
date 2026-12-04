@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "code": "002415",
+  "company": "杭州海康威视数字技术股份有限公司",
+  "period": "2026H1",
+  "release_class": "source_limited_preview",
+  "report_route": "/002415.html",
+  "report_file": "public/002415.html",
+  "status_label": "来源限定研究 · 独立二审未完成",
+  "sector_adapter": "manufacturing",
+  "accounting_basis": "manufacturing_cash_reconciliation_from_consolidated_financials",
+  "source_pdf": {
+    "path": "research/issuers/002415/source/002415_2026H1_complete_original.pdf",
+    "sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+    "bytes": 2532501,
+    "physical_pages": 139,
+    "official_original_byte_equivalence": "NOT_CHECKED"
+  },
+  "ledger_file": "research/issuers/002415/source-ledger.json",
+  "figure_briefs_file": "research/issuers/002415/figure-briefs.json",
+  "sankey": {
+    "decision": "USED_CONSERVED",
+    "proof": "research/issuers/002415/figure-briefs.json",
+    "scope": "完整利润主图与分产品业务桑基：主业产品及服务、主业建造工程、创新业务三项互斥收入及各自成本闭合至合并营业收入与营业成本；业务桑基因与主图重复而置于对账层"
+  },
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/source/002415_2026H1_complete_original.pdf",
+      "scope": "巨潮完整半年报原件（非摘要、非英文版），封面年份与类型、证券代码页、SHA与物理页数核验。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/qa.json",
+      "scope": "合并三表原件列重放；附注事实（存货分类、汇兑、权益法、分产品两期）按物理页与源格读回。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/qa.json",
+      "scope": "三表恒等式两期闭合；现金流量表补充资料逐元闭合；归母同比逐行桥闭合到元；存货四类合计与账面价值勾稽。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/research-brief.json",
+      "scope": "三个论点各有逐元算式、最强替代解释、区分证据或披露限制及2026FY证伪条件；工作底稿5条HIGH线索全部处置。机器校验不等于独立财经判断。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/figure-briefs.json",
+      "scope": "逐图使用对应来源金额、期间与会计关系；存量较年初不称同比；签名桥起止检查点闭合。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "待当前HTML的Chromium与WebKit四视口图证齐备后由执行者逐图自评。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "本地Chromium 1440/768/390已通过；WebKit 375待CI采集。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/002415/qa.json",
+      "scope": "共享出版器从归档原件对应的版本化账本与出版稿干净重建。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核本稿引用的重大附注（存货、补充资料、财务费用、投资收益、长期股权投资、其他流动资产、非经常性损益），完整附注独立审查待核。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "限定本文所列源格，完整附注勾稽待核。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核巨潮原件，未与交易所文件比对逐字节一致。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "单原件研究（PRIMARY_FILING_ONLY），不做多期趋势、同业或估值。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "第二位独立人类研究和视觉审阅待核。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "尚未合并部署，生产站字节与浏览器回执待合并后核验。"
+    }
+  },
+  "published_html_sha256": "db9677f5c77f7f9c8f89d2bc889012fe6359e7a8dac52912ebd3072f3bdc8b62"
+}

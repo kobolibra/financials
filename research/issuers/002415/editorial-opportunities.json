@@ -1,0 +1,481 @@
+{
+  "schema": "financials.editorial_opportunities.v1",
+  "issuer": "002415",
+  "fiscal_period": "2026H1",
+  "source_pdf_sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+  "status": "READING_LEADS_ONLY",
+  "physical_page_count": 139,
+  "page_signals": [
+    {
+      "physical_page": 7,
+      "signals": {
+        "comparison_basis": [
+          "追溯调整"
+        ],
+        "earnings_quality": [
+          "非经常性损益"
+        ]
+      }
+    },
+    {
+      "physical_page": 8,
+      "signals": {
+        "earnings_quality": [
+          "非经常性损益",
+          "资产减值",
+          "公允价值变动",
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 11,
+      "signals": {
+        "business_economics": [
+          "分产品"
+        ]
+      }
+    },
+    {
+      "physical_page": 12,
+      "signals": {
+        "comparison_basis": [
+          "调整后"
+        ],
+        "business_economics": [
+          "分产品"
+        ]
+      }
+    },
+    {
+      "physical_page": 13,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 14,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 16,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 37,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 39,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 40,
+      "signals": {
+        "earnings_quality": [
+          "资产减值",
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 41,
+      "signals": {
+        "earnings_quality": [
+          "资产减值",
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 47,
+      "signals": {
+        "cash_conversion": [
+          "存货跌价"
+        ]
+      }
+    },
+    {
+      "physical_page": 48,
+      "signals": {
+        "comparison_basis": [
+          "同一控制下企业合并"
+        ],
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 49,
+      "signals": {
+        "comparison_basis": [
+          "同一控制下企业合并"
+        ]
+      }
+    },
+    {
+      "physical_page": 53,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 56,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 57,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 58,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 60,
+      "signals": {
+        "cash_conversion": [
+          "存货跌价"
+        ],
+        "business_events": [
+          "资产负债表日后事项"
+        ]
+      }
+    },
+    {
+      "physical_page": 62,
+      "signals": {
+        "comparison_basis": [
+          "调整后"
+        ],
+        "earnings_quality": [
+          "资产减值"
+        ]
+      }
+    },
+    {
+      "physical_page": 63,
+      "signals": {
+        "comparison_basis": [
+          "会计估计变更"
+        ]
+      }
+    },
+    {
+      "physical_page": 65,
+      "signals": {
+        "earnings_quality": [
+          "资产减值"
+        ]
+      }
+    },
+    {
+      "physical_page": 66,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 68,
+      "signals": {
+        "business_economics": [
+          "分产品"
+        ],
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 69,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 70,
+      "signals": {
+        "earnings_quality": [
+          "资产减值",
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 71,
+      "signals": {
+        "earnings_quality": [
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 73,
+      "signals": {
+        "earnings_quality": [
+          "资产减值"
+        ]
+      }
+    },
+    {
+      "physical_page": 74,
+      "signals": {
+        "comparison_basis": [
+          "调整后"
+        ]
+      }
+    },
+    {
+      "physical_page": 75,
+      "signals": {
+        "comparison_basis": [
+          "调整后"
+        ]
+      }
+    },
+    {
+      "physical_page": 76,
+      "signals": {
+        "cash_conversion": [
+          "存货跌价"
+        ]
+      }
+    },
+    {
+      "physical_page": 77,
+      "signals": {
+        "business_events": [
+          "商誉减值测试"
+        ]
+      }
+    },
+    {
+      "physical_page": 90,
+      "signals": {
+        "cash_conversion": [
+          "存货跌价"
+        ]
+      }
+    },
+    {
+      "physical_page": 99,
+      "signals": {
+        "comparison_basis": [
+          "同一控制下企业合并"
+        ],
+        "earnings_quality": [
+          "资产减值",
+          "公允价值变动",
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 102,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 106,
+      "signals": {
+        "earnings_quality": [
+          "政府补助"
+        ],
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 110,
+      "signals": {
+        "earnings_quality": [
+          "非经常性损益",
+          "资产减值",
+          "公允价值变动",
+          "政府补助"
+        ],
+        "cash_conversion": [
+          "存货跌价"
+        ]
+      }
+    },
+    {
+      "physical_page": 111,
+      "signals": {
+        "earnings_quality": [
+          "非经常性损益",
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 113,
+      "signals": {
+        "earnings_quality": [
+          "资产减值",
+          "公允价值变动"
+        ],
+        "cash_conversion": [
+          "经营性应收"
+        ]
+      }
+    },
+    {
+      "physical_page": 117,
+      "signals": {
+        "earnings_quality": [
+          "政府补助"
+        ]
+      }
+    },
+    {
+      "physical_page": 119,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 120,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 122,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 123,
+      "signals": {
+        "earnings_quality": [
+          "公允价值变动"
+        ]
+      }
+    },
+    {
+      "physical_page": 128,
+      "signals": {
+        "cash_conversion": [
+          "合同负债"
+        ]
+      }
+    },
+    {
+      "physical_page": 130,
+      "signals": {
+        "capital_constraints": [
+          "资本承诺"
+        ]
+      }
+    },
+    {
+      "physical_page": 131,
+      "signals": {
+        "business_events": [
+          "资产负债表日后事项"
+        ]
+      }
+    },
+    {
+      "physical_page": 138,
+      "signals": {
+        "earnings_quality": [
+          "非经常性损益",
+          "公允价值变动",
+          "政府补助"
+        ]
+      }
+    }
+  ],
+  "questions_from_ledger": [
+    {
+      "id": "BUSINESS_ECONOMICS",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "available_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "unavailable_fact_keys": [],
+      "source_caveat": "Product/channel economics: require a proven mutually exclusive partition"
+    },
+    {
+      "id": "PROFIT_QUALITY",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "available_fact_keys": [
+        "parent_net",
+        "adjusted_parent"
+      ],
+      "unavailable_fact_keys": [],
+      "source_caveat": "Reconcile exceptional gains, tax and minority interest"
+    },
+    {
+      "id": "CASH_CONVERSION",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "available_fact_keys": [
+        "net_profit",
+        "cfo"
+      ],
+      "unavailable_fact_keys": [],
+      "source_caveat": "Use full CFO reconciliation if disclosed; never infer causality from stocks"
+    },
+    {
+      "id": "CAPITAL_INTENSITY",
+      "status": "REQUIRES_ANALYST_REVIEW",
+      "available_fact_keys": [
+        "assets",
+        "liabilities"
+      ],
+      "unavailable_fact_keys": [],
+      "source_caveat": "Investigate working capital, capex and restricted cash"
+    }
+  ]
+}
