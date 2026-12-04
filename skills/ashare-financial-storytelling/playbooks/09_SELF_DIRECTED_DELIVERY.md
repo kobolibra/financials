@@ -14,10 +14,14 @@
 
 ```bash
 T=skills/ashare-financial-storytelling/tools
-python "$T/start_report.py" /absolute/path/report.pdf
-python "$T/v2_builder.py" capabilities --code <code> [--period <period>]
-python "$T/research_evidence.py" --code <code> [--period <period>]
+python "$T/start_report.py" /absolute/path/report.pdf          # 写出档案、analysis-workbook.md、research-brief.draft.json、NEXT_STEPS.md
+export FINANCIALS_DOSSIER_ROOT=work/dossiers                   # 之后每条命令都要，否则工具会去 research/issuers 找档案
+python "$T/v2_builder.py" capabilities --code <code> --period <period>
+python "$T/analysis_workbook.py" --code <code> --period <period>   # 补录附注后重算工作底稿
+python "$T/research_evidence.py" --code <code> --period <period>
 ```
+
+先读 `analysis-workbook.md`：它按重大性排列研究张力，每条带竞争解释、回读页和已核算式。研究简报的 `workbook_review` 必须处置每一条 HIGH 线索（Playbook 10 §3）。
 
 先从 `editorial-opportunities.json` 打开公司最可能改写叙事的原始附注页，人工回读原表。来源能力矩阵用于确保基本问题覆盖，同时容纳实际原件暴露的额外重大问题。
 

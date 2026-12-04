@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from decimal import Decimal as D
+from decimal import Decimal as D, InvalidOperation
 
 from comparison_basis import require_pair
 
@@ -79,6 +79,44 @@ def declared_business_model(issuer):
             x in hint for x in ('manufacturing', 'industrial', 'appliance', 'hydropower', 'semiconductor')):
         return 'industrial'
     return None
+
+
+DEVELOPER_INVENTORY = ('开发成本', '开发产品')
+DEVELOPER_SALES = re.compile(r'(房地产开发|商品房|签约销售|预售)')
+
+
+def text_sector_signals(page_texts):
+    """Disclosure cues that a general-format issuer may be a property developer.
+
+    ``page_texts`` maps physical page numbers to squashed page text. A developer's
+    inventory note lists 开发成本 and 开发产品, and its operating review discusses
+    sales of commercial housing on many pages. One property subsidiary in an industrial
+    group (an inventory note without a sales narrative) does not trigger it.
+    """
+    inventory = sorted(n for n, t in page_texts.items() if all(w in t for w in DEVELOPER_INVENTORY))
+    sales = sorted(n for n, t in page_texts.items() if DEVELOPER_SALES.search(t))
+    return {'real_estate': {'inventory_note_pages': inventory[:8], 'sales_pages': sales[:8],
+                            'sales_page_count': len(sales)}} if inventory and len(sales) >= 5 else {}
+
+
+def real_estate_signals(ledger):
+    """Return the evidence that a general-format ledger needs a property-developer adapter."""
+    issuer, facts = ledger.get('issuer', {}), ledger.get('facts', {})
+    found = dict((issuer.get('sector_text_signals') or {}).get('real_estate') or {})
+
+    def amount(key):
+        try:
+            return D(facts[key]['yuan']) if key in facts else D(0)
+        except (InvalidOperation, KeyError, TypeError):
+            return D(0)
+    assets = amount('assets')
+    if assets > 0:
+        inventory = amount('inventory') / assets
+        presales = (amount('contract_liabilities') + amount('advances')) / assets
+        if inventory >= D('0.4') and presales >= D('0.1'):
+            found['balance_sheet'] = {'inventory_to_assets': str(inventory.quantize(D('0.001'))),
+                                      'presales_to_assets': str(presales.quantize(D('0.001')))}
+    return found
 
 
 def sector_of(ledger):
@@ -225,6 +263,9 @@ def assess(ledger):
         needs.append('ISSUER_MODEL_CONFLICTS_WITH_ORIGINAL_STATEMENT_FORMAT')
     if fmt == 'general' and business_model in ('bank', 'insurance', 'securities'):
         needs.append('FINANCIAL_ISSUER_WITH_GENERAL_STATEMENT_FORMAT_NEEDS_REVIEW')
+    if sector == 'industrial' and business_model is None and real_estate_signals(ledger):
+        # Never author a developer as a manufacturer because its income statement has 营业成本.
+        needs.append('REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION')
     mixed_subsidiary = sector == 'industrial' and bool(
         FINANCIAL_SUBSIDIARY_FACTS & facts.keys())
     if mixed_subsidiary:
@@ -287,6 +328,7 @@ def assess(ledger):
         ]
     source_conflict = any(n in needs for n in (
         'INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED',
+        'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION',
         'ISSUER_MODEL_CONFLICTS_WITH_ORIGINAL_STATEMENT_FORMAT',
         'FINANCIAL_ISSUER_WITH_GENERAL_STATEMENT_FORMAT_NEEDS_REVIEW',
         'UNRECOGNIZED_SOURCE_STATEMENT_FORMAT'))

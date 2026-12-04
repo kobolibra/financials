@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SKILL = Path(__file__).resolve().parents[1]
 NUMBER = re.compile(r"^([-−(（]?[0-9][0-9,]*(\.[0-9]+)?[)）]?%?|[-−—]{1,2})$")
 FULL_NUMBER = re.compile(r"^[-−]?([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\.[0-9]+)?$")
-REPORT_KIND = {"半年度": "H1", "中期": "H1", "年度": "FY", "第一季度": "Q1", "第三季度": "9M"}
+REPORT_KIND = {"半年度": "H1", "中期": "H1", "年度": "FY", "第一季度": "Q1", "第三季度": "9M", "一季度": "Q1", "三季度": "9M"}
 COMPARATIVE = {"H1": "H1", "FY": "FY", "Q1": "Q1", "9M": "9M"}
 STATEMENT_TITLES = (
     "合并资产负债表", "合并利润表", "合并现金流量表", "现金流量表补充资料",
@@ -99,10 +99,10 @@ def to_decimal(printed: str) -> Decimal:
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
-    match = re.search(r"(20[0-9]{2})年?(半年度|中期|第一季度|第三季度|年度)报告", cover)  # "2026年半年度报告" and "2026半年度报告"
+    match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)  # "2026年半年度报告" and "2026半年度报告"
     if not match:  # covers without a year ("中信证券半年度报告"): the running header of the next pages carries it
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
-        match = re.search(r"(20[0-9]{2})年?(半年度|中期|第一季度|第三季度|年度)报告", cover)
+        match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
     if not match:
         sys.exit("COVER_REPORT_TYPE_NOT_FOUND: inspect page 1; abstracts (摘要) and English versions are not accepted")
     if "摘要" in cover[: cover.find("报告") + 6]:
@@ -548,7 +548,7 @@ def cmd_auto(a) -> None:
     report = {"format": result["format"], "sign_convention": result["convention"], "pages": result["pages"],
               "mapped_keys": len(result["facts"]), "facts": len(facts), "identities_passed": len(ok), "identities_failed": bad,
               "unmapped_rows": [f"{u['statement']} p{u['page']} {u['label']} = {u['current']}" for u in result["unmapped"]],
-              "conflicts_with_existing_ledger": conflicts, "notes": result["notes"],
+              "conflicts_with_existing_ledger": conflicts, "notes": result["notes"], "aliases": result.get("aliases", []),
               "source_anomalies": result.get("source_anomalies", []), "notes_tables": notes_report}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if bad:

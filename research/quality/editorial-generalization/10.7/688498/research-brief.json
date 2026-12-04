@@ -143,5 +143,32 @@
       "alternative": "将两个项目用同一尺度的两期金额并排比较。",
       "tradeoff": "瀑布能直接定位扣除现金购建支出后的负差额，折叠区存放更长的三类现金变动桥。"
     }
+  },
+  "workbook_review": {
+    "leverage-shift": {
+      "decision": "thesis",
+      "thesis_id": "capacity",
+      "reason": "负债率上升来自扩产借款，capacity 论点以取得借款与现金资本开支检验"
+    },
+    "profit-vs-revenue": {
+      "decision": "thesis",
+      "thesis_id": "margin",
+      "reason": "利润增速远超收入由毛利率跃升解释，margin 论点逐元拆分"
+    },
+    "margin-shift": {
+      "decision": "thesis",
+      "thesis_id": "margin",
+      "reason": "毛利率变化是 margin 论点的核心量化对象"
+    },
+    "working-capital": {
+      "decision": "support",
+      "thesis_id": "capacity",
+      "reason": "应收较年初增加作为 capacity 论点中经营现金被占用的辅助证据，源键 ar 已绑定"
+    },
+    "capex-vs-cfo": {
+      "decision": "thesis",
+      "thesis_id": "capacity",
+      "reason": "现金资本开支超过经营现金正是 capacity 论点的主问题"
+    }
   }
 }

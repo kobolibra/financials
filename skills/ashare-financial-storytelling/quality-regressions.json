@@ -1332,6 +1332,76 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "CHART_SEMANTICS",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-117",
+      "root_cause": "年报、半年报在公司信息表里印“股票代码000651”不带冒号，北交所代码以920开头；单PDF入口只认带冒号的沪深代码，8份盲测原件中3份在第一步失败。",
+      "correction": "代码识别允许无冒号表格形式并覆盖沪、深、北交所A股代码段，统一社会信用代码、B股和港股代码仍被排除。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_annual_and_interim_tables_print_code_without_colon",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "PDF_BYTES",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-118",
+      "root_cause": "部分利润表把“投资收益(损失)”“信用减值利得(损失)”作为行名，规范化只去括号不去提示词，营业利润恒等式出现残差，整份报告停在入库。",
+      "correction": "收益/利得/损益行尾的“(损失)”提示统一去除；信用、资产减值的“利得”写法映射到原键，符号口径与一般企业格式一致。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_trailing_loss_hint_on_gain_lines",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-119",
+      "root_cause": "附注号写成“五、（四十七）”时粘连在行名后，营业收入与营业成本都成为未映射行。",
+      "correction": "附注列识别加入“汉字序号、（汉字序号）”形式，单独成格时视为附注列。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_chinese_numbered_note_column",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-120",
+      "root_cause": "营业总收入下没有“其中：营业收入”行的报表缺少 rev 键；营业利润恒等式因缺键被跳过却记为通过，工业公司被错误拒绝为未知行业。",
+      "correction": "营业总收入未列其中项、无金融类收入且下方无未映射行时，以同一原件单元格作为营业收入；营业利润恒等式缺键时显式失败，不再静默通过。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_operating_profit_identity_never_passes_silently",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "IND-121",
+      "root_cause": "抽取修复后，一般企业格式的房地产开发商会因同时有营业收入和营业成本被路由成工业编稿。",
+      "correction": "存货附注同时出现开发成本与开发产品且多页讨论商品房销售，或存货与预收占资产比例呈开发商形态时，未声明行业前阻断工业编稿；单个物业子公司不触发。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_signals_block_industrial_authoring_until_sector_is_declared",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-122",
+      "root_cause": "研究深度依赖每位作者手算：哪一行拉动归母、毛利来自规模还是利润率、现金是否跟上利润、哪项余额占用资金。漏算即漏写，同一技能下不同公司的深度相差一倍以上。",
+      "correction": "单PDF入口生成逐元闭合的分析工作底稿与按重大性排序的研究张力；新档案的研究简报必须逐条处置全部 HIGH 线索（成论点、作辅证或写明理由延期），否则研究证据门禁失败。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_analysis_workbook.py",
+      "assertion_marker": "test_every_high_materiality_lead_needs_a_disposition",
+      "scope": "cross_issuer_process",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-123",
+      "root_cause": "研究简报模板中的“TODO：…”文字长度满足校验，未改写的模板可以通过研究证据门禁。",
+      "correction": "研究简报任何字段含 TODO 一律拒绝；机器线索字段除外。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_analysis_workbook.py",
+      "assertion_marker": "test_draft_brief_cannot_validate_until_every_todo_is_replaced",
+      "scope": "cross_issuer_process",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

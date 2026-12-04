@@ -12,16 +12,33 @@
       "mechanism": "TODO：解释哪条真实经营链路可能造成变化，区分会计拆解与经营因果。",
       "strongest_alternative": "TODO：给出最强替代解释，并指出哪类证据能区分两种机制。",
       "evidence_status": "ACCOUNTING_ATTRIBUTION",
-      "source_fact_keys": ["rev", "rev_prior", "cogs", "cogs_prior"],
+      "source_fact_keys": [
+        "rev",
+        "rev_prior",
+        "cogs",
+        "cogs_prior"
+      ],
       "calculations": [
         {
           "id": "gross-profit-yoy",
           "type": "FLOW_YOY_DELTA",
           "terms": [
-            ["rev", "1"],
-            ["cogs", "-1"],
-            ["rev_prior", "-1"],
-            ["cogs_prior", "1"]
+            [
+              "rev",
+              "1"
+            ],
+            [
+              "cogs",
+              "-1"
+            ],
+            [
+              "rev_prior",
+              "-1"
+            ],
+            [
+              "cogs_prior",
+              "1"
+            ]
           ],
           "expected_yuan": "TODO_EXACT_DECIMAL_SOURCE_CALCULATION"
         }
@@ -36,5 +53,39 @@
         "falsifies_when": "TODO：具体说出什么观察结果会推翻当前主要判断"
       }
     }
-  ]
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "profit-quality",
+    "candidates": [
+      {
+        "question": "TODO：主问题（来自 analysis-workbook 的 HIGH 线索）",
+        "decision": "lead",
+        "source_fact_keys": [
+          "rev",
+          "cogs"
+        ],
+        "rationale": "TODO：它为什么最能改变读者判断，区分证据在哪一页"
+      },
+      {
+        "question": "TODO：竞争问题",
+        "decision": "defer",
+        "source_fact_keys": [],
+        "rationale": "TODO：缺哪项披露，因而延期或压缩为辅证"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "TODO_FIGURE_ID_OR_NULL",
+      "answer": "TODO：读者从论证图能直接指认什么",
+      "alternative": "TODO：另一种合法图形",
+      "tradeoff": "TODO：为什么选这一种"
+    }
+  },
+  "workbook_review": {
+    "TODO_HIGH_LEAD_ID": {
+      "decision": "thesis",
+      "thesis_id": "profit-quality",
+      "reason": "TODO：thesis/support/defer/immaterial；后三种写明理由（≥12字）"
+    }
+  }
 }

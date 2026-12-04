@@ -140,5 +140,17 @@
       "alternative": "将两个项目用同一尺度的两期金额并排比较。",
       "tradeoff": "金额桥在同一坐标上显示收入增量与成本增量，能解释毛利收窄的金额构成。"
     }
+  },
+  "workbook_review": {
+    "margin-shift": {
+      "decision": "thesis",
+      "thesis_id": "dispatch",
+      "reason": "毛利率下降是 dispatch 论点逐元检验的对象"
+    },
+    "profit-vs-revenue": {
+      "decision": "thesis",
+      "thesis_id": "dispatch",
+      "reason": "收入微增而归母下降由营业成本（折旧）解释，dispatch 论点覆盖"
+    }
   }
 }

@@ -1,0 +1,891 @@
+#!/usr/bin/env python3
+"""Exact, issuer-independent analysis workbook for a new A-share filing.
+
+Why this exists: the intake pipeline proves *numbers* and lawful *figure shapes*, but until
+now every quantitative judgement that decides a story (which line moved parent profit most,
+whether margin or scale drove gross profit, whether cash kept up with profit, which balance
+absorbed money) was recomputed by hand by each author. Depth therefore varied from report to
+report. The workbook computes those analyses once, from the current source ledger, with exact
+Decimal arithmetic, and ranks the tensions that most deserve a research question.
+
+It never writes a conclusion. Every tension is a lead (``REQUIRES_ANALYST_REVIEW``) with its
+materiality, the competing explanations an analyst must separate, the evidence to read and a
+research-evidence ``calculations`` block that ``research_evidence.py`` re-verifies. Accounting
+attributions are not price/volume/mix causation, and stock changes are never called Y/Y.
+
+Usage (single-PDF dossier):
+    FINANCIALS_DOSSIER_ROOT=work/dossiers python analysis_workbook.py --code C --period P [--write]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from decimal import Decimal as D, InvalidOperation
+from pathlib import Path
+
+import research_capabilities as rc
+
+SCHEMA = 'financials.analysis_workbook.v1'
+VERSION = 1
+ZERO = D(0)
+YI = D(100000000)
+
+# (key, label, sign in parent profit) — expenses reduce profit; gains/losses are printed signed.
+PROFIT_LINES = (
+    ('rev', '营业收入', 1), ('fin_interest_income', '金融类利息收入', 1), ('fee_income', '手续费及佣金收入', 1),
+    ('cogs', '营业成本', -1), ('tax_surcharge', '税金及附加', -1), ('selling', '销售费用', -1),
+    ('admin', '管理费用', -1), ('rd_expense', '研发费用', -1), ('finance', '财务费用', -1),
+    ('fin_interest_expense', '金融类利息支出', -1), ('fee_expense', '手续费及佣金支出', -1),
+    ('other_income', '其他收益', 1), ('investment_income', '投资收益', 1), ('fx_gain', '汇兑收益', 1),
+    ('hedge_gain', '净敞口套期收益', 1), ('fair_value', '公允价值变动收益', 1),
+    ('credit_impairment', '信用减值损失', 1), ('asset_impairment', '资产减值损失', 1),
+    ('asset_disposal', '资产处置收益', 1), ('nonop_income', '营业外收入', 1), ('nonop_expense', '营业外支出', -1),
+    ('income_tax', '所得税费用', -1), ('nci', '少数股东损益', -1),
+)
+# Bank statements differ in how they sign 信用减值损失 inside 营业支出; the printed 营业支出合计 is the
+# closed subtotal, so the bridge uses it and lists components only as a breakdown.
+BANK_LINES = (
+    ('rev', '营业收入', 1), ('opex_total', '营业支出合计', -1), ('nonop_income', '营业外收入', 1),
+    ('nonop_expense', '营业外支出', -1), ('income_tax', '所得税费用', -1), ('nci', '少数股东损益', -1),
+)
+EXPENSE_RATIOS = (('selling', '销售费用率'), ('admin', '管理费用率'), ('rd_expense', '研发费用率'), ('finance', '财务费用率'))
+OPERATING_ASSETS = (('ar', '应收账款'), ('notes_receivable', '应收票据'), ('receivable_financing', '应收款项融资'),
+                    ('inventory', '存货'), ('contract_assets', '合同资产'), ('prepayments', '预付款项'))
+OPERATING_LIABILITIES = (('ap', '应付账款'), ('notes_payable', '应付票据'), ('contract_liabilities', '合同负债'),
+                         ('advances', '预收款项'))
+DEBT = (('short_debt', '短期借款'), ('current_debt', '一年内到期的非流动负债'), ('long_debt', '长期借款'),
+        ('bonds', '应付债券'), ('lease', '租赁负债'))
+# Topic -> editorial-opportunities signal names, so each lead points at original pages to read.
+TOPIC_SIGNALS = {
+    'profit': ('business_economics', 'earnings_quality'), 'margin': ('business_economics',),
+    'cash': ('cash_conversion',), 'capital': ('capital_constraints', 'cash_conversion'),
+    'quality': ('earnings_quality',), 'balance': ('capital_constraints',), 'segment': ('business_economics',),
+    'basis': ('comparison_basis',), 'bank': ('bank_economics',),
+}
+
+
+class Book:
+    """Typed, exact access to the consolidated two-period ledger facts."""
+
+    def __init__(self, ledger):
+        self.ledger = ledger
+        self.facts = ledger.get('facts', {})
+        self.basis = rc.periods(ledger.get('issuer', {}))
+
+    def _ok(self, key, kind, period):
+        f = self.facts.get(key)
+        if not isinstance(f, dict) or f.get('type') != kind or f.get('period') != period:
+            return None
+        if f.get('scope') != 'consolidated' or f.get('unit') != '元' or f.get('currency') != 'CNY':
+            return None
+        if f.get('classification') not in ('DISCLOSED', 'DERIVED'):
+            return None
+        try:
+            v = D(str(f['yuan']))
+        except (InvalidOperation, KeyError):
+            return None
+        return v if v.is_finite() else None
+
+    def flow(self, key, prior=False):
+        if not self.basis:
+            return None
+        return self._ok(key + ('_prior' if prior else ''), 'flow',
+                        self.basis['flow_prior' if prior else 'flow_current'])
+
+    def stock(self, key, prior=False):
+        if not self.basis:
+            return None
+        return self._ok(key + ('_prior' if prior else ''), 'stock',
+                        self.basis['stock_prior' if prior else 'stock_current'])
+
+    def pair(self, key, kind='flow'):
+        get = self.flow if kind == 'flow' else self.stock
+        cur, pri = get(key), get(key, True)
+        return (cur, pri) if cur is not None and pri is not None else None
+
+    def page(self, key):
+        f = self.facts.get(key)
+        return f.get('page') if isinstance(f, dict) else None
+
+    def label(self, key, fallback):
+        f = self.facts.get(key)
+        text = str(f.get('label') or '') if isinstance(f, dict) else ''
+        return text.replace('（比较期）', '') or fallback
+
+
+def yi(v):
+    return None if v is None else str((v / YI).quantize(D('0.01')))
+
+
+def pct(num, den):
+    if num is None or den is None or den == 0:
+        return None
+    return str((num / den * 100).quantize(D('0.01')))
+
+
+def growth(cur, pri):
+    """Conventional growth only for a positive base and a non-negative current value.
+
+    Zero or negative bases are not rates (FIN rule); a positive base turning negative is
+    described as a sign change (``sign_change``), never as a −290% "growth rate".
+    """
+    if cur is None or pri is None or pri <= 0 or cur < 0:
+        return None
+    return str(((cur - pri) / pri * 100).quantize(D('0.01')))
+
+
+def sign_change(cur, pri):
+    if cur is None or pri is None:
+        return None
+    if pri > 0 > cur:
+        return '由正转负'
+    if pri < 0 < cur:
+        return '由负转正'
+    if pri < 0 and cur < 0:
+        return '持续为负'
+    if pri == 0 or cur == 0:
+        return '基数或本期为零'
+    return None
+
+
+def yoy_calc(ident, keys_coeffs, book):
+    """A research_evidence FLOW_YOY_DELTA block: same accounting fact, opposite signs per period."""
+    terms, total = [], ZERO
+    for key, coeff in keys_coeffs:
+        pair = book.pair(key)
+        if pair is None:
+            return None
+        c = D(coeff)
+        terms += [[key, str(c)], [key + '_prior', str(-c)]]
+        total += c * (pair[0] - pair[1])
+    return {'id': ident, 'type': 'FLOW_YOY_DELTA', 'terms': terms, 'expected_yuan': str(total)}
+
+
+def stock_calc(ident, keys_coeffs, book):
+    terms, total = [], ZERO
+    for key, coeff in keys_coeffs:
+        pair = book.pair(key, 'stock')
+        if pair is None:
+            return None
+        c = D(coeff)
+        terms += [[key, str(c)], [key + '_prior', str(-c)]]
+        total += c * (pair[0] - pair[1])
+    return {'id': ident, 'type': 'STOCK_SINCE_YEAR_START', 'terms': terms, 'expected_yuan': str(total)}
+
+
+def level_calc(ident, keys_coeffs, book, stock=False):
+    get = book.stock if stock else book.flow
+    terms, total = [], ZERO
+    for key, coeff in keys_coeffs:
+        v = get(key)
+        if v is None:
+            return None
+        terms.append([key, str(D(coeff))])
+        total += D(coeff) * v
+    return {'id': ident, 'type': 'CURRENT_STOCK_LEVEL' if stock else 'CURRENT_FLOW_LEVEL',
+            'terms': terms, 'expected_yuan': str(total)}
+
+
+def calc_keys(calcs):
+    return sorted({t[0] for c in calcs if c for t in c['terms']})
+
+
+# ------------------------------------------------------------------ analyses
+def headline(book, sector):
+    keys = (('rev', '营业收入'), ('operating_profit', '营业利润'), ('net_profit', '净利润'),
+            ('parent_net', '归母净利润'), ('adjusted_parent', '扣非归母净利润'), ('cfo', '经营活动现金流量净额'),
+            ('cash_capex', '购建长期资产支付的现金'))
+    if sector == 'bank':
+        keys = (('rev', '营业收入'), ('nii', '净利息收入'), ('fee_net', '手续费及佣金净收入'),
+                ('operating_profit', '营业利润'), ('parent_net', '归母净利润'), ('credit_impairment', '信用减值损失'))
+    rows = []
+    for key, label in keys:
+        cur, pri = book.flow(key), book.flow(key, True)
+        if cur is None:
+            continue
+        rows.append({'key': key, 'label': label, 'current_yi': yi(cur), 'prior_yi': yi(pri),
+                     'delta_yi': yi(cur - pri) if pri is not None else None, 'growth_pct': growth(cur, pri),
+                     'sign_change': sign_change(cur, pri), 'page': book.page(key)})
+    gp = gross_profit(book)
+    if gp:
+        rows.insert(1, {'key': 'gross_profit', 'label': '毛利（营业收入−营业成本）', 'current_yi': gp['current_yi'],
+                        'prior_yi': gp['prior_yi'], 'delta_yi': gp['delta_yi'], 'growth_pct': gp['growth_pct'],
+                        'margin_pct': gp['margin_pct'], 'margin_change_pp': gp['margin_change_pp']})
+    return rows
+
+
+def profit_bridge(book, sector):
+    """Δ parent profit as the signed sum of every disclosed line's Y/Y change (exact)."""
+    lines = BANK_LINES if sector == 'bank' else PROFIT_LINES
+    target = book.pair('parent_net')
+    if not target:
+        return None
+    items, total = [], ZERO
+    for key, label, sign in lines:
+        pair = book.pair(key)
+        if not pair:
+            continue
+        delta = D(sign) * (pair[0] - pair[1])
+        if delta == 0:
+            continue
+        total += delta
+        items.append({'key': key, 'label': book.label(key, label), 'sign': sign, 'impact_yuan': str(delta),
+                      'impact_yi': yi(delta), 'page': book.page(key)})
+    change = target[0] - target[1]
+    residual = change - total
+    denom = abs(change) if change else None
+    for it in items:
+        it['share_of_parent_change_pct'] = pct(abs(D(it['impact_yuan'])), denom)
+    items.sort(key=lambda r: abs(D(r['impact_yuan'])), reverse=True)
+    return {'parent_change_yuan': str(change), 'parent_change_yi': yi(change),
+            'parent_growth_pct': growth(*target), 'items': items,
+            'unexplained_yuan': str(residual),
+            'closure': 'EXACT' if residual == 0 else 'RESIDUAL_LINES_NOT_IN_BRIDGE',
+            'note': ('会计归因：各行同比变动对归母利润的有符号贡献，不是价格、销量或结构因果。'
+                     + ('' if residual == 0 else '残差来自未单列的损益行，必须回原表补齐或在图中如实标注。'))}
+
+
+def gross_profit(book):
+    r, c = book.pair('rev'), book.pair('cogs')
+    if not r or not c or r[0] <= 0 or r[1] <= 0:
+        return None
+    gp_t, gp_p = r[0] - c[0], r[1] - c[1]
+    m_t, m_p = gp_t / r[0], gp_p / r[1]
+    scale = (r[0] - r[1]) * m_p           # revenue change at last year's margin
+    margin = r[0] * (m_t - m_p)           # this year's revenue at the margin change
+    return {'current_yi': yi(gp_t), 'prior_yi': yi(gp_p), 'delta_yi': yi(gp_t - gp_p),
+            'growth_pct': growth(gp_t, gp_p),
+            'margin_pct': str((m_t * 100).quantize(D('0.01'))), 'prior_margin_pct': str((m_p * 100).quantize(D('0.01'))),
+            'margin_change_pp': str(((m_t - m_p) * 100).quantize(D('0.01'))),
+            'scale_effect_yi': yi(scale), 'margin_effect_yi': yi(margin),
+            'delta_yuan': str(gp_t - gp_p),
+            'note': 'Δ毛利 = Δ收入×上期毛利率（规模）+ 本期收入×毛利率变化（利润率），两项逐元闭合；属会计拆解，非量价因果。'}
+
+
+def expense_ratios(book):
+    r = book.pair('rev')
+    if not r or r[0] <= 0 or r[1] <= 0:
+        return []
+    out = []
+    for key, label in EXPENSE_RATIOS:
+        pair = book.pair(key)
+        if not pair:
+            continue
+        cur, pri = pair[0] / r[0] * 100, pair[1] / r[1] * 100
+        out.append({'key': key, 'label': label, 'current_pct': str(cur.quantize(D('0.01'))),
+                    'prior_pct': str(pri.quantize(D('0.01'))), 'change_pp': str((cur - pri).quantize(D('0.01'))),
+                    'expense_growth_pct': growth(*pair)})
+    return out
+
+
+def segments(book):
+    ledger = book.ledger
+    partition = ledger.get('income_partition') or {}
+    rows = []
+    rev_total = book.flow('rev')
+    gp_total = None
+    for seg in ledger.get('segments', []):
+        r, c = book.flow(seg.get('rev', '')), book.flow(seg.get('cost', '')) if seg.get('cost') else None
+        if r is None:
+            continue
+        row = {'label': seg.get('label'), 'rev_key': seg.get('rev'), 'cost_key': seg.get('cost'),
+               'rev_yi': yi(r), 'rev_share_pct': pct(r, rev_total), 'rev_growth_pct': growth(r, book.flow(seg['rev'], True))}
+        if c is not None:
+            gp = r - c
+            gp_total = (gp_total or ZERO) + gp
+            row.update(gp_yi=yi(gp), gp_yuan=str(gp), margin_pct=pct(gp, r))
+            prior_r = book.flow(seg['rev'], True)
+            prior_c = book.flow(seg['cost'], True)
+            if prior_r is not None and prior_c is not None and prior_r > 0:
+                row['gp_delta_yi'] = yi(gp - (prior_r - prior_c))
+                row['margin_change_pp'] = str((((gp / r) - (prior_r - prior_c) / prior_r) * 100).quantize(D('0.01')))
+        rows.append(row)
+    for row in rows:
+        if 'gp_yuan' in row and gp_total:
+            row['gp_share_pct'] = pct(D(row['gp_yuan']), gp_total)
+    flags = []
+    with_gp = [r for r in rows if 'gp_share_pct' in r]
+    if len(with_gp) >= 2:
+        top_rev = max(with_gp, key=lambda r: D(r['rev_share_pct'] or 0))
+        top_gp = max(with_gp, key=lambda r: D(r['gp_share_pct'] or 0))
+        if top_rev['label'] != top_gp['label']:
+            flags.append(f"收入最大的「{top_rev['label']}」不是毛利最大的「{top_gp['label']}」")
+        priced = [r for r in with_gp if r.get('margin_pct') is not None]
+        if priced:
+            hi = max(priced, key=lambda r: D(r['margin_pct']))
+            lo = min(priced, key=lambda r: D(r['margin_pct']))
+            if D(hi['margin_pct']) - D(lo['margin_pct']) >= 15:
+                flags.append(f"毛利率最高的「{hi['label']}」{hi['margin_pct']}% 与最低的「{lo['label']}」{lo['margin_pct']}% "
+                             f"相差 {(D(hi['margin_pct']) - D(lo['margin_pct'])).quantize(D('0.01'))} 个百分点")
+    return {'axis': partition.get('axis') or (rows and ledger.get('segments', [{}])[0].get('dimension')),
+            'completeness': partition.get('completeness'), 'period': partition.get('period'),
+            'rows': rows, 'flags': flags,
+            'prior_period_by_segment': 'AVAILABLE' if any('gp_delta_yi' in r for r in rows) else 'NOT_EXTRACTED',
+            'note': '同一维度、互斥且闭合到合并营业收入/成本的业务才可比较毛利贡献；地区与产品不叠加。'} if rows else None
+
+
+def earnings_quality(book):
+    out = {}
+    parent, adjusted = book.pair('parent_net'), book.pair('adjusted_parent')
+    if parent and adjusted:
+        gap, gap_p = parent[0] - adjusted[0], parent[1] - adjusted[1]
+        out['nonrecurring'] = {'current_yi': yi(gap), 'prior_yi': yi(gap_p),
+                               'share_of_parent_pct': pct(gap, abs(parent[0]) if parent[0] else None),
+                               'adjusted_growth_pct': growth(*adjusted), 'parent_growth_pct': growth(*parent)}
+    pretax = book.flow('pretax')
+    gains = [(k, book.flow(k)) for k in ('investment_income', 'fair_value', 'other_income', 'asset_disposal')]
+    gains = [(k, v) for k, v in gains if v is not None]
+    if pretax and pretax > 0 and gains:
+        total = sum((v for _, v in gains), ZERO)
+        out['non_operating_gains'] = {'keys': [k for k, _ in gains], 'current_yi': yi(total),
+                                      'share_of_pretax_pct': pct(total, pretax)}
+    imp = [(k, book.pair(k)) for k in ('credit_impairment', 'asset_impairment')]
+    imp = [(k, p) for k, p in imp if p]
+    rev = book.flow('rev')
+    if imp and rev:
+        cur = sum((p[0] for _, p in imp), ZERO)
+        pri = sum((p[1] for _, p in imp), ZERO)
+        out['impairment'] = {'keys': [k for k, _ in imp], 'current_yi': yi(cur), 'prior_yi': yi(pri),
+                             'change_yi': yi(cur - pri), 'current_share_of_revenue_pct': pct(-cur, rev),
+                             'note': '减值按利润表原符号：负数为损失。'}
+    nci, net = book.pair('nci'), book.pair('net_profit')
+    if nci and net and net[0] > 0:
+        out['minority'] = {'share_pct': pct(nci[0], net[0]),
+                           'prior_share_pct': pct(nci[1], net[1]) if net[1] > 0 else None}
+    tax, pre = book.pair('income_tax'), book.pair('pretax')
+    if tax and pre and pre[0] > 0 and pre[1] > 0:
+        out['effective_tax'] = {'current_pct': pct(tax[0], pre[0]), 'prior_pct': pct(tax[1], pre[1])}
+    return out
+
+
+def cash(book):
+    out = {}
+    cfo, np_ = book.pair('cfo'), book.pair('net_profit')
+    if cfo and np_:
+        out['conversion'] = {'cfo_yi': yi(cfo[0]), 'cfo_prior_yi': yi(cfo[1]),
+                             'cfo_to_net_profit_pct': pct(cfo[0], np_[0]) if np_[0] > 0 else None,
+                             'prior_cfo_to_net_profit_pct': pct(cfo[1], np_[1]) if np_[1] > 0 else None,
+                             'note': '净利润≤0 时不定义现金含量。'}
+    capex = book.pair('cash_capex')
+    if cfo and capex:
+        out['reinvestment'] = {'capex_yi': yi(capex[0]), 'capex_prior_yi': yi(capex[1]),
+                               'cfo_minus_capex_yi': yi(cfo[0] - capex[0]),
+                               'prior_cfo_minus_capex_yi': yi(cfo[1] - capex[1]),
+                               'capex_to_cfo_pct': pct(capex[0], cfo[0]) if cfo[0] > 0 else None,
+                               'note': '简单自由现金流为分析师定义：经营现金净额−购建长期资产现金；不是公司披露口径。'}
+    sales, rev = book.pair('sales_cash'), book.pair('rev')
+    if sales and rev and rev[0] > 0 and rev[1] > 0:
+        out['collection'] = {'sales_cash_to_revenue_pct': pct(sales[0], rev[0]),
+                             'prior_sales_cash_to_revenue_pct': pct(sales[1], rev[1]),
+                             'note': '收现含增值税且含以前期间应收回款，只作方向性对照。'}
+    keys = book.ledger.get('cash_reconciliation_keys') or []
+    rows = []
+    for key in keys:
+        v = book.flow(key)
+        if v is not None and v != 0:
+            rows.append({'key': key, 'label': book.label(key, key), 'yi': yi(v), 'yuan': str(v)})
+    if rows:
+        rows.sort(key=lambda r: abs(D(r['yuan'])), reverse=True)
+        out['reconciliation_top'] = rows[:6]
+    return out
+
+
+def working_capital(book):
+    rows, net = [], ZERO
+    assets = book.stock('assets')
+    for group, sign in ((OPERATING_ASSETS, 1), (OPERATING_LIABILITIES, -1)):
+        for key, label in group:
+            pair = book.pair(key, 'stock')
+            if not pair:
+                continue
+            delta = pair[0] - pair[1]
+            net += sign * delta
+            rows.append({'key': key, 'label': label, 'side': 'asset' if sign > 0 else 'liability',
+                         'current_yi': yi(pair[0]), 'year_start_yi': yi(pair[1]), 'change_yi': yi(delta),
+                         'change_pct': growth(pair[0], pair[1]), 'share_of_assets_pct': pct(pair[0], assets),
+                         'cash_effect': 'ABSORBS' if sign * delta > 0 else 'RELEASES' if delta else 'NONE'})
+    rows.sort(key=lambda r: abs(D(r['change_yi'])), reverse=True)
+    return {'rows': rows, 'net_operating_capital_change_yi': yi(net),
+            'basis': 'STOCK_REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY',
+            'note': '较年初余额变动；资产增加=占用资金，负债增加=提供资金。不据此推断备货、回款或需求原因。'} if rows else None
+
+
+def balance(book):
+    a, l = book.pair('assets', 'stock'), book.pair('liabilities', 'stock')
+    if not a or not l:
+        return None
+    out = {'leverage_pct': pct(l[0], a[0]), 'year_start_leverage_pct': pct(l[1], a[1])}
+    debt = [(k, lab, book.pair(k, 'stock')) for k, lab in DEBT]
+    debt = [(k, lab, p) for k, lab, p in debt if p]
+    money = book.pair('money_funds', 'stock')
+    if debt:
+        cur = sum((p[0] for *_, p in debt), ZERO)
+        pri = sum((p[1] for *_, p in debt), ZERO)
+        out['interest_bearing_debt'] = {'keys': [k for k, *_ in debt], 'current_yi': yi(cur), 'year_start_yi': yi(pri)}
+        if money:
+            out['net_cash'] = {'current_yi': yi(money[0] - cur), 'year_start_yi': yi(money[1] - pri),
+                               'note': '货币资金含受限资金，不等于现金及现金等价物；租赁负债计入有息负债。'}
+    return out
+
+
+# ------------------------------------------------------------------ tensions
+# Materiality is judged against the base the reader would use: profit leads against the larger of
+# the two periods' parent profit, cash/capital flows against revenue, balance leads against assets.
+THRESHOLDS = {'parent': (D(20), D(8)), 'revenue': (D(5), D(2)), 'assets': (D(5), D(2))}
+TOPIC_BASE = {'profit': 'parent', 'margin': 'parent', 'quality': 'parent', 'segment': 'parent', 'bank': 'parent',
+              'cash': 'revenue', 'capital': 'revenue', 'balance': 'assets'}
+
+
+def _rank(t, bases):
+    impact = abs(D(t['impact_yuan']))
+    base_name = TOPIC_BASE.get(t['topic'], 'revenue')
+    base = bases.get(base_name)
+    if not base:
+        base_name, base = 'revenue', bases.get('revenue')
+    share = (impact / base * 100) if base else D(0)
+    high, medium = THRESHOLDS[base_name]
+    level = 'HIGH' if share >= high else 'MEDIUM' if share >= medium else 'LOW'
+    # A line that explains most of a small profit change is the story even when the level is small
+    # (banks; flat-profit years): at least half of |Δ归母| and 3% of the profit level.
+    change = bases.get('parent_change')
+    if base_name == 'parent' and change and level != 'HIGH' and impact / change >= D('0.5') and share >= 3:
+        level = 'HIGH'
+        t['materiality_reason'] = 'EXPLAINS_MOST_OF_PARENT_PROFIT_CHANGE'
+    t['materiality_base'] = base_name
+    t['impact_share_pct'] = str(share.quantize(D('0.01')))
+    t['materiality'] = level
+    return t
+
+
+def tensions(book, sector, wb):
+    rev = book.flow('rev')
+    parent = book.pair('parent_net')
+    bases = {'parent': max(abs(parent[0]), abs(parent[1])) if parent else None,
+             'revenue': abs(rev) if rev else None, 'assets': book.stock('assets'),
+             'parent_change': abs(parent[0] - parent[1]) if parent and parent[0] != parent[1] else None}
+    found = []
+
+    def add(ident, topic, headline_text, impact, calcs, explanations, read, figures):
+        calcs = [c for c in calcs if c]
+        if not calcs:
+            return
+        found.append(_rank({'id': ident, 'topic': topic, 'status': 'REQUIRES_ANALYST_REVIEW',
+                            'headline': headline_text, 'impact_yuan': str(impact),
+                            'competing_explanations': explanations, 'evidence_to_read': read,
+                            'suggested_candidates': figures, 'calculations': calcs,
+                            'source_fact_keys': calc_keys(calcs)}, bases))
+
+    bridge = wb.get('profit_bridge')
+    gp = wb.get('gross_profit')
+    r = book.pair('rev')
+    if parent and r and bridge and r[1] > 0:
+        pg, rg = growth(*parent), growth(*r)
+        # revenue and cost move together by construction; gross profit is analysed by margin-shift
+        top = [i for i in bridge['items'] if i['key'] not in ('rev', 'cogs')][:2]
+        if pg is not None and rg is not None and abs(D(pg) - D(rg)) >= 5 and top:
+            names = '、'.join(f"{i['label']}（{'+' if D(i['impact_yuan']) > 0 else ''}{i['impact_yi']} 亿元）" for i in top)
+            gp_part = (f"毛利变动 {gp['delta_yi']} 亿元（利润率效应 {gp['margin_effect_yi']} 亿元）；" if gp else '')
+            add('profit-vs-revenue', 'profit',
+                f'归母净利润同比 {pg}% 与营业收入同比 {rg}% 相差 {(D(pg) - D(rg)).quantize(D("0.01"))} 个百分点。'
+                f'{gp_part}毛利之外对归母影响最大的是{names}。',
+                D(bridge['parent_change_yuan']),
+                [yoy_calc('parent-net-yoy', [('parent_net', 1)], book)]
+                + [yoy_calc(i['key'].replace('_', '-') + '-yoy', [(i['key'], 1)], book) for i in top],
+                ['经营杠杆：收入增长摊薄固定成本与费用', '非经营或一次性项目（投资收益、公允价值、减值转回、补贴）',
+                 '比较期基数异常（上年一次性损失或收益）'],
+                ['利润表逐行', '非经常性损益表', '费用与减值附注'], ['profit-formation', 'gross-profit-change', 'profit-quality'])
+        elif parent[1] <= 0 < parent[0] or parent[0] <= 0 < parent[1] or parent[0] < 0:
+            add('profit-sign', 'profit',
+                f'归母净利润由 {yi(parent[1])} 亿元变为 {yi(parent[0])} 亿元（扭亏/转亏或持续亏损，常规增速不适用）。',
+                parent[0] - parent[1], [yoy_calc('parent-net-yoy', [('parent_net', 1)], book)],
+                ['毛利率修复或恶化', '减值、资产处置等一次性项目', '费用刚性与收入规模错配'],
+                ['利润表逐行', '非经常性损益表', '经营情况讨论'], ['profit-formation', 'profit-quality'])
+    if gp and abs(D(gp['margin_change_pp'])) >= 1:
+        add('margin-shift', 'margin',
+            f"毛利率由 {gp['prior_margin_pct']}% 变为 {gp['margin_pct']}%（{gp['margin_change_pp']} 个百分点）；"
+            f"毛利变化 {gp['delta_yi']} 亿元中，规模效应 {gp['scale_effect_yi']} 亿元、利润率效应 {gp['margin_effect_yi']} 亿元。",
+            D(gp['margin_effect_yi']) * YI,
+            [yoy_calc('gross-profit-yoy', [('rev', 1), ('cogs', -1)], book)],
+            ['产品/客户结构变化', '原材料或产能利用率带来的单位成本变化', '售价调整', '会计口径（运费、质保入成本）变化'],
+            ['营业收入和营业成本附注', '分产品/分地区表', '成本构成表'], ['gross-profit-change', 'disclosed-business-economics'])
+    c = wb.get('cash', {})
+    conv = c.get('conversion') or {}
+    np_ = book.pair('net_profit')
+    cfo = book.pair('cfo')
+    if sector == 'industrial' and cfo and np_ and np_[0] > 0:
+        ratio = D(conv['cfo_to_net_profit_pct']) if conv.get('cfo_to_net_profit_pct') else None
+        prior = D(conv['prior_cfo_to_net_profit_pct']) if conv.get('prior_cfo_to_net_profit_pct') else None
+        if ratio is not None and (ratio < 80 or (prior is not None and abs(ratio - prior) >= 30)):
+            add('cash-vs-profit', 'cash',
+                f"经营现金净额相当于净利润的 {conv['cfo_to_net_profit_pct']}%（上年同期 {conv.get('prior_cfo_to_net_profit_pct')}%）。",
+                np_[0] - cfo[0],
+                [level_calc('net-profit-less-cfo', [('net_profit', 1), ('cfo', -1)], book),
+                 yoy_calc('cfo-yoy', [('cfo', 1)], book)],
+                ['营运资本占用（应收、存货增加或应付减少）', '季节性回款或集中采购', '收入确认早于收款（验收、账期政策）',
+                 '非现金利润（投资收益、公允价值）'],
+                ['现金流量表补充资料', '应收账款与存货附注', '合同负债附注'], ['cash-formation', 'operating-cash-direct', 'working-capital'])
+    capex = book.pair('cash_capex')
+    if sector == 'industrial' and cfo and capex and capex[0] > max(cfo[0], ZERO):
+        add('capex-vs-cfo', 'capital',
+            (f"经营现金净流出 {yi(-cfo[0])} 亿元的同时，现金购建长期资产 {yi(capex[0])} 亿元。" if cfo[0] < 0 else
+             f"现金购建长期资产 {yi(capex[0])} 亿元，超过经营现金净额 {yi(cfo[0])} 亿元。"),
+            capex[0] - cfo[0], [level_calc('capex-less-cfo', [('cash_capex', 1), ('cfo', -1)], book)],
+            ['主动扩产（在建工程、产能计划）', '经营现金阶段性偏弱', '融资或存量现金支撑'],
+            ['在建工程与固定资产附注', '筹资活动现金流', '募投项目进展'], ['cash-reinvestment', 'cash-close'])
+    q = wb.get('earnings_quality', {})
+    nr = q.get('nonrecurring')
+    if nr and nr.get('share_of_parent_pct') is not None and abs(D(nr['share_of_parent_pct'])) >= 10:
+        add('nonrecurring', 'quality',
+            f"非经常性损益净额 {nr['current_yi']} 亿元，占归母净利润 {nr['share_of_parent_pct']}%；扣非同比 {nr.get('adjusted_growth_pct')}%。",
+            D(nr['current_yi']) * YI,
+            [level_calc('parent-less-adjusted', [('parent_net', 1), ('adjusted_parent', -1)], book)],
+            ['政府补助或资产处置的一次性贡献', '金融资产公允价值波动', '持续性的投资收益被列为非经常'],
+            ['非经常性损益明细表'], ['profit-quality'])
+    nog = q.get('non_operating_gains')
+    if nog and nog.get('share_of_pretax_pct') and D(nog['share_of_pretax_pct']) >= 20:
+        add('non-operating-gains', 'quality',
+            f"投资收益、公允价值、其他收益与资产处置合计 {nog['current_yi']} 亿元，占利润总额 {nog['share_of_pretax_pct']}%。",
+            D(nog['current_yi']) * YI, [level_calc('non-operating-gains', [(k, 1) for k in nog['keys']], book)],
+            ['联营/合营企业经营贡献', '金融资产估值', '政府补助的持续性'], ['投资收益附注', '其他收益附注'], ['profit-quality', 'profit-formation'])
+    imp = q.get('impairment')
+    if imp and rev and abs(D(imp['change_yi']) * YI) >= abs(rev) * D('0.005'):
+        add('impairment-shift', 'quality',
+            f"信用与资产减值合计由 {imp['prior_yi']} 亿元变为 {imp['current_yi']} 亿元（利润表原符号，负数为损失）。",
+            D(imp['change_yi']) * YI, [yoy_calc('impairment-yoy', [(k, 1) for k in imp['keys']], book)],
+            ['应收账龄恶化或单项计提', '存货跌价（价格下行或呆滞）', '上年基数含大额计提或转回'],
+            ['坏账准备附注', '存货跌价准备附注'], ['profit-formation', 'profit-quality'])
+    wc = wb.get('working_capital')
+    assets = book.stock('assets')
+    if wc and assets and wc['rows']:
+        top = wc['rows'][0]
+        change = D(top['change_yi']) * YI
+        if abs(change) >= assets * D('0.02'):
+            add('working-capital', 'capital',
+                f"{top['label']}较年初变动 {top['change_yi']} 亿元（{top.get('change_pct')}%），经营性营运资本净变动 {wc['net_operating_capital_change_yi']} 亿元。",
+                change, [stock_calc(top['key'].replace('_', '-') + '-since-year-start', [(top['key'], 1)], book)],
+                ['业务扩张的正常占用', '回款放缓或账期延长', '备货/在途或呆滞（需库龄证据）', '季节性'],
+                ['应收账款账龄与前五名', '存货构成与跌价', '合同负债'], ['working-capital', 'cash-formation'])
+    bal = wb.get('balance') or {}
+    if sector == 'industrial' and bal.get('leverage_pct') and bal.get('year_start_leverage_pct'):
+        shift = D(bal['leverage_pct']) - D(bal['year_start_leverage_pct'])
+        if abs(shift) >= 2 and book.pair('liabilities', 'stock'):
+            add('leverage-shift', 'balance',
+                f"资产负债率由年初 {bal['year_start_leverage_pct']}% 变为 {bal['leverage_pct']}%。",
+                book.pair('liabilities', 'stock')[0] - book.pair('liabilities', 'stock')[1],
+                [stock_calc('liabilities-since-year-start', [('liabilities', 1)], book)],
+                ['扩产融资', '经营性负债（应付、合同负债）增加', '分红宣告未付或回购'], ['借款与债券附注', '筹资活动现金流'],
+                ['balance-structure', 'cash-close'])
+    expense_reasons = {
+        'selling': (['收入规模变化下的销售费用刚性', '渠道/营销主动投入', '股份支付等一次性费用'], ['销售费用附注']),
+        'admin': (['规模效应摊薄或刚性', '股份支付、重组等一次性费用', '并购带来的合并范围变化'], ['管理费用附注']),
+        'rd_expense': (['研发投入节奏或资本化比例变化', '收入规模变化下的摊薄', '研发人员与股份支付'], ['研发费用附注', '研发投入表']),
+        'finance': (['汇兑损益方向变化', '利息收入随存款或利率下降', '有息负债增加'], ['财务费用附注', '借款附注']),
+    }
+    for row in wb.get('expense_ratios', []):
+        if abs(D(row['change_pp'])) >= 1 and r:
+            why, read = expense_reasons[row['key']]
+            add(row['key'].replace('_', '-') + '-ratio', 'profit',
+                f"{row['label']}由 {row['prior_pct']}% 变为 {row['current_pct']}%（{row['change_pp']} 个百分点）。",
+                (book.flow(row['key']) or ZERO) - (book.flow(row['key'], True) or ZERO),
+                [yoy_calc(row['key'].replace('_', '-') + '-yoy', [(row['key'], 1)], book)],
+                why, read, ['profit-formation'])
+    seg = wb.get('segments')
+    if seg and seg['flags']:
+        rows = [x for x in seg['rows'] if x.get('gp_yuan')]
+        if rows:
+            # impact = the gross profit misplaced if one read revenue shares as profit shares
+            total_gp = sum((D(x['gp_yuan']) for x in rows), ZERO)
+            gap = lambda x: abs(D(x.get('gp_share_pct') or 0) - D(x.get('rev_share_pct') or 0))
+            widest = max(rows, key=gap)
+            calcs = [level_calc('segment-gross-profit', [(widest['rev_key'], 1), (widest['cost_key'], -1)], book)]
+            add('segment-economics', 'segment', '；'.join(seg['flags']) + '。', gap(widest) / 100 * total_gp, calcs,
+                ['产品/地区定价能力差异', '规模与产能利用率差异', '口径：其他业务或内部抵销'],
+                ['分产品/分地区收入成本表'], ['disclosed-business-economics'])
+    if sector == 'bank':
+        nii, fee, credit = book.pair('nii'), book.pair('fee_net'), book.pair('credit_impairment')
+        if nii and r and nii[1] > 0 and r[1] > 0:
+            ng, rg = growth(*nii), growth(*r)
+            add('nii-vs-revenue', 'bank', f'净利息收入同比 {ng}%，营业收入同比 {rg}%。', nii[0] - nii[1],
+                [yoy_calc('nii-yoy', [('nii', 1)], book),
+                 yoy_calc('interest-income-yoy', [('fin_interest_income', 1)], book),
+                 yoy_calc('interest-expense-yoy', [('fin_interest_expense', 1)], book)],
+                ['生息资产规模变化', '资产收益率下行', '负债成本下降（存款重定价）'],
+                ['利息净收入附注', '平均余额与平均利率表'], ['nii-change', 'earning-scale', 'interest-rates'])
+        if fee and fee[1] > 0:
+            add('fee-shift', 'bank', f'手续费及佣金净收入同比 {growth(*fee)}%。', fee[0] - fee[1],
+                [yoy_calc('fee-net-yoy', [('fee_net', 1)], book)],
+                ['财富管理/代销费率下调', '资本市场活跃度', '银行卡与结算业务'], ['手续费及佣金收入附注'], ['parent-profit-change'])
+        if credit:
+            add('credit-cost', 'bank', f'信用减值损失由 {yi(credit[1])} 亿元变为 {yi(credit[0])} 亿元。', credit[0] - credit[1],
+                [yoy_calc('credit-impairment-yoy', [('credit_impairment', 1)], book)],
+                ['资产质量变化（不良生成）', '拨备覆盖率主动调节利润', '核销与回收'], ['贷款减值准备附注', '资产质量表'],
+                ['parent-profit-change', 'bank-profit-flow'])
+        admin = book.pair('admin_fin')
+        if admin and r and r[0] > 0 and r[1] > 0:
+            ci, cp = admin[0] / r[0] * 100, admin[1] / r[1] * 100
+            if abs(ci - cp) >= 1:
+                add('cost-income', 'bank', f'成本收入比（业务及管理费/营业收入）由 {cp.quantize(D("0.01"))}% 变为 {ci.quantize(D("0.01"))}%。',
+                    admin[0] - admin[1], [yoy_calc('admin-fin-yoy', [('admin_fin', 1)], book)],
+                    ['收入下行下的费用刚性', '科技与人员投入', '费用节约'], ['业务及管理费附注'], ['parent-profit-change'])
+    for t in found:
+        # Sign changes are material whatever their size: profitable but cash-negative operations,
+        # or capital spending financed while operations consume cash.
+        if t['id'] in ('cash-vs-profit', 'capex-vs-cfo') and cfo and cfo[0] < 0 and t['materiality'] != 'HIGH':
+            t['materiality'], t['materiality_reason'] = 'HIGH', 'OPERATING_CASH_NEGATIVE'
+    found.sort(key=lambda t: (-{'HIGH': 3, 'MEDIUM': 2, 'LOW': 1}[t['materiality']],
+                              -abs(D(t['impact_yuan']))))
+    return found
+
+
+def question_matrix(wb, ledger):
+    """Playbook 02's eight questions mapped to what this filing can and cannot answer."""
+    period = str(ledger.get('issuer', {}).get('fiscal_period', ''))[4:]
+    has = lambda k: bool(wb.get(k))
+    rows = [
+        ('Q1', '公司靠什么赚钱？', has('segments'), '分产品/地区收入成本表' if not has('segments') else None),
+        ('Q2', '本期发生了什么？', has('headline'), None),
+        ('Q3', '利润为什么和收入走得不一样？', has('profit_bridge'), None),
+        ('Q4', '利润质量如何？', bool(wb.get('earnings_quality')), None),
+        ('Q5', '利润变成现金了吗？', bool((wb.get('cash') or {}).get('conversion')), None),
+        ('Q6', '增长占用了多少资本？', has('working_capital'), None),
+        ('Q7', '资产负债表能撑住吗？', has('balance'), None),
+        ('Q8', '下一次披露看什么？', True, None),
+    ]
+    out = []
+    for qid, q, ok, missing in rows:
+        note = None
+        if qid == 'Q1' and not ok:
+            note = ('季报通常不披露分业务成本，写“季报未披露”并列 NOT_CHECKED'
+                    if period in ('Q1', '9M') else '附注未能证明互斥闭合的业务分区：回原页核查或说明边界')
+        out.append({'id': qid, 'question': q, 'machine_evidence': 'AVAILABLE' if ok else 'MISSING',
+                    'author_decision': 'TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON', 'note': note or missing})
+    return out
+
+
+def build(ledger, opportunities=None):
+    sector = rc.sector_of(ledger)
+    book = Book(ledger)
+    issuer = ledger.get('issuer', {})
+    wb = {'schema': SCHEMA, 'version': VERSION, 'issuer': issuer.get('code'),
+          'fiscal_period': issuer.get('fiscal_period'), 'sector_route': sector,
+          'source_pdf_sha256': ledger.get('source', {}).get('original_bytes_sha256'),
+          'period_basis': book.basis, 'status': 'MACHINE_LEADS_REQUIRE_ANALYST_REVIEW'}
+    plan = rc.assess(ledger)
+    wb['publication_route'], wb['route_blockers'] = plan['publication_route'], plan['blockers']
+    if not book.basis:
+        wb['status'] = 'PERIOD_BASIS_NOT_VERIFIED'
+        return wb
+    if sector not in ('industrial', 'bank'):
+        wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'
+        wb['headline'] = headline(book, sector)
+        return wb
+    wb['headline'] = headline(book, sector)
+    wb['profit_bridge'] = profit_bridge(book, sector)
+    if sector == 'industrial':
+        wb['gross_profit'] = gross_profit(book)
+        wb['expense_ratios'] = expense_ratios(book)
+        wb['segments'] = segments(book)
+        wb['earnings_quality'] = earnings_quality(book)
+        wb['cash'] = cash(book)
+        wb['working_capital'] = working_capital(book)
+        wb['balance'] = balance(book)
+    else:
+        wb['balance'] = balance(book)
+    pages = {}
+    for row in (opportunities or {}).get('page_signals', []):
+        for topic in row.get('signals', {}):
+            pages.setdefault(topic, []).append(row['physical_page'])
+    leads = tensions(book, sector, wb)
+    for t in leads:
+        t['pages_to_read'] = sorted({p for s in TOPIC_SIGNALS.get(t['topic'], ()) for p in pages.get(s, [])})[:8]
+    wb['tensions'] = leads
+    wb['question_matrix'] = question_matrix(wb, ledger)
+    wb['independent_financial_judgment'] = 'NOT_CHECKED'
+    return wb
+
+
+def material_ids(workbook):
+    return [t['id'] for t in workbook.get('tensions', []) if t.get('materiality') == 'HIGH']
+
+
+# ------------------------------------------------------------------ brief draft
+def brief_draft(ledger, workbook, limit=3):
+    """A research-brief skeleton whose arithmetic already verifies; every judgement is TODO."""
+    issuer = ledger.get('issuer', {})
+    leads = workbook.get('tensions', [])[:limit]
+    fiscal = str(issuer.get('fiscal_period') or '')
+    nxt = {'Q1': 'H1', 'H1': '9M', '9M': 'FY', 'FY': 'Q1'}.get(fiscal[4:], 'FY')
+    next_period = (str(int(fiscal[:4]) + 1) if fiscal[4:] == 'FY' else fiscal[:4]) + nxt if fiscal[:4].isdigit() else 'TODO'
+    theses = []
+    for t in leads:
+        theses.append({
+            'id': t['id'],
+            'question': 'TODO：把机器线索改写成读者会问的问题（≤28字，以？结尾）',
+            'machine_lead': t['headline'],
+            'conclusion': 'TODO：可被下一期推翻的结论；数字写宏或引用 calculations，不手写舍入数',
+            'mechanism': 'TODO：回原页后写出经济机制，区分会计拆解与经营因果',
+            'strongest_alternative': 'TODO：从 competing_explanations 中选出最强的一条并写清楚',
+            'competing_explanations': t['competing_explanations'],
+            'evidence_status': 'ACCOUNTING_ATTRIBUTION',
+            'source_fact_keys': t['source_fact_keys'],
+            'calculations': t['calculations'],
+            'discriminating_evidence': {'status': 'NOT_DISCLOSED',
+                                        'limitation': 'TODO：写出能区分两种机制的具体披露（页码）或说明缺失'},
+            'next_disclosure_test': {'period': next_period,
+                                     'metric': 'TODO：下一次披露要看的指标及口径',
+                                     'falsifies_when': 'TODO：什么观察结果会推翻本判断'},
+            'pages_to_read': t.get('pages_to_read', []),
+        })
+    candidates = [{'question': 'TODO：竞争问题 ' + t['id'], 'decision': 'lead' if i == 0 else 'support',
+                   'source_fact_keys': t['source_fact_keys'][:4],
+                   'rationale': 'TODO：为什么它最能/不能改变读者判断（机器线索：' + t['headline'] + '）'}
+                  for i, t in enumerate(leads)]
+    return {
+        'schema': 'financials.research_evidence.v1',
+        'status': 'DRAFT_FROM_ANALYSIS_WORKBOOK_NOT_VALID_UNTIL_TODO_REMOVED',
+        'issuer': issuer.get('code'), 'fiscal_period': issuer.get('fiscal_period'),
+        'source_pdf_sha256': ledger.get('source', {}).get('original_bytes_sha256'),
+        'sector_route': workbook.get('sector_route'),
+        'theses': theses,
+        'editorial_selection': {
+            'version': 2, 'lead_thesis_id': leads[0]['id'] if leads else 'TODO',
+            'candidates': candidates,
+            'lead_exhibit': {'figure_id': 'TODO_OR_NULL', 'answer': 'TODO：读者从首张论证图能直接指认什么',
+                             'alternative': 'TODO：另一种合法图形', 'tradeoff': 'TODO：为什么选这一种'}},
+        'workbook_review': {t['id']: {'decision': 'TODO_THESIS_SUPPORT_DEFER_OR_IMMATERIAL',
+                                      'thesis_id': t['id'] if i < limit else None, 'reason': 'TODO'}
+                            for i, t in enumerate(workbook.get('tensions', []))},
+    }
+
+
+def validate_review(ledger, brief):
+    """Every HIGH-materiality machine lead must be answered, supported or consciously deferred."""
+    workbook = build(ledger)
+    review = brief.get('workbook_review')
+    if not isinstance(review, dict):
+        raise ValueError('WORKBOOK_REVIEW_REQUIRED')
+    theses = {t.get('id') for t in brief.get('theses', []) if isinstance(t, dict)}
+    for ident in material_ids(workbook):
+        entry = review.get(ident)
+        if not isinstance(entry, dict):
+            raise ValueError('WORKBOOK_HIGH_MATERIALITY_LEAD_UNREVIEWED ' + ident)
+        decision = entry.get('decision')
+        reason = entry.get('reason')
+        if decision not in ('thesis', 'support', 'defer', 'immaterial'):
+            raise ValueError('WORKBOOK_REVIEW_DECISION_INVALID ' + ident)
+        if decision == 'thesis' and entry.get('thesis_id') not in theses:
+            raise ValueError('WORKBOOK_REVIEW_THESIS_NOT_IN_BRIEF ' + ident)
+        if decision != 'thesis' and (not isinstance(reason, str) or len(reason.strip()) < 12 or 'TODO' in reason):
+            raise ValueError('WORKBOOK_REVIEW_REASON_REQUIRED ' + ident)
+    return {'high_materiality_leads': material_ids(workbook), 'status': 'PASS_ALL_HIGH_LEADS_DISPOSED'}
+
+
+# ------------------------------------------------------------------ markdown
+def markdown(wb):
+    out = [f"# 分析工作底稿 · {wb.get('issuer')} {wb.get('fiscal_period')}", '',
+           '> 机器从当前源账本逐元计算的分析线索，不是结论。每条张力都须回原页核实、写出最强替代解释，'
+           '再决定写成论点、辅助证据还是有理由地省略。', '']
+    if wb.get('status') != 'MACHINE_LEADS_REQUIRE_ANALYST_REVIEW':
+        out.append(f"状态：`{wb.get('status')}`")
+    if wb.get('route_blockers'):
+        out += [f"**出版路由被阻断：{', '.join(wb['route_blockers'])}。** 下列工业口径线索只供研究，"
+                '不得据此套用工业模板出版（Playbook 10 §2）。', '']
+    if wb.get('headline'):
+        out += ['## 一、本期主要数字', '', '| 指标 | 本期（亿元） | 上年同期 | 变动 | 同比 |', '|---|---:|---:|---:|---:|']
+        for r in wb['headline']:
+            extra = f"（毛利率 {r['margin_pct']}%，{r['margin_change_pp']}pp）" if r.get('margin_pct') else ''
+            g = f"{r['growth_pct']}%" if r.get('growth_pct') is not None else (r.get('sign_change') or '不适用')
+            out.append(f"| {r['label']}{extra} | {r['current_yi']} | {r.get('prior_yi') or '—'} | {r.get('delta_yi') or '—'} | {g} |")
+        out.append('')
+    t = wb.get('tensions') or []
+    if t:
+        out += ['## 二、按重大性排序的研究张力（先读这里）', '']
+        for i, x in enumerate(t, 1):
+            base = {'parent': '归母净利润规模', 'revenue': '营业收入', 'assets': '总资产'}[x['materiality_base']]
+            out += [f"### {i}. `{x['id']}` · {x['materiality']} · 影响 {yi(D(x['impact_yuan']))} 亿元"
+                    f"（相当于{base}的 {x['impact_share_pct']}%）", '', x['headline'], '',
+                    '- 竞争解释：' + '；'.join(x['competing_explanations']),
+                    '- 回读证据：' + '、'.join(x['evidence_to_read']) + (
+                        f"（线索页：{', '.join('p.' + str(p) for p in x['pages_to_read'])}）" if x.get('pages_to_read') else ''),
+                    '- 可用候选图：' + '、'.join(x['suggested_candidates']),
+                    '- 已核算式：' + '；'.join(f"{c['id']} = {yi(D(c['expected_yuan']))} 亿元" for c in x['calculations']), '']
+    b = wb.get('profit_bridge')
+    if b:
+        out += ['## 三、归母净利润同比变动的逐行贡献', '',
+                f"归母净利润变动 {b['parent_change_yi']} 亿元（同比 {(b['parent_growth_pct'] + '%') if b.get('parent_growth_pct') else '不适用'}），闭合状态 `{b['closure']}`。", '',
+                '| 行项目 | 对归母的贡献（亿元） | 占变动绝对值 | 页 |', '|---|---:|---:|---:|']
+        for r in b['items'][:12]:
+            out.append(f"| {r['label']} | {r['impact_yi']} | {r.get('share_of_parent_change_pct') or '—'}% | {r.get('page') or ''} |")
+        out += ['', b['note'], '']
+    g = wb.get('gross_profit')
+    if g:
+        out += ['## 四、毛利：规模还是利润率', '',
+                f"毛利 {g['current_yi']} 亿元（上年 {g['prior_yi']}），毛利率 {g['margin_pct']}%（{g['margin_change_pp']}pp）。"
+                f"规模效应 {g['scale_effect_yi']} 亿元，利润率效应 {g['margin_effect_yi']} 亿元。", '', g['note'], '']
+    s = wb.get('segments')
+    if s:
+        out += [f"## 五、业务经济性（维度：{s.get('axis')}）", '', '| 业务 | 收入（亿元） | 收入占比 | 毛利（亿元） | 毛利占比 | 毛利率 |',
+                '|---|---:|---:|---:|---:|---:|']
+        for r in s['rows']:
+            out.append(f"| {r['label']} | {r['rev_yi']} | {r.get('rev_share_pct') or '—'}% | {r.get('gp_yi') or '—'} | {r.get('gp_share_pct') or '—'}% | {r.get('margin_pct') or '—'}% |")
+        out += [''] + [f'- {f}' for f in s['flags']] + ['', s['note'], '']
+    c = wb.get('cash') or {}
+    if c:
+        out += ['## 六、现金', '']
+        if c.get('conversion'):
+            out.append(f"- 经营现金/净利润：{c['conversion'].get('cfo_to_net_profit_pct') or '不定义'}%（上年同期 {c['conversion'].get('prior_cfo_to_net_profit_pct') or '不定义'}%）")
+        if c.get('reinvestment'):
+            out.append(f"- 经营现金−现金资本开支：{c['reinvestment']['cfo_minus_capex_yi']} 亿元（上年同期 {c['reinvestment']['prior_cfo_minus_capex_yi']}）；分析师定义")
+        if c.get('collection'):
+            out.append(f"- 销售收现/营业收入：{c['collection']['sales_cash_to_revenue_pct']}%（上年同期 {c['collection']['prior_sales_cash_to_revenue_pct']}%）")
+        for r in c.get('reconciliation_top', []):
+            out.append(f"- 补充资料调节项：{r['label']} {r['yi']} 亿元")
+        out.append('')
+    w = wb.get('working_capital')
+    if w:
+        out += ['## 七、营运资本（较年初，非同比）', '', '| 科目 | 期末 | 年初 | 变动 | 资金 |', '|---|---:|---:|---:|---|']
+        for r in w['rows']:
+            out.append(f"| {r['label']} | {r['current_yi']} | {r['year_start_yi']} | {r['change_yi']} | {'占用' if r['cash_effect'] == 'ABSORBS' else '提供' if r['cash_effect'] == 'RELEASES' else '—'} |")
+        out += ['', w['note'], '']
+    q = wb.get('question_matrix')
+    if q:
+        out += ['## 八、八个问题的覆盖矩阵（作者逐项填 A 成图 / B 正文 / C 省略并写原因）', '']
+        for r in q:
+            out.append(f"- {r['id']} {r['question']} — 机器证据 {r['machine_evidence']}" + (f"；{r['note']}" if r.get('note') else ''))
+        out.append('')
+    out.append('独立财经判断：NOT_CHECKED。')
+    return '\n'.join(out) + '\n'
+
+
+def write(base, ledger, opportunities=None):
+    wb = build(ledger, opportunities)
+    (base / 'analysis-workbook.json').write_text(json.dumps(wb, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (base / 'analysis-workbook.md').write_text(markdown(wb), encoding='utf-8')
+    if wb.get('tensions') is not None and not (base / 'research-brief.json').exists():
+        draft = brief_draft(ledger, wb)
+        (base / 'research-brief.draft.json').write_text(json.dumps(draft, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return wb
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--code', required=True)
+    p.add_argument('--period')
+    p.add_argument('--write', action='store_true', help='write analysis-workbook.json/.md and a brief draft into the dossier')
+    a = p.parse_args(argv)
+    import fin_intake as fi
+    base = fi.folder(a.code, a.period)
+    ledger = json.loads((base / 'source-ledger.json').read_text())
+    opp = base / 'editorial-opportunities.json'
+    opportunities = json.loads(opp.read_text()) if opp.is_file() else None
+    if a.write:
+        wb = write(base, ledger, opportunities)
+        print('ANALYSIS_WORKBOOK_WRITTEN', base / 'analysis-workbook.md', 'leads', len(wb.get('tensions') or []),
+              'high', len(material_ids(wb)))
+    else:
+        print(markdown(build(ledger, opportunities)))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
