@@ -1,7 +1,7 @@
 {
   "browser": "chromium",
   "version": "158.0.8127.0",
-  "sha256": "c2f3890c2383756ce910cc09f0551591263d72b3983733868de1b6dd7f2cc9d9",
+  "sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
   "viewports": [
     {
       "width": 1440,
@@ -9,7 +9,7 @@
         {
           "id": "profit-formation",
           "role": "primary",
-          "png_sha256": "be23b05f30857182213e94be3ac293699a6fde7fc44d9ed1487676b10446e7d2",
+          "png_sha256": "a20553f3e4c5fd4683b6b8e4901bb53271be2812cd7b32723358d781e4948288",
           "svg_sha256": "f1bcd32ca58686851a6291b118cdd63b148cb138b53f4b17077d7e5ab5d697b4",
           "pointLabelOverlap": [],
           "issues": [],
@@ -483,9 +483,140 @@
           ]
         },
         {
+          "id": "margins",
+          "role": "secondary",
+          "png_sha256": "17b663712906a368fd5ec7f3f78bedef69f99c4d079295e9fe0dae18f47c63ab",
+          "svg_sha256": "c85cdb780a47da2af76967f9b677eba79c11b43a2426e3c883a2c3b31a8c47db",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025H1",
+              "value": "45.19231558779874928177118329",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev_prior\",1],[\"cogs_prior\",-1]],\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "49.96726131576834371986526670",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev\",1],[\"cogs\",-1]],\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "16.77566865004576648235910656",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "22.14500259011237806258784983",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.52849102137594813313850068",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "16.86304462158513094653292984",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.65142842473410207930634750",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "12.43431645861614797592064552",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.55819641360315091718639451",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "13.17523502538219291811346841",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
           "id": "parent-profit-change",
           "role": "secondary",
-          "png_sha256": "e1c9250a2fca80b86a18f366dc281c4cc58bbc6bdc659f7fdeb1d074038e9321",
+          "png_sha256": "36373a79527039f7f6eb529e66c3fe06cfd87e8146b3d41919e1995fced3c075",
           "svg_sha256": "8b179fa167b015407c61d4455213b6f2d00e68af528d63cc9f030b16c11339f1",
           "pointLabelOverlap": [],
           "issues": [],
@@ -616,7 +747,7 @@
         {
           "id": "disclosed-business-economics",
           "role": "reference",
-          "png_sha256": "e30ab4fe7af5add49687d460a7f7818631d54e6ae499b2e6bb6dd720883bc147",
+          "png_sha256": "96fe61ab15f19e05cfb27d51b741250878725682e7aa6935a6fe4b361e80dca8",
           "svg_sha256": "2020fb1955b754a5f1261444fde31abba1f6ccbbf4f4473a511d6bfa37adbd97",
           "pointLabelOverlap": [],
           "issues": [],
@@ -699,7 +830,7 @@
         {
           "id": "cash-close",
           "role": "reference",
-          "png_sha256": "7402a16f64e89d6e78d2d1cbcbdbfdb136b68d3ae05baeba5ef815749e3bc814",
+          "png_sha256": "171cb2ef1aef8cba6533483e9d210e98bdc7eb96f6777417c2da8269e5a6603f",
           "svg_sha256": "775bb19a0177bd046f40de627cbd976acfc6cc40ead9aff80c3e58462ebd66b4",
           "pointLabelOverlap": [],
           "issues": [],
@@ -782,7 +913,7 @@
         {
           "id": "gross-profit-change",
           "role": "reference",
-          "png_sha256": "5fd3f8b658c98080d3cd65f037f7d80b85d638f06142048b4f85df98df48f25f",
+          "png_sha256": "a8af455495690cab00aafd5d586abcd4e90acc411446bd5c764e32ac4a1712aa",
           "svg_sha256": "41d79032a04a8666d3d284a619b548f778a71a2368345bed417453f874cc88aa",
           "pointLabelOverlap": [],
           "issues": [],
@@ -841,7 +972,7 @@
         {
           "id": "profit-quality",
           "role": "reference",
-          "png_sha256": "da72258470333738c0b106ba0e42042086f6bebd3b5167cd58a2aeded53b3a2b",
+          "png_sha256": "45f03c2233da37017f9ded317d8bdf06edd9ffb35e00afc7e28d6e5481d3abf9",
           "svg_sha256": "b1aed3cc3ca4ee325af9abf6799c762bd4b7ce98cb9333ff839e7397c086a0e7",
           "pointLabelOverlap": [],
           "issues": [],
@@ -888,7 +1019,7 @@
         {
           "id": "cash-reinvestment",
           "role": "reference",
-          "png_sha256": "ba97d70531b7c008ed9a073cb92874245c9e4209745bb243477d9e45b2b59cf9",
+          "png_sha256": "bb1279eeedb2fa55711094b1192d8379f044ef95fdf9e275786c06902a822fa7",
           "svg_sha256": "f5dfd8ef23b28d4abbd6663dc9f31a6e6a42eef6e4627c1ce716677c38047a97",
           "pointLabelOverlap": [],
           "issues": [],
@@ -935,7 +1066,7 @@
         {
           "id": "working-capital",
           "role": "reference",
-          "png_sha256": "beb7dae2ccf133496c3defd631d1c87b3b7f9087fcf8bb2a7709e4817968064b",
+          "png_sha256": "97cc00fffc46e691b244fae474f47ab21ad8d6fd7c471b1671dc132cbcf2ec6d",
           "svg_sha256": "ffeadc3bbc22f458a8393e12c7e110b7202068cbaf5eda7d76a0ce6ca0ea5f9d",
           "pointLabelOverlap": [],
           "issues": [],
@@ -994,7 +1125,7 @@
         {
           "id": "balance-structure",
           "role": "reference",
-          "png_sha256": "a797959dfefa0a6467e183aff6dd367755dda7f5661d5eb68b90a580c79b888d",
+          "png_sha256": "445792d4c943dca59961e34b47c6bac78c7d76e1638b7f23a02bfc0749d6d991",
           "svg_sha256": "9f181b11d255a2eea62d683658f679db48ed54d6bf4901e16cab2779ae8dae3a",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1082,7 +1213,7 @@
         {
           "id": "profit-formation",
           "role": "primary",
-          "png_sha256": "11f3dac84e0d498d786ab01cb5eb79abdd7abeaf4bdb3a0b72d1003c62335356",
+          "png_sha256": "fcc8cfa3e9d0fcb33f57d21495dbb881a059d594e4762de1d3a10f06ef474f1e",
           "svg_sha256": "543d17c5d2e2d0b17a6dc8c73df12837bd05fc6ff201dbb29fbad6dd84010581",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1321,7 +1452,7 @@
         {
           "id": "cash-formation",
           "role": "secondary",
-          "png_sha256": "0c58dc2e279f0197e669569f931a8d267f043085d7d09b80913fd2362d97d08d",
+          "png_sha256": "f6c9199735b933f6cdf3738139dcf35679c2b6bb098eea6d1c8c9265b97a496b",
           "svg_sha256": "d165aabfb0adf752a572b56baa9da024a9faeedc967390dcc81962c65bcb7025",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1416,7 +1547,7 @@
         {
           "id": "inventory-mix",
           "role": "secondary",
-          "png_sha256": "4cc9f902a3eeed1a54da2b4c64d32625a5a8b0ecddb277f9597f9ccb308652f4",
+          "png_sha256": "74d298b871cdf22ea0a3b4e643adc934c377f1670f0e99442837f2488a847fd8",
           "svg_sha256": "fc23ed9be234a128997f063bb092f6d34fb99fb9f5518e0f6cdb24dd84f968a4",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1556,9 +1687,140 @@
           ]
         },
         {
+          "id": "margins",
+          "role": "secondary",
+          "png_sha256": "acd762345b80b3aaf323722a365ebd6ae3c32e76753345f04f2971e9479a9b3e",
+          "svg_sha256": "267b3cba05ba79c74a8cbad5e5b4c2bf3cdef18814d80f9a023b24081c31faaa",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025H1",
+              "value": "45.19231558779874928177118329",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev_prior\",1],[\"cogs_prior\",-1]],\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "49.96726131576834371986526670",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev\",1],[\"cogs\",-1]],\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "16.77566865004576648235910656",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "22.14500259011237806258784983",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.52849102137594813313850068",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "16.86304462158513094653292984",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.65142842473410207930634750",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "12.43431645861614797592064552",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.55819641360315091718639451",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "13.17523502538219291811346841",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
           "id": "parent-profit-change",
           "role": "secondary",
-          "png_sha256": "baa7dde84c5aacb91a61aa71fde2e82fd26c3243e95dd87796043b9ce14d2fb9",
+          "png_sha256": "c269eb57a776a203222f223c437ec6ffca486e245a0b940d00e677974dfba7e6",
           "svg_sha256": "c378bd5d924734255d6e74945536a514ddf5ceed9b33138948ba741fa1e84ec4",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1689,7 +1951,7 @@
         {
           "id": "disclosed-business-economics",
           "role": "reference",
-          "png_sha256": "649e5457eeb04e1cfa6b612a452e412f22b4fe09b0f009abad0def726de2d87c",
+          "png_sha256": "dbcfd73db9db682c036a939299b3c1416681ce18c2b3174e3ef8a5837641e9ea",
           "svg_sha256": "0725b5e2be5634441f8c5a4629b230b99c00d67ce63e1c3daeed985a1fedfa70",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1772,7 +2034,7 @@
         {
           "id": "cash-close",
           "role": "reference",
-          "png_sha256": "c0efb28f8463e5ed4d90e14762126cd9c7368142365829d00453ff9dc69f5248",
+          "png_sha256": "ff3e6a4cbb133af02057fc5010a426b00c5926fd0a36bd77f01c288e967396a7",
           "svg_sha256": "17e1d94dd941edc8af60f72c7ea58828c319954031534acd4b8896466d316d32",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1855,7 +2117,7 @@
         {
           "id": "gross-profit-change",
           "role": "reference",
-          "png_sha256": "7e27a6d3d5137342c04eead6688f9c7a208d0693ba467f46bea9837be9b7c747",
+          "png_sha256": "ba99cc0df07110d760845019830802a85212d0b1fad04904c90b77201c989ed7",
           "svg_sha256": "8ecf9f3c5b90b85f2069783c7231d3a9a33a56e3d42e417c40ecf03dd7f1bd0a",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1914,7 +2176,7 @@
         {
           "id": "profit-quality",
           "role": "reference",
-          "png_sha256": "a1e130f81c39e56ebff2087ae1c0428f7c062c8026c58fc4b3793d387d78a5c9",
+          "png_sha256": "5edca6470ed1c4689072fc7b3bfcfe13ea2fd0a35acfc5eeb55de608770ef37b",
           "svg_sha256": "ba59ae9b8d25f0fc3442ebadb578966b6ddeb8b2607f3579549eeb1ee2c51886",
           "pointLabelOverlap": [],
           "issues": [],
@@ -1961,7 +2223,7 @@
         {
           "id": "cash-reinvestment",
           "role": "reference",
-          "png_sha256": "b9de26cc89dbfd2c5ca6b4f734bf902726050d934a43c73a66f676c6ae11204e",
+          "png_sha256": "a44d6799c2a790d8705b64e44b82dcf019c52d56c9b3e4dea942c83db90260aa",
           "svg_sha256": "d51e0266e57fe7e215ad61d0190c5164330609a8becea18614ace92c715becac",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2008,7 +2270,7 @@
         {
           "id": "working-capital",
           "role": "reference",
-          "png_sha256": "eebf269a5e2fbb72a0597c766039157ca33fbb1230c76b18eba8ccca3d1ff659",
+          "png_sha256": "01254b8146e21e3fa941e68a4bf6d8ad54b12e8c21942f1b594b4d986fd49969",
           "svg_sha256": "65aa0e6d78e0fc58455ba0f7a0cbe85299eeabc8f850c3faa7b73ff9d9a09da3",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2067,7 +2329,7 @@
         {
           "id": "balance-structure",
           "role": "reference",
-          "png_sha256": "77703a36877f953d59aa2643aa0da648938dd1fb2d1a78cbdea8322b1bb25561",
+          "png_sha256": "82ddec9535ad17f6b8d57b1cb4d0c604e5c006592eef282e2343cab929712f06",
           "svg_sha256": "0cf9d6c575c4a3e7a39902dc5d472f7286b286a1397ac7e1de56c20517d0f9ba",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2155,7 +2417,7 @@
         {
           "id": "profit-formation",
           "role": "primary",
-          "png_sha256": "827ff2b12d2fdc91c64ef9db74bb5424d67af6d800385b8c357aba6d6dbec293",
+          "png_sha256": "c46429cbb8f2b7823f771f62566b248c1b5c904249a302a9be6b3e310617414f",
           "svg_sha256": "543d17c5d2e2d0b17a6dc8c73df12837bd05fc6ff201dbb29fbad6dd84010581",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2629,9 +2891,140 @@
           ]
         },
         {
+          "id": "margins",
+          "role": "secondary",
+          "png_sha256": "94d91927bceb08bddc32a877bb7ad905467a80f6658f4be10c9d0e5ef5584500",
+          "svg_sha256": "267b3cba05ba79c74a8cbad5e5b4c2bf3cdef18814d80f9a023b24081c31faaa",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025H1",
+              "value": "45.19231558779874928177118329",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev_prior\",1],[\"cogs_prior\",-1]],\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "49.96726131576834371986526670",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev\",1],[\"cogs\",-1]],\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "16.77566865004576648235910656",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "22.14500259011237806258784983",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.52849102137594813313850068",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "16.86304462158513094653292984",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.65142842473410207930634750",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "12.43431645861614797592064552",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"selling\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "13.55819641360315091718639451",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "13.17523502538219291811346841",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"rd_expense\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
           "id": "parent-profit-change",
           "role": "secondary",
-          "png_sha256": "0211ada1e6ffcb0e1bf79be449c4374499c9385a5f86639dc15a53cec5bb86dc",
+          "png_sha256": "57965242f720310432c46b7f9cdc04f5dc11a074a64da296ca04ed7a94137e2c",
           "svg_sha256": "c378bd5d924734255d6e74945536a514ddf5ceed9b33138948ba741fa1e84ec4",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2762,7 +3155,7 @@
         {
           "id": "disclosed-business-economics",
           "role": "reference",
-          "png_sha256": "d507e8576551e2db362e4429f63b3898a341f189351e2696e683fa3ed6db6b88",
+          "png_sha256": "ad823f64f7fedf624cd6cd9dfb4802612176a4923d3ee299ca277842bb4e48a4",
           "svg_sha256": "0725b5e2be5634441f8c5a4629b230b99c00d67ce63e1c3daeed985a1fedfa70",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2845,7 +3238,7 @@
         {
           "id": "cash-close",
           "role": "reference",
-          "png_sha256": "05c6b8fee97f16131e31c4dc4b235e582b5b1f2396f76aa4f2b20aca488f9978",
+          "png_sha256": "38b3ae2a85af887955aaf323f3d91dcf200024c6ed340e581ed71e0696f30a15",
           "svg_sha256": "17e1d94dd941edc8af60f72c7ea58828c319954031534acd4b8896466d316d32",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2928,7 +3321,7 @@
         {
           "id": "gross-profit-change",
           "role": "reference",
-          "png_sha256": "773ee99b4d7c943673eb8f9990eefd679fc25e5b2603e38361073e99ea9ae838",
+          "png_sha256": "de5fce3724d309684346eb1894c0ec7ec05b30597091d418dd02e2ea26a6c68e",
           "svg_sha256": "8ecf9f3c5b90b85f2069783c7231d3a9a33a56e3d42e417c40ecf03dd7f1bd0a",
           "pointLabelOverlap": [],
           "issues": [],
@@ -2987,7 +3380,7 @@
         {
           "id": "profit-quality",
           "role": "reference",
-          "png_sha256": "c50e0111382b3e0124202fdad8bc32d7e6089971850397500eba774c02e8f2af",
+          "png_sha256": "90d5bd426b4a1567695ee9b8e8ba8e0eb200525ea8334e4d817b227162d3eb46",
           "svg_sha256": "ba59ae9b8d25f0fc3442ebadb578966b6ddeb8b2607f3579549eeb1ee2c51886",
           "pointLabelOverlap": [],
           "issues": [],
@@ -3034,7 +3427,7 @@
         {
           "id": "cash-reinvestment",
           "role": "reference",
-          "png_sha256": "d27e02ad7b734661f4bc1026f84a0839c1db1acdbecf01f4eb30c45e94824081",
+          "png_sha256": "de71a6f60fe4ebe282d0876c029671346be899983f229953111f647ed27c93a4",
           "svg_sha256": "d51e0266e57fe7e215ad61d0190c5164330609a8becea18614ace92c715becac",
           "pointLabelOverlap": [],
           "issues": [],
@@ -3081,7 +3474,7 @@
         {
           "id": "working-capital",
           "role": "reference",
-          "png_sha256": "3586ea0469d1c846acb7c6fe029bc301b7c1b46391f1ee0107da61b69df55546",
+          "png_sha256": "98a89e2c109280d9b30aed10a843963f46f280e740e853e06aaf95dfc1fab9df",
           "svg_sha256": "65aa0e6d78e0fc58455ba0f7a0cbe85299eeabc8f850c3faa7b73ff9d9a09da3",
           "pointLabelOverlap": [],
           "issues": [],
@@ -3140,7 +3533,7 @@
         {
           "id": "balance-structure",
           "role": "reference",
-          "png_sha256": "11ce5744ba0682608955dcac4ca1c188657c7535cff8c5cf0c41cf61717cc27e",
+          "png_sha256": "c2fc1add9d3d59b4c44443a9c0ee63486532a3fb8b32f55c958b168c378a5880",
           "svg_sha256": "0cf9d6c575c4a3e7a39902dc5d472f7286b286a1397ac7e1de56c20517d0f9ba",
           "pointLabelOverlap": [],
           "issues": [],
