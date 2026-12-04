@@ -125,3 +125,37 @@ class RealEstateRoutingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class NoteKeyCollisionTests(unittest.TestCase):
+    """FIN-124: 12 of 27 filings with a closed CFO reconciliation lost it to a key clash."""
+
+    def test_balance_sheet_provision_has_its_own_key(self):
+        key = next(k for k, st, rx, _ in se.CANON_RE if st == 'bs' and rx.match('预计负债'))
+        self.assertEqual(key, 'provision_liabilities')
+
+    def test_note_fact_cannot_be_silently_replaced_by_a_statement_fact(self):
+        statement = {'provisions': {'type': 'stock', 'period': '2026-06-30', 'yuan': '115941227.04'}}
+        note = {'provisions': {'type': 'flow', 'period': '2026H1', 'yuan': '233040536.21'}}
+        self.assertEqual(fi.note_key_collisions(statement, note), ['provisions'])
+        same = {'other_business_rev': {'type': 'flow', 'period': '2026H1', 'yuan': '1.00'}}
+        self.assertEqual(fi.note_key_collisions(same, dict(same)), [])
+
+
+class CashAndAuditLabelTests(unittest.TestCase):
+    def test_net_cash_change_with_bracketed_decrease(self):
+        # 海康 2026H1 p42: 现金及现金等价物净增加(减少)额 — previously unmapped, its identity silently skipped
+        key = next(k for k, st, rx, _ in se.CANON_RE if st == 'cf' and rx.match(se.norm('现金及现金等价物净增加(减少)额')))
+        self.assertEqual(key, 'net_cash_change')
+        self.assertTrue(any(rx.match('现金及现金等价物净增加/（减少）额') for k, st, rx, _ in se.CANON_RE if k == 'net_cash_change'))
+
+    def test_interim_audit_status_found_beyond_page_eight(self):
+        class Page:
+            def __init__(self, text):
+                self.text = text
+
+            def get_text(self):
+                return self.text
+        pages = [Page('杭州海康威视数字技术股份有限公司 2026 年半年度报告 证券代码：002415')] + \
+                [Page('正文') for _ in range(30)] + [Page('半年度报告是否经过审计 □是 √否 公司半年度财务报告未经审计。')]
+        self.assertEqual(fi.detect_identity(pages, '002415')['audit'], '未经审计')

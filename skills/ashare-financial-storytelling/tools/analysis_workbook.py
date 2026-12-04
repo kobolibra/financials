@@ -305,6 +305,14 @@ def segments(book):
             row['gp_share_pct'] = pct(D(row['gp_yuan']), gp_total)
     flags = []
     with_gp = [r for r in rows if 'gp_share_pct' in r]
+    moved = [r for r in with_gp if r.get('gp_delta_yi') is not None and r.get('rev_growth_pct') is not None]
+    if len(moved) >= 2:
+        fastest = max(moved, key=lambda r: D(r['rev_growth_pct']))
+        biggest = max(moved, key=lambda r: D(r['gp_delta_yi']))
+        if fastest['label'] != biggest['label']:
+            flags.append(f"收入增长最快的「{fastest['label']}」（{fastest['rev_growth_pct']}%）不是毛利增量最大的"
+                         f"「{biggest['label']}」（毛利 {'+' if D(biggest['gp_delta_yi']) > 0 else ''}{biggest['gp_delta_yi']} 亿元，"
+                         f"收入同比 {biggest['rev_growth_pct']}%）")
     if len(with_gp) >= 2:
         top_rev = max(with_gp, key=lambda r: D(r['rev_share_pct'] or 0))
         top_gp = max(with_gp, key=lambda r: D(r['gp_share_pct'] or 0))
@@ -826,10 +834,13 @@ def markdown(wb):
                 f"规模效应 {g['scale_effect_yi']} 亿元，利润率效应 {g['margin_effect_yi']} 亿元。", '', g['note'], '']
     s = wb.get('segments')
     if s:
-        out += [f"## 五、业务经济性（维度：{s.get('axis')}）", '', '| 业务 | 收入（亿元） | 收入占比 | 毛利（亿元） | 毛利占比 | 毛利率 |',
-                '|---|---:|---:|---:|---:|---:|']
+        out += [f"## 五、业务经济性（维度：{s.get('axis')}）", '',
+                '| 业务 | 收入（亿元） | 收入同比 | 收入占比 | 毛利（亿元） | 毛利变动 | 毛利占比 | 毛利率（变动pp） |',
+                '|---|---:|---:|---:|---:|---:|---:|---:|']
         for r in s['rows']:
-            out.append(f"| {r['label']} | {r['rev_yi']} | {r.get('rev_share_pct') or '—'}% | {r.get('gp_yi') or '—'} | {r.get('gp_share_pct') or '—'}% | {r.get('margin_pct') or '—'}% |")
+            out.append(f"| {r['label']} | {r['rev_yi']} | {(r['rev_growth_pct'] + '%') if r.get('rev_growth_pct') else '—'} | "
+                       f"{r.get('rev_share_pct') or '—'}% | {r.get('gp_yi') or '—'} | {r.get('gp_delta_yi') or '—'} | "
+                       f"{r.get('gp_share_pct') or '—'}% | {r.get('margin_pct') or '—'}%（{r.get('margin_change_pp') or '—'}） |")
         out += [''] + [f'- {f}' for f in s['flags']] + ['', s['note'], '']
     c = wb.get('cash') or {}
     if c:

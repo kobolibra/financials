@@ -184,7 +184,7 @@ CANON = [
     ('lease', 'bs', r'^租赁负债$', None),
     ('dtl', 'bs', r'^递延所得税负债$', None),
     ('deferred_income', 'bs', r'^递延收益$', None),
-    ('provisions', 'bs', r'^预计负债$', None),
+    ('provision_liabilities', 'bs', r'^预计负债$', None),  # not 'provisions': that key is the CFO-reconciliation 资产减值准备 row
     ('noncurrent_liabilities', 'bs', r'^非流动负债合计$', None),
     ('liabilities', 'bs', r'^负债合计$', None),
     ('share_capital', 'bs', r'^(实收资本|股本)(（或股本）)?$', None),
@@ -231,7 +231,7 @@ CANON = [
     ('fin_outflow', 'cf', r'^筹资活动现金流出小计$', None),
     ('cff', 'cf', r'^筹资活动(产生|使用)的现金流量净额$', None),
     ('cash_fx', 'cf', r'^汇率变动对现金及现金等价物的影响(额)?$', None),
-    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动)(/（减少）|/\(减少\))?(额)?$', None),
+    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动)(/?（减少）|/?\(减少\))?(额)?$', None),  # 净增加(减少)额
     ('cash_open', 'cf', r'^(加：)?期初现金及现金等价物余额$', None),
     ('cash_close', 'cf', r'^期末现金及现金等价物余额$', None),
 ]

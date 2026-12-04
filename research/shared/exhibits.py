@@ -321,14 +321,33 @@ def render_period_columns(series, title, *, unit_label, mobile=False, **ident):
 
 
 # ---------------------------------------------------------------- stock delta
-def render_stock_delta(rows, title, *, dates, mobile=False, **ident):
+STOCK_DELTA_BALANCES = 'STOCK_DELTA_BALANCES_V2'
+
+
+def render_stock_delta(rows, title, *, dates, mobile=False, layout=None, **ident):
     """rows: {label, side: asset|liability, value, prior (exact yuan stocks), value_ref, prior_ref}.
-    Asset increase absorbs cash (red); liability increase supplies funding (green)."""
+    Asset increase absorbs cash (red); liability increase supplies funding (green).
+
+    ``layout=STOCK_DELTA_BALANCES_V2`` (opt-in for new articles; historical SVG bytes unchanged):
+    one-signed desktop data uses the full width from the zero line instead of leaving half the
+    canvas empty, and each row prints its two source balances so readers see the base of the change."""
     c = Canvas('SOURCE_STOCK_DELTA_V1', title, mobile=mobile, **ident)
     deltas = [r['value'] - r['prior'] for r in rows]
     m = max(abs(d) for d in deltas) or D(1)
-    center, half = _axis(deltas, mobile, (D(560), D(300)))
-    c.text(16 if mobile else 24, 18, f'{dates[0]} → {dates[1]}　红=占用 绿=提供' if mobile else f'{dates[0]} → {dates[1]} 余额变化　红=占用资金　绿=提供资金', 11, color=MUTED, weight=600)
+    if layout not in (None, STOCK_DELTA_BALANCES):
+        raise ValueError('STOCK_DELTA_UNKNOWN_LAYOUT ' + str(layout))
+    balances = layout == STOCK_DELTA_BALANCES
+    desktop = (D(560), D(300))
+    if balances and not mobile and all(d >= 0 for d in deltas):
+        desktop = (D(400), D(430))
+    elif balances and not mobile and all(d <= 0 for d in deltas):
+        desktop = (D(860), D(430))
+    center, half = _axis(deltas, mobile, desktop)
+    header = (f'{dates[0]} → {dates[1]}　红=占用 绿=提供' if mobile else
+              f'{dates[0]} → {dates[1]} 余额变化　红=占用资金　绿=提供资金')
+    if balances and not mobile:
+        header += '　灰字=年初→期末余额'
+    c.text(16 if mobile else 24, 18, header, 11, color=MUTED, weight=600)
     y = 46
     # Preserve exact historical SVG bytes for all existing short item labels.
     # Only a genuinely long source label needs a separate classification and
@@ -353,6 +372,10 @@ def render_stock_delta(rows, title, *, dates, mobile=False, **ident):
             else:
                 c.text(16, y, r['label'] + ('（资产）' if r['side'] == 'asset' else '（负债）'), 12, weight=700)
                 by = y + 8
+        elif balances:
+            c.text(24, y + 13, r['label'], 14, weight=700)
+            c.text(150, y + 13, f'{yi(r["prior"])} → {yi(r["value"])}', 12, color=MUTED, weight=600)
+            by = y
         else:
             c.text(24, y + 13, r['label'], 14, weight=700)
             c.text(370 if long_label_lane else 170, y + 13, '资产' if r['side'] == 'asset' else '负债', 11, color=MUTED, weight=600)

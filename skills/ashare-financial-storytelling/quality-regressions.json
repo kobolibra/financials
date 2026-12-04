@@ -1402,6 +1402,56 @@
       "scope": "cross_issuer_process",
       "transfer_gate": "RESEARCH_COUNTERCASE",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-124",
+      "root_cause": "资产负债表“预计负债”与现金流量表补充资料“资产减值准备”共用 provisions 键；入库时附注事实被同名报表事实静默覆盖，补充资料不再闭合，30份历史原件加8份盲测中27份可闭合的现金调节有12份因此丢失净利→经营现金桥。",
+      "correction": "预计负债改用 provision_liabilities 键；附注事实与报表事实同键但类型、期间或金额不同时入库直接失败。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_note_fact_cannot_be_silently_replaced_by_a_statement_fact",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-125",
+      "root_cause": "“现金及现金等价物净增加(减少)额”未映射，现金净增加恒等式因缺键被跳过。",
+      "correction": "同义词接受括号形式的“(减少)”。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_net_cash_change_with_bracketed_decrease",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-126",
+      "root_cause": "半年报在第8页之后的财务报告节才写“半年度财务报告未经审计”，审计状态记为 NOT_DETERMINED 并以机器标记露在中文状态栏。",
+      "correction": "前8页未确定时检索全文的“(半年度|季度)(财务)报告未经审计”；状态栏把 NOT_DETERMINED 显示为中文说明。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_blind_intake_generalization.py",
+      "assertion_marker": "test_interim_audit_status_found_beyond_page_eight",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "PDF_BYTES",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-127",
+      "root_cause": "手机签名桥的累计连接虚线绘在金额文字之上，累计值接近右端时虚线穿过“+3.26亿”等数字；文字重叠检测不覆盖线与字。",
+      "correction": "新增可选布局 BRIDGE_LABEL_CLEARANCE_V1：连接线绘在全部文字之下，文字加纸色描边；未声明的历史图字节不变。",
+      "proof_file": "research/shared/test_adaptive_layouts.py",
+      "assertion_marker": "test_connectors_sit_beneath_haloed_labels",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "VISUAL_EDITORIAL_SELF",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-128",
+      "root_cause": "全部为增加的余额变动图在桌面端仍以画布中线为零轴，左半幅空白，且读者看不到变动的基数。",
+      "correction": "新增可选布局 STOCK_DELTA_BALANCES_V2：单向数据从零轴用满宽度，每行列出年初→期末余额；手机与历史图不变。",
+      "proof_file": "research/shared/test_adaptive_layouts.py",
+      "assertion_marker": "test_one_signed_desktop_uses_full_width_and_prints_both_balances",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "VISUAL_EDITORIAL_SELF",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

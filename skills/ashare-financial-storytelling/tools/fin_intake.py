@@ -118,6 +118,9 @@ def detect_identity(doc, code: str) -> dict:
         audited = "未经审计"
     elif "标准无保留意见" in text or kind == "FY":
         audited = "审计意见见原件审计报告"
+    elif re.search(r"(半年度|季度)(财务)?报告(未经|未)审计", squash("".join(page.get_text() for page in doc))):
+        # Interim reports state it in the 财务报告 section (e.g. 海康 2026H1 p.35), well past page 8.
+        audited = "未经审计"
     prior = str(int(year) - 1) + COMPARATIVE[kind]
     extra = {}
     if kind == "9M":
@@ -523,6 +526,13 @@ def cmd_coverage(a) -> None:
     path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
 
 
+def note_key_collisions(facts: dict, note_facts: dict) -> list:
+    """Keys a note fact shares with a statement fact while meaning something else (type, period or amount)."""
+    return sorted(k for k, f in note_facts.items() if k in facts and (
+        facts[k].get("type") != f.get("type") or facts[k].get("period") != f.get("period")
+        or Decimal(str(facts[k]["yuan"])) != Decimal(str(f["yuan"]))))
+
+
 def cmd_auto(a) -> None:
     import statement_extract as se
     _, doc, ledger = open_source(a.code, a.period)
@@ -543,6 +553,11 @@ def cmd_auto(a) -> None:
             report_columns['本报告期'] = quarter['q3_rev']['period']
     if result["format"] == 'bank' and ledger['issuer'].get('offline_candidate'):
         note_facts.update(ne.bank_average_balances(doc, rows_on_page, squash, facts))
+    collisions = note_key_collisions(facts, note_facts)
+    if collisions:
+        # A note row (e.g. 资产减值准备 in the cash reconciliation) must never be silently replaced by a
+        # statement row that happens to share its key (e.g. a balance-sheet 预计负债).
+        sys.exit("AUTO_NOTE_KEY_COLLIDES_WITH_STATEMENT " + " ".join(collisions))
     facts.update({k: f for k, f in note_facts.items() if k not in facts})
     conflicts = [k for k, f in facts.items() if k in ledger["facts"] and Decimal(ledger["facts"][k]["yuan"]) != Decimal(f["yuan"])]
     report = {"format": result["format"], "sign_convention": result["convention"], "pages": result["pages"],
