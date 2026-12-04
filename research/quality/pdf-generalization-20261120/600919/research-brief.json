@@ -138,5 +138,17 @@
         "falsifies_when": "若税前利润转为改善并伴随信用减值收窄，则上半年的约束已缓和。"
       }
     }
-  ]
+  ],
+  "workbook_review": {
+    "nii-vs-revenue": {
+      "decision": "thesis",
+      "thesis_id": "thesis-1",
+      "reason": "净利息收入增长及其向税前利润的传导由 thesis-1 检验"
+    },
+    "credit-cost": {
+      "decision": "thesis",
+      "thesis_id": "thesis-1",
+      "reason": "信用减值增加吞噬净利息增量是 thesis-1 的核心算式"
+    }
+  }
 }

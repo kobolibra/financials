@@ -517,7 +517,9 @@ def tensions(book, sector, wb):
         prior = D(conv['prior_cfo_to_net_profit_pct']) if conv.get('prior_cfo_to_net_profit_pct') else None
         if ratio is not None and (ratio < 80 or (prior is not None and abs(ratio - prior) >= 30)):
             add('cash-vs-profit', 'cash',
-                f"经营现金净额相当于净利润的 {conv['cfo_to_net_profit_pct']}%（上年同期 {conv.get('prior_cfo_to_net_profit_pct')}%）。",
+                f"经营现金净额相当于净利润的 {conv['cfo_to_net_profit_pct']}%"
+                + (f"（上年同期 {conv['prior_cfo_to_net_profit_pct']}%）。" if conv.get('prior_cfo_to_net_profit_pct')
+                   else '（上年同期净利润≤0，现金含量不定义）。'),
                 np_[0] - cfo[0],
                 [level_calc('net-profit-less-cfo', [('net_profit', 1), ('cfo', -1)], book),
                  yoy_calc('cfo-yoy', [('cfo', 1)], book)],
