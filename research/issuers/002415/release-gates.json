@@ -50,14 +50,14 @@
       "scope": "逐图使用对应来源金额、期间与会计关系；存量较年初不称同比；签名桥起止检查点闭合。"
     },
     "VISUAL_EDITORIAL_SELF": {
-      "status": "NOT_CHECKED",
-      "proof": "",
-      "scope": "待当前HTML的Chromium与WebKit四视口图证齐备后由执行者逐图自评。"
+      "status": "PASS",
+      "proof": "research/issuers/002415/editorial-self-review.json",
+      "scope": "执行者按当前 HTML 的四视口截图逐图做 R1–R5/V1–V6 自评，各项≥2、均分2.818、无 P0，并与 600690、600206 两份同库成稿对照；不代表独立人类研究或艺术二审。"
     },
     "BROWSER_LOCAL": {
-      "status": "NOT_CHECKED",
-      "proof": "",
-      "scope": "本地Chromium 1440/768/390已通过；WebKit 375待CI采集。"
+      "status": "PASS",
+      "proof": "research/issuers/002415/visual-qa/webkit-browser.json",
+      "scope": "CI 对当前 HTML 字节采集 Chromium 1440/768/390 与 WebKit 375，13 张图逐图无裁切、无重叠、原始金额非空；回执另见 chromium-browser.json。"
     },
     "OFFLINE_REBUILD": {
       "status": "PASS",

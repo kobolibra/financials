@@ -49,6 +49,7 @@ jobs:
           mkdir -p research/issuers/002415/visual-qa
           cp work/002415-visual/chromium/browser.json research/issuers/002415/visual-qa/chromium-browser.json
           cp work/002415-visual/webkit/browser.json research/issuers/002415/visual-qa/webkit-browser.json
+          cp work/002415-visual/chromium/browser.json research/issuers/002415/visual-qa/result.json
           python - <<'PY'
           import hashlib, json, pathlib
           sha = hashlib.sha256(pathlib.Path('public/002415.html').read_bytes()).hexdigest()
@@ -63,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/issuers/002415/visual-qa/chromium-browser.json research/issuers/002415/visual-qa/webkit-browser.json
+          git add research/issuers/002415/visual-qa/chromium-browser.json research/issuers/002415/visual-qa/webkit-browser.json research/issuers/002415/visual-qa/result.json
           if ! git diff --cached --quiet; then
             git commit -m "evidence: 002415 Chromium and WebKit receipts for the current HTML"
             git push origin HEAD:research/002415-2026h1
