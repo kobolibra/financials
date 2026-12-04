@@ -5,6 +5,8 @@ on:
       - 'scripts/check_release_contract.py'
       - 'research/issuers/600036/2026Q1/release-gates.json'
       - 'research/issuers/600206/release-gates.json'
+      - 'research/issuers/002415/release-gates.json'
+      - 'public/002415.html'
       - 'public/600036-2026q1.html'
       - 'public/600206.html'
       - 'public/index.html'
@@ -18,6 +20,8 @@ on:
       - 'scripts/check_release_contract.py'
       - 'research/issuers/600036/2026Q1/release-gates.json'
       - 'research/issuers/600206/release-gates.json'
+      - 'research/issuers/002415/release-gates.json'
+      - 'public/002415.html'
       - 'public/600036-2026q1.html'
       - 'public/600206.html'
       - 'public/index.html'
@@ -44,6 +48,8 @@ jobs:
           python research/shared/source_publication.py research/issuers/600206 /tmp/600206.html --catalog-report
           cmp /tmp/600036.html public/600036-2026q1.html
           cmp /tmp/600206.html public/600206.html
+          python research/shared/source_publication.py research/issuers/002415 /tmp/002415.html --catalog-report
+          cmp /tmp/002415.html public/002415.html
       - name: Install browsers and Chinese fonts
         run: |
           python -m playwright install --with-deps chromium webkit
@@ -56,7 +62,7 @@ jobs:
           else
             origin=https://financials-in-visuals.pages.dev
           fi
-          for report in 600036-2026q1 600206; do
+          for report in 600036-2026q1 600206 002415; do
             for engine in chromium webkit; do
               python scripts/qa_offline_candidate.py "public/$report.html" --origin "$origin" --engine "$engine" --out "work/catalog-qa/$report/$engine"
             done

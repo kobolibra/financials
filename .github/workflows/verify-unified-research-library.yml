@@ -114,6 +114,8 @@ jobs:
                 else:
                   assert page.locator('body').get_attribute('data-issuer')==ticker
                   assert page.locator('figure[data-editorial-role=primary]').count()==1
+                  # Offline dossiers fold reference figures into details.source-reference; open them to check every figure.
+                  page.evaluate("document.querySelectorAll('details.source-reference').forEach(d=>d.open=true)")
                   figures=page.locator('figure[data-editorial-role]')
                   assert figures.count()==row['figures'] and figures.count()>0
                   for figure in figures.all():
