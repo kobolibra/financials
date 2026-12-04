@@ -55,6 +55,8 @@ def verify_remote_bytes(url, expected, *, retries=30, interval_seconds=5, observ
 
 def audit(html, out, engine, widths, executable=None, origin=None):
     out.mkdir(parents=True, exist_ok=True)
+    receipt_path = out / 'browser.json'
+    receipt_path.unlink(missing_ok=True)
     if origin:
         homepage = html.parent / 'index.html'
         route = '/' + html.name
@@ -104,6 +106,9 @@ def audit(html, out, engine, widths, executable=None, origin=None):
             for marker in ('核对意见类型', 'TODO', '待填写'):
                 if marker in visible_copy:
                     raise ValueError('READER_VISIBLE_AUTHOR_NOTE ' + marker)
+            ledger_element = page.locator('#ledger-data')
+            ledger = json.loads(ledger_element.text_content()) if ledger_element.count() else {}
+            verify_dossier = ledger.get('issuer', {}).get('source_coverage_version') == 1
             composed = page.locator('#editorial-profit-chain-contract').count()
             if composed:
                 from sys import path as module_path
@@ -115,6 +120,11 @@ def audit(html, out, engine, widths, executable=None, origin=None):
             page.screenshot(path=out / f'{width}-full.png', full_page=True, animations='disabled')
             if composed:
                 check_reader(page, expanded=True)
+            references = page.locator('details.source-reference')
+            assert not references.locator(':scope[open]').count(), 'offline reference defaults to expanded'
+            for reference in references.all():
+                reference.locator('summary').first.click()
+                assert reference.locator('figure').is_visible()
             for figure in page.locator('figure').all():
                 question = figure.locator('h2').first.inner_text()
                 svg = figure.locator('svg:visible')
@@ -184,7 +194,8 @@ def audit(html, out, engine, widths, executable=None, origin=None):
                         else:
                             raise ValueError('UNPROVEN_FINANCIAL_SCALE_SOURCE ' + str((name, value)))
                         assert abs(expected - value['width']) < 1e-5, (name, value, expected)
-                figure.screenshot(path=out / f'{width}-{name}.png', animations='disabled')
+                screenshot = out / f'{width}-{name}.png'
+                figure.screenshot(path=screenshot, animations='disabled')
                 with page.expect_download() as event:
                     figure.locator('button[data-export], button[data-chain-export]').click()
                 path = out / f'{width}-{name}.svg'
@@ -192,18 +203,19 @@ def audit(html, out, engine, widths, executable=None, origin=None):
                 doc = ElementTree.parse(path).getroot()
                 assert doc.get('data-original-pdf-sha256') == svg.get_attribute('data-original-pdf-sha256')
                 assert path.read_text() == svg.evaluate('s => new XMLSerializer().serializeToString(s)')
-                if composed or doc.get('data-dossier-profit-chain') == 'true':
+                if composed or verify_dossier or doc.get('data-dossier-profit-chain') == 'true':
                     import sys
                     shared = str(Path(__file__).resolve().parents[1] / 'research/shared')
                     if shared not in sys.path:
                         sys.path.insert(0, shared)
                     from source_publication_audit import check_vector_source
-                    ledger = json.loads(page.locator('#ledger-data').text_content())
                     check_vector_source(path.read_text(), ledger)
                     if composed:
                         from qa_editorial_migration import check_vector
                         check_vector(path.read_text(), ledger['issuer']['code'], ledger['source']['original_bytes_sha256'])
-                figures.append({'id': name, 'role': figure.get_attribute('data-editorial-role'), **findings})
+                figures.append({'id': name, 'role': figure.get_attribute('data-editorial-role'),
+                                'png_sha256': sha256(screenshot.read_bytes()).hexdigest(),
+                                'svg_sha256': sha256(path.read_bytes()).hexdigest(), **findings})
             view = {'width': width, 'figures': figures}
             if origin:
                 view['article_url'] = page.url
@@ -215,7 +227,7 @@ def audit(html, out, engine, widths, executable=None, origin=None):
             receipt['viewports'].append(view)
             context.close()
         browser.close()
-    (out / 'browser.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
+    receipt_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
 
 
 if __name__ == '__main__':

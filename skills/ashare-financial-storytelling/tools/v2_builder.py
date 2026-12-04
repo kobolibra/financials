@@ -165,18 +165,6 @@ def offline_figures(ledger, plan):
     stock = [('发放贷款及垫款账面额', 'loans'), ('吸收存款账面额', 'deposits')] if bank else [
              ('应收账款', 'ar'), ('存货', 'inventory')]
     figures = []
-    if not bank and issuer.get('statement_format') == 'general':
-        sys.path.insert(0, str(ROOT / 'research/shared'))
-        from dossier_profit_chain import build
-        try:
-            complete = build(ledger)
-        except (KeyError, ValueError, TypeError, ArithmeticError):
-            pass  # No positive-flow exhibit for an incomplete or nonconserving statement.
-        else:
-            figure = text_block(id='profit-formation', family='income_flow_v3',
-                                nav='完整利润主图', eyebrow='合并损益',
-                                facts=list(complete['facts']) + list(complete['comparatives']['facts']))
-            figures.append(figure)
     for ident, label, metrics, kind in (('performance', '损益与盈利', flow, 'flow'),
                                        ('balances', '期末余额', stock, 'stock')):
         pairs = [[name, key + '_prior', key] for name, key in metrics if rc.pair_ok(ledger, key, kind)]
@@ -229,7 +217,10 @@ def resolve_candidate(figure, candidates):
 
 def offline_draft(ledger, plan):
     figures = offline_figures(ledger, plan)
+    from mechanism_exhibits import required_industrial_exhibits
+    required = required_industrial_exhibits(figures) if plan['sector_route'] == 'industrial' else []
     return {
+        'required_relationships': [f['id'] for f in required],
         'generation_scope': 'EDITORIAL_AUTHORING_CANDIDATE',
         'capability_plan': plan,
         'article': {
@@ -790,11 +781,11 @@ def cmd_apply(a):
         ev.validate_editorial_selection(ledger, brief, figures=story['figures'])
     except ValueError as exc:
         raise SystemExit('V2_EDITORIAL_DECISION_NOT_READY ' + str(exc)) from exc
-    if getattr(a, 'require_editorial_coverage', False):
-        from mechanism_exhibits import require_bank_income_sankey, require_bank_profit_coverage
+    if offline and (ledger['issuer'].get('source_coverage_version') == 1
+                    or getattr(a, 'require_editorial_coverage', False)):
+        from mechanism_exhibits import require_source_coverage
         try:
-            require_bank_income_sankey(ledger, story['figures'])
-            require_bank_profit_coverage(ledger, story['figures'])
+            require_source_coverage(ledger, story['figures'])
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
     story['design'] = 'EDITORIAL_V2'
@@ -835,7 +826,7 @@ def cmd_apply(a):
     if offline:
         from source_publication import validate
         validate(ledger, story)
-        if set(draft['roles'].values()) - {'primary', 'secondary'} or figs[0]['role'] != 'primary' or sum(
+        if set(draft['roles'].values()) - {'primary', 'secondary', 'reference'} or figs[0]['role'] != 'primary' or sum(
                 f['role'] == 'primary' for f in figs) != 1:
             raise SystemExit('OFFLINE_EDITORIAL_PRIMARY_FIGURE_REQUIRED')
         m.update(issuer=a.code, period=ledger['issuer']['fiscal_period'],

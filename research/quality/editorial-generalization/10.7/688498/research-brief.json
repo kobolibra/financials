@@ -1,0 +1,147 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "issuer": "688498",
+  "fiscal_period": "20269M",
+  "sector_route": "industrial",
+  "source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+  "theses": [
+    {
+      "id": "capacity",
+      "question": "扩产能否用经营现金自给？",
+      "conclusion": "购建付现超过了经营现金，分析扩张约束需要引入筹资与现金余额。",
+      "mechanism": "依次读主营活动实际收付、长期资产付现及筹资净额。",
+      "strongest_alternative": "本期购建集中交付可能临时前置付款，经营现金缺口未必跨期持续。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "cash-gap",
+          "type": "CURRENT_FLOW_LEVEL",
+          "terms": [
+            [
+              "cfo",
+              1
+            ],
+            [
+              "cash_capex",
+              -1
+            ]
+          ],
+          "expected_yuan": "-189954253.02"
+        }
+      ],
+      "source_fact_keys": [
+        "ar",
+        "borrow_cash",
+        "cash_capex",
+        "cash_close",
+        "cff",
+        "cfo"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cash_close",
+          "borrow_cash",
+          "cff",
+          "ar"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "下期经营现金对现金购建支出的覆盖及库存变化",
+        "falsifies_when": "若购建付现回落且应收与库龄改善，短期支付前置比持续融资依赖更能解释本期差额。"
+      }
+    },
+    {
+      "id": "margin",
+      "question": "毛利增量主要由什么抵达？",
+      "conclusion": "收入和成本增量相差显著，集团毛利率提升应追问产品结构。",
+      "mechanism": "用合并损益两期收入及成本逐元分解毛利。",
+      "strongest_alternative": "单位售价或产品组合变化和单纯销量增加均可能改变同期毛利。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "gross-change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "rev_prior",
+              -1
+            ],
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "expected_yuan": "1104667494.78"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "cogs",
+        "cogs_prior",
+        "parent_net",
+        "rev",
+        "rev_prior"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "parent_net"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "分产品收入与成本、销量和售价",
+        "falsifies_when": "若披露显示组合变化不大而毛利率持续扩张，则应进一步核查产品定价和固定成本吸收。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "capacity",
+    "candidates": [
+      {
+        "question": "扩产能否用经营现金自给？",
+        "decision": "lead",
+        "rationale": "依次读主营活动实际收付、长期资产付现及筹资净额。",
+        "source_fact_keys": [
+          "ar",
+          "borrow_cash",
+          "cash_capex",
+          "cash_close",
+          "cff",
+          "cfo"
+        ]
+      },
+      {
+        "question": "毛利增量主要由什么抵达？",
+        "decision": "support",
+        "rationale": "用合并损益两期收入及成本逐元分解毛利。",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "cogs",
+          "cogs_prior",
+          "parent_net",
+          "rev",
+          "rev_prior"
+        ]
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "cash-reinvestment",
+      "answer": "购建付现超过了经营现金，分析扩张约束需要引入筹资与现金余额。",
+      "alternative": "将两个项目用同一尺度的两期金额并排比较。",
+      "tradeoff": "瀑布能直接定位扣除现金购建支出后的负差额，折叠区存放更长的三类现金变动桥。"
+    }
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "article": {
+    "title": "发电量增长，华能水电为何少赚了营业毛利？",
+    "deck": "营业收入小幅增长，营业成本增额更大。折旧、结算电价和现金收付要用不同口径对读，才能判断毛利压力是否持久。",
+    "thesis": {
+      "title": "电量、毛利和现金走出了不同方向",
+      "body": "合并毛利较上年同期变动 {{gp_change}} 亿元，经营现金仍覆盖现金购建支出。高电价机组出力减少和新机组折旧上升是管理层解释，后续应由结算电价、上网电量与成本附注验证。"
+    },
+    "metrics": [
+      {
+        "label": "营业收入",
+        "value": "[y:rev] 亿元",
+        "context": "半年度累计"
+      },
+      {
+        "label": "毛利变动",
+        "value": "{{gp_change}} 亿元",
+        "context": "较上年同期"
+      },
+      {
+        "label": "购建后现金",
+        "value": "{{cap_gap}} 亿元",
+        "context": "经营现金减购建付现"
+      }
+    ],
+    "quantified_claims": {
+      "cap_gap": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cash_capex",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "gp_change": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      },
+      "rev_delta": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "cost_delta": {
+        "expression": [
+          [
+            "cogs",
+            1
+          ],
+          [
+            "cogs_prior",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "adj_amt": {
+        "expression": "adjusted_parent",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "nonrec": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ],
+          [
+            "adjusted_parent",
+            -1
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "cfo_amt": {
+        "expression": "cfo",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      },
+      "capex_amt": {
+        "expression": "cash_capex",
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": false
+      }
+    },
+    "source_quotes": {
+      "generation": {
+        "page": 5,
+        "text": "上半年公司发电量548.49 亿千瓦时，同比增加3.98%"
+      },
+      "price_mix": {
+        "page": 6,
+        "text": "高电价电厂发电量均同比下降，使得上半年综合结算电价同比下降"
+      }
+    },
+    "essays": [
+      {
+        "id": "research",
+        "eyebrow": "研究判断",
+        "title": "量的证据与价格解释要分开",
+        "after": "gross-profit-change",
+        "paragraphs": [
+          "原件经营回顾披露发电量增加，并解释高电价电厂发电量下降。[quote:generation] [quote:price_mix] 发电量与结算电量定义不同，缺少可比电站量价明细时，集团收入除以发电量不是披露电价。",
+          "另一种替代解释是新投产机组折旧拉高成本。新增成本 {{cost_delta}} 亿元，相比新增收入 {{rev_delta}} 亿元更大。判断价格组合和折旧谁更持久，需要上网电量、实际结算价和分厂成本。"
+        ]
+      },
+      {
+        "id": "cash",
+        "eyebrow": "研究判断",
+        "title": "现金韧性仍取决于应收和在建投入",
+        "after": "cash-formation",
+        "paragraphs": [
+          "合并净利润至经营现金的调节表同时出现较大折旧调增和经营性应收调减。后者形成逆向拉力，不能被期末现金增加所掩盖。",
+          "下一次披露若电量继续增长而高价机组出力恢复，观察集团毛利可否企稳。若收现改善但购建继续提速，关注现金覆盖是否仍成立以及短期偿债滚动安排。"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "theme": "产销与结算",
+        "finding": "经营回顾区分发电量和综合结算电价变化。",
+        "boundary": "产量不能直接作销售结算量。",
+        "pages": [
+          5,
+          6,
+          92
+        ]
+      },
+      {
+        "theme": "合并毛利",
+        "finding": "合并利润表两期营业收入和营业成本可直接分解。",
+        "boundary": "电站级价格、销量与成本贡献未完整并列。",
+        "pages": [
+          54,
+          55
+        ]
+      },
+      {
+        "theme": "扣非影响",
+        "finding": "扣非归母及非经常性损益项目各自核对。",
+        "boundary": "非经常性损益是税后归母口径。",
+        "pages": [
+          5,
+          6
+        ]
+      },
+      {
+        "theme": "现金兑现",
+        "finding": "现金补充资料可读折旧与经营性应收调节。",
+        "boundary": "调节不等价于期末应收余额增减。",
+        "pages": [
+          166
+        ]
+      },
+      {
+        "theme": "现金资本开支",
+        "finding": "长期资产现金购建单列于投资活动。",
+        "boundary": "无法分拆维护与新建。",
+        "pages": [
+          59
+        ]
+      },
+      {
+        "theme": "融资毛额",
+        "finding": "借款、偿债及分红付息在筹资活动分列。",
+        "boundary": "未来期限结构与受限资金需查对应附注。",
+        "pages": [
+          59,
+          60
+        ]
+      }
+    ],
+    "accounting_identities": [
+      {
+        "name": "资产等于负债与权益之和",
+        "left": "assets",
+        "right": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "equity",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "glance": [],
+  "order": [
+    "profit-formation",
+    "gross-profit-change",
+    "cash-formation",
+    "balance-structure",
+    "profit-quality",
+    "cash-reinvestment",
+    "cash-close"
+  ],
+  "new_figures": [
+    {
+      "id": "profit-formation",
+      "from_candidate": "profit-formation",
+      "takeaway": "收入扣除营业成本后，沿营业利润、税前及合并净利逐层走到归母 [y:parent_net] 亿元。",
+      "analysis": "归母与合并净利润的差额来自少数股东归属，不能当成新成本。",
+      "counter": "图按合并法定损益构建，未从发电量或单电站经营信息推算分部盈利。"
+    },
+    {
+      "id": "gross-profit-change",
+      "from_candidate": "gross-profit-change",
+      "takeaway": "新增收入 {{rev_delta}} 亿元，新增成本 {{cost_delta}} 亿元，毛利因此收窄。",
+      "analysis": "同口径利润表已把收入与成本金额变化区分。原件管理层同时指出结算电价变化及投产机组折旧。",
+      "counter": "营业成本增额包括多项支出，现金补充资料中的折旧调节属于另一个口径。",
+      "chapter": {
+        "kicker": "经营机制",
+        "title": "新增发电没有等比例转成毛利",
+        "summary": "比较收入和成本贡献，再查新机组、调度与价格结构。"
+      }
+    },
+    {
+      "id": "cash-formation",
+      "from_candidate": "cash-formation",
+      "takeaway": "折旧调增和经营性应收调减是利润与经营现金差异的主要解释。",
+      "analysis": "折旧是净利润到经营现金最大的正向调节。经营性应收的负向调节提示回款可能削弱现金兑现。",
+      "counter": "经营性应收调节包含多类项目，不等于资产负债表中应收账款两期差额。",
+      "chapter": {
+        "kicker": "现金约束",
+        "title": "利润承压时，经营现金如何撑住？",
+        "summary": "折旧和营运资金调节解释利润和现金的分离，现金购建支出独立核对。"
+      }
+    },
+    {
+      "id": "balance-structure",
+      "from_candidate": "balance-structure",
+      "takeaway": "期末和年初资产由各自时点的负债与权益支撑，使用相同金额尺度。",
+      "analysis": "从现金流量表回看，本期借款和偿债金额很接近。负债总余额还包含经营性负债，不能由这两项收付倒推。",
+      "counter": "权益包含少数股东权益，监管、项目和短期流动性依赖进一步查看附注。"
+    },
+    {
+      "id": "profit-quality",
+      "from_candidate": "profit-quality",
+      "takeaway": "非经常性损益净影响 {{nonrec}} 亿元，扣非归母仍超过四十亿元。",
+      "analysis": "非经常性影响取归母与扣非差额，不把未实现收益按营业毛利处理。",
+      "counter": "政府补助和金融资产损益先核对准则分类及归属，再判断能否持续。"
+    },
+    {
+      "id": "cash-reinvestment",
+      "from_candidate": "cash-reinvestment",
+      "takeaway": "经营现金覆盖了披露的购建付现，差额为 {{cap_gap}} 亿元。",
+      "analysis": "本期现金购建支出 {{capex_amt}} 亿元，由本期经营现金 {{cfo_amt}} 亿元覆盖。",
+      "counter": "未分离维护付现。融资成本、其他投资、分红和未来建设承诺另行核查。"
+    },
+    {
+      "id": "cash-close",
+      "from_candidate": "cash-close",
+      "takeaway": "经营流入大于投资净流出。叠加筹资及汇率净变动，期末现金升至 [y:cash_close] 亿元。",
+      "analysis": "毛额借款和偿债均较大，筹资净额不代表发行人对再融资的总需求。",
+      "counter": "期末现金余额不代表所有货币资金均可动用。"
+    }
+  ],
+  "roles": {
+    "profit-formation": "primary",
+    "gross-profit-change": "secondary",
+    "cash-formation": "secondary",
+    "balance-structure": "secondary",
+    "profit-quality": "reference",
+    "cash-reinvestment": "reference",
+    "cash-close": "reference"
+  }
+}

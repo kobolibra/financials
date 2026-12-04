@@ -4,6 +4,15 @@ import re
 
 
 AXIS = 'NINE_MONTHS_AND_THIRD_QUARTER'
+SOURCES = (
+    ('1–6月营收', (('rev', 1), ('q3_rev', -1)), '季报差额'),
+    ('7–9月营收', (('q3_rev', 1),), '原文披露'),
+)
+
+
+def source_rows():
+    return [{'label': label, 'terms': [list(term) for term in terms], 'basis': basis}
+            for label, terms, basis in SOURCES]
 
 
 def standalone_revenue_key(bundle):
@@ -26,13 +35,9 @@ def standalone_revenue_key(bundle):
     total, latest = (Decimal(f['yuan']) for f in (cumulative, quarter))
     if not (total.is_finite() and latest.is_finite() and 0 < latest < total):
         raise ValueError('CHAIN_REVENUE_AXIS_REQUIRES_TWO_POSITIVE_PERIODS')
-    expected = [
-        {'label':'1–6月营收','terms':[['rev',1],[key,-1]],'basis':'季报差额'},
-        {'label':'7–9月营收','terms':[[key,1]],'basis':'原文披露'},
-    ]
     used_in_stages = {k for stage in bundle['stages'] for row in (stage, *stage['adjustments'])
                       for k, _ in row['terms']}
-    if (bundle['stages'][0]['terms'] != [['rev',1]] or bundle['sources'] != expected
+    if (bundle['stages'][0]['terms'] != [['rev',1]] or bundle['sources'] != source_rows()
             or key in used_in_stages):
         raise ValueError('CHAIN_REVENUE_AXIS_SOURCE_TERMS_OR_LABELS')
     return key

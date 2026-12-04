@@ -14,14 +14,16 @@ T=skills/ashare-financial-storytelling/tools
 python "$T/start_report.py" /absolute/path/filing.pdf
 ```
 
+编稿从草案的 `required_relationships` 核对已披露且可闭合的财务关系。主线与最有解释力的图进入正文，其余对账可设为 `reference`。目录注册前用档案路径审稿。
+
 编稿前必须执行 [自主主编与视觉总监闭环](skills/ashare-financial-storytelling/playbooks/09_SELF_DIRECTED_DELIVERY.md)，再读 [研究与主编决策](skills/ashare-financial-storytelling/playbooks/08_EDITORIAL_DECISIONS.md)。前者会主动从原始账本识别没有被分析的重大问题、对照两份成熟同库报告、生成逐图真实浏览器审美返工清单，不要求用户逐条指出漏项。
 
 ```bash
-python research/shared/autonomous_editorial_audit.py --code <code> \
-  --out work/editorial/issues.json \
-  --review-template work/editorial/tasks.json
-# 自行处理所有缺漏、对照证据、真实截图并更新评审后：
-python research/shared/autonomous_editorial_audit.py --code <code> --strict
+dossier=work/dossiers/600036/2026Q1
+python research/shared/autonomous_editorial_audit.py --dossier "$dossier" \
+  --html "$dossier/report.html" --out "$dossier/issues.json" \
+  --review-template "$dossier/review-tasks.json"
+# 完成逐图、对标和当前字节的浏览器证据之后，加 --strict 复验。
 ```
 
 

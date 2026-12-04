@@ -337,7 +337,7 @@ def validate_offline_comparisons(ledger, story):
 
     for figure in story['figures']:
         family = figure['family']
-        check_dependencies(ledger, cited(figure))
+        check_dependencies(ledger, [*cited(figure), *figure.get('source_checkpoints', {}).values()])
         if family == 'comparison':
             for _, prior, current in figure['pairs']:
                 current_terms = [[current, 1]] if isinstance(current, str) else current
@@ -488,6 +488,9 @@ def validate(ledger,story,root=ROOT):
         if not issuer.get('offline_candidate') or story.get('design') != 'EDITORIAL_V2':
             raise ValueError('OFFLINE_CANDIDATE_INTAKE_AND_DESIGN_REQUIRED')
         validate_offline_comparisons(ledger, story)
+        if issuer.get('source_coverage_version') == 1:
+            from mechanism_exhibits import require_source_coverage
+            require_source_coverage(ledger, story['figures'])
     url=urlsplit(source['official_announcement'] or '')
     if (not offline or source['official_announcement']) and (url.scheme!='https' or not url.hostname or url.username or url.password):raise ValueError('DOSSIER_SOURCE_REQUIRES_HTTPS_URL')
     data=path.read_bytes()
@@ -513,6 +516,22 @@ def validate(ledger,story,root=ROOT):
         import fin_intake as fi
         import statement_extract as se
         replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash), issuer)
+        if issuer.get('source_coverage_version') == 1:
+            from notes_extract import extract_notes, quarterly_key_figures
+            quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)
+            if 'q3_rev' in quarter or 'q3_rev' in ledger['facts']:
+                observed = ledger['facts'].get('q3_rev')
+                if not observed or quarter.get('q3_rev') != observed:
+                    raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
+            extracted, _, _, notes = extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
+            partition = notes.get('revenue_partition')
+            if ledger.get('revenue_partition') != partition:
+                raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_DRIFT')
+            if partition:
+                for row in partition['rows']:
+                    key = row['rev']
+                    if extracted[key] != ledger['facts'].get(key):
+                        raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_CELL_DRIFT ' + key)
         for key, fact in replay.items():
             observed = ledger['facts'].get(key)
             if observed is None or any(fact[field] != observed.get(field)
@@ -729,6 +748,9 @@ def publish(folder,out=None,*,catalog_report=False):
             full_rows=''.join('<tr><td>'+H(label)+'</td><td>'+H(str(amount(ledger,expr)))+'</td><td>'+H(role)+'</td></tr>' for label,expr,role in f['rows'])
             parts[-1]=parts[-1].replace('</figure>','<details><summary>展开完整原始变动逐项对账（人民币元）</summary><div class="table-scroll"><table><tr><th>原始变动项目</th><th>精确金额</th><th>会计角色</th></tr>'+full_rows+'</table></div></details></figure>')
         briefs.append({'id':f['id'],'family':f['family'],'question':f['question'],'takeaway':f['takeaway'],'identity':f['identity'],'counter':f['counter'],'mobile':'桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。','source_pages':pages,'facts':keys})
+        if offline and decisions[i]['role'] == 'reference':
+            parts[-1] = ('<details class="source-reference" id="ref-' + f['id'] + '">'
+                         '<summary>' + H(f['question']) + '</summary>' + parts[-1] + '</details>')
         if offline:
             briefs[-1]['source_expressions'] = {k: f[k] for k in ('periods', 'pairs', 'rows', 'flow', 'average_balance', 'products') if k in f}
     def essay(s):return '<section id="'+s['id']+'" class="essay"><div class="eyebrow">'+H(s['eyebrow'])+'</div><h2>'+H(s['title'])+'</h2>'+''.join('<p>'+H(p)+'</p>' for p in s['paragraphs'])+'</section>'
@@ -744,6 +766,11 @@ def publish(folder,out=None,*,catalog_report=False):
     body=''.join(parts[:2])+sections if not placed else None
     notes=''.join('<tr><th>'+H(n['theme'])+'</th><td>'+H(n['finding'])+'</td><td>'+H(n['boundary'])+'</td><td>'+''.join('<a href="'+source['official_announcement']+'#page='+str(p)+'">p.'+str(p)+'</a> ' for p in n['pages'])+'</td></tr>' for n in story['notes'])
     nav=''.join('<a href="#'+f['id']+'">'+H(f['nav'])+'</a>' for f in story['figures'])
+    if offline and 'reference' in roles:
+        visible = [f for f, role in zip(story['figures'], roles) if role != 'reference']
+        nav = ''.join('<a href="#' + f['id'] + '">' + H(f['nav']) + '</a>' for f in visible)
+        first_ref = next(f['id'] for f, role in zip(story['figures'], roles) if role == 'reference')
+        nav += '<a href="#ref-' + first_ref + '">财务对账</a>'
     metrics=''.join('<div><span>'+H(m['label'])+'</span><strong>'+H(m['value'])+'</strong><small>'+H(m['context'])+'</small></div>' for m in story['metrics'])
     glance=''.join('<li>'+H(g)+'</li>' for g in story.get('glance',[]))
     style_v2='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#FFFFFF;color:#1D2B33;font:17px/1.8 "Noto Sans CJK SC","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}header{border-bottom:1px solid #E3E6E8;padding:16px 5vw;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;color:#5E6B73}main{max-width:1120px;margin:auto;padding:56px 28px}h1,h2{font-family:"Noto Serif CJK SC","Songti SC",serif;font-weight:700;line-height:1.35;letter-spacing:-.01em}h1{font-size:clamp(34px,4.6vw,56px);margin:14px 0 18px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:#16824A}.deck{font-size:21px;line-height:1.75;max-width:900px;color:#33434C}.status{font-size:13px;color:#5E6B73}.glance{margin:34px 0;padding:22px 26px;background:#F6F7F8;border-radius:12px}.glance h2{font-size:20px;margin:0 0 8px}.glance ul{margin:0;padding-left:20px;columns:2;column-gap:40px}.glance li{break-inside:avoid;margin:4px 0;font-size:15px}.metrics{display:none}nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}nav a{font-size:13px;text-decoration:none;padding:6px 12px;border:1px solid #E3E6E8;border-radius:999px;color:#33434C}nav a:hover{border-color:#16824A;color:#16824A}.thesis{border-left:4px solid #16824A;padding:6px 0 6px 22px;margin:36px 0}.thesis h2{font-size:24px;margin:0 0 8px}.chapter{margin:84px 0 6px;padding-top:26px;border-top:2px solid #1D2B33}.chapter span{font-size:12px;letter-spacing:.14em;font-weight:700;color:#16824A}.chapter h2{font-size:34px;margin:8px 0}.chapter p{font-size:18px;color:#33434C;max-width:860px;margin:0}figure.v2{margin:40px 0 56px}figure.v2 .figure-head span{font-size:12px;font-weight:700;letter-spacing:.12em;color:#5E6B73}figure.v2 .figure-head h2{font-size:26px;margin:6px 0 6px}figure.v2 .figure-head p{font-size:17px;color:#33434C;margin:0 0 14px;max-width:920px}svg{display:block;width:100%;height:auto}.desktop-art{padding:8px 0}.native-art{display:none}figure.v2 figcaption{font-size:15px;line-height:1.85;color:#33434C;padding:12px 0 0;border-top:1px solid #E3E6E8}figure.v2 figcaption p{margin:6px 0}figure.v2 figcaption b{display:inline-block;min-width:44px;color:#1D2B33;margin-right:6px}figure.v2 figcaption span{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#5E6B73;font-size:12px;margin-top:10px}button{background:transparent;border:1px solid #CFD5D9;color:#33434C;padding:7px 12px;font:inherit;font-size:12px;border-radius:999px;cursor:pointer;white-space:nowrap}details{border-top:1px solid #E3E6E8;padding:12px 0;font-size:13px}summary{cursor:pointer;color:#16824A}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border-bottom:1px solid #E3E6E8;padding:10px 8px;text-align:left;vertical-align:top}td.number{font-variant-numeric:tabular-nums;white-space:nowrap}.essay{max-width:860px;margin:48px 0;padding:24px 28px;background:#F6F7F8;border-radius:12px}.essay h2{font-size:24px;margin:6px 0 6px}.essay p{margin:12px 0;font-size:16px}#notes{margin-top:80px}#notes table{min-width:650px}footer{overflow-wrap:anywhere;border-top:1px solid #E3E6E8;margin-top:60px;padding:28px 0;color:#5E6B73;font-size:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #16824A;outline-offset:3px}@media(max-width:850px){main{padding:30px 18px}.desktop-art{display:none}.native-art{display:block}h1{font-size:34px}.deck{font-size:18px}.glance{padding:16px 18px}.glance ul{columns:1}.chapter{margin-top:56px}.chapter h2{font-size:27px}.chapter p{font-size:16px}figure.v2 .figure-head h2{font-size:22px}figure.v2 .figure-head p{font-size:15px}figure.v2 figcaption span{flex-direction:column;align-items:flex-start}.essay{padding:18px}}'''
@@ -799,6 +826,15 @@ def publish(folder,out=None,*,catalog_report=False):
         html = html.replace('</style>', '@media(max-width:850px){.deck{margin:12px 0}.status{margin:10px 0}'
             'nav{margin:12px 0}.thesis{margin:20px 0}.thesis h2{font-size:20px}'
             'figure.v2{margin-top:26px}}</style>', 1)
+        if 'reference' in roles:
+            html = html.replace('</body>', """<script>
+                function openReference() {
+                    const panel = document.getElementById(location.hash.slice(1));
+                    if (panel?.matches('details.source-reference')) panel.open = true;
+                }
+                openReference();
+                window.addEventListener('hashchange', openReference);
+            </script></body>""")
         if not catalog_report:
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')
             html = html.replace('<a href="/#companies">返回同一公司研究目录</a>', '')

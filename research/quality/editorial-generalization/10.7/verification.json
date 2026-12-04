@@ -1,0 +1,371 @@
+{
+  "contract": "10.7.0",
+  "baseline": "c40829c558d50befa20279cafecf8c1397a76014",
+  "independent_human_financial_review": "NOT_CHECKED",
+  "independent_human_visual_review": "NOT_CHECKED",
+  "scope": "Two authored offline cases. Known production incident replay and first full authored treatment of a known physical PDF. No blinded cohort.",
+  "reports": [
+    {
+      "issuer": "688498",
+      "period": "20269M",
+      "source_pdf_sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+      "html_sha256": "00799573ccb41cc4ab9991e070c300e4273cdc85687041c9117ea0598a06c50e",
+      "browser_views": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 1440,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "527ebcd9c2994c4d26f2e2dd7f3d993b1bc67edc919dbf6b4c923f5d489a90e1",
+              "svg_sha256": "4c4e6ffadfbf87c1309073aa1ec755776f16036e2eebd7f5329af90fde49cf0d"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "ed7bda79ab53e9f8e86bccea81c31c45db0bb99bbb3f8575b8aea592244cc8fb",
+              "svg_sha256": "6fb4961e2daa76a17205725952b00aff79eeea60ac4a5334005ca0d33cd7fec9"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "6c8943810d1dc8187c18e06d48916a034be989aa2357e96ede5f0a2b50ff91cc",
+              "svg_sha256": "469e60caabf0fd8e9a28096975a93f66c7755f454776a68b011ec6e7f5a1b741"
+            },
+            {
+              "id": "working-capital",
+              "png_sha256": "42eaad8837d94c5fe21856badd08fa29960ee15715dca4e4ab132d55532c1067",
+              "svg_sha256": "a3f3a923f88a75c8261ab2227151c7b01cd3c38781b2067e7d613331336dc456"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "5f7bc2a618eb5242e9926a87d6b28721871920e05a41a49fdccd20db000bed48",
+              "svg_sha256": "f8b3a9ae980551b6ee12f360054646c6da1f4fd877583b4210f6066b145750e0"
+            },
+            {
+              "id": "operating-cash-direct",
+              "png_sha256": "cb8a6535968315958c95a44bada2a56bb5beaf0f1067b84e55ee45bb4e01add8",
+              "svg_sha256": "9bd4fd3b1a3d07f2c25ed16367982d72e8985d1d0c9fc9f61b6d03eeabb62241"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "2ceb2cc189bcd0baf712aad26f01e55110952d010b502208dd5cad7c0018becf",
+              "svg_sha256": "64c91e13b178d4f9c5ce11aea0a8038d92c29ce036be642dd8be119d67e05d8d"
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 768,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "30aaa0d2186fb0cdb88d1439fa84c6d12c55d153832953b53ea8e78f4e594781",
+              "svg_sha256": "b417c3b5d8cb4e009c3063f9e4265dc11f928c073fa0a93eaea9a3696ced028f"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "a55866a547ea671a0bcc4530980e19c2d0cdaa0c14c2fa6848bae4bf5ac07fc3",
+              "svg_sha256": "d15289322b055ce4a25611def8af0892d0a3c4f08b5b71e87bfa8585105b1608"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "a0de26b67e3dcb3ac4523b36ac99aae3d395d152f02318c1933af055005765fe",
+              "svg_sha256": "8b8027758ea2f1f32392fd67eed149a2039cb223b4d9f7bfbf5bde62de56db79"
+            },
+            {
+              "id": "working-capital",
+              "png_sha256": "d18c4fa4e53cffd5ea681539b8b4a555ee4facd777fb42e838f735bb626f9cc3",
+              "svg_sha256": "d1b8a161b6b4272476139bf8ee3b1dac7e546fc91febb44a9185ea68c4bf80a8"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "99d28fca1777bd1394cbcc3149f3d7111e3bbc3c9d23f51379416871d6a3073f",
+              "svg_sha256": "f96d87a1ae04508f6e80bf22e7c14c6085f32e1ba08402f0875ff1af563aab4d"
+            },
+            {
+              "id": "operating-cash-direct",
+              "png_sha256": "4ec7168f84fd1ed41fbe91da05377b721e57e66c99ef5b14fd2286a3327273ca",
+              "svg_sha256": "096c739c274da587310a9c094418fc723281b3f3db3db2f8bb3e44dba5f479c1"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "efec99ce93c4dd3b2534110869e688dd4b906fcdd47d1615608e2c1ff3e9106b",
+              "svg_sha256": "9498d5ce05ddd674a2faad88fb9d9c8ccbcd0d4a28a38d15bbd51122da76654b"
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 390,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "44bb54cf7c73462016cfca56b2486f734cd64803c84cd1332f28cfe3119e4dfa",
+              "svg_sha256": "b417c3b5d8cb4e009c3063f9e4265dc11f928c073fa0a93eaea9a3696ced028f"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "a41ae9d29b496af63de12948970f64677ad0d897b9c48bb064501f4caed9c9ad",
+              "svg_sha256": "d15289322b055ce4a25611def8af0892d0a3c4f08b5b71e87bfa8585105b1608"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "990632956da4be6f7dd82b81cd1b46572f5a43d2b5d677d18b084e5b2db2d4d4",
+              "svg_sha256": "8b8027758ea2f1f32392fd67eed149a2039cb223b4d9f7bfbf5bde62de56db79"
+            },
+            {
+              "id": "working-capital",
+              "png_sha256": "2be3c02281887723fd64987237d4c9fdbd5ae4db2244fec13099f75f6bd6cbdc",
+              "svg_sha256": "d1b8a161b6b4272476139bf8ee3b1dac7e546fc91febb44a9185ea68c4bf80a8"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "f83459d29abecaab5243519bce09733620db8a43836041e00b0c7d0d1e3edb89",
+              "svg_sha256": "f96d87a1ae04508f6e80bf22e7c14c6085f32e1ba08402f0875ff1af563aab4d"
+            },
+            {
+              "id": "operating-cash-direct",
+              "png_sha256": "ce2c964cf18943cb9328de94ac2f17e769ba2adf7b2edafa293349b9d8e34788",
+              "svg_sha256": "096c739c274da587310a9c094418fc723281b3f3db3db2f8bb3e44dba5f479c1"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "17adb532328690136f009cea2df01448b1fdf049482740b46ce5cf71e91e4ff4",
+              "svg_sha256": "9498d5ce05ddd674a2faad88fb9d9c8ccbcd0d4a28a38d15bbd51122da76654b"
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "width": 375,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "26c109725244310336d9403420acddbf1c549a801440c6ef9e76df1ad7774b4e",
+              "svg_sha256": "b417c3b5d8cb4e009c3063f9e4265dc11f928c073fa0a93eaea9a3696ced028f"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "b503f2c8cd86b416bcc67054f474e844b94d6c204256cc286adce5554d53451f",
+              "svg_sha256": "d15289322b055ce4a25611def8af0892d0a3c4f08b5b71e87bfa8585105b1608"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "77fba3c347a3f16cbfa9eba2c24fd3316577d583a05e445d72319f8388a834f2",
+              "svg_sha256": "8b8027758ea2f1f32392fd67eed149a2039cb223b4d9f7bfbf5bde62de56db79"
+            },
+            {
+              "id": "working-capital",
+              "png_sha256": "dd5e679ad9362234b6ac1662ae95cb6baeac6c462103479e28172fef1193ffc7",
+              "svg_sha256": "d1b8a161b6b4272476139bf8ee3b1dac7e546fc91febb44a9185ea68c4bf80a8"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "b63cc5bfaa960c9adf5b228cc4d52cd22edd314add6b7a720bef423365e69eb8",
+              "svg_sha256": "f96d87a1ae04508f6e80bf22e7c14c6085f32e1ba08402f0875ff1af563aab4d"
+            },
+            {
+              "id": "operating-cash-direct",
+              "png_sha256": "1c44a06d45325e0b6cef02955bd1ebdba05da09728fd603863896d2b0541fa94",
+              "svg_sha256": "096c739c274da587310a9c094418fc723281b3f3db3db2f8bb3e44dba5f479c1"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "7599bb85f716c1e02af4708b438d7bde6b9abd703e6ea8607605120391aa207e",
+              "svg_sha256": "9498d5ce05ddd674a2faad88fb9d9c8ccbcd0d4a28a38d15bbd51122da76654b"
+            }
+          ]
+        }
+      ],
+      "author_audit": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+      "verified_source_relationships": 6,
+      "exact_svg_exports": 28
+    },
+    {
+      "issuer": "600025",
+      "period": "2026H1",
+      "source_pdf_sha256": "9e26512d5899d8738e81c6a6d258dfbfa03924d34c9e44883d6da6541bcbc48b",
+      "html_sha256": "b8efbe2c52481f3d17572c4a89204ae95e14bf76198687fb12feca7f14cb83da",
+      "browser_views": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 1440,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "fbed209c357a999257f38b96b26b094991f584c91b4b39639867fe379ab5eb34",
+              "svg_sha256": "5c8dcd4570563a7f27dee36a255696d4ccde0825e257445e0587d24e2158e949"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "980332f873c7b0b54e00fe638f1c5eebbedd3ac6c7cc3d8a25f6c7c85d6d07d7",
+              "svg_sha256": "3ea519e2e849a681a131bd98cd3f0b8d8d53d6941eef3767da51c01e2f23fc3f"
+            },
+            {
+              "id": "cash-formation",
+              "png_sha256": "de0bf213292231f5e3b444c6c01043d1f0e97a4848500397046cfae3ba45eaca",
+              "svg_sha256": "4893a84813d9d37f479738a68e5bbbfbf0000bb3f5e7d407742c53947871187e"
+            },
+            {
+              "id": "balance-structure",
+              "png_sha256": "3eed3cab123f146f34984a06422845a832a2aaa4ed75c1345123fc2fe5be5e1f",
+              "svg_sha256": "ece3e72fb667f43adf60085a8c1e48143c3e0074ef3765177749ddeca1aa8ddf"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "2a67d79a6dea94ad813a9699b19a2210a4c85d92c9c312f46ac4d96ba6016aed",
+              "svg_sha256": "c82dad4aa154dfba16f3c5a58b7d08803554b5826d901e08f5b66dc446134588"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "f87b6d9fd34570c13044fb0c2d52634d6c767026281986e2bfeb75679114253c",
+              "svg_sha256": "2c8b0b9c25325a2500dbfaa68a1e1ead02130c31376f47276708d2fbfd59b98b"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "bbca4ff0dcea9b1b40e2044cc5a1e2fa8f4e9f45ba58321e3f3b5625cb1815fa",
+              "svg_sha256": "1c9639ca9e917e749289aba63b8b2c79ba65911663bf34a3876cdef80ac3d08a"
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 768,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "dd1abb2a185344dbadd2afd3e461af8469ddb75004a00acc6660500a9e257ef6",
+              "svg_sha256": "52ea9c039f55b9921c88081aa09d5cb39ee6b9cf953eaf2a085a322cfc0da054"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "40d490b83002732f23cd036b5520cfdadbe84dd5c219b8ed27500e34e2f54b22",
+              "svg_sha256": "51b54d82b2da8c2d4dff818aa5cde6d81721155464beb64c132c4fde45c5be24"
+            },
+            {
+              "id": "cash-formation",
+              "png_sha256": "a71c27c13b918750dc9cbe4156331be69777b95f5b06dc44a775e044e380c10f",
+              "svg_sha256": "7ec8105dfd87c1a2a926167a4cf8a4842a53353ea0b8f7be67d28cd29b5be764"
+            },
+            {
+              "id": "balance-structure",
+              "png_sha256": "f9fb5b40a8bed0d4fe82f9982cbada57ac9a17b65dd67cd92bc8317f9df93074",
+              "svg_sha256": "8967dadfe3a952074006c2baca949d1e155a69a0a7d1f19a8fdaa51a445479c7"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "b5bfab7c2ee62a989723cf672b0a67499c62d5be8bc014dec35fb8e517f14487",
+              "svg_sha256": "21432aeaa62a426e3f1c236ab10a34597b3a64f935b4570a211ce690b6fdfc56"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "2268f0ed7d7b27ae0a502311a1751bb587fffdbc8d30d08202a0ff57ce8f3444",
+              "svg_sha256": "90ddef12c7ad5c973b20b553a9205b9b4576e56408ef7bb7b168714f8f19eea4"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "9eb57a6015e8d04884164abb80bc3101ca7105d5a8afc4d8726fbed5e84b0923",
+              "svg_sha256": "d534e164fa18f6d35992a1d425c0b555aec5cec3742cbbad687ac172de930cd0"
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "width": 390,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "ebf4efe0c7de3d19e4867af49a51f1b8fe8fc9521527f20bb836ea1a331ccc88",
+              "svg_sha256": "52ea9c039f55b9921c88081aa09d5cb39ee6b9cf953eaf2a085a322cfc0da054"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "2d12e642fa70066703e0e55ebad4c24226a2bae665cfb6ee184c92f7e09964aa",
+              "svg_sha256": "51b54d82b2da8c2d4dff818aa5cde6d81721155464beb64c132c4fde45c5be24"
+            },
+            {
+              "id": "cash-formation",
+              "png_sha256": "75bf313e9f3cb000b4898c0563cb3f8395d9db63e20ab0179c256008353ff9ee",
+              "svg_sha256": "7ec8105dfd87c1a2a926167a4cf8a4842a53353ea0b8f7be67d28cd29b5be764"
+            },
+            {
+              "id": "balance-structure",
+              "png_sha256": "f1cd971b7f150f6bae71e31c0be291e61a1974b1f70838ee222c70787698e231",
+              "svg_sha256": "8967dadfe3a952074006c2baca949d1e155a69a0a7d1f19a8fdaa51a445479c7"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "7da3189e359a7030173e736bd900ede1fb98010d51084eeed5fe8c0e66265cee",
+              "svg_sha256": "21432aeaa62a426e3f1c236ab10a34597b3a64f935b4570a211ce690b6fdfc56"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "3af5f99dd1771be6a7f9096d2c9fbcac63985e970b4bb1a8d3d4ef693c116260",
+              "svg_sha256": "90ddef12c7ad5c973b20b553a9205b9b4576e56408ef7bb7b168714f8f19eea4"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "7c0842e76b8f5380ccb0dceed6b73d87929e93509728d6ca39af4b748502e9b5",
+              "svg_sha256": "d534e164fa18f6d35992a1d425c0b555aec5cec3742cbbad687ac172de930cd0"
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "width": 375,
+          "figures": [
+            {
+              "id": "profit-formation",
+              "png_sha256": "a37311b8afe1c1dce6afd043accb68ac2c9dcb2305c53a144c379a8ed4862afe",
+              "svg_sha256": "52ea9c039f55b9921c88081aa09d5cb39ee6b9cf953eaf2a085a322cfc0da054"
+            },
+            {
+              "id": "gross-profit-change",
+              "png_sha256": "f7b511564d0d2392db02ed7bafb462bfd2bfd2a3ae9552abc3212395d0238eb1",
+              "svg_sha256": "51b54d82b2da8c2d4dff818aa5cde6d81721155464beb64c132c4fde45c5be24"
+            },
+            {
+              "id": "cash-formation",
+              "png_sha256": "50fc95c828efb7757dc47b71c193bc96308873903127ec88525f26a599f4a6a1",
+              "svg_sha256": "7ec8105dfd87c1a2a926167a4cf8a4842a53353ea0b8f7be67d28cd29b5be764"
+            },
+            {
+              "id": "balance-structure",
+              "png_sha256": "0b12c9a57f45a9ed4a873618f9d48356cfe0295a93d6fef24fb92f2dd7453ff9",
+              "svg_sha256": "8967dadfe3a952074006c2baca949d1e155a69a0a7d1f19a8fdaa51a445479c7"
+            },
+            {
+              "id": "profit-quality",
+              "png_sha256": "bdcb75f011d3ed96505353803cf451be6c8294a2d2597a5aeefdf4a42e3221d4",
+              "svg_sha256": "21432aeaa62a426e3f1c236ab10a34597b3a64f935b4570a211ce690b6fdfc56"
+            },
+            {
+              "id": "cash-reinvestment",
+              "png_sha256": "bebbeba395fbd04b2e709f0a42bfef8be589c9961f7c412992a0bc44da41c718",
+              "svg_sha256": "90ddef12c7ad5c973b20b553a9205b9b4576e56408ef7bb7b168714f8f19eea4"
+            },
+            {
+              "id": "cash-close",
+              "png_sha256": "42eb849a6c597fdf7fb01ba921cb216a95f128a43b3995cc2f09c8ecbd385007",
+              "svg_sha256": "d534e164fa18f6d35992a1d425c0b555aec5cec3742cbbad687ac172de930cd0"
+            }
+          ]
+        }
+      ],
+      "author_audit": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+      "verified_source_relationships": 6,
+      "exact_svg_exports": 28
+    }
+  ],
+  "local_unittest": {
+    "authoring_tools": 100,
+    "shared_publication": 183
+  }
+}

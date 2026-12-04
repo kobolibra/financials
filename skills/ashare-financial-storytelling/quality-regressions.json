@@ -1312,6 +1312,26 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "CHART_SEMANTICS",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-115",
+      "root_cause": "三季报个案有左侧时段拆解，但通用原件入口漏读单季列及本期扣非。",
+      "correction": "用同页表头横向位置及合并报表累计值校验单季金额，支持折行回读，出版时重放原件而非信任账本。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_editorial_decisions.py",
+      "assertion_marker": "test_wrapped_restated_quarter_stays_bound_to_current_quarter_column",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-116",
+      "root_cause": "工业离线编稿可从已闭合的利润与现金数据退回数张速览，早期严格检查只覆盖银行。",
+      "correction": "默认比较实际渲染的利润路径与桥式表达，保留参考图折叠；独立闭合的本期损益不受比较期空白拖累。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_editorial_decisions.py",
+      "assertion_marker": "test_real_new_dossiers_require_complete_primary_and_exact_bridges",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

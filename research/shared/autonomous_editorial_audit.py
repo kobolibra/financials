@@ -138,15 +138,16 @@ def _peer_candidates(root, issuer, record, catalog, limit=3):
         if item.get("period") and (folder / item["period"]).is_dir():
             folder = folder / item["period"]
         story = folder / "publication.json"
+        briefs = folder / "figure-briefs.json"
         release = folder / "release-gates.json"
-        if not story.is_file() or not release.is_file() or not page.is_file():
+        if not (story.is_file() or briefs.is_file()) or not release.is_file() or not page.is_file():
             continue
         try:
             peer = _json(release)
             if peer.get("period") != item.get("period") and item.get("period"):
                 continue
-            pub = _json(story)
-            figures = pub.get("figures") or []
+            pub = _json(story) if story.is_file() else {}
+            figures = pub.get("figures") or (_json(briefs).get("figure_briefs") if briefs.is_file() else [])
             if not isinstance(figures, list) or not figures:
                 continue
             same_industry = bool(issuer.get("industry")) and item.get("industry") == issuer["industry"]
@@ -211,7 +212,7 @@ def _quarterly_direct_cash_keys(record, ledger):
 
 
 def audit(root, issuer, record, ledger, publication, brief, review, catalog,
-          *, strict=False, html_sha=None):
+          *, strict=False, html_sha=None, dossier=None):
     code = issuer["code"]
     facts = ledger.get("facts", {})
     known = set(facts)
@@ -327,6 +328,18 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
     is_bank = ledger.get("issuer", {}).get("statement_format") == "bank"
     topics = [(label, required, families, required, priority)
               for label, required, families, priority in BANK_TOPICS] if is_bank else TOPICS
+    if dossier is not None:
+        from mechanism_exhibits import industrial_coverage, require_source_coverage
+        try:
+            require_source_coverage(ledger, authored_figures)
+        except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
+            _issue(issues, "DOSSIER_RESEARCH_COVERAGE", "BLOCK", str(exc),
+                   "Compile the source-backed relationships and complete each research question.")
+        if not is_bank:
+            covered.extend({"topic": label, "source_keys": keys, "figures": matches,
+                            "status": "COVERED_WITH_SOURCE_KEYS" if matches else "ELIGIBLE_BUT_NOT_DEMONSTRATED"}
+                           for label, keys, matches in industrial_coverage(ledger, authored_figures))
+            topics = []  # Old catalog charts and new dossiers have different operands.
     direct_cash = _quarterly_direct_cash_keys(record, ledger)
     for label, required, families, operands, priority in topics:
         if direct_cash and label == "CFO_RECONCILIATION":
@@ -419,8 +432,10 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
             browser_ids = [*body[:position], ids[-1], *body[position:], *refs]
     for engine, widths in (("chromium", {1440, 768, 390}), ("webkit", {375})):
         receipt = browser.get(engine + "_receipt")
-        proof = ((root / receipt).resolve() if isinstance(receipt, str)
-                 and receipt.startswith("research/issuers/") else None)
+        proof = (root / receipt).resolve() if isinstance(receipt, str) else None
+        allowed = dossier if dossier is not None else (root / "research/issuers").resolve()
+        if proof is not None and not proof.is_relative_to(allowed):
+            proof = None
         if proof is None or not proof.is_relative_to(root.resolve()) or not proof.is_file():
             _issue(issues, "BROWSER_RECEIPT_MISSING", "BLOCK",
                    f"The {engine} receipt is missing or outside the repository.",
@@ -446,6 +461,18 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                     _issue(issues, "BROWSER_FIGURES_NOT_ALL_VERIFIED", "BLOCK",
                            f"{engine} at {width}px does not show the exact reviewed figures cleanly.",
                            "Test each current chart in this native viewport.")
+                if dossier is not None:
+                    for figure in figures:
+                        fid = figure.get("id", "")
+                        if fid not in browser_ids:
+                            continue
+                        for ext in ("png", "svg"):
+                            asset = (proof.parent / f"{width}-{fid}.{ext}").resolve()
+                            if (not asset.is_relative_to(dossier) or not asset.is_file()
+                                    or sha256(asset.read_bytes()).hexdigest() != figure.get(ext + "_sha256")):
+                                _issue(issues, "BROWSER_ARTIFACT_MISMATCH", "BLOCK",
+                                       f"{engine} {width}px {fid} {ext} does not match the current receipt.",
+                                       "Keep the actual screenshot and visible SVG from the same browser run.")
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             _issue(issues, "BROWSER_RECEIPT_INVALID", "BLOCK", str(exc),
                    "Recreate a readable current figure QA receipt.")
@@ -518,7 +545,9 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                   and any(topic["topic"] == "BANK_NET_INTEREST_BRIDGE" for topic in covered))
     quarterly_basis = bool(direct_cash and manifest is not None and
                            {"rev", "cogs", "parent_net", "adjusted_parent"} <= known)
-    if not (bank_basis or quarterly_basis or _eligible_industrial_fy(record, ledger)):
+    dossier_basis = dossier is not None and ledger["issuer"].get("source_coverage_version") == 1 and (
+        bank_basis or (not is_bank and bool(covered)))
+    if not (dossier_basis or bank_basis or quarterly_basis or _eligible_industrial_fy(record, ledger)):
         _issue(issues, "SECTOR_OR_PERIOD_COVERAGE_NOT_ESTABLISHED", "REVISION",
                "The original statement and disclosed keys do not establish a supported research basis.",
                "Use the relevant sector and period evidence, then run a separate blind test.")
@@ -655,6 +684,41 @@ def audit_issuer(root, code, *, strict=False):
     return result
 
 
+def audit_dossier(root, dossier, html, *, strict=False):
+    """Review an offline draft before it has a catalog entry or public URL."""
+    from shutil import copyfile
+    from tempfile import TemporaryDirectory
+    from source_publication import publish
+
+    if (not dossier.is_relative_to(root / "work") or not html.is_relative_to(dossier)
+            or html.suffix != ".html"):
+        raise ValueError("DOSSIER_AUDIT_REQUIRES_HTML_IN_WORK_DOSSIER")
+    ledger = _json(dossier / "source-ledger.json")
+    issuer = ledger["issuer"]
+    publication = _json(dossier / "publication.json")
+    review_path = dossier / "editorial-self-review.json"
+    record = {"period": issuer["fiscal_period"],
+              "sector_adapter": "bank" if issuer.get("statement_format") == "bank" else "industrial"}
+    result = audit(root, issuer, record, ledger, publication, _json(dossier / "research-brief.json"),
+                   _json(review_path) if review_path.is_file() else {},
+                   _json(root / "site/research_catalog.json"),
+                   strict=strict, html_sha=sha256(html.read_bytes()).hexdigest(), dossier=dossier)
+    try:
+        with TemporaryDirectory(prefix="dossier-audit-") as temporary:
+            rebuild = Path(temporary)
+            for name in ("source-ledger.json", "publication.json", "editorial-manifest.json"):
+                copyfile(dossier / name, rebuild / name)
+            candidate = publish(rebuild, rebuild / "report.html")
+            if sha256(candidate.read_bytes()).hexdigest() != result["html_sha256"]:
+                raise ValueError("DOSSIER_RENDERED_HTML_DIFFERS_FROM_CURRENT_PUBLICATION")
+    except (ValueError, OSError, KeyError, TypeError, ArithmeticError) as exc:
+        _issue(result["issues"], "DOSSIER_SOURCE_VALIDATION", "BLOCK", str(exc),
+               "Verify the current original cells and the source-backed article.")
+        result["blocker_count"] += 1
+        result["verdict"] = "BLOCK"
+    return result
+
+
 def changed_issuers(root, since):
     """Git diff is discovery only. Every discovered issuer is independently read."""
     r = subprocess.run(["git", "diff", "--name-only", since, "HEAD"],
@@ -711,6 +775,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", help="Six digit issuer in current main catalog")
     parser.add_argument("--since", help="Git base ref to audit only changed issuers")
+    parser.add_argument("--dossier", type=Path, help="New single-PDF work dossier before catalog registration")
+    parser.add_argument("--html", type=Path, help="Exact built HTML inside --dossier")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--strict", action="store_true",
                         help="Fail closed if any blocker or unfinished editor review")
@@ -718,17 +784,21 @@ def main():
     parser.add_argument("--review-template", type=Path,
                         help="Scaffold author tasks from current facts; does NOT fill the review")
     a = parser.parse_args()
-    if bool(a.code) == bool(a.since):
-        parser.error("Choose exactly one of --code and --since")
+    if sum(bool(x) for x in (a.code, a.since, a.dossier)) != 1 or bool(a.dossier) != bool(a.html):
+        parser.error("Choose --code, --since, or --dossier with --html")
     root = a.root.resolve()
-    codes = [a.code] if a.code else changed_issuers(root, a.since)
-    results = [audit_issuer(root, c, strict=a.strict) for c in codes]
+    if a.dossier:
+        codes = None
+        results = [audit_dossier(root, a.dossier.resolve(), a.html.resolve(), strict=a.strict)]
+    else:
+        codes = [a.code] if a.code else changed_issuers(root, a.since)
+        results = [audit_issuer(root, c, strict=a.strict) for c in codes]
     if a.review_template:
-        if len(codes) != 1:
+        if len(results) != 1:
             parser.error("--review-template requires exactly one report")
         report = results[0]
-        real = (root / "research/issuers" / codes[0].replace("@", "/")
-                / "publication.json")
+        folder = a.dossier or (root / "research/issuers" / codes[0].replace("@", "/"))
+        real = folder / "publication.json"
         figure_ids = [x["id"] for x in _json(real)["figures"]]
         template = {
             "status": "NOT_CHECKED",
@@ -749,7 +819,7 @@ def main():
                                      + "\n", encoding="utf8")
     payload = {"schema": "financials.autonomous_editorial_batch.v1",
                "count": len(results), "reports": results,
-               "scope": ("CHANGED_REPORTS_AUDITED" if results
+               "scope": ("OFFLINE_DOSSIER_AUDITED" if a.dossier else "CHANGED_REPORTS_AUDITED" if results
                          else "NO_REPORT_CHANGED_NOT_AN_EDITORIAL_CERTIFICATION")}
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)

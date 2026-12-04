@@ -141,21 +141,11 @@ def require_bank_profit_coverage(ledger, figures):
     if not candidate:
         return
 
-    def signature(rows):
-        start, *steps, total = rows
-        return (tuple(start[1:]), tuple(total[1:]), Counter(
-            (role, tuple(sorted(map(tuple, expression))))
-            for _, expression, role in steps))
-
-    expected = signature(candidate['rows'])
+    expected = _bridge_signature(candidate)
     for figure in figures:
-        if figure.get('family') != 'signed_bridge' or len(figure.get('rows', [])) != len(candidate['rows']):
-            continue
-        try:
-            if signature(figure['rows']) == expected:
-                return
-        except (TypeError, ValueError):
-            continue
+        if (figure.get('family') == 'signed_bridge' and len(figure.get('rows', [])) == len(candidate['rows'])
+                and _bridge_signature(figure) == expected):
+            return
     raise ValueError('BANK_PARENT_PROFIT_BRIDGE_MISSING: reconcile both periods through parent profit')
 
 def bank_income_sankey_candidate(ledger):
@@ -178,13 +168,184 @@ def require_bank_income_sankey(ledger, figures):
 
 
 
+def industrial_profit_overview(ledger):
+    """Provide the appropriate complete profit figure, including a signed loss path."""
+    from dossier_profit_chain import build, statement_stages
+    from source_publication import amount
+
+    try:
+        chain = build(ledger)
+    except (ValueError, KeyError, ArithmeticError):
+        chain = None
+    if chain is not None:
+        return dict(id='profit-formation', family='income_flow_v3', nav='完整利润主图',
+                    eyebrow='本期合并利润表', question='营业收入如何成为归母净利润？',
+                    facts=[*chain['facts'], *chain['comparatives']['facts']])
+
+    stages = statement_stages(ledger['facts'])
+    keys = {key for stage in stages for group in (stage, *stage['adjustments'])
+            for key, _ in group['terms']}
+    if not _current(ledger, keys):
+        return None
+    rows = [['营业收入', 'rev', 'start']]
+    checkpoints = {}
+    for before, after in zip(stages, stages[1:]):
+        difference = sum(amount(ledger, r['terms']) for r in after['adjustments'])
+        if amount(ledger, before['terms']) + difference != amount(ledger, after['terms']):
+            return None
+        rows.extend([r['label'], r['terms'], 'step'] for r in after['adjustments'])
+        if after['id'] in {'operating', 'pretax', 'net'} and len(rows) > 1:
+            last_index = str(len(rows) - 1)
+            if last_index not in checkpoints:
+                checkpoints[last_index] = after['terms'][0][0]
+    rows.append(['归母净利润', 'parent_net', 'total'])
+    return dict(id='profit-formation', family='signed_bridge', nav='完整损益桥',
+                eyebrow='本期合并利润表', question='营业收入如何成为归母净利润？',
+                rows=rows, source_checkpoints=checkpoints)
+
+
+def cash_flows(ledger):
+    """Use disclosed cash rows where they reconcile without a residual."""
+    facts = ledger['facts']
+
+    def bridge(ident, nav, question, opening, terms, closing):
+        keys = [opening, *(key for key, _ in terms), closing]
+        if not _current(ledger, keys):
+            return None
+        if _amount(ledger, opening) + sum(_amount(ledger, key) * sign for key, sign in terms) != _amount(ledger, closing):
+            return None
+        rows = [[facts[opening]['label'], opening, 'start']]
+        rows.extend([facts[key]['label'], [[key, sign]], 'step'] for key, sign in terms)
+        rows.append([facts[closing]['label'], closing, 'total'])
+        return dict(id=ident, nav=nav, family='signed_bridge', eyebrow='合并现金流量表',
+                    question=question, rows=rows)
+
+    core = {'sales_cash', 'purchase_cash', 'employee_cash', 'tax_paid', 'cfo'}
+    if core <= facts.keys():
+        direct = [('tax_refund', 1), ('other_op_in', 1), ('purchase_cash', -1),
+                  ('employee_cash', -1), ('tax_paid', -1), ('other_op_out', -1)]
+        yield bridge('operating-cash-direct', '经营现金收支', '哪些收付留成了经营现金？',
+                     'sales_cash', [(key, sign) for key, sign in direct if key in facts], 'cfo')
+
+    terms = [(key, 1) for key in ('cfo', 'cfi', 'cff')]
+    if 'cash_fx' in facts:
+        terms.append(('cash_fx', 1))
+    yield bridge('cash-close', '现金余额', '经营、投资和融资如何改变现金余额？',
+                 'cash_open', terms, 'cash_close')
+    if _current(ledger, ('cfo', 'cash_capex')):
+        yield dict(id='cash-reinvestment', nav='再投资现金', family='signed_bridge',
+                   eyebrow='合并现金流量表', question='经营现金能覆盖多少现金购建支出？', rows=[
+                       ['经营现金净额', 'cfo', 'start'],
+                       ['现金购建支出', [['cash_capex', -1]], 'step'],
+                       ['购建后现金差额', [['cfo', 1], ['cash_capex', -1]], 'total']])
+
+
+def profit_quality(ledger):
+    if not _current(ledger, ('adjusted_parent', 'parent_net')):
+        return None
+    return dict(id='profit-quality', family='signed_bridge', nav='扣非与归母', eyebrow='本期法定披露',
+                question='非经常损益给归母利润增减多少？', rows=[
+                    ['扣非归母净利润', 'adjusted_parent', 'start'],
+                    ['非经常性损益净影响', [['parent_net', 1], ['adjusted_parent', -1]], 'step'],
+                    ['归母净利润', 'parent_net', 'total']])
+
+
+def _bridge_terms(expr):
+    terms = [[expr, 1]] if isinstance(expr, str) else expr
+    return tuple(sorted(tuple(term) for term in terms))
+
+
+def _bridge_signature(figure):
+    start, *steps, end = figure['rows']
+    return ((_bridge_terms(start[1]), start[2]), (_bridge_terms(end[1]), end[2]),
+            Counter((_bridge_terms(expr), role) for _, expr, role in steps))
+
+
+def required_industrial_exhibits(available):
+    by_id = {fig['id']: fig for fig in available}
+    ids = ('profit-formation', 'disclosed-business-economics', 'gross-profit-change',
+           'profit-quality', 'cash-reinvestment', 'cash-close')
+    cash = by_id.get('cash-formation') or by_id.get('operating-cash-direct')
+    return [by_id[key] for key in ids if key in by_id] + ([cash] if cash else [])
+
+
+def industrial_coverage(ledger, figures):
+    """Check actual rendered operands, including equivalent authored bridges."""
+    from source_publication import cited
+
+    for candidate in required_industrial_exhibits(candidates(ledger, 'industrial')):
+        ident, family = candidate['id'], candidate['family']
+        choices = figures[:1] if ident == 'profit-formation' else figures
+        matches = []
+        for figure in choices:
+            if figure['family'] != family:
+                continue
+            if family in {'income_flow_v3', 'income'}:
+                matched = set(candidate['facts']) <= set(cited(figure))
+            elif len(figure.get('rows', [])) == len(candidate['rows']):
+                matched = (_bridge_signature(figure) == _bridge_signature(candidate)
+                           and (ident != 'profit-formation' or
+                                figure.get('source_checkpoints', {}) == candidate.get('source_checkpoints', {})))
+            else:
+                matched = False
+            if matched:
+                matches.append(figure.get('id') or candidate['id'])
+        yield ident, list(dict.fromkeys([*cited(candidate), *candidate.get('source_checkpoints', {}).values()])), matches
+
+
+def require_industrial_coverage(ledger, figures):
+    missing = [ident for ident, _, matches in industrial_coverage(ledger, figures) if not matches]
+    if missing:
+        raise ValueError('INDUSTRIAL_RESEARCH_COVERAGE_MISSING ' + ', '.join(missing))
+
+
+def require_source_coverage(ledger, figures):
+    fmt = ledger['issuer'].get('statement_format')
+    if fmt == 'bank':
+        require_bank_income_sankey(ledger, figures)
+        require_bank_profit_coverage(ledger, figures)
+    elif fmt == 'general':
+        require_industrial_coverage(ledger, figures)
+
+
+def industrial_context(ledger):
+    """Supply optional high-information stock and disclosed business relationships."""
+    from source_income_adapter import compile_disclosed_income
+
+    facts = ledger['facts']
+    try:
+        parts = compile_disclosed_income(ledger)
+    except (ValueError, KeyError, ArithmeticError):
+        pass
+    else:
+        source_keys = ['rev', 'cogs', *(seg[key] for seg in ledger['segments'] for key in ('rev', 'cost'))]
+        yield dict(id='disclosed-business-economics', family='income',
+                   nav='披露分部毛利', eyebrow='同一互斥分区', question=parts.title, facts=source_keys)
+    keys = ('assets', 'liabilities', 'equity')
+    if all(pair_ok(ledger, key, 'stock') for key in keys):
+        dates = [[facts['assets' + suffix]['period'], *(key + suffix for key in keys)] for suffix in ('_prior', '')]
+        if all(_amount(ledger, a) == _amount(ledger, l) + _amount(ledger, e) for _, a, l, e in dates):
+            yield dict(id='balance-structure', family='balance', nav='资产与资金来源',
+                       eyebrow='期末与年初', question='期末资产如何由负债与权益支撑？', dates=dates)
+    operating = [('应收账款', 'asset', 'ar'), ('存货', 'asset', 'inventory'),
+                 ('应付账款', 'liability', 'ap'), ('合同负债', 'liability', 'contract_liabilities')]
+    items = [[label, side, key + '_prior', key] for label, side, key in operating if pair_ok(ledger, key, 'stock')]
+    if len(items) >= 2:
+        key = items[0][3]
+        yield dict(id='working-capital', family='stock_delta', nav='营运资本占用',
+                   eyebrow='期末与年初', question='哪些经营余额改变了资金占用？',
+                   dates=[facts[key + '_prior']['period'], facts[key]['period']], items=items)
+
+
 def candidates(ledger, sector):
     from source_publication import cited
     if sector == 'bank':
         figures = [bank_income_sankey_candidate(ledger), *bank_exhibits(ledger),
                    bank_parent_profit_change(ledger)]
     elif sector == 'industrial':
-        figures = [gross_profit_change(ledger), cash_reconciliation(ledger)]
+        figures = [industrial_profit_overview(ledger), gross_profit_change(ledger),
+                   profit_quality(ledger), cash_reconciliation(ledger), *cash_flows(ledger),
+                   *industrial_context(ledger)]
     else:
         return []
     eligible = []
@@ -192,7 +353,7 @@ def candidates(ledger, sector):
         if fig is None:
             continue
         try:
-            check_dependencies(ledger, cited(fig))
+            check_dependencies(ledger, [*cited(fig), *fig.get('source_checkpoints', {}).values()])
         except ValueError as exc:
             if not str(exc).startswith('UNMAPPED_DEPENDENCY_BLOCKED'):
                 raise

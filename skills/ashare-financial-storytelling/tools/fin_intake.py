@@ -164,6 +164,8 @@ def cmd_init(a) -> None:
                   "base_unit": "人民币元", "audit": ident["audit"], "income_figure_title": ""}
         if getattr(a, "candidate", False):
             issuer["offline_candidate"] = True
+            if getattr(a, "require_source_coverage", False):
+                issuer["source_coverage_version"] = 1
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
                 issuer["editorial_selection_version"] = version
             text = squash("".join(page.get_text() for page in list(doc)[:30]))
@@ -529,6 +531,16 @@ def cmd_auto(a) -> None:
     facts = se.to_ledger_facts(result, ledger["issuer"])
     import notes_extract as ne
     note_facts, segments, partition, notes_report = ne.extract_notes(doc, rows_on_page, squash, se.unit_of, se.norm, facts)
+    if ledger['issuer'].get('source_coverage_version') == 1:
+        if notes_report.get('revenue_partition'):
+            ledger['revenue_partition'] = notes_report['revenue_partition']
+        else:
+            ledger.pop('revenue_partition', None)
+        quarter = ne.quarterly_key_figures(doc, rows_on_page, squash, se.unit_of, facts)
+        note_facts = {**quarter, **note_facts}
+        if quarter.get('q3_rev'):
+            report_columns = ledger['issuer'].setdefault('flow_columns', {})
+            report_columns['本报告期'] = quarter['q3_rev']['period']
     if result["format"] == 'bank' and ledger['issuer'].get('offline_candidate'):
         note_facts.update(ne.bank_average_balances(doc, rows_on_page, squash, facts))
     facts.update({k: f for k, f in note_facts.items() if k not in facts})
@@ -849,7 +861,8 @@ def cmd_preflight(a) -> None:
         result["source_and_accounting"] = "FAIL " + str(exc)
     try:
         from source_publication import expand_claims  # noqa: E402
-        mpath = editorial_path(a.code, ledger["issuer"]["fiscal_period"], a.period)
+        mpath = (base / "editorial-manifest.json" if ledger["issuer"].get("offline_candidate")
+                 else editorial_path(a.code, ledger["issuer"]["fiscal_period"], a.period))
         roles = {f["id"]: f.get("role") for f in json.loads(mpath.read_text())["editorial"]["figures"]} if mpath.exists() else None
         result["editorial_lint"] = lint(story, expand_claims(story, ledger), roles,
                                         capabilities=capabilities, ledger=ledger)
@@ -861,7 +874,9 @@ def cmd_preflight(a) -> None:
         if re.search(r'"' + re.escape(k) + r'"', blob):
             used.add(k)
     result["facts_unused"] = sorted(set(ledger["facts"]) - used)[:40]
-    result["editorial_manifest"] = editorial_path(a.code, ledger["issuer"]["fiscal_period"], a.period).exists()
+    manifest = (base / "editorial-manifest.json" if ledger["issuer"].get("offline_candidate")
+                else editorial_path(a.code, ledger["issuer"]["fiscal_period"], a.period))
+    result["editorial_manifest"] = manifest.exists()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     ok = (isinstance(result["source_and_accounting"], dict)
           and not result["editorial_lint"] and result["editorial_manifest"]
