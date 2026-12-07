@@ -1,0 +1,282 @@
+{
+ "schema": "finkit.analysis.v1",
+ "language": "zh",
+ "title": "TODO",
+ "dek": "TODO",
+ "kpis": [
+  {
+   "label": "营业收入",
+   "value": "{{f:revenue}}",
+   "note": "同比 {{m:revenue_yoy|signed}}"
+  },
+  {
+   "label": "毛利率",
+   "value": "{{m:gross_margin}}",
+   "note": "{{m:gross_margin.change}}"
+  },
+  {
+   "label": "归母净利润",
+   "value": "{{f:ni_parent}}",
+   "note": "同比 {{m:ni_parent_yoy|signed}}"
+  },
+  {
+   "label": "经营现金/净利润",
+   "value": "{{m:cfo_to_ni}}",
+   "note": "上期 {{m:cfo_to_ni.prior}}"
+  }
+ ],
+ "thesis": {
+  "claim": "TODO",
+  "mechanism": "TODO",
+  "evidence": [
+   "TODO"
+  ],
+  "alternative": "TODO",
+  "falsifier": "TODO"
+ },
+ "key_points": [
+  "TODO",
+  "TODO",
+  "TODO"
+ ],
+ "workbook_review": [
+  {
+   "lead": "working_capital",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "cash_vs_profit",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "segment_economics",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "profit_vs_revenue",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "margin_shift",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "non_core",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "flag:cash_conversion",
+   "decision": "TODO",
+   "reason": ""
+  },
+  {
+   "lead": "flag:inventory_build",
+   "decision": "TODO",
+   "reason": ""
+  }
+ ],
+ "sections": [
+  {
+   "id": "profit",
+   "kicker": "01 · 利润形成",
+   "title": "TODO",
+   "summary": "TODO",
+   "blocks": [
+    {
+     "type": "exhibit",
+     "exhibit": "profit_flow",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO",
+     "required": true
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "ni_bridge",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "margin",
+   "kicker": "02 · 毛利与结构",
+   "title": "TODO",
+   "summary": "TODO",
+   "blocks": [
+    {
+     "type": "exhibit",
+     "exhibit": "segments",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "gp_bridge",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "margins",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "cash",
+   "kicker": "03 · 利润质量与现金",
+   "title": "TODO",
+   "summary": "TODO",
+   "blocks": [
+    {
+     "type": "exhibit",
+     "exhibit": "quality",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "cfo_bridge",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "cash_bridge",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "capital",
+   "kicker": "04 · 营运资本与资产负债",
+   "title": "TODO",
+   "summary": "TODO",
+   "blocks": [
+    {
+     "type": "exhibit",
+     "exhibit": "wc_changes",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "components",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "ccc",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    },
+    {
+     "type": "exhibit",
+     "exhibit": "balance_structure",
+     "title": "TODO（以问号结尾的问题）",
+     "takeaway": "TODO",
+     "read": "TODO",
+     "counter": "TODO"
+    }
+   ]
+  }
+ ],
+ "scorecard": {
+  "include": true,
+  "comments": {}
+ },
+ "red_flags": {
+  "include": true,
+  "comments": {
+   "cash_conversion": "TODO",
+   "accruals": "TODO",
+   "inventory_build": "TODO"
+  }
+ },
+ "valuation": {
+  "include": true
+ },
+ "watchlist": [
+  {
+   "item": "TODO",
+   "threshold": "TODO",
+   "why": "TODO"
+  },
+  {
+   "item": "TODO",
+   "threshold": "TODO",
+   "why": "TODO"
+  },
+  {
+   "item": "TODO",
+   "threshold": "TODO",
+   "why": "TODO"
+  }
+ ],
+ "notes_review": [
+  {
+   "topic": "收入确认",
+   "finding": "TODO",
+   "page": ""
+  },
+  {
+   "topic": "应收与信用减值",
+   "finding": "TODO",
+   "page": ""
+  },
+  {
+   "topic": "存货与跌价",
+   "finding": "TODO",
+   "page": ""
+  },
+  {
+   "topic": "非经常性损益",
+   "finding": "TODO",
+   "page": ""
+  },
+  {
+   "topic": "现金受限与有息负债",
+   "finding": "TODO",
+   "page": ""
+  },
+  {
+   "topic": "关联方/担保",
+   "finding": "TODO",
+   "page": ""
+  }
+ ],
+ "limitations": [
+  "TODO"
+ ]
+}

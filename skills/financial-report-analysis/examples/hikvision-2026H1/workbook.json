@@ -1,0 +1,171 @@
+[
+ {
+  "id": "working_capital",
+  "severity": "HIGH",
+  "impact": "-9015954063.79",
+  "text": "存货 较期初 +90.16亿元（204.72亿元 → 294.88亿元），是最大的资金占用项。",
+  "competing_explanations": [
+   "业务扩张的正常占用",
+   "战略备货/在途",
+   "滞销或跌价风险（需库龄/跌价证据）",
+   "回款放缓/账期延长"
+  ],
+  "read_in_filing": [
+   "存货构成与跌价准备",
+   "应收账龄与前五名",
+   "经营讨论中的备货表述"
+  ],
+  "exhibits": [
+   "wc_changes",
+   "components",
+   "ccc"
+  ]
+ },
+ {
+  "id": "cash_vs_profit",
+  "severity": "HIGH",
+  "impact": "5891589229.30",
+  "text": "经营现金/净利润 0.35x（上期 0.85x）；净利润与经营现金相差 58.92亿元。",
+  "competing_explanations": [
+   "营运资本占用（存货、应收）",
+   "季节性收付",
+   "收入确认早于收款",
+   "非现金利润（投资收益、公允价值）"
+  ],
+  "read_in_filing": [
+   "现金流量表补充资料",
+   "应收与存货附注",
+   "合同负债附注"
+  ],
+  "exhibits": [
+   "cfo_bridge",
+   "wc_changes",
+   "cash_bridge"
+  ]
+ },
+ {
+  "id": "segment_economics",
+  "severity": "HIGH",
+  "impact": "2301996911.31",
+  "text": "毛利率最高「主业产品及服务」53.9%，最低「主业建造工程」15.9%；毛利增量最大的是「主业产品及服务」+23.02亿元。",
+  "competing_explanations": [
+   "结构迁移",
+   "定价能力差异",
+   "规模/产能利用率",
+   "分部口径或内部抵销"
+  ],
+  "read_in_filing": [
+   "分产品/地区收入成本表"
+  ],
+  "exhibits": [
+   "segments",
+   "segment_mix"
+  ]
+ },
+ {
+  "id": "profit_vs_revenue",
+  "severity": "HIGH",
+  "impact": "2238355651.43",
+  "text": "归母同比 +39.6% vs 收入同比 +12.0%（差 +27.6pp）。毛利以外影响最大：财务费用 −10.86亿元、投资收益 +6.96亿元、少数股东损益 −6.03亿元。",
+  "competing_explanations": [
+   "经营杠杆（费用刚性被收入摊薄）",
+   "非经常/非经营项目（投资收益、公允价值、补贴、减值转回）",
+   "比较期基数异常",
+   "少数股东结构变化"
+  ],
+  "read_in_filing": [
+   "利润表逐行",
+   "非经常性损益表",
+   "费用/减值/投资收益附注"
+  ],
+  "exhibits": [
+   "profit_flow",
+   "ni_bridge"
+  ]
+ },
+ {
+  "id": "margin_shift",
+  "severity": "HIGH",
+  "impact": "2235750770.655615482438587906",
+  "text": "毛利率 45.2% → 50.0%（+4.8pp）；毛利变动 +44.97亿元 = 规模 +22.62亿元 + 毛利率 +22.36亿元。",
+  "competing_explanations": [
+   "产品/客户/地区结构",
+   "单位成本（原材料、产能利用率）",
+   "售价",
+   "口径变化（运费、质保入成本）"
+  ],
+  "read_in_filing": [
+   "收入成本附注（分产品/地区）",
+   "成本构成表",
+   "经营情况讨论"
+  ],
+  "exhibits": [
+   "gp_bridge",
+   "segments",
+   "margins"
+  ]
+ },
+ {
+  "id": "non_core",
+  "severity": "HIGH",
+  "impact": "2034552987.260000000000000000",
+  "text": "非核心损益（投资、公允价值、其他收益、营业外）占利润总额 19.6%；扣非/归母 97.7%。",
+  "competing_explanations": [
+   "可持续的经营性补贴/投资回报",
+   "一次性收益"
+  ],
+  "read_in_filing": [
+   "非经常性损益表",
+   "投资收益附注（权益法对象）"
+  ],
+  "exhibits": [
+   "profit_flow",
+   "quality"
+  ]
+ },
+ {
+  "id": "flag:cash_conversion",
+  "severity": "HIGH",
+  "impact": null,
+  "text": "红旗筛查：利润的现金含量 = 0.35x（规则：CFO/净利润 <0.5 红旗；<0.8 关注）",
+  "competing_explanations": [
+   "见对应附注"
+  ],
+  "read_in_filing": [
+   "相关附注"
+  ],
+  "exhibits": []
+ },
+ {
+  "id": "flag:inventory_build",
+  "severity": "HIGH",
+  "impact": null,
+  "text": "红旗筛查：存货较期初变动 = 44.0%（规则：存货较期初变动率超过收入同比 25pp 红旗；需结合存货结构与跌价判断）",
+  "competing_explanations": [
+   "见对应附注"
+  ],
+  "read_in_filing": [
+   "相关附注"
+  ],
+  "exhibits": []
+ },
+ {
+  "id": "finance_swing",
+  "severity": "MEDIUM",
+  "impact": "-1085605854.38",
+  "text": "财务费用率 −1.8% → 0.7%；财务费用同比变动 +10.86亿元。",
+  "competing_explanations": [
+   "汇兑损益方向",
+   "利息收入（存款规模/利率）",
+   "有息负债变化"
+  ],
+  "read_in_filing": [
+   "财务费用附注",
+   "汇率敏感性"
+  ],
+  "exhibits": [
+   "profit_flow",
+   "ni_bridge"
+  ]
+ }
+]

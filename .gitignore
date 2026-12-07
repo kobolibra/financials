@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 work/
 .live-out-tmp/
+skills/financial-report-analysis/examples/*/output/qa/*.png
+skills/financial-report-analysis/examples/*/sources/pages/

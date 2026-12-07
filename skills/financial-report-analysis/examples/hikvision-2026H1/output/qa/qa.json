@@ -1,0 +1,149 @@
+{
+ "static": [
+  {
+   "gate": "no_todo",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "macros_resolved",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "numbers_from_macros",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "thesis_complete",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "key_points_3_6",
+   "status": "PASS",
+   "detail": 5
+  },
+  {
+   "gate": "figure_titles_are_questions",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "takeaway_length",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "every_figure_has_read_and_counter",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "first_exhibit_is_profit_flow",
+   "status": "PASS",
+   "detail": "profit_flow"
+  },
+  {
+   "gate": "figure_count",
+   "status": "PASS",
+   "detail": "15 rendered (min 8)"
+  },
+  {
+   "gate": "no_unavailable_exhibits_in_spec",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "sections_3plus",
+   "status": "PASS",
+   "detail": 4
+  },
+  {
+   "gate": "watchlist_3plus",
+   "status": "PASS",
+   "detail": 5
+  },
+  {
+   "gate": "limitations_listed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "gate": "notes_review_4plus",
+   "status": "PASS",
+   "detail": 7
+  },
+  {
+   "gate": "red_flags_commented",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "gate": "tie_out_checks",
+   "status": "PASS",
+   "detail": {
+    "counts": {
+     "PASS": 40,
+     "SKIP": 3
+    },
+    "blocking": []
+   }
+  },
+  {
+   "gate": "workbook_high_leads_disposed",
+   "status": "PASS",
+   "detail": {
+    "undisposed": [],
+    "no_reason": []
+   }
+  }
+ ],
+ "browser": {
+  "viewports": {
+   "1440": {
+    "overflow": 0,
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "unresolved": 0,
+    "status": "PASS"
+   },
+   "1024": {
+    "overflow": 0,
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "unresolved": 0,
+    "status": "PASS"
+   },
+   "768": {
+    "overflow": 0,
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "unresolved": 0,
+    "status": "PASS"
+   },
+   "390": {
+    "overflow": 0,
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "unresolved": 0,
+    "status": "PASS"
+   }
+  },
+  "screens": [
+   "page_1440.png",
+   "page_1024.png",
+   "page_768.png",
+   "page_390.png"
+  ],
+  "pdf": "examples/hikvision-2026H1/output/report.pdf",
+  "status": "PASS"
+ },
+ "status": "PASS",
+ "failing": []
+}

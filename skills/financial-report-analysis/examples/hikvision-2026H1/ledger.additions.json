@@ -1,0 +1,395 @@
+{
+ "_comment": "Analyst additions on top of the auto-extracted CAS ledger. Every fact cites a physical page. 2025FY figures come from the official 2025 annual-report summary (SZSE disclosure, sources/002415_2025FY_summary.pdf p.4) and are basis EXTERNAL.",
+ "periods": {
+  "2025FY": {
+   "kind": "duration",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "months": 12
+  }
+ },
+ "roles": {
+  "prior_fy": "2025FY"
+ },
+ "facts": {
+  "eps_basic": {
+   "2026H1": {
+    "v": "0.862",
+    "page": 7,
+    "label": "基本每股收益（元/股）",
+    "basis": "DISCLOSED"
+   },
+   "2025H1": {
+    "v": "0.615",
+    "page": 7,
+    "label": "基本每股收益（元/股）",
+    "basis": "DISCLOSED"
+   },
+   "2025FY": {
+    "v": "1.546",
+    "page": 4,
+    "label": "基本每股收益（元/股）",
+    "basis": "EXTERNAL",
+    "source": "2025年年度报告摘要"
+   }
+  },
+  "revenue": {
+   "2025FY": {
+    "v": "92507796069.94",
+    "page": 4,
+    "label": "营业收入",
+    "basis": "EXTERNAL",
+    "source": "2025年年度报告摘要"
+   }
+  },
+  "ni_parent": {
+   "2025FY": {
+    "v": "14195371894.42",
+    "page": 4,
+    "label": "归属于上市公司股东的净利润",
+    "basis": "EXTERNAL",
+    "source": "2025年年度报告摘要"
+   }
+  },
+  "ni_recurring_parent": {
+   "2025FY": {
+    "v": "13703158053.20",
+    "page": 4,
+    "label": "扣非归母净利润",
+    "basis": "EXTERNAL",
+    "source": "2025年年度报告摘要"
+   }
+  },
+  "cfo": {
+   "2025FY": {
+    "v": "25339411083.10",
+    "page": 4,
+    "label": "经营活动产生的现金流量净额",
+    "basis": "EXTERNAL",
+    "source": "2025年年度报告摘要"
+   }
+  },
+  "note.nonrecurring_total": {
+   "2026H1": {
+    "v": "183756764.21",
+    "page": 8,
+    "label": "非经常性损益合计（税后、少数后）",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.vat_refund": {
+   "2026H1": {
+    "v": "1031712677.61",
+    "page": 109,
+    "label": "其他收益·增值税即征即退",
+    "basis": "DISCLOSED"
+   },
+   "2025H1": {
+    "v": "797785002.36",
+    "page": 109,
+    "label": "其他收益·增值税即征即退",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.special_subsidy": {
+   "2026H1": {
+    "v": "226417389.55",
+    "page": 109,
+    "label": "其他收益·专项补助款",
+    "basis": "DISCLOSED"
+   },
+   "2025H1": {
+    "v": "347251070.73",
+    "page": 109,
+    "label": "其他收益·专项补助款",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.ar_credit_loss": {
+   "2026H1": {
+    "v": "518109124.62",
+    "page": 110,
+    "label": "应收账款信用减值损失",
+    "basis": "DISCLOSED"
+   },
+   "2025H1": {
+    "v": "326139164.92",
+    "page": 110,
+    "label": "应收账款信用减值损失",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.inventory_writedown": {
+   "2026H1": {
+    "v": "222870220.26",
+    "page": 110,
+    "label": "存货跌价损失",
+    "basis": "DISCLOSED"
+   },
+   "2025H1": {
+    "v": "205498860.45",
+    "page": 110,
+    "label": "存货跌价损失",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.dividend_2025_final": {
+   "2026H1": {
+    "v": "6874000000",
+    "page": 19,
+    "label": "2025年度末期现金分红总额（每10股7.50元）",
+    "printed": "68.74 亿元",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.dividend_2026_interim": {
+   "2026H1": {
+    "v": "5041000000",
+    "page": 20,
+    "label": "2026年中期分红预案总额（每10股5.50元）",
+    "printed": "50.41 亿元",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.interim_payout": {
+   "2026H1": {
+    "v": "0.6384",
+    "page": 20,
+    "label": "中期分红占半年度归母净利润",
+    "printed": "63.84%",
+    "basis": "DISCLOSED"
+   }
+  },
+  "note.fy2025_cfo_to_ni_parent": {
+   "2025FY": {
+    "v": "1.785",
+    "page": 4,
+    "label": "2025年经营现金/归母净利润",
+    "basis": "DERIVED",
+    "formula": "25,339,411,083.10 / 14,195,371,894.42"
+   }
+  }
+ },
+ "breakdowns": [
+  {
+   "id": "innovation",
+   "axis": "innovation_business",
+   "title": "创新业务分业务收入",
+   "period": "cur",
+   "complete": true,
+   "total": {
+    "revenue": "15169711487.73",
+    "revenue_prior": "11765929142.61"
+   },
+   "note": "收入口径；半年报未披露分业务成本",
+   "rows": [
+    {
+     "name": "机器人",
+     "revenue": "4027882511.41",
+     "revenue_prior": "3138354805.04",
+     "page": 11
+    },
+    {
+     "name": "热成像",
+     "revenue": "2964146065.61",
+     "revenue_prior": "2008057842.03",
+     "page": 11
+    },
+    {
+     "name": "智能家居",
+     "revenue": "2817179848.17",
+     "revenue_prior": "2752441041.15",
+     "page": 11
+    },
+    {
+     "name": "汽车电子",
+     "revenue": "2763828320.43",
+     "revenue_prior": "2352287642.16",
+     "page": 11
+    },
+    {
+     "name": "存储",
+     "revenue": "1944390380.66",
+     "revenue_prior": "1033275636.44",
+     "page": 11
+    },
+    {
+     "name": "其他创新业务",
+     "revenue": "652284361.45",
+     "revenue_prior": "481512175.79",
+     "page": 11
+    }
+   ]
+  },
+  {
+   "id": "business_group",
+   "axis": "business_group",
+   "title": "按事业群（亿元口径）",
+   "period": "cur",
+   "complete": true,
+   "rounding": "1000000",
+   "note": "原文以亿元列示两位小数",
+   "rows": [
+    {
+     "name": "境内·公共服务 PBG",
+     "revenue": "5833000000",
+     "revenue_prior": "5573000000",
+     "page": 11
+    },
+    {
+     "name": "境内·企事业 EBG",
+     "revenue": "7733000000",
+     "revenue_prior": "7462000000",
+     "page": 12
+    },
+    {
+     "name": "境内·中小企业 SMBG",
+     "revenue": "4618000000",
+     "revenue_prior": "4067000000",
+     "page": 12
+    },
+    {
+     "name": "境内·其他主业",
+     "revenue": "524000000",
+     "revenue_prior": "719000000",
+     "page": 12
+    },
+    {
+     "name": "境外主业",
+     "revenue": "12945000000",
+     "revenue_prior": "12231000000",
+     "page": 12
+    },
+    {
+     "name": "创新业务",
+     "revenue": "15170000000",
+     "revenue_prior": "11766000000",
+     "page": 12
+    }
+   ]
+  },
+  {
+   "id": "region",
+   "axis": "region",
+   "title": "按地区",
+   "period": "cur",
+   "complete": true,
+   "rows": [
+    {
+     "name": "境内",
+     "revenue": "29758876223.84",
+     "cost": "15145961292.17",
+     "revenue_prior": "26393423147.63",
+     "page": 12
+    },
+    {
+     "name": "境外",
+     "revenue": "17063661623.23",
+     "cost": "8280636714.18",
+     "revenue_prior": "15424616940.81",
+     "page": 12
+    }
+   ]
+  }
+ ],
+ "series": {
+  "cfo_half": {
+   "title": "经营活动现金流量净额（半年度）",
+   "points": [
+    {
+     "period": "2025H1",
+     "v": "5343019637.89",
+     "source": "2026半年报 p.42 比较期"
+    },
+    {
+     "period": "2025H2",
+     "v": "19996391445.21",
+     "source": "2025年报摘要 p.4 Q3+Q4"
+    },
+    {
+     "period": "2026H1",
+     "v": "3231411324.58",
+     "source": "2026半年报 p.42"
+    }
+   ]
+  },
+  "revenue_half": {
+   "title": "营业收入（半年度）",
+   "points": [
+    {
+     "period": "2025H1",
+     "v": "41818040088.44",
+     "source": "2026半年报 p.40 比较期"
+    },
+    {
+     "period": "2025H2",
+     "v": "50689755981.50",
+     "source": "2025年报摘要 p.4 Q3+Q4"
+    },
+    {
+     "period": "2026H1",
+     "v": "46822537847.07",
+     "source": "2026半年报 p.40"
+    }
+   ]
+  },
+  "revenue_fy": {
+   "title": "营业收入（年度）",
+   "points": [
+    {
+     "period": "2023",
+     "v": "89341177610.40",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "2024",
+     "v": "92495525118.30",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "2025",
+     "v": "92507796069.94",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "TTM 2026H1",
+     "v": "97512293828.57",
+     "source": "2026H1 + 2025FY − 2025H1"
+    }
+   ]
+  },
+  "ni_parent_fy": {
+   "title": "归母净利润（年度）",
+   "points": [
+    {
+     "period": "2023",
+     "v": "14107726276.26",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "2024",
+     "v": "11977327023.54",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "2025",
+     "v": "14195371894.42",
+     "source": "2025年报摘要 p.4"
+    },
+    {
+     "period": "TTM 2026H1",
+     "v": "16433727545.85",
+     "source": "2026H1 + 2025FY − 2025H1"
+    }
+   ]
+  }
+ },
+ "market": {
+  "price": "33.88",
+  "currency": "CNY",
+  "date": "2026-12-04",
+  "shares": "9164871550",
+  "dps_ttm": "1.30",
+  "source": "收盘价：搜狐证券 2026-12-04；股本：半年报 p.7；DPS：2025末期0.75元(p.19)+2026中期0.55元(p.20)"
+ }
+}
