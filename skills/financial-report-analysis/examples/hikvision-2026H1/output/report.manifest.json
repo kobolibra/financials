@@ -1,0 +1,137 @@
+{
+ "unresolved_macros": [],
+ "exhibits": [
+  {
+   "exhibit": "profit_flow",
+   "status": "OK",
+   "kind": "sankey",
+   "n": 1,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "ni_bridge",
+   "status": "OK",
+   "kind": "waterfall",
+   "n": 2,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "segments",
+   "status": "OK",
+   "kind": "segment_matrix",
+   "n": 3,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "gp_bridge",
+   "status": "OK",
+   "kind": "waterfall",
+   "n": 4,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "breakdown_bars",
+   "status": "OK",
+   "kind": "paired",
+   "n": 5,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "breakdown_bars:bg",
+   "status": "OK",
+   "kind": "paired",
+   "n": 6,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "margins",
+   "status": "OK",
+   "kind": "dumbbell",
+   "n": 7,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "cfo_bridge",
+   "status": "OK",
+   "kind": "waterfall",
+   "n": 8,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "trend",
+   "status": "OK",
+   "kind": "columns",
+   "n": 9,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "quality",
+   "status": "OK",
+   "kind": "paired",
+   "n": 10,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "cash_bridge",
+   "status": "OK",
+   "kind": "waterfall",
+   "n": 11,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "components",
+   "status": "OK",
+   "kind": "delta",
+   "n": 12,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "wc_changes",
+   "status": "OK",
+   "kind": "delta",
+   "n": 13,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "ccc",
+   "status": "OK",
+   "kind": "waterfall",
+   "n": 14,
+   "fallback_reason": null
+  },
+  {
+   "exhibit": "balance_structure",
+   "status": "OK",
+   "kind": "blocks",
+   "n": 15,
+   "fallback_reason": null
+  }
+ ],
+ "figures": 16,
+ "pages_cited": [
+  4,
+  8,
+  11,
+  12,
+  19,
+  20,
+  36,
+  37,
+  40,
+  42,
+  90,
+  91,
+  94,
+  109,
+  110,
+  113
+ ],
+ "checks": {
+  "counts": {
+   "PASS": 40,
+   "SKIP": 3
+  },
+  "blocking": []
+ },
+ "uncommented_flags": []
+}
