@@ -34,6 +34,19 @@ def require_pair(ledger, current, previous):
             raise ValueError('COMPARISON_FLOW_INTERVAL_MISMATCH ' + current)
     elif now['type'] != 'stock' or mode != 'point' or pmode != 'point' or pend != f'{int(end[:4])-1}-12-31':
         raise ValueError('COMPARISON_STOCK_OPENING_DATE_MISMATCH ' + current)
+    if current in ledger.get('comparison_basis', {}):
+        if not isinstance(rule, dict) or rule.get('status') not in ('unchanged', 'restated', 'unconfirmed'):
+            raise ValueError('COMPARISON_BASIS_UNCONFIRMED ' + current)
+        if (ledger.get('issuer', {}).get('restatement_review_required') and rule['status'] == 'unchanged'
+                and (not rule.get('reason') or not rule.get('evidence_pages'))):
+            raise ValueError('COMPARISON_REVIEW_PAGE_OR_REASON_REQUIRED ' + current)
+        if rule.get('method') == AUTO_METHOD:
+            cells = rule.get('source_cells', [])
+            if (rule.get('status') != 'unchanged' or not rule.get('evidence_pages')
+                    or rule.get('source_sha256') != ledger['source']['original_bytes_sha256']
+                    or len(cells) != 3 or [Decimal(n['printed'].replace(',', '')) for n in cells]
+                    != [Decimal(f['yuan']) for f in (now, old, old)]):
+                raise ValueError('COMPARISON_PROOF_DRIFT ' + current)
     if old.get('disclosure_version') == 'original_before_restatement' or rule.get('status') == 'unconfirmed' or (
             ledger.get('issuer', {}).get('restatement_review_required') and not rule):
         raise ValueError('COMPARISON_BASIS_UNCONFIRMED ' + current)
@@ -54,3 +67,100 @@ def require_growth_base(value, key):
     # An original amount under 50万元 rounds to 0.00亿元 at that presentation scale.
     if value < Decimal('500000'):
         raise ValueError('COMPARISON_GROWTH_BASE_TOO_SMALL ' + key)
+
+
+def review_pages(pages):
+    """A comparative restatement may be disclosed only below the cash flow statement."""
+    return [p for p, text in pages.items() if (
+        ('调整前' in text and '调整后' in text and ('上年同期' in text or '主要会计数据' in text))
+        or re.search(r'(?:比较期间|比较期|上年同期|上期|以前年度).{0,22}?(?:进行|予以|已作|已做|已)[了相应]*'
+                     r'(?:追溯调整|追溯重述)|(?:追溯调整或重述以前年度会计数据)[√☑]是', text))]
+
+
+AUTO_METHOD = 'SAME_PDF_EQUAL_COMPARATIVES_V1'
+HEADLINES = {'rev': '营业收入', 'parent_net': '归属于上市公司股东的净利润',
+             'cfo': '经营活动产生的现金流量净额'}
+
+
+def equal_comparatives(ledger, doc, rows_on_page):
+    """Only accept independently repeated, nonzero, same-period yuan amounts.
+
+    Require a labelled summary table as well as a separate statement page.
+    Column order before/after is immaterial only when both numbers are identical.
+    """
+    facts = ledger['facts']
+    period = ledger['issuer']['fiscal_period']
+    matches = {k: [] for k in HEADLINES}
+    for index in range(min(30, len(doc))):
+        page = doc[index]
+        raw = page.get_text()
+        text = re.sub(r'\s+', '', raw)
+        if not all(s in text for s in ('调整前', '调整后', '主要会计数据')):
+            continue
+        if '单位：万元' in text or '单位:万元' in text or '百万元' in text:
+            continue
+        if period.endswith('9M') and '年初至报告期末' not in text:
+            continue
+        rows = rows_on_page(page)
+        for key, label in HEADLINES.items():
+            now, old = facts.get(key, {}), facts.get(key + '_prior', {})
+            if not all(f.get('classification') == 'DISCLOSED' and f.get('scope') == 'consolidated'
+                       and f.get('unit') == '元' and f.get('currency') == 'CNY'
+                       and f.get('type') == 'flow' and f.get('page', 0) > index + 1
+                       and f.get('period') == expected and f.get('source_cells')
+                       for f, expected in [(now, period), (old, ledger['issuer']['comparative_period'])]):
+                continue
+            current, prior = Decimal(now['yuan']), Decimal(old['yuan'])
+            if not current or not prior or current == prior:
+                continue
+            # Do not join the first number to an unrelated label or a unit qualifier.
+            marker = re.search(re.escape(label) + r'(?:[（(]元[）)])?(?=[\d-]|不适用)', text)
+            # Some quarterly tables split the cash-flow caption itself over the page break.
+            if not marker and key == 'cfo' and period.endswith('9M') and index + 1 < len(doc):
+                prefix = '经营活动产生的现'
+                following = re.sub(r'\s+', '', doc[index+1].get_text())
+                split = re.search(prefix + r'(?=----[\d-])', text)
+                if split and re.search(r'金流量净额（元）基本每股收益', following[:100]):
+                    marker = split
+            if not marker or not all(s in text[:marker.start()] for s in ('调整前', '调整后')):
+                continue
+            for row in rows:
+                nums = row['numbers']
+                offset = 0
+                if period.endswith('9M'):
+                    if len(nums) == 8:
+                        offset = 4
+                    elif not (key == 'cfo' and len(nums) == 4 and row['label'].count('不适用') >= 4):
+                        continue
+                elif len(nums) != (5 if period.endswith('FY') else 4):
+                    continue
+                cells = nums[offset:offset+3]
+                printed = [n['printed'] for n in cells]
+                if not all(re.fullmatch(r'-?\d[\d,]*\.\d{2}', s) for s in printed):
+                    continue
+                if [Decimal(s.replace(',', '')) for s in printed] != [current, prior, prior]:
+                    continue
+                body = text[marker.end():].split('基本每股收益')[0]
+                # Require the triple in this exact line item, not merely elsewhere on the page.
+                body = re.split(r'归属于|经营活动|利润总额|营业收入|扣除非经常性', body)[0]
+                if body.count(''.join(printed)) != 1:
+                    continue
+                evidence = [index+1] if label in marker.group() else [index+1, index+2]
+                matches[key].append(dict(status='unchanged', method=AUTO_METHOD,
+                     reason=label + '本期及调整前后两列与合并报表逐元核对，两列相同。仅限该指标。',
+                     evidence_pages=evidence, source_cells=cells, statement_pages=[now['page'], old['page']],
+                     source_sha256=ledger['source']['original_bytes_sha256']))
+    return {k: v[0] for k, v in matches.items() if len(v) == 1}
+
+
+def verify_comparatives(ledger, doc, rows_on_page, squash):
+    issuer = ledger['issuer']
+    pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(min(len(doc), 30))})
+    if pages and (not issuer.get('restatement_review_required') or issuer.get('comparison_review_pages') != pages):
+        raise ValueError('COMPARISON_REVIEW_PAGES_REQUIRED')
+    automatic = {k: r for k, r in ledger.get('comparison_basis', {}).items() if r.get('method') == AUTO_METHOD}
+    if automatic:
+        expected = equal_comparatives(ledger, doc, rows_on_page)
+        for key, rule in automatic.items():
+            if rule != expected.get(key):
+                raise ValueError('COMPARISON_PROOF_DRIFT ' + key)

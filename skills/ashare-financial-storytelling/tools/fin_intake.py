@@ -175,6 +175,12 @@ def cmd_init(a) -> None:
             issuer["restatement_review_required"] = (
                 "调整前" in text and "调整后" in text
                 and any(word in text for word in ("追溯调整", "重述")))
+            if issuer.get("source_coverage_version"):
+                from comparison_basis import review_pages
+                pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(min(len(doc), 30))})
+                if pages:
+                    issuer["comparison_review_pages"] = pages
+                issuer["restatement_review_required"] |= bool(pages)
         if ident["flow_columns"]:
             issuer["flow_columns"] = ident["flow_columns"]
         if a.route:
@@ -590,6 +596,10 @@ def cmd_auto(a) -> None:
             previous = ledger.get("unmapped_review", {})
             reviewed = {row["id"]: row for row in previous.get("items", [])} if previous.get("source_sha256") == sha else {}
             ledger["unmapped_review"] = {"source_sha256": sha, "items": [reviewed.get(row["id"], row) for row in items]}
+        if ledger["issuer"].get("comparison_review_pages"):
+            from comparison_basis import equal_comparatives
+            for k, rule in equal_comparatives(ledger, doc, rows_on_page).items():
+                ledger.setdefault("comparison_basis", {}).setdefault(k, rule)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")

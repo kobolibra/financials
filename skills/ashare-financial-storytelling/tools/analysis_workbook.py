@@ -89,11 +89,17 @@ class Book:
     def flow(self, key, prior=False):
         if not self.basis:
             return None
+        if prior and (self.ledger.get('issuer', {}).get('restatement_review_required')
+                      or key in self.ledger.get('comparison_basis', {})) and not rc.pair_ok(self.ledger, key, 'flow'):
+            return None
         return self._ok(key + ('_prior' if prior else ''), 'flow',
                         self.basis['flow_prior' if prior else 'flow_current'])
 
     def stock(self, key, prior=False):
         if not self.basis:
+            return None
+        if prior and (self.ledger.get('issuer', {}).get('restatement_review_required')
+                      or key in self.ledger.get('comparison_basis', {})) and not rc.pair_ok(self.ledger, key, 'stock'):
             return None
         return self._ok(key + ('_prior' if prior else ''), 'stock',
                         self.basis['stock_prior' if prior else 'stock_current'])
@@ -224,6 +230,8 @@ def profit_bridge(book, sector):
     for key, label, sign in lines:
         pair = book.pair(key)
         if not pair:
+            if book.ledger['issuer'].get('restatement_review_required') and key in book.facts:
+                return None
             continue
         delta = D(sign) * (pair[0] - pair[1])
         if delta == 0:
@@ -502,6 +510,20 @@ def tensions(book, sector, wb):
     bridge = wb.get('profit_bridge')
     gp = wb.get('gross_profit')
     r = book.pair('rev')
+    if sector == 'industrial' and not bridge and parent and r and min(r) > 0 and book.ledger['issuer'].get('restatement_review_required'):
+        for key, label, topic, reasons, refs in [
+            ('parent_net', '归母净利率', 'profit', ['经营效率变化', '税费或少数股东占比变化'], ['合并利润表', '所得税附注']),
+            ('cfo', '经营现金净流量占收入比', 'cash', ['收付款时点差异', '营运资金占用变化'], ['现金流量表补充资料', '应收与存货附注'])]:
+            pair = book.pair(key)
+            if not pair:
+                continue
+            effect = pair[0] - pair[1] * r[0] / r[1]
+            add('verified-' + key.replace('_', '-'), topic,
+                f'{label}由 {pct(pair[1], r[1])}% 变为 {pct(pair[0], r[0])}%。'
+                f'按上期比率和本期收入计算，本期实际金额与该基准相差 {yi(effect)} 亿元。'
+                '仅供定位差异，尚不能归因。',
+                effect, [yoy_calc(k.replace('_', '-') + '-change', [(k, 1)], book) for k in ('rev', key)],
+                reasons, refs, ['performance', 'verified-ratios'])
     if parent and r and bridge and r[1] > 0:
         pg, rg = growth(*parent), growth(*r)
         # revenue and cost move together by construction; gross profit is analysed by margin-shift
@@ -709,6 +731,12 @@ def build(ledger, opportunities=None):
           'fiscal_period': issuer.get('fiscal_period'), 'sector_route': sector,
           'source_pdf_sha256': ledger.get('source', {}).get('original_bytes_sha256'),
           'period_basis': book.basis, 'status': 'MACHINE_LEADS_REQUIRE_ANALYST_REVIEW'}
+    if issuer.get('restatement_review_required'):
+        wb['comparison_review'] = {
+            'pages': issuer.get('comparison_review_pages', []),
+            'verified': [k for k in ('rev', 'parent_net', 'cfo') if book.pair(k)],
+            'unconfirmed': [k for k in book.facts if k + '_prior' in book.facts
+                            and not book.pair(k, book.facts[k].get('type'))]}
     plan = rc.assess(ledger)
     wb['publication_route'], wb['route_blockers'] = plan['publication_route'], plan['blockers']
     if not book.basis:
@@ -830,9 +858,16 @@ def validate_questions(ledger, brief, workbook, figures=None):
                 raise ValueError('QUESTION_NEEDS_DISCLOSURE_BOUNDARY ' + qid)
             if q['machine_evidence'] == 'AVAILABLE' and not keys:
                 raise ValueError('QUESTION_OMISSION_NEEDS_SOURCE_KEYS ' + qid)
+            if qid == 'Q2' and q['machine_evidence'] == 'AVAILABLE':
+                raise ValueError('QUESTION_HEADLINE_CANNOT_BE_OMITTED')
             continue
         if not keys:
             raise ValueError('QUESTION_SOURCE_REQUIRED ' + qid)
+        if ledger['issuer'].get('restatement_review_required'):
+            from comparison_basis import require_pair
+            for k in keys:
+                if k.endswith('_prior'):
+                    require_pair(ledger, k[:-6], k)
         if item['decision'] == 'B' or qid == 'Q8':
             t = claims.get(item.get('thesis_id'))
             if not t or not set(keys) <= set(t['source_fact_keys']):
@@ -906,6 +941,12 @@ def markdown(wb):
     if wb.get('route_blockers'):
         out += [f"**出版路由被阻断：{', '.join(wb['route_blockers'])}。** 下列工业口径线索只供研究，"
                 '不得据此套用工业模板出版（Playbook 10 §2）。', '']
+    if wb.get('comparison_review'):
+        review = wb['comparison_review']
+        out += ['## 追溯调整逐项复核', '', '原件页码 ' + str(review['pages']),
+                '已核主要指标 ' + ('、'.join({'rev': '营业收入', 'parent_net': '归母净利润',
+                                        'cfo': '经营现金净额'}[k] for k in review['verified']) or '无'),
+                f"另有 {len(review['unconfirmed'])} 个指标的比较基础待核。仅取本期，禁止同比或推导期初变化。详单见 JSON。", '']
     if wb.get('headline'):
         out += ['## 一、本期主要数字', '', '| 指标 | 本期（亿元） | 上年同期 | 变动 | 同比 |', '|---|---:|---:|---:|---:|']
         for r in wb['headline']:

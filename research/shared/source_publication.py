@@ -295,6 +295,10 @@ def validate_offline_comparisons(ledger, story):
 
     def expression(keys, *, archival=False):
         check_dependencies(ledger, keys)
+        if ledger['issuer'].get('restatement_review_required'):
+            for key in keys:
+                if key.endswith('_prior'):
+                    require_pair(ledger, key[:-6], key)
         periods = {facts[key]['period'] for key in keys}
         if len(periods) > 1:
             for key in keys:
@@ -518,6 +522,9 @@ def validate(ledger,story,root=ROOT):
     if offline:
         import fin_intake as fi
         import statement_extract as se
+        if issuer.get('analysis_workbook_version') == 2:
+            from comparison_basis import verify_comparatives
+            verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
         replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash), issuer)
         if issuer.get('source_coverage_version') == 1:
             from notes_extract import extract_notes, quarterly_key_figures
@@ -649,7 +656,8 @@ def render_exhibit(ledger,figure,mobile,kw,title,period):
                                   adaptive_layout=figure.get('adaptive_layout'),**ident)
     if family=='ratio_dumbbell':
         rows=[dict(label=r['label'],value=ratio_of(ledger,r['num'],r['den']),prior=ratio_of(ledger,r['prior_num'],r['prior_den']),value_ref={'num':r['num'],'den':r['den']},prior_ref={'num':r['prior_num'],'den':r['prior_den']},lower_is_better=r.get('lower_is_better',False)) for r in figure['rows']]
-        return X.render_ratio_dumbbell(rows,title,periods=periods,mobile=mobile,**ident)
+        return X.render_ratio_dumbbell(rows,title,periods=periods,mobile=mobile,
+                                         adaptive_layout=figure.get('adaptive_layout'),**ident)
     if family=='growth_bars':
         rows=[dict(label=r[0],prior=amount(ledger,r[1]),value=amount(ledger,r[2]),prior_ref=r[1],value_ref=r[2],lower_is_better=(r[3] if len(r)>3 else {}).get('lower_is_better',False)) for r in figure['pairs']]
         return X.render_growth_bars(rows,title,periods=periods,mobile=mobile,**ident)

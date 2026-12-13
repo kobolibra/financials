@@ -331,9 +331,17 @@ def operating_exhibits(ledger):
             if supported(key) and min(book.pair(key)) >= 0:
                 rows.append(dict(label=label, num=key, den='rev', prior_num=key + '_prior', prior_den='rev_prior'))
         if len(rows) >= 2:
-            yield dict(id='margin-transmission', family='ratio_dumbbell', nav='利润率传导', periods=periods,
+            yield dict(id='margin-transmission', family='ratio_dumbbell', adaptive_layout='RATIO_POINTS_V2', nav='利润率传导', periods=periods,
                        eyebrow='同口径收入分母', question='毛利率变化传导到了归母端吗？', rows=rows)
 
+    if (ledger['issuer'].get('restatement_review_required') and not supported('cogs')
+            and all(supported(k) for k in ('rev', 'parent_net', 'cfo')) and min(book.pair('rev')) > 0
+            and all(0 <= value <= rev for k in ('parent_net', 'cfo')
+                    for value, rev in zip(book.pair(k), book.pair('rev')))):
+        yield dict(id='verified-ratios', family='ratio_dumbbell', adaptive_layout='RATIO_POINTS_V2', nav='利润与现金', periods=periods,
+                   eyebrow='同口径收入分母', question='每百元收入对应的归母利润与经营现金净流量如何变化？',
+                   rows=[dict(label=label, num=k, den='rev', prior_num=k + '_prior', prior_den='rev_prior')
+                         for k, label in [('parent_net', '归母净利率'), ('cfo', '经营现金净额占收入比')]])
     groups = ledger.get('segments') or []
     keys = [g.get(k) for g in groups for k in ('rev', 'cost')]
     if (2 <= len(groups) <= 8 and len(keys) == len(set(keys)) and all(k and supported(k) for k in keys)

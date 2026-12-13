@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.9.1 · 2026-12-13
+
+[同批追溯复核](research/quality/editorial-generalization/10.9.1/README.md) 覆盖 57 条路径，50 个撰稿候选、5 个待补证、2 个停止。新增 12 个候选，同时撤回 1 个未证实的比较。正式页面未改，独立财经与视觉二审 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 10.9.0 · 2026-12-13
 
 仅保留原有单 PDF 生产入口。新增可追溯经营诊断、八问证据绑定及同口径候选图，修复封面和跨页错列。复跑 57 个文件（55 个独立 PDF），39 个进入撰稿候选、16 个待补证、2 个停止。见[整合与验收](research/quality/editorial-generalization/10.9/README.md)。正式页面未变，独立财经及视觉二审 NOT_CHECKED。
