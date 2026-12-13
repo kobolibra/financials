@@ -1,0 +1,74 @@
+{
+  "Q1": {
+    "decision": "B",
+    "answer": "对照主业与创新业务各自的收入与成本，区分毛利贡献和增长速度。",
+    "source_fact_keys": [
+      "seg1_rev",
+      "seg3_rev"
+    ],
+    "thesis_id": "mainline-margin"
+  },
+  "Q2": {
+    "decision": "B",
+    "answer": "经营现金和净利润出现明显落差，存货是关键调节项。",
+    "source_fact_keys": [
+      "cfo",
+      "net_profit"
+    ],
+    "thesis_id": "inventory-cash"
+  },
+  "Q3": {
+    "decision": "A",
+    "answer": "按归母变动逐行归因，区分投资与财务费用的方向。",
+    "source_fact_keys": [
+      "parent_net",
+      "parent_net_prior"
+    ],
+    "figure_id": "parent-profit-change"
+  },
+  "Q4": {
+    "decision": "A",
+    "answer": "比较扣非与归母口径，另查权益法收益是否列入非经常损益。",
+    "source_fact_keys": [
+      "adjusted_parent",
+      "parent_net"
+    ],
+    "figure_id": "profit-quality"
+  },
+  "Q5": {
+    "decision": "A",
+    "answer": "存货调节超过利润与经营现金的全部落差。",
+    "source_fact_keys": [
+      "cfo",
+      "net_profit"
+    ],
+    "figure_id": "cash-formation"
+  },
+  "Q6": {
+    "decision": "A",
+    "answer": "原材料和产成品同时增加，主动备料无法解释全部占用。",
+    "source_fact_keys": [
+      "inv_raw",
+      "inv_finished"
+    ],
+    "figure_id": "inventory-mix"
+  },
+  "Q7": {
+    "decision": "A",
+    "answer": "对比资产和负债规模，区分经营负债与融资约束。",
+    "source_fact_keys": [
+      "assets",
+      "liabilities"
+    ],
+    "figure_id": "balance-structure"
+  },
+  "Q8": {
+    "decision": "B",
+    "answer": "若产成品继续增加且经营现金未回升，应降低对主动备料解释的信心。",
+    "source_fact_keys": [
+      "inv_finished",
+      "cfo"
+    ],
+    "thesis_id": "inventory-cash"
+  }
+}

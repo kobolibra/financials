@@ -25,7 +25,10 @@ COMPANY = re.compile(
 def identity(pdf, supplied_code=None, supplied_name=None):
     with intake.pymupdf().open(pdf) as doc:
         text = [page.get_text() for page in list(doc)[:12]]
-        codes = set(IDENTITY.findall(''.join(intake.squash(t) for t in text)))
+        # An explicit issuer code on the cover outranks affiliates listed in the glossary.
+        codes = set(IDENTITY.findall(intake.squash(text[0])))
+        if not codes:
+            codes = {code for page in text for code in IDENTITY.findall(intake.squash(page))}
         if not codes:
             codes = set(FALLBACK_CODE.findall(' '.join(text)))
         if not supplied_code and len(codes) != 1:
@@ -59,7 +62,8 @@ def main(argv=None, *, require_source_coverage=True):
     intake.cmd_init(dossier)
     base = intake.folder(code, period)
     ledger = json.loads((base / 'source-ledger.json').read_text())
-    ledger['issuer']['analysis_workbook_version'] = workbook.VERSION
+    # The pinned pre-coverage fixtures replay their original authored briefs.
+    ledger['issuer']['analysis_workbook_version'] = workbook.VERSION if require_source_coverage else 1
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     try:
         intake.cmd_auto(dossier)
@@ -94,7 +98,7 @@ def next_steps(base, code, period, root, plan):
              f'路由：`{plan["publication_route"]}`' + ('' if ready else f'，阻断：{", ".join(plan["blockers"])}'), '',
              '1. 读 `analysis-workbook.md`（按重大性排序的研究张力）与 `editorial-opportunities.json` 指向的原页。',
              '2. 复核未映射行：', f'   `{env} python skills/ashare-financial-storytelling/tools/fin_intake.py coverage --code {code} --period {period}`',
-             '3. 把 `research-brief.draft.json` 改写为 `research-brief.json`：删除全部 TODO，逐条处理 `workbook_review` 中的 HIGH 线索。',
+             '3. 把 `research-brief.draft.json` 改写为 `research-brief.json`：删除全部 TODO，逐条处理 `workbook_review` 中的 HIGH 线索，并在 `question_review` 逐题填写图证 A、论点 B 或有原页边界的 C（见 Playbook 10）。',
              f'   `{env} python skills/ashare-financial-storytelling/tools/research_evidence.py --code {code} --period {period}`',
              '4. 在 `v2-draft.json` 选图（`new_figures`/`order`/`roles`），按 Playbook 10 的交付蓝图写正文。',
              f'   `{env} python skills/ashare-financial-storytelling/tools/v2_builder.py apply --code {code} --period {period}`',

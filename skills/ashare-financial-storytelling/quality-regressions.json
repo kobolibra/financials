@@ -1452,6 +1452,46 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "VISUAL_EDITORIAL_SELF",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-129",
+      "root_cause": "报表共页沿用上一表金额列。",
+      "correction": "用同一张表的双列证据定位。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_statement_extract.py",
+      "assertion_marker": "test_shared_page_uses_income_columns_not_balance_sheet",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-130",
+      "root_cause": "问题与图形和论点脱节。",
+      "correction": "逐项校验真实表达式和论点事实。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_figures_need_real_expressions_and_leads_need_related_theses",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-131",
+      "root_cause": "跨期分部缺腿仍可能画出毛利比较。",
+      "correction": "两期逐项核回合并收入成本并使用统一尺度。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_render_comparable_exhibits_and_drop_incomplete_partition",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-132",
+      "root_cause": "周转估计缺少期初数。",
+      "correction": "缺数时停止推导周期。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_actual_days_and_incomplete_cycle",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }
