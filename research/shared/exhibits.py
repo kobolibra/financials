@@ -191,7 +191,7 @@ def render_kpi_board(tiles, title, *, mobile=False, adaptive_layout=None, **iden
 
 
 # ---------------------------------------------------------------- ratio dumbbell
-def render_ratio_dumbbell(rows, title, *, periods, mobile=False, **ident):
+def render_ratio_dumbbell(rows, title, *, periods, mobile=False, adaptive_layout=None, **ident):
     """rows: dicts {label, value, prior (percent), value_ref, prior_ref ({num,den}), lower_is_better}."""
     c = Canvas('SOURCE_RATIO_DUMBBELL_V1', title, mobile=mobile, **ident)
     hi = max([r['value'] for r in rows] + [r['prior'] for r in rows] + [D(0)])
@@ -226,10 +226,16 @@ def render_ratio_dumbbell(rows, title, *, periods, mobile=False, **ident):
             c.text(1016, y + 5, f'{q(r["prior"], precision)}% → {q(r["value"], precision)}%（{q(r["value"] - r["prior"], precision):+}pp）', 13, 'end', colr, 700)
             cy = y + 19 if hi < 1 and hi > 0 else y
         a, b = sorted((x(r['prior']), x(r['value'])))
-        c.raw(f'<line x1="{f(a)}" x2="{f(b)}" y1="{cy}" y2="{cy}" stroke="{colr}" stroke-width="4" stroke-opacity=".45"/>')
+        # Keep the exact horizontal scale. Separate nearly coincident circles
+        # vertically by more than both radii and their strokes.
+        stagger = 9 if adaptive_layout == 'RATIO_POINTS_V2' and b - a < 18 else 0
+        if stagger:
+            a, b = x(r['prior']), x(r['value'])
+        c.raw(f'<line x1="{f(a)}" x2="{f(b)}" y1="{cy-stagger}" y2="{cy+stagger}" stroke="{colr}" stroke-width="4" stroke-opacity=".45"/>')
         for v, refv, kind in ((r['prior'], r['prior_ref'], 'prior'), (r['value'], r['value_ref'], 'current')):
             fill = '#FFFFFF' if kind == 'prior' else colr
-            c.raw(f'<circle cx="{f(x(v))}" cy="{cy}" r="7" fill="{fill}" stroke="{colr if kind == "current" else DARK}" stroke-width="2" '
+            point_y = cy - stagger if kind == 'prior' else cy + stagger
+            c.raw(f'<circle cx="{f(x(v))}" cy="{point_y}" r="7" fill="{fill}" stroke="{colr if kind == "current" else DARK}" stroke-width="2" '
                   f'data-ratio-role="{kind}" data-exact-percent-value="{v}" data-ratio-reference="{ref(refv)}" '
                   f'data-axis-left="{left}" data-axis-span="{span}" data-domain-percent="{domain}" '
                   f'data-period="{E(periods[0] if kind == "prior" else periods[1], quote=True)}"/>')

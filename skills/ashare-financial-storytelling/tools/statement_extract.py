@@ -336,7 +336,22 @@ def align_statement_cells(rows, cols, statement, continuation):
                 if lo <= cell['bbox'][2] <= hi and AMOUNT.fullmatch(cell['printed'].strip())}
 
     result = []
-    for r in rows:
+    for i, r in enumerate(rows):
+        # One amount may be centred across two lines while its peer sits on
+        # the first line. Both columns and an exact accounting label must agree.
+        if result and positions(result[-1]) == {0} and positions(r) == {1}:
+            prev = result[-1]
+            gap = r['y'] - prev['y']
+            label = prev['label'] + r['label']
+            suffix = rows[i+1] if i + 1 < len(rows) else None
+            if (not r['label'] and suffix and not suffix['numbers']
+                    and 0 < suffix['y'] - r['y'] <= 9):
+                label += suffix['label']
+            if (0 < gap <= (9 if not r['label'] else 17)
+                    and (not r['label'] or norm(prev['label']) == '归属于母公司股东的')
+                    and any(st == statement and rx.fullmatch(norm(label)) for _, st, rx, _ in CANON_RE)):
+                result[-1] = dict(prev, label=label, numbers=prev['numbers'] + r['numbers'])
+                continue
         if result and not r['label'].strip() and positions(r) and 0 < r['y'] - result[-1]['y'] <= 9:
             prev = result[-1]
             note_only = (prev['numbers'] and all(NOTE_REF.fullmatch(n['printed'].strip())
@@ -413,7 +428,7 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
 
 
-def extract(doc, rows_on_page, squash):
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
     doc_unit = next(iter(units.values()), None)
@@ -438,7 +453,7 @@ def extract(doc, rows_on_page, squash):
                     column_indices = (0, 2)
                     break
             cols = amount_columns(rows, column_indices)
-            if cols is None:
+            if cols is None and not legacy_shared_page:
                 # Short statement fragment below a different table. Prefer the
                 # adjacent page of THIS statement if both columns are witnessed.
                 for neighbor in (p + 1, p - 1):

@@ -160,6 +160,8 @@ def _validate_claim(ledger, claim):
         item = f.get(key)
         if not isinstance(item, dict) or not isinstance(item.get('page'), int):
             raise ValueError('RESEARCH_UNVERIFIED_SOURCE_REFERENCE ' + ident + ':' + key)
+        if key.endswith('_prior') and ledger['issuer'].get('restatement_review_required'):
+            require_pair(ledger, key[:-6], key)
         ftype = item.get('type')
         if ftype not in ('flow', 'stock'):
             raise ValueError('RESEARCH_UNVERIFIED_SOURCE_REFERENCE ' + ident + ':' + key)

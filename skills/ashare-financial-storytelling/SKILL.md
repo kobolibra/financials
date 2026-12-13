@@ -5,7 +5,9 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 # A股财报深度研究与可视化 · 统一生产技能
 
-Contract version: 10.9.0
+Contract version: 10.9.1
+
+遇到追溯调整，先核合并三表下方说明，再逐指标核对调整前后列。比较基础未确认时，只能陈述本期。不得把每股收益重算外推到营业收入，也不得把三个已核指标的结论外推到成本和营运资本。详见交付蓝图 §3.2。
 
 只用现有 `start_report.py` 开工。新版底稿在同一份源账本上计算经营诊断。先读原页，再按交付蓝图 §3 逐题完成 `question_review`。每张图须能回答一个具体问题，分项缺失、期间不符或无法证明闭合时写清证据边界。候选图数量不代表研究质量。
 

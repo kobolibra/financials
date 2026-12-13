@@ -1492,6 +1492,56 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "ACCOUNTING_CORE",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-133",
+      "root_cause": "没有前后表头的追溯说明未触发复核。",
+      "correction": "识别比较期调整说明，未核上期数不进单项陈述和底稿。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_footnote_only_restatement_blocks_unverified_prior",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-134",
+      "root_cause": "局部重述被外推到整份报告。",
+      "correction": "摘要三列独立核对合并报表，重读坐标，其他指标保持未确认。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_equal_headlines_do_not_clear_cost_or_eps",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-135",
+      "root_cause": "换行引起两列错位或遗漏负数。",
+      "correction": "要求互补金额列与完整科目标签，保留两列负号。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_staggered_columns_keep_both_negative_values",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-136",
+      "root_cause": "手机相近比率圆点重合。",
+      "correction": "可选上下错位，保持真实百分比横坐标。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_close_ratio_points_keep_exact_axis_and_separate_markers",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "VISUAL_EDITORIAL_SELF",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-137",
+      "root_cause": "共页取列能力增强后，历史账本未曾提取的现金流行导致按旧稿重建失败。",
+      "correction": "按既有档案版本回放共页取列，保留账本逐格校验，新稿必须读取新增行。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_pre_workbook_replay_does_not_hide_new_shared_page_cells",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "OFFLINE_REBUILD",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }
