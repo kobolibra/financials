@@ -848,6 +848,9 @@ def cmd_preflight(a) -> None:
                 import research_capabilities as rc
                 path = base / "research-brief.json"
                 review = ev.validate_file(ledger, path)
+                if ledger["issuer"].get("analysis_workbook_version") == 2:
+                    ev.validate_editorial_selection(ledger, json.loads(path.read_text()), required=True,
+                                                    figures=story["figures"])
                 capabilities = rc.assess(ledger)
                 expected = {
                     "status": review["status"],

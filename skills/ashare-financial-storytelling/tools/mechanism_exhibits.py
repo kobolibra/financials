@@ -308,11 +308,83 @@ def require_source_coverage(ledger, figures):
         require_industrial_coverage(ledger, figures)
 
 
+def operating_exhibits(ledger):
+    """Convert verified relationships into reusable existing chart grammars."""
+    from analysis_workbook import Book, profit_bridge, PROFIT_LINES
+    book = Book(ledger)
+    if not book.basis:
+        return
+    periods = [book.basis['flow_prior'], book.basis['flow_current']]
+
+    def supported(key):
+        return (pair_ok(ledger, key) and book.pair(key) is not None and
+                ledger['facts'][key + '_prior'].get('disclosure_version') not in
+                ('original_before_restatement', 'restated'))
+
+    if supported('rev') and min(book.pair('rev')) > 0:
+        rows = []
+        if supported('cogs') and all(0 <= c <= r for c, r in zip(book.pair('cogs'), book.pair('rev'))):
+            rows.append(dict(label='毛利率', num=[['rev', 1], ['cogs', -1]], den='rev',
+                             prior_num=[['rev_prior', 1], ['cogs_prior', -1]], prior_den='rev_prior'))
+        for key, label in [('operating_profit', '营业利润率'), ('parent_net', '归母净利率'),
+                           ('adjusted_parent', '扣非归母净利率')]:
+            if supported(key) and min(book.pair(key)) >= 0:
+                rows.append(dict(label=label, num=key, den='rev', prior_num=key + '_prior', prior_den='rev_prior'))
+        if len(rows) >= 2:
+            yield dict(id='margin-transmission', family='ratio_dumbbell', nav='利润率传导', periods=periods,
+                       eyebrow='同口径收入分母', question='毛利率变化传导到了归母端吗？', rows=rows)
+
+    groups = ledger.get('segments') or []
+    keys = [g.get(k) for g in groups for k in ('rev', 'cost')]
+    if (2 <= len(groups) <= 8 and len(keys) == len(set(keys)) and all(k and supported(k) for k in keys)
+            and supported('rev') and supported('cogs') and all(
+                sum(book.flow(g[k], prior) for g in groups) == book.flow(total, prior)
+                for prior in (False, True) for k, total in [('rev', 'rev'), ('cost', 'cogs')])):
+        from source_income_adapter import compile_disclosed_income
+        try:
+            compile_disclosed_income(ledger)
+        except (ValueError, KeyError, ArithmeticError):
+            pass
+        else:
+            pairs = [[g['label'], [[g['rev'] + '_prior', 1], [g['cost'] + '_prior', -1]],
+                      [[g['rev'], 1], [g['cost'], -1]]] for g in groups]
+            yield dict(id='segment-gp-change', family='comparison', common_scale=True, nav='分项毛利', periods=periods,
+                       eyebrow='同一分区两期闭合', question='各项业务的毛利贡献如何变化？', pairs=pairs)
+
+    bridge = profit_bridge(book, 'industrial')
+    if not bridge or bridge['closure'] != 'EXACT' or not supported('parent_net'):
+        return
+    # A missing leg cannot be replaced with zero even if two omissions offset.
+    terms = [(key, sign) for key, _, sign in PROFIT_LINES
+             if key in book.facts or key + '_prior' in book.facts]
+    if (not {'rev', 'cogs'} <= {k for k, _ in terms} or not all(supported(k) for k, _ in terms)
+            or any(sum(book.flow(k, prior) * sign for k, sign in terms) != book.flow('parent_net', prior)
+                   for prior in (True, False))):
+        return
+    rows = [['上期归母净利润', 'parent_net_prior', 'start']]
+    for item in bridge['items']:
+        key, sign = item['key'], item['sign']
+        rows.append([item['label'], [[key, sign], [key + '_prior', -sign]], 'step'])
+    if len(rows) < 3:
+        return
+    rows.append(['本期归母净利润', 'parent_net', 'total'])
+    groups = [{'indices': [i], 'label': row[0]} for i, row in enumerate(rows[1:6], 1)]
+    for positive, label in [(True, '其余增利项'), (False, '其余减利项')]:
+        indices = [i for i, item in enumerate(bridge['items'], 1)
+                   if i > 5 and (Decimal(item['impact_yuan']) > 0) == positive]
+        if indices:
+            groups.append({'label': label, 'indices': indices})
+    yield dict(id='parent-profit-change', family='signed_bridge', nav='归母利润变动', rows=rows,
+               eyebrow='逐行同比贡献', question='哪些损益项目改变了归母利润？', editorial_groups=groups)
+
+
 def industrial_context(ledger):
     """Supply optional high-information stock and disclosed business relationships."""
     from source_income_adapter import compile_disclosed_income
 
     facts = ledger['facts']
+    if ledger['issuer'].get('analysis_workbook_version') == 2:
+        yield from operating_exhibits(ledger)
     try:
         parts = compile_disclosed_income(ledger)
     except (ValueError, KeyError, ArithmeticError):

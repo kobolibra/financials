@@ -250,6 +250,9 @@ def validate_editorial_selection(ledger, brief, *, required=False, figures=None)
     if figures is not None and figure_id is not None and not any(
             isinstance(f, dict) and f.get('id') == figure_id for f in figures):
         raise ValueError('EDITORIAL_EXHIBIT_NOT_IN_PUBLICATION')
+    if figures is not None and ledger.get('issuer', {}).get('analysis_workbook_version') == 2:
+        import analysis_workbook as aw
+        aw.validate_questions(ledger, brief, aw.build(ledger), figures)
     return selection
 
 
@@ -291,7 +294,9 @@ def validate(ledger, brief):
         raise ValueError('RESEARCH_DUPLICATE_THESIS_ID')
     validate_editorial_selection(ledger, brief, required=issuer.get("editorial_selection_version") == 2)
     workbook = None
-    if issuer.get('analysis_workbook_version') == 1:
+    if 'analysis_workbook_version' in issuer:
+        if issuer['analysis_workbook_version'] not in (1, 2):
+            raise ValueError('UNSUPPORTED_WORKBOOK_VERSION')
         # New dossiers: every HIGH-materiality machine lead is answered, supported or consciously deferred.
         import analysis_workbook
         workbook = analysis_workbook.validate_review(ledger, brief)

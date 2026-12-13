@@ -1,0 +1,591 @@
+{
+  "intake": [
+    {
+      "path": "research/issuers/002415/source/002415_2026H1_complete_original.pdf",
+      "sha256": "45642c6bb43c573f04b61122cde1fa9d70eb9a18e66c044cb12f4933d68a3fe8",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/300394/20269M/source/300394_20269M_complete_original.pdf",
+      "sha256": "2177f16eabe6026395de9fc77fff8126735130e4fdcca92b07f0ee7ebbffe7e5",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/issuers/300394/2026Q1/source/300394_2026Q1_complete_original.pdf",
+      "sha256": "aa54ebf3c8e86f64eb7782d7d049819b769a4d2f7daf4e0496cc7afe4c97c73e",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/issuers/300548/source/300548_2026H1_complete_original.pdf",
+      "sha256": "608a736329019a6bf08d499980b18c640cf9607f0d2afe02cc0103b710a225c5",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/300570/source/300570_2026H1_complete_original.pdf",
+      "sha256": "5323a0839637da4b12baa2b8c38d4c4a37dca933a6a0840f9cca63eced5ce2b2",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/600036/2026Q1/source/600036_2026Q1_complete_original.pdf",
+      "sha256": "2802004753a3bf4899ebebd55a8bd80d0704390cb791775d528565009d99802d",
+      "route": "BANK_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/600206/source/600206_2025FY_complete_original.pdf",
+      "sha256": "eded66de7b33183bd34917268852bf862b322e7f7f0d7d35d94b97f003e9df0b",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/600276/source/600276_2026H1_complete_original.pdf",
+      "sha256": "ff6910663a9726acb889aa061a8bab1433f58890d81ebea013b8c637a097a7aa",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/600690/source/600690_2026H1_complete_original.pdf",
+      "sha256": "fe5814830fac441f9f71b77472c1090ee451d2cf411ad3ce0da469ffb898ed97",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/600900/source/600900_2026H1_complete_original.pdf",
+      "sha256": "738de3b36a31646f344cefaf90b4f149d653c3f68e89f4f8d14bdf02fc9c65a2",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/issuers/601628/source/601628_2026H1_complete_original.pdf",
+      "sha256": "b094bf337309e30564dda86ff4b3c4d66aeeb37ce0357a3568e246569f0e2943",
+      "route": "LEGAL_NAME_REQUIRED"
+    },
+    {
+      "path": "research/issuers/688498/20259M/source/688498_20259M_complete_original.pdf",
+      "sha256": "a0cb1283b00cc5c098ce63d4069446f0fc73cc3eb95d0c5f4c87e01b194976b2",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/688498/2025FY/source/688498_2025FY_complete_original.pdf",
+      "sha256": "a513c4e60068e006161e139ed9b5501c809f9015f6b171cedb18cc1580f12630",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/688498/2026H1/source/688498_2026H1_complete_original.pdf",
+      "sha256": "031f02dd786aa15008719492d47ab99c24c9ea60f81d1c580c59cd12ec2a172f",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/688498/2026Q1/source/688498_2026Q1_complete_original.pdf",
+      "sha256": "2f8e613b016bd7ac826e87354cb5d8d0918c4cf25176f56cc82f5703f9316aed",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/issuers/688498/source/688498_20269M_complete_original.pdf",
+      "sha256": "692dbf0690a1601654da0a40b166bbc8e4d2759c7591c82fb4584b1ebb2282c5",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/300394_2026H1.pdf",
+      "sha256": "6f508be2da82fb7b1728e2e638b5ce721baa3cf98a64234db636358019d913f5",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/300502_2026H1.pdf",
+      "sha256": "bc164fb2026947ef377e0f242cb80566b30afcb06d202e47b20222fd45c93d3e",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600025_2025H1.pdf",
+      "sha256": "c21cb473af604116f730552f3a478f85220e41bc177aff87b74e87295303c1a4",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600025_2026H1.pdf",
+      "sha256": "9e26512d5899d8738e81c6a6d258dfbfa03924d34c9e44883d6da6541bcbc48b",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600196_2025H1.pdf",
+      "sha256": "a0c53eb5bd5a6395327ccad7ee87726fe364650a05fd2fb1c98d5dd6a8f0cc72",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600196_2026H1.pdf",
+      "sha256": "f2636b097c6b7ec16d30d9970ea78bb43fa95545f38ece35f011ed6e8e309c65",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2024FY.pdf",
+      "sha256": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2024H1.pdf",
+      "sha256": "235cb298c4c92df1306e72c109e0672b7ca7b9bec1674810951b77ba5acec246",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2024Q1.pdf",
+      "sha256": "c2340b6a3f27bd7d46effdfaa490b040ad23418b727f51df98f4981d2237be46",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2024Q3.pdf",
+      "sha256": "f44231bc4c6a03e313c613f28f4a1fd7f99bfae6402af2692f7009093f9ec20c",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2025FY.pdf",
+      "sha256": "fae80e2d132f5b6f2bfbb8bcdfd40e1267edb91d689389d63c8e291b0856ace6",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2025H1.pdf",
+      "sha256": "f09165808c0c622c84802a02eb058ff969fc5d06a1f468ec7d284f9484bbc8cc",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2025Q1.pdf",
+      "sha256": "84e0d61c0226b0759a49af21408217463861c8f76478e04d4c3d805eb388e721",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2025Q3.pdf",
+      "sha256": "15136c6bfd4c60e46e7ba36f6744f833aebf1f9aca05e000601d2fc3365abfb2",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2026H1.pdf",
+      "sha256": "ff6910663a9726acb889aa061a8bab1433f58890d81ebea013b8c637a097a7aa",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2026Q1.pdf",
+      "sha256": "a19485e9e1990141c43602db54efa7675a10dbb0a83a5e13a25324da45d4837e",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600276_2026Q3.pdf",
+      "sha256": "9fc0702f6de6d25d8bd2e8bfdbc57cc69b964459f38db9d87be83baa9dc0c073",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2024FY.pdf",
+      "sha256": "556767ca1f7c06bb679c827aa6522ff9927d2a63dc2ab64b57194fdc57192048",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2024H1.pdf",
+      "sha256": "33945f9f9fe17b040b65c5d1727f68f722baf65105f30d9d154b73400cbd4cef",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2024Q1.pdf",
+      "sha256": "34ea6669bf5500e91ab45a3a49b5be474ef1c3bd155849d2e344aabd958114d0",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2024Q3.pdf",
+      "sha256": "ca56555310e8284a0620693cc547ec3f0b46660415ab988d9b8514a046c98ccb",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2025FY.pdf",
+      "sha256": "aa0cdb92e3aad81b1e6454594a64cacbcfeb9013b10dd31f47a93a94e7a70f91",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2025H1.pdf",
+      "sha256": "856f2e23502c6db50f6bbd10cddc041718cdd8b1b6554df91c326c9efa514b20",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2025Q1.pdf",
+      "sha256": "f99878c81236eb98a0748d3cbb45464d9082109217ad639ba454f976da1a2c56",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2025Q3.pdf",
+      "sha256": "1efb73a0c2327419f6c9d571bd34814f8c4672cbc4d3def87c414e65b3f6d3c0",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2026H1.pdf",
+      "sha256": "738de3b36a31646f344cefaf90b4f149d653c3f68e89f4f8d14bdf02fc9c65a2",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2026Q1.pdf",
+      "sha256": "3536efda5117d4ef071729a16b9de8449846aedca0a8f2d7ff9a5eafa2cafe84",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/600900_2026Q3.pdf",
+      "sha256": "ba9cad3b152085beb53f5753982e76002c607291738839c42d5dae150a9e179e",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688099_2025H1.pdf",
+      "sha256": "3f613357e9fc99a4ed2e9c853e323cbbd9137e74808fb1879445d01229dacfb9",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688099_2026H1.pdf",
+      "sha256": "78894bf6c06c93c55364101c9b239cadadc97b653878a451767c7a27a1f0d5f3",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2024FY.pdf",
+      "sha256": "6ecdcee26e2107726786650f3fc686a893e91894f1b52b4e597de98057afa00f",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2024H1.pdf",
+      "sha256": "ff98352e75109dd8ca726802800fd1f5ea1a2f371d9447bd4b989d675719dc1f",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2024Q1.pdf",
+      "sha256": "a34c24b84b73b4f77e8ded6723b7b30b10bf9d88e541c56d24c74a20fdb81854",
+      "route": "SECTOR_ADAPTER_OR_EVIDENCE_REQUIRED"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2024Q3.pdf",
+      "sha256": "8c4f1efb22177bff54c4ed673f9c1c2809b1101482befd9f76e6c262c6977d99",
+      "route": "PRIOR_OPERATING_RESIDUAL_-0.01"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2025FY.pdf",
+      "sha256": "0ddcb6663924f756430e892888a73e386493f518f928fe0415288036d163050e",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2025H1.pdf",
+      "sha256": "b9b3b380656bc1e85c815eadcc257aff7b8f07f3bef53a814fcfd4847e6476f3",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2025Q1.pdf",
+      "sha256": "d5c32dc9b5998f330ce54d72885a27483454bcf2c976327876b61fd0caf44dec",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2025Q3.pdf",
+      "sha256": "259605541dc04ae9f16dfb06cd06f76052d39106f9bfa80881f503fecd47004c",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2026H1.pdf",
+      "sha256": "9d276876a4341bc3c8d2735be43c7f70cb5dc0f4e7c669b16e96a11a814d1bdc",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2026Q1.pdf",
+      "sha256": "d7d29887aa6365b307a6c0dbdf0a3390902ec7356f3f3b7effc416db6887b0fa",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    },
+    {
+      "path": "research/quality/historical-peer-evidence/688220_2026Q3.pdf",
+      "sha256": "e7a56ad1303933c502acbb855c7bcdbc1e0fb4d0569ad8e4ed042f3bca5d6887",
+      "route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE"
+    }
+  ],
+  "browser": [
+    {
+      "code": "600036",
+      "sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 1440,
+      "verified_svg_png_pairs": [
+        "bank-profit-flow",
+        "nii-change",
+        "earning-scale",
+        "funding-scale",
+        "interest-rates",
+        "parent-profit-change",
+        "funding-snapshot"
+      ]
+    },
+    {
+      "code": "600036",
+      "sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 768,
+      "verified_svg_png_pairs": [
+        "bank-profit-flow",
+        "nii-change",
+        "earning-scale",
+        "funding-scale",
+        "interest-rates",
+        "parent-profit-change",
+        "funding-snapshot"
+      ]
+    },
+    {
+      "code": "600036",
+      "sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 390,
+      "verified_svg_png_pairs": [
+        "bank-profit-flow",
+        "nii-change",
+        "earning-scale",
+        "funding-scale",
+        "interest-rates",
+        "parent-profit-change",
+        "funding-snapshot"
+      ]
+    },
+    {
+      "code": "600036",
+      "sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 375,
+      "verified_svg_png_pairs": [
+        "bank-profit-flow",
+        "nii-change",
+        "earning-scale",
+        "funding-scale",
+        "interest-rates",
+        "parent-profit-change",
+        "funding-snapshot"
+      ]
+    },
+    {
+      "code": "002415",
+      "sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 1440,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-formation",
+        "inventory-mix",
+        "segment-gp-change",
+        "margins",
+        "parent-profit-change",
+        "disclosed-business-economics",
+        "cash-close",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-reinvestment",
+        "working-capital",
+        "balance-structure"
+      ]
+    },
+    {
+      "code": "002415",
+      "sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 768,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-formation",
+        "inventory-mix",
+        "segment-gp-change",
+        "margins",
+        "parent-profit-change",
+        "disclosed-business-economics",
+        "cash-close",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-reinvestment",
+        "working-capital",
+        "balance-structure"
+      ]
+    },
+    {
+      "code": "002415",
+      "sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 390,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-formation",
+        "inventory-mix",
+        "segment-gp-change",
+        "margins",
+        "parent-profit-change",
+        "disclosed-business-economics",
+        "cash-close",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-reinvestment",
+        "working-capital",
+        "balance-structure"
+      ]
+    },
+    {
+      "code": "002415",
+      "sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 375,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-formation",
+        "inventory-mix",
+        "segment-gp-change",
+        "margins",
+        "parent-profit-change",
+        "disclosed-business-economics",
+        "cash-close",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-reinvestment",
+        "working-capital",
+        "balance-structure"
+      ]
+    },
+    {
+      "code": "600025",
+      "sha256": "54d773e4970655f98ddcd0fbdb8d4253ba154cf7642a38e966c938c5ed8280a1",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 1440,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "gross-profit-change",
+        "cash-formation",
+        "balance-structure",
+        "profit-quality",
+        "cash-reinvestment",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "600025",
+      "sha256": "54d773e4970655f98ddcd0fbdb8d4253ba154cf7642a38e966c938c5ed8280a1",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 768,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "gross-profit-change",
+        "cash-formation",
+        "balance-structure",
+        "profit-quality",
+        "cash-reinvestment",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "600025",
+      "sha256": "54d773e4970655f98ddcd0fbdb8d4253ba154cf7642a38e966c938c5ed8280a1",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 390,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "gross-profit-change",
+        "cash-formation",
+        "balance-structure",
+        "profit-quality",
+        "cash-reinvestment",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "600025",
+      "sha256": "54d773e4970655f98ddcd0fbdb8d4253ba154cf7642a38e966c938c5ed8280a1",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 375,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "gross-profit-change",
+        "cash-formation",
+        "balance-structure",
+        "profit-quality",
+        "cash-reinvestment",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "688498",
+      "sha256": "4375c5a07e1173b4f6db1f03dfde1e2608dfe7badbc5469dd8893dbbfd7c080c",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 1440,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-reinvestment",
+        "gross-profit-change",
+        "working-capital",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "688498",
+      "sha256": "4375c5a07e1173b4f6db1f03dfde1e2608dfe7badbc5469dd8893dbbfd7c080c",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 768,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-reinvestment",
+        "gross-profit-change",
+        "working-capital",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "688498",
+      "sha256": "4375c5a07e1173b4f6db1f03dfde1e2608dfe7badbc5469dd8893dbbfd7c080c",
+      "engine": "chromium",
+      "version": "158.0.8127.0",
+      "width": 390,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-reinvestment",
+        "gross-profit-change",
+        "working-capital",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-close"
+      ]
+    },
+    {
+      "code": "688498",
+      "sha256": "4375c5a07e1173b4f6db1f03dfde1e2608dfe7badbc5469dd8893dbbfd7c080c",
+      "engine": "webkit",
+      "version": "26.5",
+      "width": 375,
+      "verified_svg_png_pairs": [
+        "profit-formation",
+        "cash-reinvestment",
+        "gross-profit-change",
+        "working-capital",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-close"
+      ]
+    }
+  ],
+  "legacy": [
+    {
+      "issuer": "600036",
+      "period": "2026Q1",
+      "pdf_sha256": "2802004753a3bf4899ebebd55a8bd80d0704390cb791775d528565009d99802d",
+      "html_sha256": "f443e0f70960e2b981f640e520232c5558b9166a3cd0dc82838886fc31760c70"
+    },
+    {
+      "issuer": "600206",
+      "period": "2025FY",
+      "pdf_sha256": "eded66de7b33183bd34917268852bf862b322e7f7f0d7d35d94b97f003e9df0b",
+      "html_sha256": "f3fcfd37fe3f5c5452c350f9014cbcccbfe11ea5bf6f4077cfb3866a77657b14"
+    },
+    {
+      "issuer": "600919",
+      "period": "2025H1",
+      "pdf_sha256": "a5136fb013db4b301aac6a5c423570afb7ca45ca7ee9384f7dc160d00dc887df",
+      "html_sha256": "1be2b78e33ee54fd4c2dbbb8fa479b3279d6c50fb83aa80b1c7c86db3cfa4a5d"
+    }
+  ]
+}

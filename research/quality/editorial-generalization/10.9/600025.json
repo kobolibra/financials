@@ -1,0 +1,81 @@
+{
+  "Q1": {
+    "decision": "C",
+    "answer": "合并收入与成本有据，不能从报表合计倒推出各电站电价与单位成本。",
+    "source_fact_keys": [
+      "rev",
+      "cogs"
+    ],
+    "pages_checked": [
+      54,
+      55
+    ]
+  },
+  "Q2": {
+    "decision": "B",
+    "answer": "集团营业成本增量超过收入增量，归母利润受到挤压。",
+    "source_fact_keys": [
+      "rev",
+      "cogs",
+      "parent_net"
+    ],
+    "thesis_id": "dispatch"
+  },
+  "Q3": {
+    "decision": "A",
+    "answer": "把收入规模效应与利润率变化分开，检验毛利率下降的影响。",
+    "source_fact_keys": [
+      "rev",
+      "cogs",
+      "rev_prior",
+      "cogs_prior"
+    ],
+    "figure_id": "gross-profit-change"
+  },
+  "Q4": {
+    "decision": "A",
+    "answer": "用归母和扣非归母差额限定非经常性损益的净影响。",
+    "source_fact_keys": [
+      "adjusted_parent",
+      "parent_net"
+    ],
+    "figure_id": "profit-quality"
+  },
+  "Q5": {
+    "decision": "A",
+    "answer": "净利润到经营现金的调节中，折旧加回与经营性应收变化方向不同。",
+    "source_fact_keys": [
+      "net_profit",
+      "cfo"
+    ],
+    "figure_id": "cash-formation"
+  },
+  "Q6": {
+    "decision": "B",
+    "answer": "经营现金足以覆盖购建付现，仍需核查应收占用。",
+    "source_fact_keys": [
+      "cfo",
+      "cash_capex",
+      "operating_ar_change"
+    ],
+    "thesis_id": "cash"
+  },
+  "Q7": {
+    "decision": "A",
+    "answer": "从两期资产与负债余额观察融资结构，单凭余额无法测算偿付期限。",
+    "source_fact_keys": [
+      "assets",
+      "liabilities"
+    ],
+    "figure_id": "balance-structure"
+  },
+  "Q8": {
+    "decision": "B",
+    "answer": "若毛利率恢复而折旧继续上升，应回查电价与调度假说。",
+    "source_fact_keys": [
+      "depreciation",
+      "cogs"
+    ],
+    "thesis_id": "dispatch"
+  }
+}

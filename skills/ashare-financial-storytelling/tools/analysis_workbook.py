@@ -26,7 +26,7 @@ from pathlib import Path
 import research_capabilities as rc
 
 SCHEMA = 'financials.analysis_workbook.v1'
-VERSION = 1
+VERSION = 2
 ZERO = D(0)
 YI = D(100000000)
 
@@ -281,10 +281,19 @@ def expense_ratios(book):
 def segments(book):
     ledger = book.ledger
     partition = ledger.get('income_partition') or {}
+    source_rows = ledger.get('segments') or []
+    if not source_rows and ledger.get('revenue_partition'):
+        partition = ledger['revenue_partition']
+        source_rows = partition.get('rows', [])
+        if (partition.get('scope') != 'consolidated' or partition.get('period') != book.basis['flow_current']
+                or len({s['rev'] for s in source_rows}) != len(source_rows)
+                or any(book.flow(s['rev']) is None or book.flow(s['rev']) <= 0 for s in source_rows)
+                or sum(book.flow(s['rev']) for s in source_rows) != book.flow('rev')):
+            return None
     rows = []
     rev_total = book.flow('rev')
     gp_total = None
-    for seg in ledger.get('segments', []):
+    for seg in source_rows:
         r, c = book.flow(seg.get('rev', '')), book.flow(seg.get('cost', '')) if seg.get('cost') else None
         if r is None:
             continue
@@ -296,19 +305,25 @@ def segments(book):
             row.update(gp_yi=yi(gp), gp_yuan=str(gp), margin_pct=pct(gp, r))
             prior_r = book.flow(seg['rev'], True)
             prior_c = book.flow(seg['cost'], True)
-            if prior_r is not None and prior_c is not None and prior_r > 0:
+            if (prior_r is not None and prior_c is not None and prior_r > 0 and r > 0
+                    and rc.pair_ok(ledger, seg['rev']) and rc.pair_ok(ledger, seg['cost'])):
+                row['gp_delta_yuan'] = str(gp - (prior_r - prior_c))
                 row['gp_delta_yi'] = yi(gp - (prior_r - prior_c))
                 row['margin_change_pp'] = str((((gp / r) - (prior_r - prior_c) / prior_r) * 100).quantize(D('0.01')))
         rows.append(row)
+    group_cost = book.flow('cogs')
+    closed = (len(rows) == len(source_rows) and all('gp_yuan' in r for r in rows)
+              and rev_total is not None and group_cost is not None and gp_total == rev_total - group_cost
+              and sum(book.flow(r['rev_key']) for r in rows) == rev_total)
     for row in rows:
-        if 'gp_yuan' in row and gp_total:
+        if closed and gp_total:
             row['gp_share_pct'] = pct(D(row['gp_yuan']), gp_total)
     flags = []
     with_gp = [r for r in rows if 'gp_share_pct' in r]
     moved = [r for r in with_gp if r.get('gp_delta_yi') is not None and r.get('rev_growth_pct') is not None]
-    if len(moved) >= 2:
-        fastest = max(moved, key=lambda r: D(r['rev_growth_pct']))
-        biggest = max(moved, key=lambda r: D(r['gp_delta_yi']))
+    if len(moved) == len(rows) and len(moved) >= 2:
+        fastest = max(moved, key=lambda r: book.flow(r['rev_key']) / book.flow(r['rev_key'], True))
+        biggest = max(moved, key=lambda r: D(r['gp_delta_yuan']))
         if fastest['label'] != biggest['label']:
             flags.append(f"收入增长最快的「{fastest['label']}」（{fastest['rev_growth_pct']}%）不是毛利增量最大的"
                          f"「{biggest['label']}」（毛利 {'+' if D(biggest['gp_delta_yi']) > 0 else ''}{biggest['gp_delta_yi']} 亿元，"
@@ -328,8 +343,9 @@ def segments(book):
     return {'axis': partition.get('axis') or (rows and ledger.get('segments', [{}])[0].get('dimension')),
             'completeness': partition.get('completeness'), 'period': partition.get('period'),
             'rows': rows, 'flags': flags,
-            'prior_period_by_segment': 'AVAILABLE' if any('gp_delta_yi' in r for r in rows) else 'NOT_EXTRACTED',
-            'note': '同一维度、互斥且闭合到合并营业收入/成本的业务才可比较毛利贡献；地区与产品不叠加。'} if rows else None
+            'prior_period_by_segment': 'AVAILABLE' if all('gp_delta_yi' in r for r in rows) else 'NOT_EXTRACTED',
+            'note': ('同一维度、互斥且闭合到合并营业收入/成本的业务才可比较毛利贡献；地区与产品不叠加。'
+                     if closed else '只能核实收入分区，不分摊集团成本或推算分部毛利。')} if rows else None
 
 
 def earnings_quality(book):
@@ -661,14 +677,27 @@ def question_matrix(wb, ledger):
         ('Q7', '资产负债表能撑住吗？', has('balance'), None),
         ('Q8', '下一次披露看什么？', True, None),
     ]
+    if wb['sector_route'] == 'bank':
+        facts = ledger['facts']
+        rows = [
+            ('Q1', '净利息和非息各贡献多少收入？', 'nii' in facts and 'fee_net' in facts, '净息与手续费明细'),
+            ('Q2', '本期经营结果如何变化？', has('headline'), None),
+            ('Q3', '收入与归母利润为何不同步？', has('profit_bridge'), None),
+            ('Q4', '信用成本如何影响盈利？', 'credit_impairment' in facts, '信用减值与资产质量'),
+            ('Q5', '净利息收入变化来自规模还是利率？', 'average_earning_assets' in facts and
+             'average_earning_assets_prior' in facts and 'fin_interest_income' in facts, '两期平均生息资产及利息收入'),
+            ('Q6', '贷款投放和存款来源如何变化？', 'loans' in facts and 'deposits' in facts, '贷款和存款余额'),
+            ('Q7', '资本充足性是否约束扩张？', any('capital_adequacy' in k for k in facts), '资本充足率及风险加权资产'),
+            ('Q8', '下一次披露看什么？', True, None),
+        ]
     out = []
     for qid, q, ok, missing in rows:
         note = None
-        if qid == 'Q1' and not ok:
+        if qid == 'Q1' and not ok and wb['sector_route'] != 'bank':
             note = ('季报通常不披露分业务成本，写“季报未披露”并列 NOT_CHECKED'
                     if period in ('Q1', '9M') else '附注未能证明互斥闭合的业务分区：回原页核查或说明边界')
         out.append({'id': qid, 'question': q, 'machine_evidence': 'AVAILABLE' if ok else 'MISSING',
-                    'author_decision': 'TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON', 'note': note or missing})
+                    'author_decision': 'TODO_A_FIGURE_B_TEXT_C_OMIT_WITH_REASON', 'note': None if ok else note or missing})
     return out
 
 
@@ -701,6 +730,8 @@ def build(ledger, opportunities=None):
         wb['balance'] = balance(book)
     else:
         wb['balance'] = balance(book)
+    from operating_diagnostics import diagnostics
+    wb['diagnostics'] = diagnostics(book, sector)
     pages = {}
     for row in (opportunities or {}).get('page_signals', []):
         for topic in row.get('signals', {}):
@@ -762,10 +793,62 @@ def brief_draft(ledger, workbook, limit=3):
             'candidates': candidates,
             'lead_exhibit': {'figure_id': 'TODO_OR_NULL', 'answer': 'TODO：读者从首张论证图能直接指认什么',
                              'alternative': 'TODO：另一种合法图形', 'tradeoff': 'TODO：为什么选这一种'}},
+        'question_review': {
+            q['id']: {'decision': 'TODO', 'answer': 'TODO', 'source_fact_keys': [],
+                      'thesis_id': None, 'figure_id': None, 'pages_checked': []}
+            for q in workbook['question_matrix']},
         'workbook_review': {t['id']: {'decision': 'TODO_THESIS_SUPPORT_DEFER_OR_IMMATERIAL',
                                       'thesis_id': t['id'] if i < limit else None, 'reason': 'TODO'}
                             for i, t in enumerate(workbook.get('tensions', []))},
     }
+
+
+def validate_questions(ledger, brief, workbook, figures=None):
+    """A = plotted evidence, B = thesis evidence, C = documented disclosure limit."""
+    review = brief.get('question_review')
+    questions = {q['id']: q for q in workbook['question_matrix']}
+    if not isinstance(review, dict) or set(review) != set(questions):
+        raise ValueError('QUESTION_REVIEW_Q1_TO_Q8_REQUIRED')
+    claims = {t['id']: t for t in brief['theses']}
+    drawn = {f['id']: f for f in figures or []}
+    answers = set()
+    for qid, q in questions.items():
+        item = review[qid]
+        if not isinstance(item, dict) or item.get('decision') not in ('A', 'B', 'C'):
+            raise ValueError('QUESTION_DECISION_REQUIRED ' + qid)
+        answer = item.get('answer')
+        if not isinstance(answer, str) or len(answer.strip()) < 12 or answer.strip() in answers:
+            raise ValueError('QUESTION_NEEDS_DISTINCT_ANSWER ' + qid)
+        answers.add(answer.strip())
+        keys = item.get('source_fact_keys', [])
+        if not isinstance(keys, list) or any(k not in ledger['facts'] for k in keys):
+            raise ValueError('QUESTION_UNKNOWN_FACT ' + qid)
+        if item['decision'] == 'C':
+            pages = item.get('pages_checked')
+            if (qid == 'Q8' or not isinstance(pages, list) or not pages or
+                    any(type(p) is not int or not 1 <= p <= ledger['source']['physical_pages_observed'] for p in pages)):
+                raise ValueError('QUESTION_NEEDS_DISCLOSURE_BOUNDARY ' + qid)
+            if q['machine_evidence'] == 'AVAILABLE' and not keys:
+                raise ValueError('QUESTION_OMISSION_NEEDS_SOURCE_KEYS ' + qid)
+            continue
+        if not keys:
+            raise ValueError('QUESTION_SOURCE_REQUIRED ' + qid)
+        if item['decision'] == 'B' or qid == 'Q8':
+            t = claims.get(item.get('thesis_id'))
+            if not t or not set(keys) <= set(t['source_fact_keys']):
+                raise ValueError('QUESTION_THESIS_SOURCE_MISMATCH ' + qid)
+        if item['decision'] == 'A':
+            fid = item.get('figure_id')
+            if not isinstance(fid, str) or not fid.strip():
+                raise ValueError('QUESTION_FIGURE_REQUIRED ' + qid)
+            if figures is not None:
+                from source_publication import cited
+                fig = dict(drawn.get(fid, {}))
+                if fig.get('family') not in ('income', 'income_flow_v3'):
+                    fig.pop('facts', None)
+                if fid not in drawn or not set(keys) <= set(cited(fig)):
+                    raise ValueError('QUESTION_FIGURE_SOURCE_MISMATCH ' + qid)
+    return {k: v['decision'] for k, v in review.items()}
 
 
 def validate_review(ledger, brief):
@@ -787,7 +870,30 @@ def validate_review(ledger, brief):
             raise ValueError('WORKBOOK_REVIEW_THESIS_NOT_IN_BRIEF ' + ident)
         if decision != 'thesis' and (not isinstance(reason, str) or len(reason.strip()) < 12 or 'TODO' in reason):
             raise ValueError('WORKBOOK_REVIEW_REASON_REQUIRED ' + ident)
-    return {'high_materiality_leads': material_ids(workbook), 'status': 'PASS_ALL_HIGH_LEADS_DISPOSED'}
+    result = {'high_materiality_leads': material_ids(workbook), 'status': 'PASS_ALL_HIGH_LEADS_DISPOSED'}
+    if ledger['issuer'].get('analysis_workbook_version') == 2:
+        reasons = set()
+        for t in workbook['tensions']:
+            if t['materiality'] != 'HIGH':
+                continue
+            entry = review[t['id']]
+            reason = entry.get('reason')
+            if not isinstance(reason, str) or len(reason.strip()) < 12 or reason.strip() in reasons:
+                raise ValueError('WORKBOOK_DISTINCT_REASON_REQUIRED ' + t['id'])
+            reasons.add(reason.strip())
+            if entry['decision'] in ('thesis', 'support'):
+                claim = next((c for c in brief['theses'] if c['id'] == entry.get('thesis_id')), None)
+                if not claim:
+                    raise ValueError('WORKBOOK_MISSING_CLAIM ' + t['id'])
+                # A segment-level calculation may explain a group-level lead.
+                if not set(t['source_fact_keys']).intersection(claim['source_fact_keys']):
+                    links = entry.get('bridge_keys', [])
+                    if (not isinstance(links, list) or not set(links).intersection(t['source_fact_keys'])
+                            or not set(links).intersection(claim['source_fact_keys'])
+                            or not set(links) <= set(ledger['facts'])):
+                        raise ValueError('WORKBOOK_UNRELATED_CLAIM ' + t['id'])
+        result['questions'] = validate_questions(ledger, brief, workbook)
+    return result
 
 
 # ------------------------------------------------------------------ markdown
@@ -860,6 +966,14 @@ def markdown(wb):
         for r in w['rows']:
             out.append(f"| {r['label']} | {r['current_yi']} | {r['year_start_yi']} | {r['change_yi']} | {'占用' if r['cash_effect'] == 'ABSORBS' else '提供' if r['cash_effect'] == 'RELEASES' else '—'} |")
         out += ['', w['note'], '']
+    diag = wb.get('diagnostics')
+    if diag:
+        out += [f"## 资本回报与经营核查（本期 {diag['days']} 天）", '',
+                '| 口径 | 本期 | 算式 | 原件物理页 |', '|---|---:|---|---|']
+        for r in diag['rows']:
+            v = r['value'] + r['unit'] if r['value'] is not None else '缺项或分母无效'
+            out.append(f"| {r['label']} | {v} | {r['formula']} | {', '.join(map(str, r['pages']))} |")
+        out += ['', diag['note'], '']
     q = wb.get('question_matrix')
     if q:
         out += ['## 八、八个问题的覆盖矩阵（作者逐项填 A 成图 / B 正文 / C 省略并写原因）', '']

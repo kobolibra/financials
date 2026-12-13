@@ -205,6 +205,13 @@ class CurrentDossierTests(unittest.TestCase):
                     folder = dossiers / code / period
                     for artifact in ('v2-draft.json', 'research-brief.json'):
                         shutil.copyfile(examples / code / artifact, folder / artifact)
+                    # Upgrade the historical briefs without changing the archived 10.7 evidence.
+                    path = folder / 'research-brief.json'
+                    brief = json.loads(path.read_text())
+                    brief['question_review'] = json.loads((examples.parent / '10.9' / (code + '.json')).read_text())
+                    if code == '688498':
+                        brief['workbook_review']['leverage-shift']['bridge_keys'] = ['liabilities', 'borrow_cash']
+                    path.write_text(json.dumps(brief, ensure_ascii=False))
                     subprocess.run([sys.executable, tools / 'v2_builder.py', 'apply',
                                     '--code', code, '--period', period], cwd=root, env=env, check=True,
                                    stdout=subprocess.DEVNULL)

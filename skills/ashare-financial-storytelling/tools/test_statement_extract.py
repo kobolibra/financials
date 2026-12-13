@@ -25,6 +25,20 @@ def run(pdf):
 
 
 class LabelsAndTitles(unittest.TestCase):
+    def test_shared_page_uses_income_columns_not_balance_sheet(self):
+        result = run(ROOT / 'research/quality/historical-peer-evidence/600900_2026Q3.pdf')
+        for k in ('rev', 'total_rev'):
+            r = result['facts'][k]
+            self.assertEqual(r['page'], 8)
+            self.assertEqual(r['current']['printed'], '63,056,214,868.25')
+            self.assertEqual(r['prior']['printed'], '65,741,285,681.72')
+
+    def test_offset_note_and_split_currency_line(self):
+        base = ROOT / "research/quality/historical-peer-evidence"
+        for name, key, value in [("600900_2025H1", "cogs", "16,101,982,065.34"),
+                                 ("688220_2025Q3", "cash_fx", "-261,401.35")]:
+            self.assertEqual(run(base / (name + ".pdf"))["facts"][key]["current"]["printed"], value)
+
     def test_label_normalisation_handles_every_printed_variant(self):
         cases = {
             '一、营业总收入': '营业总收入', '其中：营业收入': '营业收入', '加：其他收益七、54': '其他收益',

@@ -329,6 +329,40 @@ def amount_columns(rows, column_indices=(0, 1)):
     return [(min(big[index]) - 4, max(big[index]) + 4) for index in column_indices]
 
 
+def align_statement_cells(rows, cols, statement, continuation):
+    """Rejoin a vertically offset note/amount line only at disjoint amount columns."""
+    def positions(row):
+        return {j for j, (lo, hi) in enumerate(cols) for cell in row['numbers']
+                if lo <= cell['bbox'][2] <= hi and AMOUNT.fullmatch(cell['printed'].strip())}
+
+    result = []
+    for r in rows:
+        if result and not r['label'].strip() and positions(r) and 0 < r['y'] - result[-1]['y'] <= 9:
+            prev = result[-1]
+            note_only = (prev['numbers'] and all(NOTE_REF.fullmatch(n['printed'].strip())
+                         and n['bbox'][2] < cols[0][0] for n in prev['numbers']))
+            fx = statement == 'cf' and norm(prev['label']).startswith('汇率变动对现金及现金等价物的')
+            if (note_only or fx) and not positions(prev).intersection(positions(r)):
+                result[-1] = dict(prev, numbers=prev['numbers'] + r['numbers'])
+                continue
+        result.append(r)
+    if statement == 'cf':
+        for i, row in enumerate(result):
+            prefix = norm(row['label'])
+            if prefix not in ('汇率变动对现金及现金等价物的', '汇率变动对现金及现金等价物的影'):
+                continue
+            # The two characters may be separated by the page break and its running header.
+            tail = '汇率变动对现金及现金等价物的影响'[len(prefix):]
+            following = result[i+1:] + continuation[:4]
+            for nxt in following:
+                if nxt['label'].strip() == tail and not nxt['numbers']:
+                    result[i] = dict(row, label=row['label'] + tail)
+                    break
+                if positions(nxt) or norm(nxt['label']) in ('现金及现金等价物净增加额', '现金净增加额'):
+                    break
+    return result
+
+
 def labelled_rows(rows, statement=None):
     """For ambiguous amount rows, recover nearby wrapped canonical labels."""
     patterns = [rx for _, st, rx, _ in CANON_RE if statement in (None, st)]
@@ -403,9 +437,22 @@ def extract(doc, rows_on_page, squash):
                 if re.search(r'(本集团|合并)(本行|公司|母公司)(本集团|合并)(本行|公司|母公司)', header):
                     column_indices = (0, 2)
                     break
-            cols = amount_columns(rows, column_indices) or amount_columns(rows_on_page(doc[p - 1]), column_indices)
+            cols = amount_columns(rows, column_indices)
+            if cols is None:
+                # Short statement fragment below a different table. Prefer the
+                # adjacent page of THIS statement if both columns are witnessed.
+                for neighbor in (p + 1, p - 1):
+                    candidate = amount_columns(segs[st].get(neighbor, []), column_indices)
+                    if candidate and any(all(any(lo <= n['bbox'][2] <= hi and AMOUNT.match(n['printed'].strip())
+                                                 for n in row['numbers']) for lo, hi in candidate)
+                                         for row in rows):
+                        cols = candidate
+                        break
+            if cols is None:
+                cols = amount_columns(rows_on_page(doc[p - 1]), column_indices)
             if cols is None:
                 continue
+            rows = align_statement_cells(rows, cols, st, segs[st].get(p + 1, []))
             for r in labelled_rows(rows, st):
                 cells = [None, None]
                 for n in r['numbers']:

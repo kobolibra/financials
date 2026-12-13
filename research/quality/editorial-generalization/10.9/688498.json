@@ -1,0 +1,79 @@
+{
+  "Q1": {
+    "decision": "C",
+    "answer": "合并利润表只能核对累计收入与成本。单季列可拆时间，无法据此分配产品成本。",
+    "source_fact_keys": [
+      "rev",
+      "cogs"
+    ],
+    "pages_checked": [
+      1,
+      9
+    ]
+  },
+  "Q2": {
+    "decision": "B",
+    "answer": "累计收入增量超过营业成本增量，需拆分毛利率与规模贡献。",
+    "source_fact_keys": [
+      "rev",
+      "cogs"
+    ],
+    "thesis_id": "margin"
+  },
+  "Q3": {
+    "decision": "A",
+    "answer": "规模和毛利率贡献可分别核算，不能将会计差额当作产品提价。",
+    "source_fact_keys": [
+      "rev",
+      "rev_prior",
+      "cogs",
+      "cogs_prior"
+    ],
+    "figure_id": "gross-profit-change"
+  },
+  "Q4": {
+    "decision": "A",
+    "answer": "以扣非归母对照归母，限定非经常性项目对利润的影响。",
+    "source_fact_keys": [
+      "adjusted_parent",
+      "parent_net"
+    ],
+    "figure_id": "profit-quality"
+  },
+  "Q5": {
+    "decision": "A",
+    "answer": "前三季度经营净现金不足以覆盖现金购建支出。",
+    "source_fact_keys": [
+      "cfo",
+      "cash_capex"
+    ],
+    "figure_id": "cash-reinvestment"
+  },
+  "Q6": {
+    "decision": "A",
+    "answer": "应收账款较年初增加，回款节奏需与扩张投入分开检验。",
+    "source_fact_keys": [
+      "ar",
+      "ar_prior"
+    ],
+    "figure_id": "working-capital"
+  },
+  "Q7": {
+    "decision": "B",
+    "answer": "借款流入补充扩张资金，净筹资额还受偿还和其他支出影响。",
+    "source_fact_keys": [
+      "borrow_cash",
+      "cff"
+    ],
+    "thesis_id": "capacity"
+  },
+  "Q8": {
+    "decision": "B",
+    "answer": "若经营现金重新覆盖购建付现，需重新评估外部融资依赖。",
+    "source_fact_keys": [
+      "cash_capex",
+      "cfo"
+    ],
+    "thesis_id": "capacity"
+  }
+}
