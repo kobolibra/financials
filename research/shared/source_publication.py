@@ -525,7 +525,12 @@ def validate(ledger,story,root=ROOT):
         if issuer.get('analysis_workbook_version') == 2:
             from comparison_basis import verify_comparatives
             verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
-        replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash), issuer)
+        # Pre-workbook dossiers used page-wide fallback columns. Reproduce
+        # that extractor for historical coverage, retaining all cell checks.
+        legacy = not any(k in issuer for k in ('analysis_workbook_version', 'source_coverage_version',
+                                               'statement_layout_version'))
+        replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash,
+                                               legacy_shared_page=legacy), issuer)
         if issuer.get('source_coverage_version') == 1:
             from notes_extract import extract_notes, quarterly_key_figures
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)

@@ -1532,6 +1532,16 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "VISUAL_EDITORIAL_SELF",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-137",
+      "root_cause": "共页取列能力增强后，历史账本未曾提取的现金流行导致按旧稿重建失败。",
+      "correction": "按既有档案版本回放共页取列，保留账本逐格校验，新稿必须读取新增行。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_workbook_integration.py",
+      "assertion_marker": "test_pre_workbook_replay_does_not_hide_new_shared_page_cells",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "OFFLINE_REBUILD",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

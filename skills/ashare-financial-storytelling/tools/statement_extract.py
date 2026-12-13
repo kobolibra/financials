@@ -428,7 +428,7 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
 
 
-def extract(doc, rows_on_page, squash):
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
     doc_unit = next(iter(units.values()), None)
@@ -453,7 +453,7 @@ def extract(doc, rows_on_page, squash):
                     column_indices = (0, 2)
                     break
             cols = amount_columns(rows, column_indices)
-            if cols is None:
+            if cols is None and not legacy_shared_page:
                 # Short statement fragment below a different table. Prefer the
                 # adjacent page of THIS statement if both columns are witnessed.
                 for neighbor in (p + 1, p - 1):

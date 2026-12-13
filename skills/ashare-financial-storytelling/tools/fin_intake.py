@@ -542,6 +542,8 @@ def note_key_collisions(facts: dict, note_facts: dict) -> list:
 def cmd_auto(a) -> None:
     import statement_extract as se
     _, doc, ledger = open_source(a.code, a.period)
+    if 'analysis_workbook_version' not in ledger['issuer']:
+        ledger['issuer']['statement_layout_version'] = 2
     result = se.extract(doc, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])

@@ -145,3 +145,19 @@ class ComparativeEvidence(unittest.TestCase):
             after = coords(adaptive_layout='RATIO_POINTS_V2')
             self.assertEqual([x for x, _ in before], [x for x, _ in after])
             self.assertGreater(abs(after[0][1] - after[1][1]), 16)
+
+    def test_pre_workbook_replay_does_not_hide_new_shared_page_cells(self):
+        import fin_intake as fi
+        import statement_extract as se
+        folder = ROOT / 'research/issuers/600206'
+        ledger = json.loads((folder / 'source-ledger.json').read_text())
+        story = json.loads((folder / 'publication.json').read_text())
+        sp.validate(ledger, story)
+        with fi.pymupdf().open(ROOT / ledger['source']['source_path']) as doc:
+            sales = se.extract(doc, fi.rows_on_page, fi.squash)['facts']['sales_cash']
+            self.assertEqual(sales['page'], 93)
+            self.assertEqual(sales['current']['printed'], '11,205,166,740.69')
+            self.assertEqual(sales['prior']['printed'], '9,565,172,244.49')
+        ledger['issuer']['statement_layout_version'] = 2
+        with self.assertRaisesRegex(ValueError, 'OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT sales_cash'):
+            sp.validate(ledger, json.loads((folder / 'publication.json').read_text()))
