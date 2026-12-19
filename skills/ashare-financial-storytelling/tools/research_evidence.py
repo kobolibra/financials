@@ -255,6 +255,9 @@ def validate_editorial_selection(ledger, brief, *, required=False, figures=None)
     if figures is not None and ledger.get('issuer', {}).get('analysis_workbook_version') == 2:
         import analysis_workbook as aw
         aw.validate_questions(ledger, brief, aw.build(ledger), figures)
+    if figures is not None and ledger['issuer'].get('research_contract'):
+        from research_depth import validate_argument
+        validate_argument(ledger, brief, figures)
     return selection
 
 
@@ -302,6 +305,10 @@ def validate(ledger, brief):
         # New dossiers: every HIGH-materiality machine lead is answered, supported or consciously deferred.
         import analysis_workbook
         workbook = analysis_workbook.validate_review(ledger, brief)
+        if issuer.get('research_contract'):
+            from research_depth import validate_argument, verify_source
+            verify_source(ledger)
+            workbook['argument'] = validate_argument(ledger, brief)
     return {'schema': 'financials.research_evidence_review.v1',
             'workbook_review': workbook or 'NOT_REQUIRED_LEGACY_DOSSIER',
             'status': 'PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY',

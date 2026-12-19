@@ -24,8 +24,20 @@ def require_pair(ledger, current, previous):
     rule = ledger.get('comparison_basis', {}).get(current, {})
     if previous != current + '_prior':
         raise ValueError('COMPARISON_DIFFERENT_METRIC ' + current + ':' + previous)
-    if any(now.get(k) != old.get(k) for k in ('type', 'scope', 'currency', 'unit', 'denominator_definition')):
+    if any(now.get(k) != old.get(k) for k in ('type', 'scope', 'currency', 'unit', 'denominator_definition', 'reporting_basis', 'measure_basis')):
         raise ValueError('COMPARISON_FACT_BASIS_MISMATCH ' + current)
+    if now.get('disclosure_version') in ('restated', 'original_before_restatement'):
+        raise ValueError('COMPARISON_INVALID_CURRENT_VERSION ' + current)
+    if (old.get('disclosure_version') == 'restated') != (rule.get('status') == 'restated'):
+        raise ValueError('COMPARISON_RESTATEMENT_PROOF_REQUIRED ' + current)
+    if ledger.get('issuer', {}).get('research_contract') and now.get('extraction') == 'STATEMENT_EXTRACT_CANON_V1':
+        if not now.get('reporting_basis') or now.get('source_column') != '本期/期末' or old.get('source_column') != '上期/期初':
+            raise ValueError('COMPARISON_WRONG_STATEMENT_COLUMN ' + current)
+    if 'reporting_basis' in now:
+        expected = ledger.get('source', {}).get('original_bytes_sha256')
+        if not now['reporting_basis'] or not now.get('measure_basis') or any(
+                f.get('source_sha256') != expected for f in (now, old)):
+            raise ValueError('COMPARISON_SOURCE_MISMATCH ' + current)
     start, end, mode = interval(now['period'])
     pstart, pend, pmode = interval(old['period'])
     if now['type'] == 'flow':
@@ -56,7 +68,8 @@ def require_pair(ledger, current, previous):
                 or archive.get('disclosure_version') != 'original_before_restatement'
                 or rule.get('original_fact') != current + '_original'
                 or archive.get('period') != old['period']
-                or any(archive.get(k) != old.get(k) for k in ('type', 'scope', 'currency', 'unit', 'denominator_definition'))
+                or any(archive.get(k) != old.get(k) for k in ('type', 'scope', 'currency', 'unit', 'denominator_definition', 'reporting_basis', 'measure_basis'))
+                or archive.get('source_cells') == old.get('source_cells') and archive.get('page') == old.get('page') and not archive.get('archival_source')
                 or not archive.get('source_cells') or not rule.get('reason') or not rule.get('evidence_pages')):
             raise ValueError('COMPARISON_RESTATEMENT_PROOF_REQUIRED ' + current)
     return rule.get('status', 'same_report_comparative')
@@ -155,7 +168,7 @@ def equal_comparatives(ledger, doc, rows_on_page):
 
 def verify_comparatives(ledger, doc, rows_on_page, squash):
     issuer = ledger['issuer']
-    pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(min(len(doc), 30))})
+    pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(len(doc))})
     if pages and (not issuer.get('restatement_review_required') or issuer.get('comparison_review_pages') != pages):
         raise ValueError('COMPARISON_REVIEW_PAGES_REQUIRED')
     automatic = {k: r for k, r in ledger.get('comparison_basis', {}).items() if r.get('method') == AUTO_METHOD}

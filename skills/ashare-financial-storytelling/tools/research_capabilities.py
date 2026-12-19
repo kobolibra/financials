@@ -164,7 +164,7 @@ def fact_ok(facts, key, kind, period):
         return False
     if f.get('type') != kind or f.get('period') != period:
         return False
-    if f.get('scope') != 'consolidated' or f.get('currency') != 'CNY':
+    if f.get('scope') != 'consolidated' or f.get('currency') != 'CNY' or f.get('unit') != '元':
         return False
     if f.get('classification') not in ('DISCLOSED', 'DERIVED'):
         return False
