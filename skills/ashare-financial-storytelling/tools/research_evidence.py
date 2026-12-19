@@ -255,7 +255,7 @@ def validate_editorial_selection(ledger, brief, *, required=False, figures=None)
     if figures is not None and ledger.get('issuer', {}).get('analysis_workbook_version') == 2:
         import analysis_workbook as aw
         aw.validate_questions(ledger, brief, aw.build(ledger), figures)
-    if figures is not None and ledger['issuer'].get('research_contract'):
+    if figures is not None and ledger.get('issuer', {}).get('research_contract'):
         from research_depth import validate_argument
         validate_argument(ledger, brief, figures)
     return selection

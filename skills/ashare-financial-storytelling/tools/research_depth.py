@@ -28,6 +28,8 @@ def verify_statements(ledger, doc):
     for key, fact in replay.items():
         observed = ledger['facts'].get(key, {})
         if any(observed.get(field) != value for field, value in fact.items()):
+            if key == 'q3_rev':
+                raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
             raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)
     for key, fact in ledger['facts'].items():
         if fact.get('extraction') == 'STATEMENT_EXTRACT_CANON_V1' and key not in replay:

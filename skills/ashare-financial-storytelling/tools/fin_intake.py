@@ -291,7 +291,10 @@ def rows_on_page(page) -> list[dict]:
     out = []
     for mid, ws in rows:
         ws = join_accounting_parentheses(sorted(ws, key=lambda w: w[0]))
-        label = "".join(w[4] for w in ws if not NUMBER.match(w[4].strip()))
+        # The separate unit in “减少 1.5 个百分点” can sit on the
+        # amount baseline, even when the product name wraps around it.
+        label = "".join(w[4] for i, w in enumerate(ws) if not NUMBER.match(w[4].strip())
+                        and not (w[4].strip() == "个" and i and NUMBER.match(ws[i-1][4].strip())))
         nums = [{"printed": w[4], "bbox": [w[0], w[1], w[2], w[3]], "wrapped": w[5] == "wrapped", "col": -1}
                 for w in ws if NUMBER.match(w[4].strip())]
         out.append({"y": round(mid, 1), "label": label, "numbers": nums})
