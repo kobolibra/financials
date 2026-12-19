@@ -1,6 +1,6 @@
 # ACTIVE PROJECT STATE — 10.10.0 · 2026-12-20
 
-[两批冻结输入与银行对照](research/quality/editorial-generalization/10.10/README.md)。基线 4c972b4，分支 kobolibra/skill-generalization。新增源格、口径、反证和实际图形核验。五份均为离线研究试稿，目录和 public 未变。逐图审稿及独立人工二审 NOT_CHECKED，未批准新报告发布。
+[两批冻结输入与银行对照](research/quality/editorial-generalization/10.10/README.md)。基线 4c972b4，分支 kobolibra/skill-generalization。新增源格、口径、反证和实际图形核验。五份均为离线研究试稿，目录和 public 未变。历史 30 份探针有两份千元小计不闭合，[负例](research/quality/editorial-generalization/10.10/check_refusals.py)保留拒绝。逐图审稿及独立人工二审 NOT_CHECKED，未批准新报告发布。
 
 # ACTIVE PROJECT STATE — 10.9.1 · 2026-12-13
 

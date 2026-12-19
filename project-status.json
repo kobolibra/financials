@@ -179,6 +179,7 @@
     "version": "10.10.0",
     "source_bound_evidence": "research/quality/editorial-generalization/10.10/README.md",
     "new_report_release": "NOT_CHECKED",
+    "printed_subtotal_negatives": "research/quality/editorial-generalization/10.10/check_refusals.py",
     "comparative_review_evidence": "research/quality/editorial-generalization/10.9.1/verification.json",
     "integrated_workbook_evidence": "research/quality/editorial-generalization/10.9/verification.json",
     "single_filing_quality_evidence": "research/quality/editorial-generalization/10.7/README.md",

@@ -218,6 +218,30 @@ def headline(book, sector):
     return rows
 
 
+def profit_checks(book, sector):
+    """Restart each link at its disclosed subtotal so errors cannot cancel."""
+    lines = BANK_LINES if sector == 'bank' else PROFIT_LINES
+    checks = {}
+    for endpoint, terms in (
+            ('operating_profit', [(k, sign) for k, _, sign in lines
+                                  if k not in ('nonop_income', 'nonop_expense', 'income_tax', 'nci')]),
+            ('pretax', [('operating_profit', 1), ('nonop_income', 1), ('nonop_expense', -1)]),
+            ('net_profit', [('pretax', 1), ('income_tax', -1)]),
+            ('parent_net', [('net_profit', 1), ('nci', -1)])):
+        for prior in (False, True):
+            suffix = '_prior' if prior else ''
+            target = book.flow(endpoint, prior)
+            required = [(k, sign) for k, sign in terms
+                        if k in book.facts or k + '_prior' in book.facts]
+            if (target is None or terms[0] not in required or
+                    any(book.flow(k, prior) is None for k, _ in required)):
+                checks[endpoint + suffix] = None
+                continue
+            total = sum((book.flow(k, prior) * sign for k, sign in required), ZERO)
+            checks[endpoint + suffix] = str(target - total)
+    return checks
+
+
 def profit_bridge(book, sector):
     """Δ parent profit as the signed sum of every disclosed line's Y/Y change (exact)."""
     lines = BANK_LINES if sector == 'bank' else PROFIT_LINES
@@ -240,6 +264,8 @@ def profit_bridge(book, sector):
     change = target[0] - target[1]
     levels = [sum((book.flow(k, prior) * sign for k, _, sign in lines if k in book.facts), ZERO)
               for prior in (False, True)]
+    checks = profit_checks(book, sector)
+    exact = tuple(levels) == target and all(v is not None and D(v) == 0 for v in checks.values())
     residual = change - total
     denom = abs(change) if change else None
     for it in items:
@@ -248,9 +274,10 @@ def profit_bridge(book, sector):
     return {'parent_change_yuan': str(change), 'parent_change_yi': yi(change),
             'parent_growth_pct': growth(*target), 'items': items,
             'unexplained_yuan': str(residual),
-            'closure': 'EXACT' if tuple(levels) == target else 'RESIDUAL_LINES_NOT_IN_BRIDGE',
+            'stage_gaps_yuan': checks,
+            'closure': 'EXACT' if exact else 'RESIDUAL_LINES_NOT_IN_BRIDGE',
             'note': ('会计归因：各行同比变动对归母利润的有符号贡献，不是价格、销量或结构因果。'
-                     + ('' if residual == 0 else '残差来自未单列的损益行，必须回原表补齐或在图中如实标注。'))}
+                     + ('' if exact else '有分段未闭合或缺少可比数据，回查原件。不得据此制图或归因。'))}
 
 
 def gross_profit(book):
@@ -779,6 +806,7 @@ def build(ledger, opportunities=None):
         return wb
     wb['headline'] = headline(book, sector)
     wb['profit_bridge'] = profit_bridge(book, sector)
+    wb['profit_checks_yuan'] = profit_checks(book, sector)
     wb['competing_drivers'] = competing_drivers(book, sector)
     if sector == 'industrial':
         wb['gross_profit'] = gross_profit(book)
@@ -1012,8 +1040,13 @@ def markdown(wb):
             net = D(test['after_credit_change']['expected_yuan'])
             out.append(f'- 净利息与信用减值损益两项变动合计 {yi(net)} 亿元，未计其他损益及税项。')
         out.append('')
+    gaps = wb.get('profit_checks_yuan', {})
+    if gaps and any(v is None or D(v) for v in gaps.values()):
+        out += ['## 分段对账（披露小计减明细，元）', '',
+                '每段由披露起点重算。未闭合或缺项时不画整条利润桥。',
+                *[f"- {k} {v if v is not None else '缺可比源格'}" for k, v in gaps.items()], '']
     b = wb.get('profit_bridge')
-    if b:
+    if b and b['closure'] == 'EXACT':
         out += ['## 三、归母净利润同比变动的逐行贡献', '',
                 f"归母净利润变动 {b['parent_change_yi']} 亿元（同比 {(b['parent_growth_pct'] + '%') if b.get('parent_growth_pct') else '不适用'}），闭合状态 `{b['closure']}`。", '',
                 '| 行项目 | 对归母的贡献（亿元） | 占变动绝对值 | 页 |', '|---|---:|---:|---:|']

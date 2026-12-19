@@ -105,3 +105,18 @@ class SourceBound(unittest.TestCase):
         brief = dict(sector_route='industrial', question_review={'Q4':dict(decision='B',source_fact_keys=['rev'])})
         with self.assertRaisesRegex(ValueError, 'UNRELATED_QUESTION'):
             depth.check_questions(self.base, brief)
+
+    def test_intermediate_gaps_cannot_cancel_even_in_thousands(self):
+        ledger = deepcopy(self.base)
+        facts = ledger['facts']
+        for key in ('pretax', 'pretax_prior'):
+            facts[key]['yuan'] = str(Decimal(facts[key]['yuan']) - 1000)
+        facts['rev']['source_cells'][0]['unit_scale'] = '1000'
+        bridge = aw.profit_bridge(aw.Book(ledger), 'industrial')
+        self.assertNotEqual(bridge['closure'], 'EXACT')
+        self.assertEqual(Decimal(bridge['stage_gaps_yuan']['pretax']), -1000)
+        self.assertEqual(Decimal(bridge['stage_gaps_yuan']['net_profit']), 1000)
+        with self.assertRaisesRegex(SystemExit, 'NOT_CLOSED pretax'):
+            vb.flow_stages(facts)
+        with self.assertRaisesRegex(SystemExit, 'NOT_CLOSED pretax'):
+            vb.income_bridge(facts)

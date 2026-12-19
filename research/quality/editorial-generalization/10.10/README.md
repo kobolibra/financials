@@ -44,3 +44,15 @@
     python -m unittest discover -s "$T" -p test_editorial_decisions.py
 
 对 source-ledger.json 的 facts 按 json.dumps(sort_keys=True, ensure_ascii=False, separators=(',', ':')) 后以 UTF-8 求 SHA256。盲测到此封存。重放编辑时才将对应研究简报放入第一份档案，并用 edits.json 的五个字段更新 v2-draft.json。导出 FINANCIALS_DOSSIER_ROOT=work/r1 后执行 v2_builder.py apply --code CODE --period PERIOD，再以 research/shared/source_publication.py 渲染到工作目录。浏览器与严格审计入口分别是 scripts/qa_offline_candidate.py 和 research/shared/autonomous_editorial_audit.py --strict。历史报告兼容路径不作为新入口验收。
+
+## 历史 30 份原件与两份拒绝样本
+
+按冻结 SHA 恢复 30/30。10.9.1 对千元报表用目标小计减明细构造“尾差”，会把未闭合的图计为通过。10.10 保留原探针的严格分母和退出条件，完整链通过 28/30，另两份在利润流步骤失败。834 条未映射记录的重大性为 NOT_CHECKED。未将技术通过计为研究交付。
+
+宁德时代 2025 年报 p116–117 与 2026 半年报 p77–78 均有本期营业利润披露小计比合并明细少 1,000 元。年报比较期归母比合并净利减少数股东损益多 1,000 元。半年报另有比较期营业利润差 −1,000 元及本期净利润差 −1,000 元。不能仅据精度推断差额原因。各段从披露小计独立重算，税前段两期均闭合。全链流图及全链有符号桥均拒绝。新档案在对账前不得发布。
+
+    python scripts/restore_probe_originals.py --out work/reference
+    python scripts/generalization_probe.py --require-reference-corpus --out work/probe.json --coverage-queue work/unmapped.json work/reference/*_original.pdf
+    python research/quality/editorial-generalization/10.10/check_refusals.py
+
+第二条保留非零退出码。第三条[独立负例](check_refusals.py)重读原件，逐格验证两份报告及八个分段，要求两种完整图都被拒绝。不能用负例通过覆盖完整链失败。

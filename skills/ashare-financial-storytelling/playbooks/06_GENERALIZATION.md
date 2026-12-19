@@ -91,7 +91,7 @@ python scripts/generalization_probe.py <pdf>     # 只给 PDF 的端到端自检
 
 ## 5. 证据与边界
 
-- `research/quality/generalization-probe/result.json`：**历史技术探针**记录 30 份原件、18 家发行人、4 种报表格式、Q1/H1/9M/FY。必须区分两种分母：干净仓库原先仅含 10/30 份原始 PDF（183 条未映射行）；截至 2026-11-20 的恢复工程已从公开披露按记录 SHA 恢复另 20 份，完整恢复后重新核对 SHA 30/30、技术探针 30/30（历史合计 838 条未映射行）。**30/30 是按恢复脚本与冻结原件可重跑的技术探针，不意味着 30 份 PDF 都已提交至仓库、未映射行全部审查、完成深度研究、浏览器视觉审稿或独立人类复核。**干净 checkout 应先执行 `python research/rebuild-v10/download_originals.py`，再运行全语料探针；恢复命令、冻结身份与局限详见 `research/quality/pdf-generalization-20261120/README.md` 以及 `docs/UNMAPPED_COVERAGE_PROTOCOL.md`。
+- `research/quality/generalization-probe/result.json`：**历史技术探针**（10.10 严格复验完整链 28/30，宁德时代两期差额见[原件负例](../../../research/quality/editorial-generalization/10.10/README.md)，不得恢复倒挤尾差）记录 30 份原件、18 家发行人、4 种报表格式、Q1/H1/9M/FY。必须区分两种分母：干净仓库原先仅含 10/30 份原始 PDF（183 条未映射行）；截至 2026-11-20 的恢复工程已从公开披露按记录 SHA 恢复另 20 份，完整恢复后重新核对 SHA 30/30、技术探针 30/30（历史合计 838 条未映射行）。**30/30 是按恢复脚本与冻结原件可重跑的技术探针，不意味着 30 份 PDF 都已提交至仓库、未映射行全部审查、完成深度研究、浏览器视觉审稿或独立人类复核。**干净 checkout 应先执行 `python research/rebuild-v10/download_originals.py`，再运行全语料探针；恢复命令、冻结身份与局限详见 `research/quality/pdf-generalization-20261120/README.md` 以及 `docs/UNMAPPED_COVERAGE_PROTOCOL.md`。
 - `tools/test_statement_extract.py`：仓库内全部原件的恒等式闭合；抽取结果与人工账本逐值一致（> 600 个值）；单元格可从 PDF 读回；漏掉一个行项时会报残差。
 - 30 份原件（含 11 份年报）的附注覆盖：业务毛利桑基 16 份（其余没有能闭合到营业收入和营业成本的完整维度）；现金流量表补充资料 27 份应有披露，闭合 22 份（宁德半年报差 173 千元、中信年报、两份保险报告未通过，全部报出、不使用）；扣非 26/30。
 - 仍不在范围内：银行、证券、保险的附注（净息差、分业务手续费、新业务价值）；研究判断和人工审稿不能由工具代替。

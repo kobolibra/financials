@@ -355,6 +355,8 @@ def flow_stages(facts):
         if left:
             raise SystemExit(f'FLOWSPEC_OPERATING_RESIDUAL {left}: run fin_intake auto and map the missing line items')
     pre = [[k, c] for k, c in (('operating_profit', 1), ('nonop_income', 1), ('nonop_expense', -1)) if k in facts]
+    if val(facts, pre) != val(facts, 'pretax'):
+        raise SystemExit('FLOWSPEC_STAGE_NOT_CLOSED pretax')
     stages = [
         {'id': 'revenue', 'label': '营业收入', 'terms': [['rev', 1]], 'adjustments': []},
         {'id': 'gross', 'label': '营业毛利', 'terms': GP, 'adjustments': [{'label': '营业成本', 'terms': [['cogs', -1]]}]},
@@ -381,9 +383,18 @@ def income_bridge(facts, convention='expenses_positive'):
             rows.append([g['label'], g['terms'], 'step'])
     elif 'opex_total' in facts:
         rows.append(['营业支出', d('opex_total'), 'step'])
+    def checkpoint(key):
+        subtotal = val(facts, 'rev') + sum((val(facts, row[1]) for row in rows[1:]), D(0))
+        if key not in facts or val(facts, key) != subtotal:
+            raise SystemExit('INCOME_BRIDGE_NOT_CLOSED ' + key)
+
+    checkpoint('operating_profit')
     for lab, k, sign in (('营业外收入', 'nonop_income', 1), ('营业外支出', 'nonop_expense', -1), ('所得税费用', 'income_tax', -1)):
+        if k == 'income_tax':
+            checkpoint('pretax')
         if k in facts:
             rows.append([lab, [[k, 1]] if sign > 0 else d(k), 'step'])
+    checkpoint('net_profit')
     if 'nci' in facts:  # an attribution, not an expense line: always subtracted as printed
         rows.append(['少数股东损益', [['nci', -1]], 'step'])
     rows.append(['归母净利润', 'parent_net', 'total'])
