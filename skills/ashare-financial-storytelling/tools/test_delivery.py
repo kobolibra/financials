@@ -95,7 +95,7 @@ class FailClosed(unittest.TestCase):
             'surplus': [('cfo', 1), ('cash_capex', -1)],
         }
         story = dict(
-            lead=dict(mode='tax', rows=['a', 'b'], driver=1),
+            lead=dict(mode='tax', rows=[['税前', [('pretax', 1)]], ['税费', [('income_tax', -1)]]], driver=1, challenger=0),
             values={
                 k: dict(result=str(sum(v[a] * b for a, b in terms)), terms=terms, denominator=None)
                 for k, terms in legs.items()
@@ -106,6 +106,13 @@ class FailClosed(unittest.TestCase):
             accounting(dict(v, pretax=13, income_tax=5), story)
         with self.assertRaisesRegex(ValueError, 'CLAIM_AMOUNT'):
             accounting(dict(v, pretax_prior=10), story)
+
+        with self.assertRaisesRegex(ValueError, 'WRONG_DRIVER'):
+            accounting(v, dict(story, lead=dict(story['lead'], driver=0)))
+        # Opposite invented legs leave both printed changes and net identical.
+        story['values']['line_0']['terms'].extend([('assets', 1), ('assets', -1)])
+        with self.assertRaisesRegex(ValueError, 'ROW_FORMULA'):
+            accounting(v, story)
 
     def test_wrong_summary_comparative(self):
         class Page:

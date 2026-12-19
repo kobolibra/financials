@@ -391,6 +391,15 @@ def labelled_rows(rows, statement=None):
             continue
         label = row['label']
         normalized = norm(label)
+        # A wrapped ownership prefix changes the meaning even when the
+        # amount line alone matches the consolidated net profit subtotal.
+        if statement == 'is' and normalized == '净利润' and i:
+            prev = rows[i - 1]
+            if (not prev['numbers'] and 0 < row['y'] - prev['y'] <= 22
+                    and re.fullmatch(r'归属于(?:母公司|本行|本公司)(?:股东|所有者)的?', norm(prev['label']))
+                    and canonical(norm(prev['label'] + label))):
+                label = prev['label'] + label
+                normalized = norm(label)
         short = len(normalized) < 2
         if short or not canonical(normalized):
             own = '' if NOTE_REF.fullmatch(re.sub(r'\s+', '', label)) else label

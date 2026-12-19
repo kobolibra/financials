@@ -260,7 +260,16 @@ def accounting(v, story):
         result['gp'] == v['rev'] - v['cogs'] and result['surplus'] == v['cfo'] - v['cash_capex'],
         'DERIVED_AMOUNTS',
     )
-    need(impacts[story['lead']['driver']] * total > 0, 'WRONG_DIRECTION')
+    for i, (_, terms) in enumerate(story['lead']['rows']):
+        need(terms and all(sign in (-1, 1) for _, sign in terms), 'INVALID_LEG')
+        expected_terms = [(key, sign) for k, s in terms for key, sign in ((k, s), (k + '_prior', -s))]
+        formula = story['values']['line_' + str(i)]
+        need(not formula['denominator'] and
+             sorted(map(tuple, formula['terms'])) == sorted(expected_terms), 'ROW_FORMULA')
+    ranked = sorted(range(len(impacts)), key=lambda i: -abs(impacts[i]))
+    driver = next((i for i in ranked if impacts[i] * total > 0), None)
+    need(driver is not None and story['lead']['driver'] == driver, 'WRONG_DRIVER')
+    need(story['lead']['challenger'] == next(i for i in ranked if i != driver), 'WRONG_RIVAL')
     return result
 
 
