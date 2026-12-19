@@ -1,0 +1,9 @@
+{
+  "base": "4c972b414eb03898085f52d9aa041294717cef3c",
+  "protocol": "PRIMARY_FILING_ONLY. No issuer briefs, no tuning on holdout. Same entry in new empty directories. Compare source cells, statement closure, comparison eligibility, note coverage, quantified rival, discriminator and next-period test, figure against ledger, publication blockers. Count failures. No independent reviewer.",
+  "controls": ["600206@2025FY", "688498@20269M"],
+  "holdout": [
+    ["603156", "2025FY", 207, "8a8ce864e479f8c40b65048b39fa53f0ff4345579ca2447ea286f55765d1ee05", "https://static.cninfo.com.cn/finalpage/2026-04-25/1225192154.PDF"],
+    ["600009", "20259M", 17, "57e3620d932df77c94476726fa2d33dc4eb990dea15d2bad476deebff85983f3", "https://static.cninfo.com.cn/finalpage/2025-10-31/1224772946.PDF"]
+  ]
+}
