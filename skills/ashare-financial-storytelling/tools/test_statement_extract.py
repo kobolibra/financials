@@ -25,6 +25,14 @@ def run(pdf):
 
 
 class LabelsAndTitles(unittest.TestCase):
+    def test_split_ownership_before_canonical_net(self):
+        prefix = dict(y=100, label='1.归属于母公司股东的', numbers=[])
+        net = dict(y=114, label='净利润（净亏损以“-”号填', numbers=[1, 2])
+        self.assertEqual(se.norm(se.labelled_rows([prefix, net], 'is')[-1]['label']),
+                         '归属于母公司股东的净利润')
+        for other in (dict(prefix, y=50), dict(prefix, numbers=[3]), dict(prefix, label='按所有权分类')):
+            self.assertEqual(se.labelled_rows([other, net], 'is')[-1], net)
+
     def test_shared_page_uses_income_columns_not_balance_sheet(self):
         result = run(ROOT / 'research/quality/historical-peer-evidence/600900_2026Q3.pdf')
         for k in ('rev', 'total_rev'):

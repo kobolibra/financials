@@ -1,0 +1,11 @@
+{
+ "engine":"b8c128ac3e8812ee0cc82e5b48ef3ae82a22cb04",
+ "reason":"603195 blocked twice on comparative eligibility. Retain failure in denominator. No parameter or implementation changes. New filing not used during development.",
+ "cases":[{
+  "code":"603129","version":"2026-08-18 半年度报告全文","period":"2026H1","pages":172,
+  "url":"https://static.cninfo.com.cn/finalpage/2026-08-18/1225477269.PDF","sha256":"4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+  "test":"p5,57–58 合并利润增加。p62 购建支出增加，经营现金下降，不得取 p63 母公司。p138 经营性应付调节抵消部分经营性应收和存货占用。",
+  "yuan":{"rev":"13386075247.16","rev_prior":"9855433172.23","parent_net":"1064624745.59","parent_net_prior":"1001909003.12","net_profit":"1116200066.67","net_profit_prior":"1041591830.56","cfo":"2246574975.70","cfo_prior":"2399965948.11","cash_capex":"757809944.95","cash_capex_prior":"272943655.07","inventory_release":"-679975434.62","inventory_release_prior":"39631973.38","operating_ar_change":"-891425673.05","operating_ar_change_prior":"12829919.86","operating_ap_change":"2293314624.72","operating_ap_change_prior":"1213443215.96"},
+  "changes":{"net_profit":"74608236.11","cfo":"-153390972.41","cash_capex":"484866289.88","inventory_release":"-719607408.00","operating_ar_change":"-904255592.91","operating_ap_change":"1079871408.76"}
+ }]
+}

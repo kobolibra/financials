@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.11.0 · 2026-12-20
+
+[单 PDF 离线交付与盲测](research/quality/editorial-generalization/10.11/README.md)以 #137 为基线。首批 1/2 成稿，冻结补测 1/1 成稿。公牛原始失败保留，修复后只计回归。目录和 public 未改，独立人工财经与视觉二审、真实同行比较均为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 10.10.0 · 2026-12-20
 
 [两批冻结输入与银行对照](research/quality/editorial-generalization/10.10/README.md)。基线 4c972b4，分支 kobolibra/skill-generalization。新增源格、口径、反证和实际图形核验。五份均为离线研究试稿，目录和 public 未变。历史 30 份探针有两份千元小计不闭合，[负例](research/quality/editorial-generalization/10.10/check_refusals.py)保留拒绝。逐图审稿及独立人工二审 NOT_CHECKED，未批准新报告发布。

@@ -1602,6 +1602,56 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "CHART_SEMANTICS",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-144",
+      "root_cause": "编辑输入重放、阻断页和空图曾被算入从零交付。",
+      "correction": "离线模式只接收原件与空工作目录。必须生成有完整图文和复算回执的 HTML。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_delivery.py",
+      "assertion_marker": "test_rejects_blocked_and_old_draft",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "OFFLINE_REBUILD",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-145",
+      "root_cause": "三季报摘要的单季、累计和调整前后列可能串列。",
+      "correction": "分别保留两组列，累计调整后与合并表逐项交叉核对，二读拒绝混基准。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_delivery.py",
+      "assertion_marker": "test_wrong_summary_comparative",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-146",
+      "root_cause": "将方法样本当成真实同行，或从余额推断经营因果。",
+      "correction": "单原件模式禁用同业推断并检查越界因果。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_delivery.py",
+      "assertion_marker": "test_fake_peer_and_false_cause",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-147",
+      "root_cause": "相消的错账或额外分项可以伪造正确净额。",
+      "correction": "逐级独立复算，核对每个桥段的两期符号和公式、主因和替代项排序。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_delivery.py",
+      "assertion_marker": "test_signed_effects_do_not_cancel_wrong_subtotal",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-148",
+      "root_cause": "归属前缀换行时金额行被当成合并净利润。",
+      "correction": "仅在紧邻无金额的归属前缀与下行合成完整字段时合并。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_statement_extract.py",
+      "assertion_marker": "test_split_ownership_before_canonical_net",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

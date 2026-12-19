@@ -1,0 +1,202 @@
+{
+  "engine": "883232319097c669a7314a31bfb6f5adf28bd948",
+  "cases": {
+    "603288": {
+      "runs": [
+        {
+          "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+          "research-brief.json": "4f515dbbbffa64f1f55462b358f03a6970e1cce3d33f55941291873638ec14fd",
+          "publication.json": "be83aca143af81505187484541ef42f022146e18da42feae2c9ca050eaf1abb9",
+          "report.html": "4a8e07dcd2255f74a18a483d8d0248a2d9d28867cdcc9a360241948165507e2f"
+        },
+        {
+          "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+          "research-brief.json": "4f515dbbbffa64f1f55462b358f03a6970e1cce3d33f55941291873638ec14fd",
+          "publication.json": "be83aca143af81505187484541ef42f022146e18da42feae2c9ca050eaf1abb9",
+          "report.html": "4a8e07dcd2255f74a18a483d8d0248a2d9d28867cdcc9a360241948165507e2f"
+        }
+      ],
+      "facts_thesis_boundary": "MATCH",
+      "html_identical": true,
+      "blind": true,
+      "ledger_facts": 206
+    },
+    "603129": {
+      "runs": [
+        {
+          "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+          "research-brief.json": "e69cd6785f884e90f17ebc927d736ec688792bc5828e0f874f0a4d1176e5c67f",
+          "publication.json": "3fc2f80db39bf3dd94005171eab2a1a74bda1d8e63cfb3a87c907e21acb1a94c",
+          "report.html": "18bedf82f9215900a299fcff7dc023baef96cce4bdb2401efa5498a5c4105a62"
+        },
+        {
+          "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+          "research-brief.json": "e69cd6785f884e90f17ebc927d736ec688792bc5828e0f874f0a4d1176e5c67f",
+          "publication.json": "3fc2f80db39bf3dd94005171eab2a1a74bda1d8e63cfb3a87c907e21acb1a94c",
+          "report.html": "18bedf82f9215900a299fcff7dc023baef96cce4bdb2401efa5498a5c4105a62"
+        }
+      ],
+      "facts_thesis_boundary": "MATCH",
+      "html_identical": true,
+      "blind": true,
+      "ledger_facts": 224
+    },
+    "603195": {
+      "runs": [
+        {
+          "source-ledger.json": "072b7f0dd5d62e96100f02a0ac8515bf197a768593a99239931ab56fa3b175ae",
+          "research-brief.json": "8139688da6f08c7d312695842fba049e115803b7d6d08fb7b817e4580849a53c",
+          "publication.json": "2ed9455317a9a57bad909c4b74d0ebeff9bf9e5e8b894370be6eba081dafda8f",
+          "report.html": "d311724b8b5d5b4ce45c67b6d25ec3d0dbb9439d48cc48fb34e5221b67fb3935"
+        },
+        {
+          "source-ledger.json": "072b7f0dd5d62e96100f02a0ac8515bf197a768593a99239931ab56fa3b175ae",
+          "research-brief.json": "8139688da6f08c7d312695842fba049e115803b7d6d08fb7b817e4580849a53c",
+          "publication.json": "2ed9455317a9a57bad909c4b74d0ebeff9bf9e5e8b894370be6eba081dafda8f",
+          "report.html": "d311724b8b5d5b4ce45c67b6d25ec3d0dbb9439d48cc48fb34e5221b67fb3935"
+        }
+      ],
+      "facts_thesis_boundary": "MATCH",
+      "html_identical": true,
+      "blind": false,
+      "ledger_facts": 228,
+      "regression_only": {
+        "status": "OFFLINE_DELIVERED",
+        "pdf_sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+        "html_sha256": "d311724b8b5d5b4ce45c67b6d25ec3d0dbb9439d48cc48fb34e5221b67fb3935",
+        "independent_cells": 110,
+        "calculations": {
+          "inventory_release": "-20340606.76",
+          "d_inventory_release": "-368217286.19",
+          "operating_ar_change": "55791284.49",
+          "d_operating_ar_change": "69103445.83",
+          "operating_ap_change": "161884983.45",
+          "d_operating_ap_change": "251103214.02",
+          "rev": "8393791113.74",
+          "d_rev": "225863764.83",
+          "cogs": "4892654622.11",
+          "d_cogs": "181920221.66",
+          "operating_profit": "2607417047.77",
+          "d_operating_profit": "83881037.01",
+          "pretax": "2595969175.86",
+          "d_pretax": "106712349.67",
+          "income_tax": "440969749.29",
+          "d_income_tax": "14862437.98",
+          "parent_net": "2150989185.45",
+          "d_parent_net": "91361581.82",
+          "adjusted_parent": "1900070162.78",
+          "d_adjusted_parent": "57597910.31",
+          "net_profit": "2154999426.57",
+          "d_net_profit": "91849911.69",
+          "cash_capex": "164970093.67",
+          "d_cash_capex": "-170273178.60",
+          "cfo": "2235882405.13",
+          "d_cfo": "-141920444.60",
+          "sales_cash": "9831227777.80",
+          "d_sales_cash": "282825950.21",
+          "purchase_cash": "4776186605.39",
+          "d_purchase_cash": "317009017.03",
+          "cff": "-3503358789.07",
+          "d_cff": "-1276353435.61",
+          "cash_close": "1058498683.74",
+          "d_cash_close": "-189681187.36",
+          "assets": "21435024276.54",
+          "d_assets": "-1121218266.09",
+          "liabilities": "6226795801.33",
+          "d_liabilities": "479123276.03",
+          "equity": "15208228475.21",
+          "d_equity": "-1600341542.12",
+          "inventory": "1636964248.34",
+          "d_inventory": "6138080.39",
+          "ar": "310892528.24",
+          "d_ar": "3582089.64",
+          "nci": "4010241.12",
+          "d_nci": "488329.87",
+          "nonop_income": "2522632.65",
+          "d_nonop_income": "716071.65",
+          "nonop_expense": "13970504.56",
+          "d_nonop_expense": "-22115241.01",
+          "other_income": "84125689.23",
+          "d_other_income": "-64886237.83",
+          "investment_income": "257057637.04",
+          "d_investment_income": "73005542.95",
+          "finance": "-34545640.54",
+          "d_finance": "22948419.37",
+          "op_inflow": "9973289909.01",
+          "d_op_inflow": "222370427.60",
+          "op_outflow": "7737407503.88",
+          "d_op_outflow": "364290872.20",
+          "cash_open": "721044585.46",
+          "d_cash_open": "-115269819.45",
+          "cfi": "1612029287.10",
+          "d_cfi": "1353304226.90",
+          "cash_fx": "-7098804.88",
+          "d_cash_fx": "-9441714.60",
+          "net_cash_change": "337454098.28",
+          "d_net_cash_change": "-74411367.91",
+          "lease": "8480375.66",
+          "d_lease": "-3751122.33",
+          "borrow_cash": "1975843166.69",
+          "d_borrow_cash": "705843166.69",
+          "line_0": "-368217286.19",
+          "line_1": "251103214.02",
+          "line_2": "-185759729.95",
+          "line_3": "91849911.69",
+          "line_4": "69103445.83",
+          "net": "-141920444.60",
+          "gp": "3501136491.63",
+          "surplus": "2070912311.46",
+          "debt_pct": "29.04963260594504578823690786",
+          "d_gp": "43943543.17",
+          "below_gp": "62768806.50",
+          "exception": "250919022.67",
+          "cash_gap": "80882978.56",
+          "conversion": "103.7532714655398869997853375",
+          "trading": "-34183066.82",
+          "without_ar": "-211023890.43",
+          "wc_change": "-48010626.34",
+          "d_surplus": "28352734.00"
+        },
+        "viewports": [
+          {
+            "engine": "chromium",
+            "width": 1440,
+            "amounts": 55,
+            "bars": 6,
+            "issues": [],
+            "labels": 41
+          },
+          {
+            "engine": "chromium",
+            "width": 768,
+            "amounts": 55,
+            "bars": 6,
+            "issues": [],
+            "labels": 33
+          },
+          {
+            "engine": "chromium",
+            "width": 390,
+            "amounts": 55,
+            "bars": 6,
+            "issues": [],
+            "labels": 33
+          },
+          {
+            "engine": "webkit",
+            "width": 375,
+            "amounts": 55,
+            "bars": 6,
+            "issues": [],
+            "labels": 33
+          }
+        ],
+        "peers": "NOT_CHECKED",
+        "human_financial_review": "NOT_CHECKED",
+        "human_visual_review": "NOT_CHECKED",
+        "production": "NOT_AUTHORIZED",
+        "revisions": 0
+      }
+    }
+  }
+}
