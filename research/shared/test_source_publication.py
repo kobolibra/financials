@@ -70,3 +70,26 @@ class PrimaryFilingScope(unittest.TestCase):
      validate(ledger, altered)
 
 if __name__=='__main__':unittest.main()
+
+
+class BankEvidence(unittest.TestCase):
+    def test_bank_nodes_and_widths_are_recomputed(self):
+        folder = ROOT / 'research/issuers/600036/2026Q1'
+        ledger = json.loads((folder / 'source-ledger.json').read_text())
+        for family, attrs in [('bank_income_sankey', {}),
+                              ('volume_rate', dict(flow='fin_interest_income', average_balance='average_earning_assets'))]:
+            fig = dict(family=family, question='利息如何形成？', **attrs)
+            for mobile in (False, True):
+                svg = chart(ledger, fig, mobile)
+                check_vector_source(svg, ledger)
+                tree = ET.fromstring(svg)
+                if family == 'volume_rate':
+                    node = tree.find('.//*[@data-step="1"]')
+                    node.set('data-signed-yuan', '1')
+                else:
+                    node = tree.find('.//*[@data-ribbon-yuan]')
+                    coords = node.get('d').split()
+                    coords[2] = str(float(coords[2]) + 1)
+                    node.set('d', ' '.join(coords))
+                with self.assertRaisesRegex(ValueError, 'DRIFT|AMOUNT_FALSE'):
+                    check_vector_source(ET.tostring(tree, encoding='unicode'), ledger)

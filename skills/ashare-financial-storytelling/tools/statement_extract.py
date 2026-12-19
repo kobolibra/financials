@@ -428,7 +428,7 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
 
 
-def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
     doc_unit = next(iter(units.values()), None)
@@ -481,6 +481,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
                     continue
                 lab = norm(r['label'])
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
+                    continue
+                if legacy_bank_labels and lab in ('归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
                 for k, s_, rx, cond in CANON_RE:

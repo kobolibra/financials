@@ -1,0 +1,335 @@
+{
+  "new_figures": [
+    {
+      "id": "profit-formation",
+      "from_candidate": "profit-formation",
+      "question": "营业收入如何成为归母净利润？",
+      "takeaway": "合并营业收入 [y:rev] 亿元，归母净利润 [y:parent_net] 亿元。",
+      "analysis": "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。",
+      "counter": "替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。"
+    },
+    {
+      "id": "contrast",
+      "family": "comparison",
+      "question": "酵母业务撑起毛利，现金增量能持续吗？",
+      "nav": "两项检验",
+      "eyebrow": "合并报表 · 同期对照",
+      "periods": [
+        "2024FY",
+        "2025FY"
+      ],
+      "pairs": [
+        [
+          "经营性应收调节",
+          [
+            [
+              "operating_ar_change_prior",
+              1
+            ]
+          ],
+          [
+            [
+              "operating_ar_change",
+              1
+            ]
+          ]
+        ],
+        [
+          "净利润",
+          [
+            [
+              "net_profit_prior",
+              1
+            ]
+          ],
+          [
+            [
+              "net_profit",
+              1
+            ]
+          ]
+        ]
+      ],
+      "common_scale": true,
+      "takeaway": "经营性应收从占用转向释放，变动额超过全部经营现金增量。",
+      "analysis": "按原表符号，两项同比变动分别为 {{driver}} 亿元和 {{rival}} 亿元。",
+      "counter": "替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。"
+    },
+    {
+      "id": "disclosed-business-economics",
+      "from_candidate": "disclosed-business-economics",
+      "question": "哪项业务贡献最多毛利？",
+      "takeaway": "酵母收入约占七成，却贡献逾九成毛利。其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。",
+      "analysis": "酵母收入约占七成，却贡献逾九成毛利。其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。",
+      "counter": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。"
+    },
+    {
+      "id": "gross-profit-change",
+      "from_candidate": "gross-profit-change",
+      "question": "收入与成本各影响了多少毛利？",
+      "takeaway": "营业收入变动 [d:rev] 亿元，营业成本变动 [d:cogs] 亿元。",
+      "analysis": "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。",
+      "counter": "替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "profit-quality",
+      "from_candidate": "profit-quality",
+      "question": "非经常损益给归母利润增减多少？",
+      "takeaway": "扣非归母 [y:adjusted_parent] 亿元，归母 [y:parent_net] 亿元。",
+      "analysis": "扣非利润与归母同向增长，后者增量更大。政府补助持续性还需核查，不能把全部其他收益视为一次性。",
+      "counter": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "cash-formation",
+      "from_candidate": "cash-formation",
+      "question": "哪些调节拉开了利润与经营现金？",
+      "takeaway": "经营现金 [y:cfo] 亿元，合并净利 [y:net_profit] 亿元。",
+      "analysis": "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。",
+      "counter": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "operating-cash-direct",
+      "from_candidate": "operating-cash-direct",
+      "question": "哪些收付留成了经营现金？",
+      "takeaway": "销售收现 [y:sales_cash] 亿元，采购付现 [y:purchase_cash] 亿元。",
+      "analysis": "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。",
+      "counter": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "cash-reinvestment",
+      "from_candidate": "cash-reinvestment",
+      "question": "经营现金能覆盖多少现金购建支出？",
+      "takeaway": "经营现金 [y:cfo] 亿元，购建付现 [y:cash_capex] 亿元。",
+      "analysis": "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。",
+      "counter": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "balance-structure",
+      "from_candidate": "balance-structure",
+      "question": "期末资产如何由负债与权益支撑？",
+      "takeaway": "期末负债 [y:liabilities] 亿元，资产负债率 [r:leverage]%。",
+      "analysis": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "counter": "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。"
+    },
+    {
+      "id": "cash-close",
+      "from_candidate": "cash-close",
+      "question": "经营、投资和融资如何改变现金余额？",
+      "takeaway": "筹资现金净额 [y:cff] 亿元，期末现金及等价物 [y:cash_close] 亿元。",
+      "analysis": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "counter": "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。",
+      "trend": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    }
+  ],
+  "order": [
+    "profit-formation",
+    "contrast",
+    "disclosed-business-economics",
+    "gross-profit-change",
+    "profit-quality",
+    "cash-formation",
+    "operating-cash-direct",
+    "cash-reinvestment",
+    "balance-structure",
+    "cash-close"
+  ],
+  "roles": {
+    "profit-formation": "primary",
+    "contrast": "secondary",
+    "disclosed-business-economics": "secondary",
+    "gross-profit-change": "reference",
+    "profit-quality": "reference",
+    "cash-formation": "secondary",
+    "operating-cash-direct": "reference",
+    "cash-reinvestment": "secondary",
+    "balance-structure": "secondary",
+    "cash-close": "reference"
+  },
+  "glance": [
+    "酵母收入约占七成，却贡献逾九成毛利。其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。",
+    "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。",
+    "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。",
+    "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。"
+  ],
+  "article": {
+    "title": "酵母业务撑起毛利，现金增量能持续吗？",
+    "deck": "经营性应收从占用转向释放，变动额超过全部经营现金增量。",
+    "thesis": {
+      "title": "增量比水平更能区分两种解释",
+      "body": "经营性应收从占用转向释放，变动额超过全部经营现金增量。替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。下一年若经营性应收调节同比贡献低于本期，经营现金仍维持本期增量，便要改查利润与存货释放。"
+    },
+    "metrics": [
+      {
+        "label": "营业收入",
+        "value": "[y:rev] 亿元",
+        "context": "同比 [g:rev]%"
+      },
+      {
+        "label": "归属于母公司股东的净利润",
+        "value": "[y:parent_net] 亿元",
+        "context": "同比 [g:parent_net]%"
+      },
+      {
+        "label": "经营活动产生的现金流量净额",
+        "value": "[y:cfo] 亿元",
+        "context": "同比 [g:cfo]%"
+      }
+    ],
+    "essays": [
+      {
+        "id": "observations",
+        "eyebrow": "原件复核",
+        "title": "应收调节",
+        "paragraphs": [
+          "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。",
+          "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。",
+          "下一年若经营性应收调节同比贡献低于本期，经营现金仍维持本期增量，便要改查利润与存货释放。"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "theme": "酵母与其他业务",
+        "pages": [
+          162
+        ],
+        "finding": "酵母收入约占七成，却贡献逾九成毛利。",
+        "boundary": "其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。"
+      },
+      {
+        "theme": "销售收现",
+        "pages": [
+          78,
+          82
+        ],
+        "finding": "销售收现增加较收入增量更大，采购付现同步增加。",
+        "boundary": "收现含税且可能包含前期销售，不能直接换算销量。"
+      },
+      {
+        "theme": "毛利与费用",
+        "pages": [
+          78,
+          79
+        ],
+        "finding": "收入增幅超过营业成本，毛利增量高于归母增量。",
+        "boundary": "财务费用扩大抵消部分收益，须区分付息成本与经营效率。"
+      },
+      {
+        "theme": "持续性",
+        "pages": [
+          6,
+          79
+        ],
+        "finding": "扣非利润与归母同向增长，后者增量更大。",
+        "boundary": "政府补助持续性还需核查，不能把全部其他收益视为一次性。"
+      },
+      {
+        "theme": "应收调节",
+        "pages": [
+          82,
+          171
+        ],
+        "finding": "经营性应收调节由负转正，经营性应付的正贡献收窄。",
+        "boundary": "前者范围宽于应收账款，不能据此断言客户账期缩短。"
+      },
+      {
+        "theme": "存货与再投资",
+        "pages": [
+          74,
+          83,
+          128,
+          171
+        ],
+        "finding": "库存商品账面价值增幅超过原材料，跌价准备也在上升。",
+        "boundary": "存货调节仍占用现金，经营现金足以覆盖长期资产购建。"
+      },
+      {
+        "theme": "融资与审计",
+        "pages": [
+          72,
+          76,
+          83
+        ],
+        "finding": "负债增加且筹资现金为正，现金积累还有融资来源。",
+        "boundary": "审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。"
+      }
+    ],
+    "accounting_identities": [
+      {
+        "name": "资产负债表",
+        "left": "assets",
+        "right": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "equity",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "税后利润",
+        "left": "net_profit",
+        "right": [
+          [
+            "pretax",
+            1
+          ],
+          [
+            "income_tax",
+            -1
+          ]
+        ]
+      }
+    ],
+    "quantified_claims": {
+      "driver": {
+        "expression": [
+          [
+            "operating_ar_change",
+            "1"
+          ],
+          [
+            "operating_ar_change_prior",
+            "-1"
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      },
+      "rival": {
+        "expression": [
+          [
+            "net_profit",
+            "1"
+          ],
+          [
+            "net_profit_prior",
+            "-1"
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      }
+    }
+  }
+}

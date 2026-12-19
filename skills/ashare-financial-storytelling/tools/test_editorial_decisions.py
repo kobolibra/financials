@@ -232,6 +232,26 @@ class CurrentDossierTests(unittest.TestCase):
                     bundle = build(ledger)
                     require_industrial_coverage(ledger, publication['figures'])
                     figures = publication['figures']
+                    from research_depth import validate_argument
+                    validate_argument(ledger, brief, figures)
+                    for field, replacement, error in (
+                        ('argument', dict(driver=driver, rival=driver), 'REUSES_DRIVER'),
+                        ('next_disclosure_test', dict(baseline_calc='absent'), 'COMPARABLE_BASELINE'),
+                        ('discriminating_evidence', dict(status='SOURCE_FACTS', source_fact_keys=[]),
+                         'DISCRIMINATING_CELLS'),
+                    ):
+                        bad = deepcopy(brief)
+                        next(t for t in bad['theses'] if t['id'] == lead['id'])[field] = replacement
+                        with self.assertRaisesRegex(ValueError, error):
+                            validate_argument(ledger, bad, figures)
+                    bad = deepcopy(brief)
+                    bad['question_review']['Q8']['thesis_id'] = 'other'
+                    with self.assertRaisesRegex(ValueError, 'Q8_MUST_TEST_LEAD'):
+                        validate_argument(ledger, bad, figures)
+                    unrelated = dict(id=figures[1]['id'], family='comparison', pairs=[],
+                                     facts=lead['source_fact_keys'])
+                    with self.assertRaisesRegex(ValueError, 'EXHIBIT_OPERANDS'):
+                        validate_argument(ledger, brief, [figures[0], unrelated])
                     for ident in ('profit-formation', 'gross-profit-change', 'profit-quality', 'cash-close'):
                         with self.assertRaisesRegex(ValueError, ident):
                             require_industrial_coverage(ledger, [f for f in figures if f['id'] != ident])

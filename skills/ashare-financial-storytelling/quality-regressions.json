@@ -1542,6 +1542,56 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "OFFLINE_REBUILD",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-138",
+      "root_cause": "相同字段名可混用管理层收入口径与报表收入。",
+      "correction": "绑定报表、指标、原件及累计区间，禁止跨口径比率。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_source_bound.py",
+      "assertion_marker": "test_three_revenue_definitions",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-139",
+      "root_cause": "倒挤报表尾差或两期同额遗漏使利润变动假闭合。",
+      "correction": "分别核两期水平，拒绝循环解释终值。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_source_bound.py",
+      "assertion_marker": "test_no_rounding_plug_or_cancelling_residual",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-140",
+      "root_cause": "论点用同一个数字兼作反例，现金判断只引用收入。",
+      "correction": "反例须另有原始指标，判断必须匹配行业问题。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_source_bound.py",
+      "assertion_marker": "test_causation_and_unrelated_evidence",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-141",
+      "root_cause": "百分比单位混进产品名。",
+      "correction": "按金额后方独立单位词分隔，保留左侧业务标签。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_source_bound.py",
+      "assertion_marker": "test_percentage_unit_is_not_part_of_label",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-142",
+      "root_cause": "银行负号和派生节点未进入共享矢量核对。",
+      "correction": "独立核对银行净收支及流带两端厚度，复算日均余额分解。",
+      "proof_file": "research/shared/test_source_publication.py",
+      "assertion_marker": "test_bank_nodes_and_widths_are_recomputed",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

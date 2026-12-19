@@ -1,0 +1,247 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "RESEARCH_DRAFT",
+  "issuer": "600298",
+  "fiscal_period": "2025FY",
+  "source_pdf_sha256": "7bee6f0f30a5da24746dd431f1947f15c8189fa9fbf5db75df4d3ba3c512c800",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "test",
+      "question": "酵母业务撑起毛利，现金增量能持续吗？",
+      "conclusion": "经营性应收从占用转向释放，变动额超过全部经营现金增量。",
+      "mechanism": "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。",
+      "strongest_alternative": "替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "operating_ar_change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "operating_ar_change",
+              "1"
+            ],
+            [
+              "operating_ar_change_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "917610036.29"
+        },
+        {
+          "id": "net_profit",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "net_profit",
+              "1"
+            ],
+            [
+              "net_profit_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "235992771.03"
+        }
+      ],
+      "argument": {
+        "driver": "operating_ar_change",
+        "rival": "net_profit"
+      },
+      "source_fact_keys": [
+        "adjusted_parent",
+        "cash_capex",
+        "cff",
+        "cfo",
+        "cogs",
+        "finance",
+        "inventory",
+        "inventory_release",
+        "liabilities",
+        "net_profit",
+        "net_profit_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "parent_net",
+        "rev",
+        "sales_cash",
+        "seg1_cost",
+        "seg1_rev"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "net_profit",
+          "net_profit_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一年若经营性应收调节同比贡献低于本期，经营现金仍维持本期增量，便要改查利润与存货释放。",
+        "baseline_calc": "operating_ar_change",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "test",
+    "candidates": [
+      {
+        "question": "酵母业务撑起毛利，现金增量能持续吗？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "net_profit",
+          "net_profit_prior",
+          "operating_ar_change",
+          "operating_ar_change_prior"
+        ],
+        "rationale": "经营性应收从占用转向释放，变动额超过全部经营现金增量。"
+      },
+      {
+        "question": "存货与再投资会改变下一期资金压力吗？",
+        "decision": "support",
+        "source_fact_keys": [
+          "inventory",
+          "inventory_release",
+          "cash_capex"
+        ],
+        "rationale": "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "contrast",
+      "answer": "经营性应收从占用转向释放，变动额超过全部经营现金增量。",
+      "alternative": "归母利润变动桥",
+      "tradeoff": "单列两组同口径金额，区分变动与水平，避免将未披露的业务原因塞入归母桥。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "pages_checked": [
+        162
+      ],
+      "source_fact_keys": [
+        "seg1_rev",
+        "seg1_cost"
+      ],
+      "answer": "酵母收入约占七成，却贡献逾九成毛利。其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。",
+      "thesis_id": "test"
+    },
+    "Q2": {
+      "decision": "B",
+      "pages_checked": [
+        82
+      ],
+      "source_fact_keys": [
+        "sales_cash",
+        "rev"
+      ],
+      "answer": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。",
+      "thesis_id": "test"
+    },
+    "Q3": {
+      "decision": "B",
+      "pages_checked": [
+        79
+      ],
+      "source_fact_keys": [
+        "cogs",
+        "finance"
+      ],
+      "answer": "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。",
+      "thesis_id": "test"
+    },
+    "Q4": {
+      "decision": "B",
+      "pages_checked": [
+        6
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "parent_net"
+      ],
+      "answer": "扣非利润与归母同向增长，后者增量更大。政府补助持续性还需核查，不能把全部其他收益视为一次性。",
+      "thesis_id": "test"
+    },
+    "Q5": {
+      "decision": "B",
+      "pages_checked": [
+        171
+      ],
+      "source_fact_keys": [
+        "cfo",
+        "operating_ar_change"
+      ],
+      "answer": "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。",
+      "thesis_id": "test"
+    },
+    "Q6": {
+      "decision": "B",
+      "pages_checked": [
+        128
+      ],
+      "source_fact_keys": [
+        "inventory",
+        "inventory_release",
+        "cash_capex"
+      ],
+      "answer": "库存商品账面价值增幅超过原材料，跌价准备也在上升。存货调节仍占用现金，经营现金足以覆盖长期资产购建。",
+      "thesis_id": "test"
+    },
+    "Q7": {
+      "decision": "B",
+      "pages_checked": [
+        72
+      ],
+      "source_fact_keys": [
+        "liabilities",
+        "cff"
+      ],
+      "answer": "负债增加且筹资现金为正，现金积累还有融资来源。审计将收入确认与存货跌价列为关键事项，需联查期后销售和退货。",
+      "thesis_id": "test"
+    },
+    "Q8": {
+      "decision": "B",
+      "source_fact_keys": [
+        "net_profit",
+        "net_profit_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior"
+      ],
+      "thesis_id": "test",
+      "answer": "下一年若经营性应收调节同比贡献低于本期，经营现金仍维持本期增量，便要改查利润与存货释放。"
+    }
+  },
+  "workbook_review": {
+    "segment-economics": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "酵母收入约占七成，却贡献逾九成毛利。其他产品毛利率远低于酵母，收入占比低估了核心业务的重要性。"
+    },
+    "cash-vs-profit": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "经营性应收调节由负转正，经营性应付的正贡献收窄。前者范围宽于应收账款，不能据此断言客户账期缩短。"
+    },
+    "profit-vs-revenue": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "收入增幅超过营业成本，毛利增量高于归母增量。财务费用扩大抵消部分收益，须区分付息成本与经营效率。"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "销售收现增加较收入增量更大，采购付现同步增加。收现含税且可能包含前期销售，不能直接换算销量。"
+    },
+    "nonrecurring": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "扣非利润与归母同向增长，后者增量更大。政府补助持续性还需核查，不能把全部其他收益视为一次性。"
+    }
+  }
+}

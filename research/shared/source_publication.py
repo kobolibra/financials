@@ -258,6 +258,9 @@ def bank_income_flow(ledger, title):
 
 def volume_rate_rows(ledger, figure):
     """Decompose a monetary flow using disclosed, comparable average balances."""
+    tools = str(ROOT / 'skills/ashare-financial-storytelling/tools')
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
     from comparison_basis import require_pair
     flow, base = figure['flow'], figure['average_balance']
     facts = ledger['facts']
@@ -563,7 +566,7 @@ def validate(ledger,story,root=ROOT):
         legacy = not any(k in issuer for k in ('analysis_workbook_version', 'source_coverage_version',
                                                'statement_layout_version'))
         replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash,
-                                               legacy_shared_page=legacy), issuer)
+                                               legacy_shared_page=legacy, legacy_bank_labels=legacy), issuer)
         if issuer.get('source_coverage_version') == 1:
             from notes_extract import extract_notes, quarterly_key_figures
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)

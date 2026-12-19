@@ -86,6 +86,12 @@ def build(ledger):
     allow_current_only = issuer.get("source_coverage_version") == 1
     comparatives = {}
     if allow_current_only:
+        # Browser SVG audit also calls this adapter outside the authoring CLI.
+        import sys
+        from pathlib import Path
+        tools = str(Path(__file__).resolve().parents[2] / 'skills/ashare-financial-storytelling/tools')
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
         from research_capabilities import pair_ok
     if not allow_current_only or all(pair_ok(ledger, k) for k in stage_keys):
         comparatives = {key: flow(key, prior) for key in sorted(compare_keys)}
