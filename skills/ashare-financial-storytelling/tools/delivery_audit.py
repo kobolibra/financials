@@ -1,0 +1,492 @@
+"""Second reader. No imports of delivery_research or the HTML layout engine.
+Use PDF word coordinates, independent arithmetic and browser-visible numbers.
+"""
+
+from decimal import Decimal as D
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import sys
+
+import pymupdf
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'research/shared'))
+
+
+class LayoutError(ValueError):
+    pass
+
+
+def need(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def squash(t):
+    return re.sub(r'\s+', '', t)
+
+
+def money(text):
+    return D(text.replace(',', '').replace('−', '-').replace('（', '-').replace('(', '-').rstrip('）)'))
+
+
+def read_cell(page, cell):
+    box = pymupdf.Rect(cell['bbox'])
+    tokens = [
+        w
+        for w in page.get_text('words')
+        if box.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
+    ]
+    token = squash(''.join(w[4] for w in tokens))
+    need(token == squash(cell['printed']), 'PDF_CELL_DRIFT ' + token)
+    return money(token)
+
+
+def reread(doc, ledger, keys):
+    f = ledger['facts']
+    values = {}
+    texts = {}
+    for key in sorted(keys):
+        a = f[key]
+        base = key.removesuffix('_prior')
+        (cell,) = a['source_cells']
+        page = doc[a['page'] - 1]
+        if a['page'] not in texts:
+            texts[a['page']] = squash(page.get_text())
+        text = texts[a['page']]
+        if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1':
+            group = a['measure_basis'].split(':')[0]
+            title = {'is': '利润表', 'cf': '现金流量表', 'bs': '资产负债表'}[group]
+            before = ''.join(squash(doc[i].get_text()) for i in range(max(0, a['page'] - 5), a['page'] - 1))
+            before += squash(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])))
+            start = before.rfind('合并' + title)
+            need(start >= 0 and before.rfind('母公司' + title) < start, 'ORIGINAL_SCOPE ' + key)
+            need(not re.search('单位[：:]?(?:千元|万元|百万元)', before[start:]), 'ORIGINAL_UNITS ' + key)
+        need(
+            a['scope'] == 'consolidated' and a['currency'] == 'CNY' and a['unit'] == '元',
+            'SCOPE_OR_UNIT ' + key,
+        )
+        unit = D(cell.get('unit_scale', 1))
+        need(unit == 1 and not cell.get('sign_flipped'), 'UNSUPPORTED_PRINTED_SCALE_OR_SIGN ' + key)
+        raw = read_cell(page, cell)
+        need(raw == D(a['yuan']), 'PDF_AMOUNT ' + key)
+        values[key] = raw
+        # Read the row horizontally again, independently from intake's row clustering.
+        x, y, r, b = cell['bbox']
+        words = sorted(
+            [w for w in page.get_text('words') if abs(w[1] + w[3] - y - b) < 6], key=lambda w: w[0]
+        )
+        left = squash(''.join(w[4] for w in words if w[0] < x - 1))
+        right = squash(''.join(w[4] for w in words if w[0] > r - 1))
+        label = {
+            'rev': '营业收入',
+            'cogs': '营业成本',
+            'income_tax': '所得税费用',
+            'net_profit': '净利润',
+            'operating_profit': '营业利润',
+            'pretax': '利润总额',
+            'parent_net': '归属于母公司',
+            'sales_cash': '销售商品',
+            'purchase_cash': '购买商品',
+            'cfo': '经营活动产生的现金',
+            'cash_capex': '购建固定资产',
+            'inventory_release': '存货的',
+            'operating_ar_change': '经营性应收',
+            'operating_ap_change': '经营性应付',
+            'liabilities': '负债合计',
+            'assets': '资产总计',
+        }.get(base)
+        if label:
+            nearby = squash(page.get_textbox(pymupdf.Rect(0, y - 22, x + 1, b + 22)))
+            need(
+                label in left or label in nearby or (label in text and label in a['source_row_label']),
+                'PDF_ROW ' + key,
+            )
+        if key.endswith('_prior'):
+            now = f[base]
+            peer = now['source_cells'][0]
+            need(
+                a['page'] == now['page'] and abs(peer['bbox'][1] - y) < 6 and peer['bbox'][0] < x,
+                'PDF_COMPARATIVE_COLUMN ' + key,
+            )
+            if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1':
+                need(squash(peer['printed']) in left, 'PDF_PEER_ROW ' + key)
+            from comparison_basis import require_pair
+
+            require_pair(ledger, base, key)
+        if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1' and base + '_prior' in f and key == base:
+            other = f[base + '_prior']['source_cells'][0]
+            need(other['bbox'][0] > x and squash(other['printed']) in right, 'PDF_CURRENT_COLUMN ' + key)
+    return values
+
+
+def verify_summary(doc, ledger, story):
+    data = ledger.get('adjustment_table', {})
+    observed = []
+    for k, row in data.items():
+        page = doc[row['page'] - 1]
+        text = squash(page.get_text())
+        head = text.partition('营业收入')[0]
+        need(
+            re.search('本报告期.*上年同期.*年初至报告期末.*上年同期', head)
+            and re.search('调整前调整后.*调整前调整后', head),
+            'SUMMARY_HEADERS',
+        )
+        words = page.get_text('words')
+        for group in ['quarter', 'cumulative']:
+            cells = row[group]
+            if not cells:
+                continue
+            nums = [read_cell(page, c) for c in cells]
+            line = sorted(
+                [
+                    w
+                    for w in words
+                    if abs(w[1] - cells[0]['bbox'][1]) < 3 and re.fullmatch(r'-?[0-9,]+\.\d\d', w[4])
+                ],
+                key=lambda w: w[0],
+            )
+            off = 0 if group == 'quarter' else len(line) - 4
+            need(
+                len(line) in (4, 8)
+                and [money(w[4]) for w in line[off : off + 3]] == nums
+                and ''.join(c['printed'] for c in cells) in text.split(row['label'], 1)[1][:210],
+                'SUMMARY_WRONG_SIDE',
+            )
+            if group == 'cumulative':
+                facts = ledger['facts']
+                need(
+                    nums[0] == D(facts[k]['yuan']) and nums[2] == D(facts[k + '_prior']['yuan']),
+                    'RESTATEMENT_MIX',
+                )
+                if nums[1] != nums[2]:
+                    need(
+                        D(facts[k + '_original']['yuan']) == nums[1]
+                        and facts[k + '_prior']['disclosure_version'] == 'restated',
+                        'RESTATEMENT_ARCHIVE',
+                    )
+            observed.append((k, group, nums, nums[0] - nums[2]))
+    need(
+        observed
+        == [
+            (r['key'], r['period'], list(map(D, r['amounts'])), D(r['change']))
+            for r in story['comparisons']
+        ],
+        'SUMMARY_PROSE_DRIFT',
+    )
+    return observed
+
+
+def accounting(v, story):
+    def eq(key, expected):
+        need(v[key] == expected, 'SUBTOTAL ' + key)
+
+    eq(
+        'operating_profit',
+        v['rev']
+        - sum(
+            v[k] for k in ('cogs', 'selling', 'admin', 'rd_expense', 'tax_surcharge', 'finance') if k in v
+        )
+        + sum(
+            v[k]
+            for k in (
+                'other_income',
+                'investment_income',
+                'fair_value',
+                'fx_gain',
+                'hedge_gain',
+                'asset_disposal',
+                'asset_impairment',
+                'credit_impairment',
+            )
+            if k in v
+        ),
+    )
+    eq('assets', v['liabilities'] + v['equity'])
+    eq('pretax', v['operating_profit'] + v.get('nonop_income', 0) - v.get('nonop_expense', 0))
+    eq('net_profit', v['pretax'] - v['income_tax'])
+    eq('parent_net', v['net_profit'] - v.get('nci', 0))
+    eq('cfo', v['op_inflow'] - v['op_outflow'])
+    eq('cash_close', v['cash_open'] + v['cfo'] + v['cfi'] + v['cff'] + v.get('cash_fx', 0))
+    result = {}
+    for name, expr in story['values'].items():
+        amount = sum(v[k] * D(s) for k, s in expr['terms'])
+        if expr['denominator']:
+            amount = amount * 100 / v[expr['denominator']]
+        need(amount == D(expr['result']), 'CLAIM_AMOUNT ' + name)
+        result[name] = amount
+
+    def delta(k):
+        return v[k] - v[k + '_prior']
+
+    mode = story['lead']['mode']
+    if mode == 'conversion':
+        legs = {
+            k: delta(k)
+            for k in ['net_profit', 'inventory_release', 'operating_ar_change', 'operating_ap_change']
+        }
+        total = delta('cfo')
+        rest = total - sum(legs.values())
+        expected = list(legs.values())
+        if rest or len(story['lead']['rows']) > 4:
+            expected.append(rest)
+    elif mode == 'tax':
+        total = delta('net_profit')
+        expected = [delta('pretax'), -delta('income_tax')]
+    elif mode in ('quality', 'attribution'):
+        total = delta('parent_net')
+        core = delta('adjusted_parent' if mode == 'quality' else 'pretax')
+        expected = [core, total - core]
+    elif mode == 'reinvestment':
+        expected = [delta('cfo'), -delta('cash_capex')]
+        total = expected[0] + expected[1]
+    elif mode == 'direct':
+        total = delta('cfo')
+        expected = [delta('op_inflow'), -delta('op_outflow')]
+    else:
+        raise ValueError('NO_SUPPORTED_ARGUMENT')
+    impacts = [result['line_' + str(i)] for i in range(len(story['lead']['rows']))]
+    need(total == result['net'] == sum(impacts) and sorted(impacts) == sorted(expected), 'DRIVER_OR_NET')
+    for name, n in result.items():
+        if name.startswith('d_') and name[2:] in v:
+            need(n == delta(name[2:]), 'PERIOD_CHANGE ' + name)
+    need(
+        result['gp'] == v['rev'] - v['cogs'] and result['surplus'] == v['cfo'] - v['cash_capex'],
+        'DERIVED_AMOUNTS',
+    )
+    need(impacts[story['lead']['driver']] * total > 0, 'WRONG_DIRECTION')
+    return result
+
+
+def actual(t):
+    return money(t[:-1]) * {'亿': D(10) ** 8, '万': D(10) ** 4, '元': 1, '%': 1}[t[-1]]
+
+
+def visible_amount(n, percent=False):
+    scale, suffix = (
+        (1, '%')
+        if percent
+        else ((10**8, '亿') if not n or abs(n) >= 500000 else (10000, '万') if abs(n) >= 100 else (1, '元'))
+    )
+    return (n / scale).quantize(D('.01')) * scale, suffix
+
+
+def check_text(story, html):
+    from research_depth import check_story
+
+    need(story.get('scope') == 'PRIMARY_FILING_ONLY' and story.get('peers') == [], 'UNSUPPORTED_PEERS')
+    need(
+        story.get('composition') == 'OFFLINE_EVIDENCE_ONLY'
+        and len(story.get('sections', [])) >= 4
+        and all(story['lead'].get(k) for k in ('test', 'rival', 'question', 'answer', 'rows'))
+        and 'id="effects"' in html
+        and 'id="chain"' in html
+        and '<section>' in html
+        and not re.search('TODO|REVISION_REQUIRED|BLOCKED|NOT_DELIVERED', html),
+        'NOT_A_DELIVERY',
+    )
+    text = re.sub('<[^>]*>', '', html)
+    need(not re.search(r'同业|同行均值|行业平均|跑赢|估值偏|市盈率', text), 'UNSUPPORTED_PEERS')
+    check_story(text)
+
+
+GEOMETRY = """() => {
+ const issues=[], doc=document.documentElement;
+ if(doc.scrollWidth>innerWidth+1) issues.push('page overflow');
+ const shown=e=>e.getBoundingClientRect().width>0;
+ for(const e of document.querySelectorAll('h1,h2,h3,p,td,.bar,summary,header,footer')){
+  if(!shown(e)) continue;
+  const r=e.getBoundingClientRect();
+  if(r.left < -1 || r.right > innerWidth+1 || e.scrollWidth>e.clientWidth+2 ||
+      parseFloat(getComputedStyle(e).fontSize)<13) issues.push('clipping/font '+e.tagName);
+ }
+ for(const row of document.querySelectorAll('.bar')){
+  const [a,b,c]=[...row.children].map(e=>e.getBoundingClientRect());
+  if(a.right>c.left || (a.bottom>b.top+1 && a.right>b.left+1 && a.top<b.bottom-1))
+    issues.push('label overlap');
+ }
+ const svg=[...document.querySelectorAll('.flow svg')].find(shown);
+ const box=svg.getBoundingClientRect(), labels=[];
+ for(const t of svg.querySelectorAll('text')){
+  const b=t.getBoundingClientRect();
+  if(b.width<1) continue;
+  if(b.left<box.left-2 || b.right>box.right+2 || b.top<box.top-2 || b.bottom>box.bottom+2)
+    issues.push('svg clip '+t.textContent);
+  if(innerWidth===1440 && /[0-9]/.test(t.textContent) && parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a<10)
+    issues.push('svg font '+t.textContent);
+  for(const p of labels) if(Math.min(b.right,p.right)-Math.max(b.left,p.left)>2 &&
+     Math.min(b.bottom,p.bottom)-Math.max(b.top,p.top)>3) issues.push('svg overlap '+t.textContent);
+  labels.push(b);
+ }
+ return {issues, labels:labels.length};
+}"""
+
+
+def browser(folder, path, story, amounts, summary, bundle, f, originals):
+    from playwright.sync_api import sync_playwright
+    from income_flow_audit import check
+
+    receipts = []
+    with sync_playwright() as pw:
+        for engine, widths in [('chromium', [1440, 768, 390]), ('webkit', [375])]:
+            browser = getattr(pw, engine).launch()
+            try:
+                for width in widths:
+                    page = browser.new_page(viewport=dict(width=width, height=1040))
+                    page.route(
+                        '**/*',
+                        lambda route: (
+                            route.continue_() if route.request.url.startswith('file:') else route.abort()
+                        ),
+                    )
+                    page.goto(path.resolve().as_uri())
+                    page.evaluate("document.querySelectorAll('details').forEach(x=>x.open=true)")
+                    page.evaluate('document.fonts.ready')
+                    layout = page.evaluate(GEOMETRY)
+                    if layout['issues'] or not layout['labels']:
+                        raise LayoutError(str(width) + ' ' + str(layout['issues'][:6]))
+                    labels = page.locator('[data-value]').evaluate_all(
+                        'es=>es.map(e=>[e.dataset.value,e.innerText])'
+                    )
+                    for k, t in labels:
+                        n, s = visible_amount(amounts[k], story['values'][k]['denominator'])
+                        need(s == t[-1] and n == actual(t), 'VISIBLE_AMOUNT_DRIFT ' + k)
+                    bars = page.locator('.bar').evaluate_all(
+                        """es=>es.map(e=>{
+                       let r=e.querySelector('rect');
+                       return [e.dataset.line,e.firstChild.textContent,e.lastChild.innerText,+r.getAttribute('x'),+r.getAttribute('width')]})"""
+                    )
+                    peak = max(abs(amounts[k]) for k, *_ in bars)
+                    need(
+                        len(bars) == len(story['lead']['rows']) + 1 and bars[-1][0] == 'net',
+                        'MISSING_EFFECTS',
+                    )
+                    for i, (k, name, t, x, w) in enumerate(bars):
+                        n = amounts[k]
+                        expected = 'net' if i == len(bars) - 1 else 'line_' + str(i)
+                        need(
+                            k == expected
+                            and name == ('净变动' if k == 'net' else story['lead']['rows'][i][0])
+                            and actual(t) == visible_amount(n)[0]
+                            and abs(w - float(abs(n) * 490 / peak)) < 0.0001
+                            and abs(x + (w if n < 0 else 0) - 500) < 0.0001,
+                            'BAR_VALUE_OR_WIDTH',
+                        )
+                    rows = page.locator('#versions tbody tr').evaluate_all(
+                        'es=>es.map(e=>[...e.cells].map(c=>c.textContent))'
+                    )
+                    need(len(rows) == len(summary), 'SUMMARY_MISSING')
+                    for cells, (_, period, nums, delta) in zip(rows, summary):
+                        need(
+                            cells[0].endswith('单季' if period == 'quarter' else '累计')
+                            and list(map(actual, cells[1:]))
+                            == [visible_amount(x)[0] for x in nums + [delta]],
+                            'SUMMARY_VIEW',
+                        )
+                    if width == 1440:
+                        need(len(labels) > 12 and len(bars) >= 3, 'EMPTY_REPORT')
+                        cells = page.locator('#source tbody tr').evaluate_all(
+                            'es=>es.map(e=>[...e.cells].map(c=>c.textContent))'
+                        )
+                        need(
+                            sorted((r[0], r[1], r[2], r[3], D(r[4]), int(r[5])) for r in cells)
+                            == sorted(
+                                (
+                                    f[k]['label'],
+                                    f[k]['period'],
+                                    f[k]['source_column'],
+                                    f[k]['source_cells'][0]['printed'],
+                                    value,
+                                    f[k]['page'],
+                                )
+                                for k, value in originals.items()
+                            ),
+                            'VISIBLE_SOURCE_TABLE',
+                        )
+                        verified = 0
+                        for svg in re.findall(r'<svg .*?</svg>', path.read_text(), re.S):
+                            if 'data-chain-layout' in svg:
+                                check(svg, bundle)
+                                verified += 1
+                        need(verified == 2, 'MISSING_AUDITED_FLOW')
+                        page.locator('#effects').screenshot(path=folder / 'main.png')
+                        page.locator('#chain').screenshot(path=folder / 'profit.png')
+                    receipts.append(
+                        dict(engine=engine, width=width, amounts=len(labels), bars=len(bars), **layout)
+                    )
+                    page.close()
+            finally:
+                browser.close()
+    return receipts
+
+
+def inspect(folder, source, path):
+    from dossier_profit_chain import build
+    from research_evidence import validate
+
+    l = read(folder / 'source-ledger.json')
+    story = read(folder / 'publication.json')
+    brief = read(folder / 'research-brief.json')
+    manifest = read(folder / 'editorial-manifest.json')
+    check_text(story, path.read_text())
+    digest = sha256(source.read_bytes()).hexdigest()
+    need(
+        digest == story['sha256'] == l['source']['original_bytes_sha256'] == manifest['source_sha256'],
+        'SOURCE_SHA',
+    )
+    need(
+        story['period'] == l['issuer']['fiscal_period'] and story['issuer'] == l['issuer']['code'],
+        'IDENTITY',
+    )
+    need(
+        not any((folder / n).exists() for n in ('edits.json', 'editorial-self-review.json', 'review.json')),
+        'EDITORIAL_INPUT_FORBIDDEN',
+    )
+    need(
+        story['lead']['rival'] == brief['theses'][0]['strongest_alternative']
+        and story['lead']['test'] == brief['theses'][0]['next_disclosure_test']['falsifies_when'],
+        'BRIEF_DRIFT',
+    )
+    validate(l, brief)
+    keys = set(manifest['source_keys'])
+    bundle = build(l)
+    need(set(bundle['facts']) <= keys and set(bundle['comparatives']['facts']) <= keys, 'OMITTED_CELL')
+    with pymupdf.open(source) as doc:
+        cover = squash(doc[0].get_text())
+        need(
+            story['issuer'] in cover
+            and story['name'] in cover
+            and story['period'][:4]
+            + '年'
+            + {'9M': '第三季度', 'H1': '半年度', 'FY': '年度', 'Q1': '第一季度'}[story['period'][4:]]
+            + '报告'
+            in cover,
+            'COVER',
+        )
+        values = reread(doc, l, keys)
+        summary = verify_summary(doc, l, story)
+    amounts = accounting(values, story)
+    viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)
+    return dict(
+        status='OFFLINE_DELIVERED',
+        pdf_sha256=digest,
+        html_sha256=sha256(path.read_bytes()).hexdigest(),
+        independent_cells=len(keys),
+        calculations={k: str(v) for k, v in amounts.items()},
+        viewports=viewports,
+        peers='NOT_CHECKED',
+        human_financial_review='NOT_CHECKED',
+        human_visual_review='NOT_CHECKED',
+        production='NOT_AUTHORIZED',
+    )
+
+
+if __name__ == '__main__':
+    folder = Path(sys.argv[1])
+    print(json.dumps(inspect(folder, Path(sys.argv[2]), folder / 'report.html'), ensure_ascii=False))
