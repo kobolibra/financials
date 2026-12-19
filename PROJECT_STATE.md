@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.10.0 · 2026-12-20
+
+[两批冻结输入与银行对照](research/quality/editorial-generalization/10.10/README.md)。基线 4c972b4，分支 kobolibra/skill-generalization。新增源格、口径、反证和实际图形核验。五份均为离线研究试稿，目录和 public 未变。历史 30 份探针有两份千元小计不闭合，[负例](research/quality/editorial-generalization/10.10/check_refusals.py)保留拒绝。逐图审稿及独立人工二审 NOT_CHECKED，未批准新报告发布。
+
 # ACTIVE PROJECT STATE — 10.9.1 · 2026-12-13
 
 [同批追溯复核](research/quality/editorial-generalization/10.9.1/README.md) 覆盖 57 条路径，50 个撰稿候选、5 个待补证、2 个停止。新增 12 个候选，同时撤回 1 个未证实的比较。正式页面未改，独立财经与视觉二审 NOT_CHECKED。

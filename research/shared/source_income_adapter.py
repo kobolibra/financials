@@ -135,7 +135,7 @@ def render_sector_income(ledger:dict, *,mobile:bool=False,embedded:bool=True,
     # choice, never an issuer-specific invented cost/GP allocation.
     # Four-or-more-source reports retain their previously source-verified
     # layout until they are deliberately rebuilt and re-verified.
-    readable=bool(mobile and (2<=len(plan.sources)<=3 or ledger["issuer"].get("accounting_route")=="industrial_own_cost_income"))
+    readable=bool(mobile and (ledger["issuer"].get("research_contract") or 2<=len(plan.sources)<=3 or ledger["issuer"].get("accounting_route")=="industrial_own_cost_income"))
     return render_income_sankey(plan,mobile=mobile,embedded=embedded,
                                 readable_source_rows=readable or (mobile and show_income_shares),
                                 show_income_shares=show_income_shares)

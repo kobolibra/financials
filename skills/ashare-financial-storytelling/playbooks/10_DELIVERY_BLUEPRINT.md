@@ -22,7 +22,7 @@
 | `source/…complete_original.pdf`、`extracted/` | `start_report.py` | SHA、封面年份与类型、证券代码页 |
 | `source-ledger.json` | `start_report.py`（`fin_intake auto`） | 三表恒等式两期闭合；未映射行逐项复核（`coverage --spec`） |
 | `capabilities.json` | `start_report.py` | 路由为 `INDUSTRIAL_V2_AUTHORING_CANDIDATE` 或 `BANK_V2_AUTHORING_CANDIDATE` |
-| `analysis-workbook.json` / `.md` | `start_report.py`（`analysis_workbook.py`） | 只是线索；归母变动桥须显示 `EXACT` |
+| `analysis-workbook.json` / `.md` | `start_report.py`（`analysis_workbook.py`） | 只是线索；只有两期来源完整且各自闭合才使用归母变动桥 |
 | `research-brief.json` | 作者，从 `research-brief.draft.json` 改写 | `research_evidence.py`：无 TODO、算式逐元、全部 HIGH 线索已处置 |
 | `v2-draft.json` → `publication.json`、`editorial-manifest.json` | 作者 + `v2_builder.py apply` | 首图规则、必需关系、宏与方向词 |
 | `report.html` | `source_publication.py` | 干净重建逐字节一致 |
@@ -73,13 +73,25 @@
 
 ### 3.2 追溯调整与比较边界
 
-先看摘要、合并报表和附注。入口自动筛前 30 页，作者仍须核查全文。若现金流量表下方声明调整比较期，即使没有前后两列表头，也要逐指标复核。检查工作底稿的 comparison_review 以及账本 comparison_basis。
+先看摘要、合并报表和附注。入口全文筛查追溯信号，前 30 页检索摘要三格，作者仍须核查全文。若现金流量表下方声明调整比较期，即使没有前后两列表头，也要逐指标复核。检查工作底稿的 comparison_review 以及账本 comparison_basis。
 
 - 营业收入、归母净利润和经营现金净额分别确认。仅当独立摘要列明调整前后数值且相等，本期与比较期分别精确匹配合并报表，才自动认定该项未变。三季报只用累计列。数值不同、表头跨页无法证明、单季或单位不明时保留阻断。人工复核通过现有 fin_intake.py basis 记录来源页、理由、重述前原值及证据格。
 - 不得用未核成本编制同比毛利或归母利润变动桥。可用同一收入分母比较归母净利率与经营现金净流量占收入比。两者分子范围不同，不能将差值解释为应计利润。比较基准金额以本期收入乘上期比率计算，需进一步核对税费、少数股东、收付款及营运资金，才能讨论原因。
 - 先检查实际图形。相近的两个百分比保留各自横坐标，通过上下错位区分。仍须确认数字、圆点和标签均清晰可读。
 
 [真实案例与复验记录](../../../research/quality/editorial-generalization/10.9.1/README.md)
+
+### 3.3 原件到反证
+
+新建档案启用 `SOURCE_BOUND_V1`。保留原来的单 PDF 入口，已有人写的简报需用另一个空目录复跑。比较期按报表口径、指标定义、币种、单位、合并范围、流量区间或余额时点、来源 SHA 和重述状态核实。管理层指标与报表合计即使同名也要分键。推导数保留加减项与各自原页。禁止按增长率倒推原值、猜测会计准则采用时间或拿破折号当零。
+
+1. 先看 `competing_drivers` 两期是否各自闭合。非金融企业核对销售收现、采购付现、职工及税费，再把最大的反向变化追到附注。间接法中的经营性应收变化与应收账款余额变动不能互换。银行拆分利息收入与支出，信用减值单列，联查贷款之外的风险、资金与监管资本。无可比证据时只写本期，留存原页缺口。
+2. 主论点 `argument.driver` 与 `argument.rival` 填两个已复算的 calculation ID。后者须有前者没有的指标，并列入 `discriminating_evidence.source_fact_keys`。例如规模扩张与收息下降并存时，选日均生息资产与实际收息额，不拿期末余额推算净息差。没有区分证据则另选题。Q4 至 Q7 要引用相关口径，无法支持时按 C 标明披露边界，Q8 检验主论点。
+3. `next_disclosure_test` 另写 `baseline_calc`（本期基准算式 ID）、`operator`（LT、LE、GT、GE）和 `period_alignment`（下期如何取得同口径观察）。优先下一次可比较披露。累计区间长度不同只在有增量桥时比较，不以任意金额作为预测。明确说明还需满足哪些共同条件。机器检查引用、源格和算式，人的判断仍须检验竞争解释的强弱和阈值的经济含义。
+4. 主证据图直接展示驱动或反例的操作数，图序与编稿清单一致。正文与简报均须限定经营因果。词语检查只能发现部分越界，不能验证因果。若判别只需文字或没有合法图种，保留为研究草稿，不强塞图。逐图对照桌面 SVG、源表、金额带宽、符号和原件，手机沿用四视口门禁。
+5. 严格区分已核算的口径差（例如归母减扣非）与拿目标值倒挤的平衡项。尾差单列调查，不能进桥或流带。总额相同但两期明细不全，禁画同比贡献桥。余额表不准接入收入流。
+
+[原件验证、负例和未完成的审稿](../../../research/quality/editorial-generalization/10.10/README.md)
 
 ## 4. 文章蓝图（唯一的首屏与图序规则）
 

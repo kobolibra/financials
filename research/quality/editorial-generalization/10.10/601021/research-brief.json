@@ -1,0 +1,228 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "RESEARCH_DRAFT",
+  "issuer": "601021",
+  "fiscal_period": "20259M",
+  "source_pdf_sha256": "977d8882648e1758a794e6712feed89ae2a9df1d1b66af97a78074eaf4509fd0",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "test",
+      "question": "增收却少赚，票价能解释多少？",
+      "conclusion": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。",
+      "mechanism": "税前利润降幅小于税费增幅。上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。",
+      "strongest_alternative": "替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "income_tax",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "income_tax",
+              "1"
+            ],
+            [
+              "income_tax_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "223185934"
+        },
+        {
+          "id": "pretax",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "pretax",
+              "1"
+            ],
+            [
+              "pretax_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-45541707"
+        }
+      ],
+      "argument": {
+        "driver": "income_tax",
+        "rival": "pretax"
+      },
+      "source_fact_keys": [
+        "adjusted_parent",
+        "cash_capex",
+        "cff",
+        "cfo",
+        "cogs",
+        "income_tax",
+        "income_tax_prior",
+        "lease",
+        "notes_payable",
+        "other_income",
+        "pretax",
+        "pretax_prior",
+        "purchase_cash",
+        "rev",
+        "sales_cash"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "pretax",
+          "pretax_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "20269M",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一份同季累计若所得税增量低于本期，归母仍等额或更大幅下降，就应转向税前经营压力。",
+        "baseline_calc": "income_tax",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "test",
+    "candidates": [
+      {
+        "question": "增收却少赚，票价能解释多少？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "income_tax",
+          "income_tax_prior",
+          "pretax",
+          "pretax_prior"
+        ],
+        "rationale": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。"
+      },
+      {
+        "question": "机队再投资会改变下一期资金压力吗？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cash_capex",
+          "notes_payable"
+        ],
+        "rationale": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "contrast",
+      "answer": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。",
+      "alternative": "归母利润变动桥",
+      "tradeoff": "单列两组同口径金额，区分变动与水平，避免将未披露的业务原因塞入归母桥。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "C",
+      "pages_checked": [
+        7
+      ],
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "answer": "季报合并表没有逐航线成本，不估单航线毛利，也不从收入反推票价变化。",
+      "thesis_id": "test"
+    },
+    "Q2": {
+      "decision": "B",
+      "pages_checked": [
+        7
+      ],
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "answer": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "thesis_id": "test"
+    },
+    "Q3": {
+      "decision": "B",
+      "pages_checked": [
+        7
+      ],
+      "source_fact_keys": [
+        "pretax",
+        "income_tax"
+      ],
+      "answer": "税前利润降幅小于税费增幅。上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。",
+      "thesis_id": "test"
+    },
+    "Q4": {
+      "decision": "B",
+      "pages_checked": [
+        2
+      ],
+      "source_fact_keys": [
+        "other_income",
+        "adjusted_parent"
+      ],
+      "answer": "其他收益金额远超扣非与归母之差，不能整项扣除。非经常项目中的政府补助另有排除条件。",
+      "thesis_id": "test"
+    },
+    "Q5": {
+      "decision": "B",
+      "pages_checked": [
+        8
+      ],
+      "source_fact_keys": [
+        "sales_cash",
+        "purchase_cash",
+        "cfo"
+      ],
+      "answer": "销售收现和采购付现均增加，经营现金仅略增。净利润下降抬高现金含量，不能仅凭比率断言回款加快。",
+      "thesis_id": "test"
+    },
+    "Q6": {
+      "decision": "B",
+      "pages_checked": [
+        8
+      ],
+      "source_fact_keys": [
+        "cash_capex",
+        "notes_payable"
+      ],
+      "answer": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。",
+      "thesis_id": "test"
+    },
+    "Q7": {
+      "decision": "B",
+      "pages_checked": [
+        6
+      ],
+      "source_fact_keys": [
+        "lease",
+        "cff"
+      ],
+      "answer": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "thesis_id": "test"
+    },
+    "Q8": {
+      "decision": "B",
+      "source_fact_keys": [
+        "income_tax",
+        "income_tax_prior",
+        "pretax",
+        "pretax_prior"
+      ],
+      "thesis_id": "test",
+      "answer": "下一份同季累计若所得税增量低于本期，归母仍等额或更大幅下降，就应转向税前经营压力。"
+    }
+  },
+  "workbook_review": {
+    "non-operating-gains": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "其他收益金额远超扣非与归母之差，不能整项扣除。非经常项目中的政府补助另有排除条件。"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "季报合并表没有逐航线成本，不估单航线毛利，也不从收入反推票价变化。"
+    }
+  }
+}

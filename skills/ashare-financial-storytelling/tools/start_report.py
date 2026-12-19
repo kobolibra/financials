@@ -59,6 +59,8 @@ def main(argv=None, *, require_source_coverage=True):
                         pdf=args.pdf, url=args.url, candidate=True, route=None, force=False,
                         write=True, allow_residual=False, out=None, source_probe=False,
                         editorial_selection_version=2, require_source_coverage=require_source_coverage)
+    if (intake.folder(code, period) / 'research-brief.json').exists():
+        raise SystemExit('AUTHORED_DOSSIER_EXISTS: use an empty --work-root')
     intake.cmd_init(dossier)
     base = intake.folder(code, period)
     ledger = json.loads((base / 'source-ledger.json').read_text())

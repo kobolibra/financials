@@ -89,8 +89,7 @@ class Book:
     def flow(self, key, prior=False):
         if not self.basis:
             return None
-        if prior and (self.ledger.get('issuer', {}).get('restatement_review_required')
-                      or key in self.ledger.get('comparison_basis', {})) and not rc.pair_ok(self.ledger, key, 'flow'):
+        if prior and not rc.pair_ok(self.ledger, key, 'flow'):
             return None
         return self._ok(key + ('_prior' if prior else ''), 'flow',
                         self.basis['flow_prior' if prior else 'flow_current'])
@@ -98,8 +97,7 @@ class Book:
     def stock(self, key, prior=False):
         if not self.basis:
             return None
-        if prior and (self.ledger.get('issuer', {}).get('restatement_review_required')
-                      or key in self.ledger.get('comparison_basis', {})) and not rc.pair_ok(self.ledger, key, 'stock'):
+        if prior and not rc.pair_ok(self.ledger, key, 'stock'):
             return None
         return self._ok(key + ('_prior' if prior else ''), 'stock',
                         self.basis['stock_prior' if prior else 'stock_current'])
@@ -220,6 +218,30 @@ def headline(book, sector):
     return rows
 
 
+def profit_checks(book, sector):
+    """Restart each link at its disclosed subtotal so errors cannot cancel."""
+    lines = BANK_LINES if sector == 'bank' else PROFIT_LINES
+    checks = {}
+    for endpoint, terms in (
+            ('operating_profit', [(k, sign) for k, _, sign in lines
+                                  if k not in ('nonop_income', 'nonop_expense', 'income_tax', 'nci')]),
+            ('pretax', [('operating_profit', 1), ('nonop_income', 1), ('nonop_expense', -1)]),
+            ('net_profit', [('pretax', 1), ('income_tax', -1)]),
+            ('parent_net', [('net_profit', 1), ('nci', -1)])):
+        for prior in (False, True):
+            suffix = '_prior' if prior else ''
+            target = book.flow(endpoint, prior)
+            required = [(k, sign) for k, sign in terms
+                        if k in book.facts or k + '_prior' in book.facts]
+            if (target is None or terms[0] not in required or
+                    any(book.flow(k, prior) is None for k, _ in required)):
+                checks[endpoint + suffix] = None
+                continue
+            total = sum((book.flow(k, prior) * sign for k, sign in required), ZERO)
+            checks[endpoint + suffix] = str(target - total)
+    return checks
+
+
 def profit_bridge(book, sector):
     """Δ parent profit as the signed sum of every disclosed line's Y/Y change (exact)."""
     lines = BANK_LINES if sector == 'bank' else PROFIT_LINES
@@ -230,7 +252,7 @@ def profit_bridge(book, sector):
     for key, label, sign in lines:
         pair = book.pair(key)
         if not pair:
-            if book.ledger['issuer'].get('restatement_review_required') and key in book.facts:
+            if key in book.facts or key + '_prior' in book.facts:
                 return None
             continue
         delta = D(sign) * (pair[0] - pair[1])
@@ -240,6 +262,10 @@ def profit_bridge(book, sector):
         items.append({'key': key, 'label': book.label(key, label), 'sign': sign, 'impact_yuan': str(delta),
                       'impact_yi': yi(delta), 'page': book.page(key)})
     change = target[0] - target[1]
+    levels = [sum((book.flow(k, prior) * sign for k, _, sign in lines if k in book.facts), ZERO)
+              for prior in (False, True)]
+    checks = profit_checks(book, sector)
+    exact = tuple(levels) == target and all(v is not None and D(v) == 0 for v in checks.values())
     residual = change - total
     denom = abs(change) if change else None
     for it in items:
@@ -248,9 +274,10 @@ def profit_bridge(book, sector):
     return {'parent_change_yuan': str(change), 'parent_change_yi': yi(change),
             'parent_growth_pct': growth(*target), 'items': items,
             'unexplained_yuan': str(residual),
-            'closure': 'EXACT' if residual == 0 else 'RESIDUAL_LINES_NOT_IN_BRIDGE',
+            'stage_gaps_yuan': checks,
+            'closure': 'EXACT' if exact else 'RESIDUAL_LINES_NOT_IN_BRIDGE',
             'note': ('会计归因：各行同比变动对归母利润的有符号贡献，不是价格、销量或结构因果。'
-                     + ('' if residual == 0 else '残差来自未单列的损益行，必须回原表补齐或在图中如实标注。'))}
+                     + ('' if exact else '有分段未闭合或缺少可比数据，回查原件。不得据此制图或归因。'))}
 
 
 def gross_profit(book):
@@ -422,6 +449,37 @@ def cash(book):
     return out
 
 
+def competing_drivers(book, sector):
+    """Reconcile both levels before ranking offsets. No missing leg is zero."""
+    if sector == 'bank':
+        target = 'nii'
+        terms = [('fin_interest_income', 1), ('fin_interest_expense', -1)]
+        boundary = '比较收息与付息。另列信用减值对税前利润的影响，不将其计入净息差。'
+    else:
+        target = 'cfo'
+        terms = [('sales_cash', 1), ('tax_refund', 1), ('other_op_in', 1),
+                 ('purchase_cash', -1), ('employee_cash', -1), ('tax_paid', -1), ('other_op_out', -1)]
+        boundary = '销售收现含税，收付时点与收入成本确认可能不同。余额变动不能替代现金流。'
+    terms = [(k, s) for k, s in terms if k in book.facts or k + '_prior' in book.facts]
+    pairs = {k: book.pair(k) for k, _ in terms}
+    result = dict(target=target, boundary=boundary, status='NOT_CHECKED')
+    core = {'fin_interest_income', 'fin_interest_expense'} if sector == 'bank' else {
+        'sales_cash', 'purchase_cash', 'employee_cash', 'tax_paid'}
+    if (not core <= pairs.keys() or not book.pair(target) or not all(pairs.values()) or
+            any(sum(pairs[k][i] * s for k, s in terms) != book.pair(target)[i] for i in (0, 1))):
+        return result
+    rows = []
+    for k, sign in terms:
+        calc = yoy_calc(k + '_effect', [(k, sign)], book)
+        rows.append(dict(key=k, label=book.label(k, k), impact_yuan=calc['expected_yuan'],
+                         pages=sorted(p for p in {book.page(k), book.page(k + '_prior')} if p), calculation=calc))
+    rows.sort(key=lambda r: -abs(D(r['impact_yuan'])))
+    result.update(status='EXACT', rows=rows, change_yuan=str(sum(D(r['impact_yuan']) for r in rows)))
+    if sector == 'bank' and book.pair('credit_impairment'):
+        result['after_credit_change'] = yoy_calc('after_credit', [('nii', 1), ('credit_impairment', 1)], book)
+    return result
+
+
 def working_capital(book):
     rows, net = [], ZERO
     assets = book.stock('assets')
@@ -524,7 +582,7 @@ def tensions(book, sector, wb):
                 '仅供定位差异，尚不能归因。',
                 effect, [yoy_calc(k.replace('_', '-') + '-change', [(k, 1)], book) for k in ('rev', key)],
                 reasons, refs, ['performance', 'verified-ratios'])
-    if parent and r and bridge and r[1] > 0:
+    if sector == 'industrial' and parent and r and bridge and bridge['closure'] == 'EXACT' and r[1] > 0:
         pg, rg = growth(*parent), growth(*r)
         # revenue and cost move together by construction; gross profit is analysed by margin-shift
         top = [i for i in bridge['items'] if i['key'] not in ('rev', 'cogs')][:2]
@@ -692,7 +750,7 @@ def question_matrix(wb, ledger):
     rows = [
         ('Q1', '公司靠什么赚钱？', has('segments'), '分产品/地区收入成本表' if not has('segments') else None),
         ('Q2', '本期发生了什么？', has('headline'), None),
-        ('Q3', '利润为什么和收入走得不一样？', has('profit_bridge'), None),
+        ('Q3', '利润为什么和收入走得不一样？', (wb.get('profit_bridge') or {}).get('closure') == 'EXACT', None),
         ('Q4', '利润质量如何？', bool(wb.get('earnings_quality')), None),
         ('Q5', '利润变成现金了吗？', bool((wb.get('cash') or {}).get('conversion')), None),
         ('Q6', '增长占用了多少资本？', has('working_capital'), None),
@@ -704,7 +762,7 @@ def question_matrix(wb, ledger):
         rows = [
             ('Q1', '净利息和非息各贡献多少收入？', 'nii' in facts and 'fee_net' in facts, '净息与手续费明细'),
             ('Q2', '本期经营结果如何变化？', has('headline'), None),
-            ('Q3', '收入与归母利润为何不同步？', has('profit_bridge'), None),
+            ('Q3', '收入与归母利润为何不同步？', (wb.get('profit_bridge') or {}).get('closure') == 'EXACT', None),
             ('Q4', '信用成本如何影响盈利？', 'credit_impairment' in facts, '信用减值与资产质量'),
             ('Q5', '净利息收入变化来自规模还是利率？', 'average_earning_assets' in facts and
              'average_earning_assets_prior' in facts and 'fin_interest_income' in facts, '两期平均生息资产及利息收入'),
@@ -748,6 +806,8 @@ def build(ledger, opportunities=None):
         return wb
     wb['headline'] = headline(book, sector)
     wb['profit_bridge'] = profit_bridge(book, sector)
+    wb['profit_checks_yuan'] = profit_checks(book, sector)
+    wb['competing_drivers'] = competing_drivers(book, sector)
     if sector == 'industrial':
         wb['gross_profit'] = gross_profit(book)
         wb['expense_ratios'] = expense_ratios(book)
@@ -757,7 +817,8 @@ def build(ledger, opportunities=None):
         wb['working_capital'] = working_capital(book)
         wb['balance'] = balance(book)
     else:
-        wb['balance'] = balance(book)
+        wb['balance'] = {k: book.pair(k, 'stock') for k in ('loans', 'deposits') if book.pair(k, 'stock')}
+        wb['balance'] = {k: [str(v) for v in pair] for k, pair in wb['balance'].items()}
     from operating_diagnostics import diagnostics
     wb['diagnostics'] = diagnostics(book, sector)
     pages = {}
@@ -805,6 +866,9 @@ def brief_draft(ledger, workbook, limit=3):
                                      'falsifies_when': 'TODO：什么观察结果会推翻本判断'},
             'pages_to_read': t.get('pages_to_read', []),
         })
+    if issuer.get('research_contract') and theses:
+        theses[0]['argument'] = {'driver': 'TODO', 'rival': 'TODO'}
+        theses[0]['next_disclosure_test'].update(baseline_calc='TODO', operator='TODO', period_alignment='TODO')
     candidates = [{'question': 'TODO：竞争问题 ' + t['id'], 'decision': 'lead' if i == 0 else 'support',
                    'source_fact_keys': t['source_fact_keys'][:4],
                    'rationale': 'TODO：为什么它最能/不能改变读者判断（机器线索：' + t['headline'] + '）'}
@@ -863,7 +927,7 @@ def validate_questions(ledger, brief, workbook, figures=None):
             continue
         if not keys:
             raise ValueError('QUESTION_SOURCE_REQUIRED ' + qid)
-        if ledger['issuer'].get('restatement_review_required'):
+        if ledger['issuer'].get('restatement_review_required') or ledger['issuer'].get('research_contract'):
             from comparison_basis import require_pair
             for k in keys:
                 if k.endswith('_prior'):
@@ -966,8 +1030,23 @@ def markdown(wb):
                         f"（线索页：{', '.join('p.' + str(p) for p in x['pages_to_read'])}）" if x.get('pages_to_read') else ''),
                     '- 可用候选图：' + '、'.join(x['suggested_candidates']),
                     '- 已核算式：' + '；'.join(f"{c['id']} = {yi(D(c['expected_yuan']))} 亿元" for c in x['calculations']), '']
+    test = wb.get('competing_drivers', {})
+    if test.get('status') == 'EXACT':
+        label = '净利息收入' if test['target'] == 'nii' else '经营现金净额'
+        out += [f"### {label}变动 {yi(D(test['change_yuan']))} 亿元，两期逐项闭合", '', test['boundary'], '']
+        for row in test['rows']:
+            out.append(f"- {row['label']}对变动的贡献 {yi(D(row['impact_yuan']))} 亿元，物理页 {row['pages']}")
+        if test.get('after_credit_change'):
+            net = D(test['after_credit_change']['expected_yuan'])
+            out.append(f'- 净利息与信用减值损益两项变动合计 {yi(net)} 亿元，未计其他损益及税项。')
+        out.append('')
+    gaps = wb.get('profit_checks_yuan', {})
+    if gaps and any(v is None or D(v) for v in gaps.values()):
+        out += ['## 分段对账（披露小计减明细，元）', '',
+                '每段由披露起点重算。未闭合或缺项时不画整条利润桥。',
+                *[f"- {k} {v if v is not None else '缺可比源格'}" for k, v in gaps.items()], '']
     b = wb.get('profit_bridge')
-    if b:
+    if b and b['closure'] == 'EXACT':
         out += ['## 三、归母净利润同比变动的逐行贡献', '',
                 f"归母净利润变动 {b['parent_change_yi']} 亿元（同比 {(b['parent_growth_pct'] + '%') if b.get('parent_growth_pct') else '不适用'}），闭合状态 `{b['closure']}`。", '',
                 '| 行项目 | 对归母的贡献（亿元） | 占变动绝对值 | 页 |', '|---|---:|---:|---:|']

@@ -337,27 +337,6 @@ FIN_BLOCK = [['fin_interest_income', 1], ['fee_income', 1], ['earned_premium', 1
              ['surrender', -1], ['claims_net', -1], ['reserve_net', -1], ['policy_dividend', -1], ['reinsurance_cost', -1]]
 
 
-def unit_scale(facts):
-    """Printed unit of the statements (元 = 1, 千元 = 1000, 百万元 = 1e6)."""
-    for k in ('rev', 'operating_profit', 'assets'):
-        if k in facts:
-            return D(facts[k]['source_cells'][0].get('unit_scale', '1'))
-    return D(1)
-
-
-def rounding_terms(facts, groups):
-    """Statements printed in 千元/百万元 do not add up to the last unit. The tail is expressed as a
-    combination of disclosed cells (operating profit minus gross profit minus every named group),
-    so it stays auditable; only a tail within two printed units is accepted."""
-    terms = [['operating_profit', 1]] + [[k, -c] for k, c in GP]
-    for g in groups:
-        terms += [[k, -c] for k, c in g['terms']]
-    merged = {}
-    for k, c in terms:
-        merged[k] = merged.get(k, 0) + c
-    return [[k, c] for k, c in merged.items() if c]
-
-
 def flow_stages(facts):
     """Six closed stages from canonical keys. Raises when the statement is not in the general format."""
     for k in ('rev', 'cogs', 'operating_profit', 'pretax', 'net_profit', 'parent_net'):
@@ -373,11 +352,11 @@ def flow_stages(facts):
         if extra:
             groups.append({'label': '金融及其他营业收支', 'terms': extra})
         left = val(facts, 'operating_profit') - gross - sum((val(facts, g['terms']) for g in groups), D(0))
-        if left and abs(left) <= 2 * unit_scale(facts):
-            groups.append({'label': '报表尾差（四舍五入）', 'terms': rounding_terms(facts, groups), 'net': True})
-        elif left:
+        if left:
             raise SystemExit(f'FLOWSPEC_OPERATING_RESIDUAL {left}: run fin_intake auto and map the missing line items')
     pre = [[k, c] for k, c in (('operating_profit', 1), ('nonop_income', 1), ('nonop_expense', -1)) if k in facts]
+    if val(facts, pre) != val(facts, 'pretax'):
+        raise SystemExit('FLOWSPEC_STAGE_NOT_CLOSED pretax')
     stages = [
         {'id': 'revenue', 'label': '营业收入', 'terms': [['rev', 1]], 'adjustments': []},
         {'id': 'gross', 'label': '营业毛利', 'terms': GP, 'adjustments': [{'label': '营业成本', 'terms': [['cogs', -1]]}]},
@@ -388,13 +367,7 @@ def flow_stages(facts):
     ]
     for prev, st in zip(stages, stages[1:]):
         left = val(facts, st['terms']) - val(facts, prev['terms']) - sum((val(facts, a['terms']) for a in st['adjustments']), D(0))
-        if left and abs(left) <= 2 * unit_scale(facts):
-            tail = [[k, c] for k, c in st['terms']] + [[k, -c] for k, c in prev['terms']] + [[k, -c] for a in st['adjustments'] for k, c in a['terms']]
-            merged = {}
-            for k, c in tail:
-                merged[k] = merged.get(k, 0) + c
-            st['adjustments'].append({'label': '报表尾差（四舍五入）', 'terms': [[k, c] for k, c in merged.items() if c], 'net': True})
-        elif left:
+        if left:
             raise SystemExit('FLOWSPEC_STAGE_NOT_CLOSED ' + st['id'])
     return stages
 
@@ -410,21 +383,22 @@ def income_bridge(facts, convention='expenses_positive'):
             rows.append([g['label'], g['terms'], 'step'])
     elif 'opex_total' in facts:
         rows.append(['营业支出', d('opex_total'), 'step'])
+    def checkpoint(key):
+        subtotal = val(facts, 'rev') + sum((val(facts, row[1]) for row in rows[1:]), D(0))
+        if key not in facts or val(facts, key) != subtotal:
+            raise SystemExit('INCOME_BRIDGE_NOT_CLOSED ' + key)
+
+    checkpoint('operating_profit')
     for lab, k, sign in (('营业外收入', 'nonop_income', 1), ('营业外支出', 'nonop_expense', -1), ('所得税费用', 'income_tax', -1)):
+        if k == 'income_tax':
+            checkpoint('pretax')
         if k in facts:
             rows.append([lab, [[k, 1]] if sign > 0 else d(k), 'step'])
+    checkpoint('net_profit')
     if 'nci' in facts:  # an attribution, not an expense line: always subtracted as printed
         rows.append(['少数股东损益', [['nci', -1]], 'step'])
     rows.append(['归母净利润', 'parent_net', 'total'])
     total = val(facts, 'rev') + sum((val(facts, r[1]) for r in rows[1:-1]), D(0))
-    left = val(facts, 'parent_net') - total
-    if left and abs(left) <= 3 * unit_scale(facts):
-        terms = {'parent_net': 1, 'rev': -1}
-        for r in rows[1:-1]:
-            for k, c in E(r[1]):
-                terms[k] = terms.get(k, 0) - c
-        rows.insert(-1, ['报表尾差（四舍五入）', [[k, c] for k, c in terms.items() if c], 'step'])
-        total = val(facts, 'parent_net')
     if total != val(facts, 'parent_net'):
         raise SystemExit(f'INCOME_BRIDGE_NOT_CLOSED residual {val(facts, "parent_net") - total}: map the missing line items (fin_intake auto)')
     return rows

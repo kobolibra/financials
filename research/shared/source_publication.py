@@ -258,6 +258,9 @@ def bank_income_flow(ledger, title):
 
 def volume_rate_rows(ledger, figure):
     """Decompose a monetary flow using disclosed, comparable average balances."""
+    tools = str(ROOT / 'skills/ashare-financial-storytelling/tools')
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
     from comparison_basis import require_pair
     flow, base = figure['flow'], figure['average_balance']
     facts = ledger['facts']
@@ -295,7 +298,7 @@ def validate_offline_comparisons(ledger, story):
 
     def expression(keys, *, archival=False):
         check_dependencies(ledger, keys)
-        if ledger['issuer'].get('restatement_review_required'):
+        if ledger['issuer'].get('restatement_review_required') or ledger['issuer'].get('research_contract'):
             for key in keys:
                 if key.endswith('_prior'):
                     require_pair(ledger, key[:-6], key)
@@ -345,6 +348,10 @@ def validate_offline_comparisons(ledger, story):
     for figure in story['figures']:
         family = figure['family']
         check_dependencies(ledger, [*cited(figure), *figure.get('source_checkpoints', {}).values()])
+        if ledger['issuer'].get('research_contract'):
+            for key in cited(figure):
+                if key.endswith('_prior'):
+                    require_pair(ledger, key[:-6], key)
         if family == 'comparison':
             for _, prior, current in figure['pairs']:
                 current_terms = [[current, 1]] if isinstance(current, str) else current
@@ -369,6 +376,8 @@ def validate_offline_comparisons(ledger, story):
         elif family == 'signed_bridge':
             for _, expr, _ in figure['rows']:
                 expression(dependencies(expr))
+            if ledger['issuer'].get('research_contract'):
+                reject_circular_bridge(figure)
         elif family == 'income_flow_v3':
             bundle = build_profit_chain(ledger)
             if not set(bundle['facts']) <= set(cited(figure)):
@@ -475,6 +484,20 @@ def validate_offline_comparisons(ledger, story):
         else:
             raise ValueError('OFFLINE_EXHIBIT_ADAPTER_UNVERIFIED ' + family)
 
+def reject_circular_bridge(figure):
+    rows = figure['rows']
+    # An intermediate step computed from the total it purports to explain
+    # closes for any input. Even a one-cent discrepancy must stay visible.
+    endpoints = {row[1] for row in (rows[0], rows[-1]) if isinstance(row[1], str)}
+    # Statutory and adjusted parent earnings define this disclosed difference.
+    if (len(rows) == 3 and rows[0][1] == 'adjusted_parent' and rows[-1][1] == 'parent_net'
+            and rows[1][:2] == ['非经常性损益净影响', [['parent_net', 1], ['adjusted_parent', -1]]]):
+        return
+    for label, expr, _ in rows[1:-1]:
+        if endpoints.intersection(dependencies(expr)) or re.search('尾差|平衡项|补差|轧差', label):
+            raise ValueError('OFFLINE_CIRCULAR_BRIDGE ' + figure['id'])
+
+
 def has_source_amount(region, printed):
     """Match a signed money token when PDF text separates accounting brackets."""
     region = re.sub(r'(?<=[(（])[^\S\r\n]+(?=\d)|(?<=\d)[^\S\r\n]+(?=[)）])', '', region)
@@ -506,10 +529,19 @@ def validate(ledger,story,root=ROOT):
     doc=pymupdf.open(path)
     identity_page=source.get('issuer_identity_page',1)
     if type(identity_page) is not int or not 1<=identity_page<=len(doc):raise ValueError('DOSSIER_ORIGINAL_PDF_IDENTITY')
+    if offline and issuer.get('research_contract'):
+        import fin_intake as fi
+        identity = fi.detect_identity(doc, issuer['code'])
+        if identity['identity_page'] != identity_page or identity['fiscal_period'] != issuer['fiscal_period']:
+            raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
+        # An exchange announcement may precede the report cover.
+        cover_text = ''.join(doc[i].get_text() for i in range(min(len(doc), 3)))
+    else:
+        cover_text = doc[0].get_text()
     if (len(doc)!=source['physical_pages_observed']
         or issuer['code'] not in doc[identity_page-1].get_text()
-        or re.sub(r'\s+','',issuer['name']) not in re.sub(r'\s+','',doc[0].get_text())):raise ValueError('DOSSIER_ORIGINAL_PDF_IDENTITY')
-    cover=re.sub(r'\s+','',doc[0].get_text())
+        or re.sub(r'\s+','',issuer['name']) not in re.sub(r'\s+','',cover_text)):raise ValueError('DOSSIER_ORIGINAL_PDF_IDENTITY')
+    cover=re.sub(r'\s+','',cover_text)
     report=re.search(r'(20[0-9]{2})年(半年度|第一季度|第三季度|年度)报告',cover)
     expected_kind={'H1':'半年度','FY':'年度','Q1':'第一季度','9M':'第三季度'}
     period=issuer['fiscal_period']
@@ -522,6 +554,10 @@ def validate(ledger,story,root=ROOT):
     if offline:
         import fin_intake as fi
         import statement_extract as se
+        if issuer.get('research_contract'):
+            from research_depth import check_story, verify_statements
+            check_story(story)
+            verify_statements(ledger, doc)
         if issuer.get('analysis_workbook_version') == 2:
             from comparison_basis import verify_comparatives
             verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
@@ -530,7 +566,7 @@ def validate(ledger,story,root=ROOT):
         legacy = not any(k in issuer for k in ('analysis_workbook_version', 'source_coverage_version',
                                                'statement_layout_version'))
         replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash,
-                                               legacy_shared_page=legacy), issuer)
+                                               legacy_shared_page=legacy, legacy_bank_labels=legacy), issuer)
         if issuer.get('source_coverage_version') == 1:
             from notes_extract import extract_notes, quarterly_key_figures
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)

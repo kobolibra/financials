@@ -5,7 +5,9 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 # A股财报深度研究与可视化 · 统一生产技能
 
-Contract version: 10.9.1
+Contract version: 10.10.0
+
+新档案按 [交付蓝图 §3.3](playbooks/10_DELIVERY_BLUEPRINT.md#33-原件到反证) 执行 SOURCE_BOUND_V1。先核本期与比较期各自的合并表，再排出金额最大的相反证据。单看变动闭合会漏掉两期等额错账。研究门禁回读原件的自动源格。只有可区分且可量化的主张才进入成稿，缺证则停留在工作底稿。
 
 遇到追溯调整，先核合并三表下方说明，再逐指标核对调整前后列。比较基础未确认时，只能陈述本期。不得把每股收益重算外推到营业收入，也不得把三个已核指标的结论外推到成本和营运资本。详见交付蓝图 §3.2。
 
@@ -92,7 +94,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 | 阶段 | 产出物 | 退出条件 |
 |---|---|---|
 | P1 来源 | `source/…complete_original.pdf`、`extracted/pNNN.txt`、骨架账本 | 完整报告（非摘要/英文版）；封面年份+报告类型；全称+证券代码页；SHA、物理页数 |
-| P2 账本 | `source-ledger.json` 事实 | 三表由 `fin_intake.py auto` 自动抽取为标准键（任意公司、四种报表格式），恒等式两期全部闭合；附注事实用 `facts` 规格；每个事实有 bbox 源格 |
+| P2 账本 | `source-ledger.json` 事实 | 三表由 `fin_intake.py auto` 自动抽取为标准键（先确认报表格式与行业路由），恒等式两期全部闭合；附注事实用 `facts` 规格；每个事实有 bbox 源格 |
 | P3 研究 | `analyst-memo.md` + `research-brief.json`（见 `templates/research-brief.template.json`） | 先写公司特有的主要假说；每一论点绑定源事实与精确 Decimal 算式、最强替代解释、区分证据、下一披露的证伪条件。`research_evidence.py` 必须校验后才能 `v2_builder.apply`；独立人工财经判断仍 `NOT_CHECKED` |
 | P4 图序 | `publication.json` figures + 编辑清单 `research/editorial-20261113/<code>.json` | 每图一个问题、一句答案、一个反证；图种由关系决定（§4）；故事顺序先于图数 |
 | P5 出版 | `public/<code>.html`、`figure-briefs.json`、`qa.json` | 共享出版器生成；无公司专用绘图代码；干净重建逐字节一致 |
@@ -144,7 +146,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 | 存货/收入地区/成本构成 | `components` | 各部分闭合至总额；父子层级不相加 |
 | 业务毛利 | `income` | 仅 TYPE A；季报通常无分部，省略该图 |
 
-| 这一期最重要的六个数字？ | `kpi_board` | EDITORIAL_V2 第一张图；每格写清对比口径（同比/较年初） |
+| 这一期最重要的六个数字？ | `kpi_board` | 仅旧目录 EDITORIAL_V2 第一张图；每格写清对比口径（同比/较年初） |
 | 单季在加速还是放缓？ | `period_columns` | 单季=同一会计年度累计差；跨年同比用 `YOY_OF_SAME_FISCAL_YEAR_DIFFERENCES` |
 | 利润表哪一行增长最快？ | `growth_bars` | 同一零轴；上期为负或零不计算 |
 | 利润率扩张来自哪里？ | `ratio_dumbbell` | 上期空心点、本期实心点，标 pp 变化 |
@@ -156,7 +158,7 @@ python "$T/start_report.py" /absolute/path/filing.pdf
 
 ## 5. 版式与阅读层级（AEI 方法的 A 股化）
 
-文章两种阅读速度：**90秒**（标题判断 + 3个指标 + 完整利润主图 + 一个最大矛盾 + 反证）与**20分钟**（逐章图文、重大附注、完整对账、原页链接）。以下顺序用于既有完整利润主线版。单 PDF 新稿按 Playbook 08 决定首屏、图序及阅读层次。
+文章两种阅读速度：**90秒**（标题判断 + 3个指标 + 完整利润主图 + 一个最大矛盾 + 反证）与**20分钟**（逐章图文、重大附注、完整对账、原页链接）。以下顺序用于既有完整利润主线版。单 PDF 新稿按 Playbook 08 选题，按 Playbook 10 §4 编排。
 
 1. 标题 = 一个可被回答的问题；导语给出答案方向；3个首屏指标（含同比或口径）。
 2. 核心判断卡（thesis）。

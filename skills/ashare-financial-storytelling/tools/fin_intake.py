@@ -169,6 +169,8 @@ def cmd_init(a) -> None:
             issuer["offline_candidate"] = True
             if getattr(a, "require_source_coverage", False):
                 issuer["source_coverage_version"] = 1
+                issuer["research_contract"] = "SOURCE_BOUND_V1"
+                issuer["filing_sha256"] = sha
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
                 issuer["editorial_selection_version"] = version
             text = squash("".join(page.get_text() for page in list(doc)[:30]))
@@ -177,7 +179,7 @@ def cmd_init(a) -> None:
                 and any(word in text for word in ("追溯调整", "重述")))
             if issuer.get("source_coverage_version"):
                 from comparison_basis import review_pages
-                pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(min(len(doc), 30))})
+                pages = review_pages({i+1: squash(doc[i].get_text()) for i in range(len(doc))})
                 if pages:
                     issuer["comparison_review_pages"] = pages
                 issuer["restatement_review_required"] |= bool(pages)
@@ -289,7 +291,10 @@ def rows_on_page(page) -> list[dict]:
     out = []
     for mid, ws in rows:
         ws = join_accounting_parentheses(sorted(ws, key=lambda w: w[0]))
-        label = "".join(w[4] for w in ws if not NUMBER.match(w[4].strip()))
+        # The separate unit in “减少 1.5 个百分点” can sit on the
+        # amount baseline, even when the product name wraps around it.
+        label = "".join(w[4] for i, w in enumerate(ws) if not NUMBER.match(w[4].strip())
+                        and not (w[4].strip() == "个" and i and NUMBER.match(ws[i-1][4].strip())))
         nums = [{"printed": w[4], "bbox": [w[0], w[1], w[2], w[3]], "wrapped": w[5] == "wrapped", "col": -1}
                 for w in ws if NUMBER.match(w[4].strip())]
         out.append({"y": round(mid, 1), "label": label, "numbers": nums})
@@ -479,6 +484,10 @@ def cmd_basis(a) -> None:
             original = build_fact(archive_doc, ledger, oldkey, {**archive_spec, "prior": True})
             if external:
                 original["archival_source"] = evidence
+            prior = ledger["facts"][key + "_prior"]
+            for attr in ("reporting_basis", "measure_basis"):
+                if attr in prior:
+                    original[attr] = prior[attr]
             original["disclosure_version"] = "original_before_restatement"
             ledger["facts"][oldkey] = original
             ledger["facts"][key + "_prior"]["disclosure_version"] = "restated"

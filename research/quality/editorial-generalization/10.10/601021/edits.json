@@ -1,0 +1,307 @@
+{
+  "new_figures": [
+    {
+      "id": "profit-formation",
+      "from_candidate": "profit-formation",
+      "question": "营业收入如何成为归母净利润？",
+      "takeaway": "合并营业收入 [y:rev] 亿元，归母净利润 [y:parent_net] 亿元。",
+      "analysis": "税前利润降幅小于税费增幅。上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。",
+      "counter": "替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。"
+    },
+    {
+      "id": "contrast",
+      "family": "comparison",
+      "question": "增收却少赚，票价能解释多少？",
+      "nav": "两项检验",
+      "eyebrow": "合并报表 · 同期对照",
+      "periods": [
+        "20249M",
+        "20259M"
+      ],
+      "pairs": [
+        [
+          "所得税费用",
+          [
+            [
+              "income_tax_prior",
+              1
+            ]
+          ],
+          [
+            [
+              "income_tax",
+              1
+            ]
+          ]
+        ],
+        [
+          "利润总额",
+          [
+            [
+              "pretax_prior",
+              1
+            ]
+          ],
+          [
+            [
+              "pretax",
+              1
+            ]
+          ]
+        ]
+      ],
+      "common_scale": true,
+      "takeaway": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。",
+      "analysis": "按原表符号，两项同比变动分别为 {{driver}} 亿元和 {{rival}} 亿元。",
+      "counter": "替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。"
+    },
+    {
+      "id": "gross-profit-change",
+      "from_candidate": "gross-profit-change",
+      "question": "收入与成本各影响了多少毛利？",
+      "takeaway": "营业收入变动 [d:rev] 亿元，营业成本变动 [d:cogs] 亿元。",
+      "analysis": "税前利润降幅小于税费增幅。上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。",
+      "counter": "替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "profit-quality",
+      "from_candidate": "profit-quality",
+      "question": "非经常损益给归母利润增减多少？",
+      "takeaway": "扣非归母 [y:adjusted_parent] 亿元，归母 [y:parent_net] 亿元。",
+      "analysis": "其他收益金额远超扣非与归母之差，不能整项扣除。非经常项目中的政府补助另有排除条件。",
+      "counter": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "operating-cash-direct",
+      "from_candidate": "operating-cash-direct",
+      "question": "哪些收付留成了经营现金？",
+      "takeaway": "销售收现 [y:sales_cash] 亿元，采购付现 [y:purchase_cash] 亿元。",
+      "analysis": "销售收现和采购付现均增加，经营现金仅略增。净利润下降抬高现金含量，不能仅凭比率断言回款加快。",
+      "counter": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "cash-reinvestment",
+      "from_candidate": "cash-reinvestment",
+      "question": "经营现金能覆盖多少现金购建支出？",
+      "takeaway": "经营现金 [y:cfo] 亿元，购建付现 [y:cash_capex] 亿元。",
+      "analysis": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。",
+      "counter": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "balance-structure",
+      "from_candidate": "balance-structure",
+      "question": "期末资产如何由负债与权益支撑？",
+      "takeaway": "期末负债 [y:liabilities] 亿元，资产负债率 [r:leverage]%。",
+      "analysis": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "counter": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。"
+    },
+    {
+      "id": "cash-close",
+      "from_candidate": "cash-close",
+      "question": "经营、投资和融资如何改变现金余额？",
+      "takeaway": "筹资现金净额 [y:cff] 亿元，期末现金及等价物 [y:cash_close] 亿元。",
+      "analysis": "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。",
+      "counter": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。",
+      "trend": "收入增加抵不过营业成本增量，集团毛利收窄。旅客量与单位票价仍需独立的运营数据核对。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    }
+  ],
+  "order": [
+    "profit-formation",
+    "contrast",
+    "gross-profit-change",
+    "profit-quality",
+    "operating-cash-direct",
+    "cash-reinvestment",
+    "balance-structure",
+    "cash-close"
+  ],
+  "roles": {
+    "profit-formation": "primary",
+    "contrast": "secondary",
+    "gross-profit-change": "reference",
+    "profit-quality": "reference",
+    "operating-cash-direct": "secondary",
+    "cash-reinvestment": "secondary",
+    "balance-structure": "secondary",
+    "cash-close": "reference"
+  },
+  "glance": [
+    "季报合并表没有逐航线成本，不估单航线毛利，也不从收入反推票价变化。",
+    "税前利润降幅小于税费增幅。上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。",
+    "销售收现和采购付现均增加，经营现金仅略增。净利润下降抬高现金含量，不能仅凭比率断言回款加快。",
+    "租赁负债余额增加，筹资现金净流出仍大。机队扩张约束须连同租赁付款审视，不能只看购建现金。"
+  ],
+  "article": {
+    "title": "增收却少赚，票价能解释多少？",
+    "deck": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。",
+    "thesis": {
+      "title": "增量比水平更能区分两种解释",
+      "body": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。下一份同季累计若所得税增量低于本期，归母仍等额或更大幅下降，就应转向税前经营压力。"
+    },
+    "metrics": [
+      {
+        "label": "营业收入",
+        "value": "[y:rev] 亿元",
+        "context": "同比 [g:rev]%"
+      },
+      {
+        "label": "归属于母公司股东的净利润",
+        "value": "[y:parent_net] 亿元",
+        "context": "同比 [g:parent_net]%"
+      },
+      {
+        "label": "经营活动产生的现金流量净额",
+        "value": "[y:cfo] 亿元",
+        "context": "同比 [g:cfo]%"
+      }
+    ],
+    "essays": [
+      {
+        "id": "observations",
+        "eyebrow": "原件复核",
+        "title": "现金转换",
+        "paragraphs": [
+          "销售收现和采购付现均增加，经营现金仅略增。净利润下降抬高现金含量，不能仅凭比率断言回款加快。",
+          "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。不能据此判断飞机交付数。",
+          "下一份同季累计若所得税增量低于本期，归母仍等额或更大幅下降，就应转向税前经营压力。"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "theme": "航线经济性",
+        "pages": [
+          7
+        ],
+        "finding": "季报合并表没有逐航线成本，不估单航线毛利，也不从收入反推票价变化。",
+        "boundary": "仅按合并报表列示。"
+      },
+      {
+        "theme": "成本弹性",
+        "pages": [
+          7
+        ],
+        "finding": "收入增加抵不过营业成本增量，集团毛利收窄。",
+        "boundary": "旅客量与单位票价仍需独立的运营数据核对。"
+      },
+      {
+        "theme": "税前与税后",
+        "pages": [
+          7
+        ],
+        "finding": "税前利润降幅小于税费增幅。",
+        "boundary": "上期所得税相对税前利润较低，缺乏税率调节表，不能认定税收优惠到期。"
+      },
+      {
+        "theme": "收益质量",
+        "pages": [
+          1,
+          2,
+          7
+        ],
+        "finding": "其他收益金额远超扣非与归母之差，不能整项扣除。",
+        "boundary": "非经常项目中的政府补助另有排除条件。"
+      },
+      {
+        "theme": "现金转换",
+        "pages": [
+          8
+        ],
+        "finding": "销售收现和采购付现均增加，经营现金仅略增。",
+        "boundary": "净利润下降抬高现金含量，不能仅凭比率断言回款加快。"
+      },
+      {
+        "theme": "机队再投资",
+        "pages": [
+          6,
+          8
+        ],
+        "finding": "购建付现下降让经营现金覆盖后的余额转正，应付票据上升也提示付款时点影响。",
+        "boundary": "不能据此判断飞机交付数。"
+      },
+      {
+        "theme": "租赁压力",
+        "pages": [
+          6,
+          9
+        ],
+        "finding": "租赁负债余额增加，筹资现金净流出仍大。",
+        "boundary": "机队扩张约束须连同租赁付款审视，不能只看购建现金。"
+      }
+    ],
+    "accounting_identities": [
+      {
+        "name": "资产负债表",
+        "left": "assets",
+        "right": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "equity",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "税后利润",
+        "left": "net_profit",
+        "right": [
+          [
+            "pretax",
+            1
+          ],
+          [
+            "income_tax",
+            -1
+          ]
+        ]
+      }
+    ],
+    "quantified_claims": {
+      "driver": {
+        "expression": [
+          [
+            "income_tax",
+            "1"
+          ],
+          [
+            "income_tax_prior",
+            "-1"
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      },
+      "rival": {
+        "expression": [
+          [
+            "pretax",
+            "1"
+          ],
+          [
+            "pretax_prior",
+            "-1"
+          ]
+        ],
+        "scale": "100000000",
+        "decimals": 2,
+        "signed": true
+      }
+    }
+  }
+}

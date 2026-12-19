@@ -211,6 +211,18 @@ class CurrentDossierTests(unittest.TestCase):
                     brief['question_review'] = json.loads((examples.parent / '10.9' / (code + '.json')).read_text())
                     if code == '688498':
                         brief['workbook_review']['leverage-shift']['bridge_keys'] = ['liabilities', 'borrow_cash']
+                    # Bind the old rival and future test to a second actual amount.
+                    ledger = json.loads((folder / 'source-ledger.json').read_text())
+                    lead = next(t for t in brief['theses'] if t['id'] == brief['editorial_selection']['lead_thesis_id'])
+                    driver = lead['calculations'][0]['id']
+                    key = 'depreciation' if code == '600025' else 'borrow_cash'
+                    lead['calculations'].append(dict(id='alternative', type='CURRENT_FLOW_LEVEL',
+                        terms=[[key, 1]], expected_yuan=ledger['facts'][key]['yuan']))
+                    lead['argument'] = dict(driver=driver, rival='alternative')
+                    lead['next_disclosure_test'].update(baseline_calc=driver, operator='GT',
+                        period_alignment='同一年度累计差额与当前累计差额相比，仅检验新增期间的边际方向')
+                    brief['question_review']['Q8'].update(decision='B', thesis_id=lead['id'],
+                        source_fact_keys=[key], answer=lead['next_disclosure_test']['falsifies_when'])
                     path.write_text(json.dumps(brief, ensure_ascii=False))
                     subprocess.run([sys.executable, tools / 'v2_builder.py', 'apply',
                                     '--code', code, '--period', period], cwd=root, env=env, check=True,
@@ -220,6 +232,26 @@ class CurrentDossierTests(unittest.TestCase):
                     bundle = build(ledger)
                     require_industrial_coverage(ledger, publication['figures'])
                     figures = publication['figures']
+                    from research_depth import validate_argument
+                    validate_argument(ledger, brief, figures)
+                    for field, replacement, error in (
+                        ('argument', dict(driver=driver, rival=driver), 'REUSES_DRIVER'),
+                        ('next_disclosure_test', dict(baseline_calc='absent'), 'COMPARABLE_BASELINE'),
+                        ('discriminating_evidence', dict(status='SOURCE_FACTS', source_fact_keys=[]),
+                         'DISCRIMINATING_CELLS'),
+                    ):
+                        bad = deepcopy(brief)
+                        next(t for t in bad['theses'] if t['id'] == lead['id'])[field] = replacement
+                        with self.assertRaisesRegex(ValueError, error):
+                            validate_argument(ledger, bad, figures)
+                    bad = deepcopy(brief)
+                    bad['question_review']['Q8']['thesis_id'] = 'other'
+                    with self.assertRaisesRegex(ValueError, 'Q8_MUST_TEST_LEAD'):
+                        validate_argument(ledger, bad, figures)
+                    unrelated = dict(id=figures[1]['id'], family='comparison', pairs=[],
+                                     facts=lead['source_fact_keys'])
+                    with self.assertRaisesRegex(ValueError, 'EXHIBIT_OPERANDS'):
+                        validate_argument(ledger, brief, [figures[0], unrelated])
                     for ident in ('profit-formation', 'gross-profit-change', 'profit-quality', 'cash-close'):
                         with self.assertRaisesRegex(ValueError, ident):
                             require_industrial_coverage(ledger, [f for f in figures if f['id'] != ident])

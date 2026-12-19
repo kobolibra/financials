@@ -194,7 +194,7 @@ CANON = [
     ('surplus_reserve', 'bs', r'^盈余公积$', None),
     ('general_risk_reserve', 'bs', r'^一般风险准备$', None),
     ('retained', 'bs', r'^未分配利润$', None),
-    ('parent_equity', 'bs', r'^归属于母公司(所有者|股东)(的)?(权益|股东权益|所有者权益)(（或股东权益）)?合计$', None),
+    ('parent_equity', 'bs', r'^归属于(?:母公司|本行)(所有者|股东)(的)?(权益|股东权益|所有者权益)(（或股东权益）)?合计$', None),
     ('nci_equity', 'bs', r'^少数股东权益$', None),
     ('equity', 'bs', r'^(所有者权益|股东权益)(（或股东权益）)?合计$', None),
     ('liabilities_equity', 'bs', r'^负债(和|及)(所有者权益|股东权益)(（或股东权益）)?(总计|合计)$', None),
@@ -231,7 +231,7 @@ CANON = [
     ('fin_outflow', 'cf', r'^筹资活动现金流出小计$', None),
     ('cff', 'cf', r'^筹资活动(产生|使用)的现金流量净额$', None),
     ('cash_fx', 'cf', r'^汇率变动对现金及现金等价物的影响(额)?$', None),
-    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动)(/?（减少）|/?\(减少\))?(额)?$', None),  # 净增加(减少)额
+    ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动|[（(]减少[）)]/增加)(/?（减少）|/?\(减少\))?(额)?$', None),  # 净增加(减少)额
     ('cash_open', 'cf', r'^(加：)?期初现金及现金等价物余额$', None),
     ('cash_close', 'cf', r'^期末现金及现金等价物余额$', None),
 ]
@@ -428,7 +428,7 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
 
 
-def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
     doc_unit = next(iter(units.values()), None)
@@ -481,6 +481,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False):
                     continue
                 lab = norm(r['label'])
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
+                    continue
+                if legacy_bank_labels and lab in ('归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
                 for k, s_, rx, cond in CANON_RE:
@@ -625,6 +627,10 @@ def to_ledger_facts(result, issuer):
                 fact['source_cells'][0]['unit_scale'] = str(f['scale'])
             if flipped(result, k):
                 fact['source_cells'][0]['sign_flipped'] = True  # printed as a negative expense; canonical expense is positive
+            if issuer.get('research_contract'):
+                fact.update(reporting_basis='A_SHARE_CONSOLIDATED_STATEMENTS',
+                            measure_basis=f['statement'] + ':' + k,
+                            source_sha256=issuer['filing_sha256'])
             out[k + suffix] = fact
     return out
 

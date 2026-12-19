@@ -60,6 +60,55 @@ def check_exhibit_values(root,ledger):
             count+=1
     need(count>0,'NO_ORIGINAL_FACT_VALUES')
     return {'original_source_vector_values':'PASS','observed_values':count}
+def check_bank_flow(root, ledger):
+    """Reconstruct the split from signed group P&L, independent of the renderer."""
+    f = ledger['facts']
+    period = ledger['issuer']['fiscal_period']
+    def value(key):
+        row = f[key]
+        if (row['period'] != period or row['scope'] != 'consolidated'
+                or row['unit'] != '元' or row['currency'] != 'CNY' or row['type'] != 'flow'):
+            raise ValueError('BANK_VECTOR_BASIS ' + key)
+        return D(row['yuan'])
+
+    total = value('rev')
+    inputs = dict(nii=value('nii'), fee_net=value('fee_net'))
+    inputs['other_income'] = total - sum(inputs.values())
+    outputs = dict(admin_fin=value('admin_fin'), credit_impairment=-value('credit_impairment'),
+                   operating_profit=value('operating_profit'))
+    outputs['other_costs'] = value('opex_total') - outputs['admin_fin'] - outputs['credit_impairment']
+    nodes = {**inputs, **outputs, 'revenue-total': total}
+    scale = D(root.get('data-scale-yuan-per-svg-unit'))
+    if (root.get('data-period') != period or D(root.get('data-revenue-yuan')) != total
+            or min(nodes.values()) < 0 or scale <= 0 or sum(outputs.values()) != total):
+        raise ValueError('BANK_VECTOR_NOT_CONSERVED')
+    for rect in root.iter(N+'rect'):
+        if rect.get('data-node-id') is not None:
+            if nodes.pop(rect.get('data-node-id'), None) != D(rect.get('data-node-yuan')):
+                raise ValueError('BANK_VECTOR_NODE_DRIFT')
+    for path in root.iter(N+'path'):
+        if path.get('data-ribbon-yuan') is None:
+            continue
+        stage = path.get('data-stage')
+        if stage == 'source-to-revenue':
+            amount = inputs.pop(path.get('data-source-id'), None)
+        elif stage == 'revenue-to-outcome' and path.get('data-source-id') == 'GROUP':
+            amount = outputs.pop(path.get('data-outcome-id'), None)
+        else:
+            raise ValueError('BANK_VECTOR_WRONG_PATH')
+        if amount is None or amount != D(path.get('data-ribbon-yuan')):
+            raise ValueError('BANK_VECTOR_AMOUNT_DRIFT')
+        # M x y C ... x y L x y C ... x y Z. Coordinates are printed to four decimals.
+        points = path.get('d').split()
+        if (len(points) != 21 or [points[i] for i in (0, 3, 10, 13, 20)] != ['M','C','L','C','Z']
+                or any(abs(D(points[b])-D(points[a])-amount/scale) > D('.00011')
+                       for a, b in ((2, 19), (9, 12)))):
+            raise ValueError('BANK_VECTOR_WIDTH_DRIFT')
+    if nodes or any(inputs.values()) or any(outputs.values()):
+        raise ValueError('BANK_VECTOR_INCOMPLETE')
+    return {'original_source_vector_values':'PASS', 'observed_values':8}
+
+
 def check_vector_source(markup,ledger):
     root=ET.fromstring(markup);f=ledger['facts'];count=0
     if root.get('data-editorial-grammar') in EXHIBIT_GRAMMARS:
@@ -77,6 +126,8 @@ def check_vector_source(markup,ledger):
         from profit_chain_audit import check_svg,key_for
         return check_svg(markup,key_for(ledger['issuer']['code'],ledger['issuer']['fiscal_period']),ledger['source']['original_bytes_sha256'])
     if root.get('data-issuer')!=ledger['issuer']['code']:raise ValueError('DOSSIER_VECTOR_WRONG_ISSUER')
+    if root.get('data-figure-kind') == 'BANK_NET_INCOME_TO_OPERATING_PROFIT':
+        return check_bank_flow(root, ledger)
     for node in root.iter():
         ref=node.get('data-source-reference')
         if ref:
@@ -94,7 +145,24 @@ def check_vector_source(markup,ledger):
                     if f[key]['period']!=wanted:raise ValueError('DOSSIER_VECTOR_COMPARISON_WRONG_PERIOD')
             else:observed=node.get('data-signed-yuan') or node.get('data-exact-yuan') or node.get('data-exact-value')
             if observed is not None:
-                if D(observed)!=expected(ledger,expr):raise ValueError('DOSSIER_VECTOR_SOURCE_AMOUNT_FALSE')
+                if isinstance(expr, list) and len(expr) == 4 and all(isinstance(k, str) for k in expr):
+                    flow, prior, base, old_base = expr
+                    if (prior != flow + '_prior' or old_base != base + '_prior'
+                            or '平均' not in f[base].get('denominator_definition', '')
+                            or node.get('data-step') not in ('1', '2')):
+                        raise ValueError('DOSSIER_VECTOR_VOLUME_RATE_BASIS')
+                    for key in (flow, base):
+                        if (f[key]['period'] != ledger['issuer']['fiscal_period']
+                                or f[key + '_prior']['period'] != ledger['issuer']['comparative_period']):
+                            raise ValueError('DOSSIER_VECTOR_VOLUME_RATE_PERIOD')
+                    now, old, balance, previous = (expected(ledger, k) for k in expr)
+                    if min(balance, previous) <= 0:
+                        raise ValueError('DOSSIER_VECTOR_VOLUME_RATE_BASE')
+                    volume = ((balance-previous)*old/previous).quantize(D('0.01'))
+                    want = volume if node.get('data-step') == '1' else now-old-volume
+                else:
+                    want = expected(ledger, expr)
+                if D(observed)!=want:raise ValueError('DOSSIER_VECTOR_SOURCE_AMOUNT_FALSE')
                 count+=1
     if root.get('data-chart-grammar')=='SOURCE_REVENUE_OUTCOME_CONNECTED_SANKEY':
         for node in root.iter(N+'rect'):

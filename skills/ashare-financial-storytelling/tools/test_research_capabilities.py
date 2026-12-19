@@ -18,7 +18,7 @@ ROOT = vb.ROOT
 
 def fact(value, kind='flow', period='2026H1', scope='consolidated'):
     return {'yuan': str(value), 'type': kind, 'period': period, 'scope': scope,
-            'currency': 'CNY', 'classification': 'DISCLOSED',
+            'currency': 'CNY', 'unit': '元', 'classification': 'DISCLOSED',
             'source_cells': [{'printed': str(value)}]}
 
 

@@ -1,0 +1,776 @@
+{
+  "PyMuPDF": "2.3",
+  "cases": {
+    "600009": {
+      "period": "20259M",
+      "source": "https://static.cninfo.com.cn/finalpage/2025-10-31/1224772946.PDF",
+      "pdf_sha256": "57e3620d932df77c94476726fa2d33dc4eb990dea15d2bad476deebff85983f3",
+      "pages": 17,
+      "baseline": {
+        "count": 192,
+        "facts_sha256": "b2f7c29d3d0ec845b54656c78afdf0fed376fc7e20d04648e60af952b1dc99b0",
+        "identities_passed": 22,
+        "profit_bridge": "EXACT"
+      },
+      "runs": [
+        {
+          "count": 192,
+          "facts_sha256": "508156cc733d6c4f91d5e9fad4f1fed3d639fde876f76b37d5b04aaceb2cf14b",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        },
+        {
+          "count": 192,
+          "facts_sha256": "508156cc733d6c4f91d5e9fad4f1fed3d639fde876f76b37d5b04aaceb2cf14b",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        }
+      ],
+      "high_review": [
+        "cash-vs-profit",
+        "non-operating-gains",
+        "profit-vs-revenue",
+        "margin-shift"
+      ],
+      "notes": [
+        [
+          3,
+          8
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "thesis": "毛利增量大于投资收益增量，合并营业成本近乎持平是关键。",
+      "alternative": "替代解释是股权投资回报主导增长。联营及合营收益占投资收益大部，却不能用其水平值解释本期利润增量。",
+      "calculations": [
+        {
+          "id": "gp",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              "1"
+            ],
+            [
+              "rev_prior",
+              "-1"
+            ],
+            [
+              "cogs",
+              "-1"
+            ],
+            [
+              "cogs_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "513046673.79"
+        },
+        {
+          "id": "investment_income",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "investment_income",
+              "1"
+            ],
+            [
+              "investment_income_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "152457451.46"
+        }
+      ],
+      "test": {
+        "period": "20269M",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一份同期累计若毛利增量低于本期且落后于投资收益增量，经营主导的判断就失效。",
+        "baseline_calc": "gp",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      },
+      "html_sha256": "80c4172760a95f14b78754f18b966e548f4899f7d4ef4a1e8ae5e8f31e2d5766",
+      "figures": [
+        "profit-formation",
+        "contrast",
+        "gross-profit-change",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ],
+      "browser_widths": {
+        "chromium": [
+          1440,
+          768,
+          390
+        ],
+        "webkit": [
+          375
+        ]
+      },
+      "strict_revision": [
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING"
+      ]
+    },
+    "600036": {
+      "period": "20269M",
+      "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103002005_c.pdf",
+      "pdf_sha256": "c59d6e35a139d2ca8c6f08c0afab389b82a675af9c144a4aa6653ade2b61fad8",
+      "pages": 26,
+      "baseline": {
+        "count": 152,
+        "facts_sha256": "b38c538917a9c9432996dd22a1a926b7d1650c15471cde2c0cfd1889f03e799e",
+        "identities_passed": 12,
+        "profit_bridge": "EXACT"
+      },
+      "runs": [
+        {
+          "count": 156,
+          "facts_sha256": "be89f4b90c0d19a553d8f47d1e70afc68cd7817937dfb2bea6a597b24e41b417",
+          "identities_passed": 18,
+          "profit_bridge": "EXACT"
+        },
+        {
+          "count": 156,
+          "facts_sha256": "be89f4b90c0d19a553d8f47d1e70afc68cd7817937dfb2bea6a597b24e41b417",
+          "identities_passed": 18,
+          "profit_bridge": "EXACT"
+        }
+      ],
+      "high_review": [
+        "nii-vs-revenue",
+        "credit-cost"
+      ],
+      "notes": [
+        [
+          18
+        ],
+        [
+          18
+        ],
+        [
+          18
+        ],
+        [
+          7,
+          14,
+          18
+        ],
+        [
+          6,
+          18
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          11,
+          15
+        ]
+      ],
+      "thesis": "利息收入收缩，付息下降支撑净利息增长，新增信用减值又抵消大部分净利息增量。",
+      "alternative": "替代解释是生息资产扩张带来更多收息。日均生息资产增加而利息收入下降，规模扩张未抵过收益率下行。",
+      "calculations": [
+        {
+          "id": "fin_interest_expense",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "fin_interest_expense",
+              "1"
+            ],
+            [
+              "fin_interest_expense_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-13437000000"
+        },
+        {
+          "id": "fin_interest_income",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "fin_interest_income",
+              "1"
+            ],
+            [
+              "fin_interest_income_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-4100000000"
+        }
+      ],
+      "test": {
+        "period": "20279M",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一份同期累计若付息节省低于本期，净利息增量却不减并由收息增长支撑，负债端主导判断即失效。",
+        "baseline_calc": "fin_interest_expense",
+        "operator": "GT",
+        "period_alignment": "次年同一累计区间"
+      },
+      "html_sha256": "af9132d37903c3706f50992d7a4da6cfc727a02d9ef87e9d32f8ddb9397bb46f",
+      "figures": [
+        "bank-profit-flow",
+        "contrast",
+        "nii-change",
+        "parent-profit-change",
+        "balances",
+        "earning-scale"
+      ],
+      "browser_widths": {
+        "chromium": [
+          1440,
+          768,
+          390
+        ],
+        "webkit": [
+          375
+        ]
+      },
+      "strict_revision": [
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING"
+      ]
+    },
+    "600298": {
+      "period": "2025FY",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056953.PDF",
+      "pdf_sha256": "7bee6f0f30a5da24746dd431f1947f15c8189fa9fbf5db75df4d3ba3c512c800",
+      "pages": 218,
+      "baseline": {
+        "count": 264,
+        "facts_sha256": "63db1f99be4b654c0c5d2f9ed02f833c9ed649476c620b09c0b097272b5fc1ed",
+        "identities_passed": 22,
+        "profit_bridge": "EXACT"
+      },
+      "runs": [
+        {
+          "count": 264,
+          "facts_sha256": "fff624e3fd250b0c81b6ceaa9477cdd120a2da9f2ba26ceff5c88d4e26a888b8",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        },
+        {
+          "count": 264,
+          "facts_sha256": "fff624e3fd250b0c81b6ceaa9477cdd120a2da9f2ba26ceff5c88d4e26a888b8",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        }
+      ],
+      "high_review": [
+        "segment-economics",
+        "cash-vs-profit",
+        "profit-vs-revenue",
+        "margin-shift",
+        "nonrecurring"
+      ],
+      "notes": [
+        [
+          162
+        ],
+        [
+          78,
+          82
+        ],
+        [
+          78,
+          79
+        ],
+        [
+          6,
+          79
+        ],
+        [
+          82,
+          171
+        ],
+        [
+          74,
+          83,
+          128,
+          171
+        ],
+        [
+          72,
+          76,
+          83
+        ]
+      ],
+      "thesis": "经营性应收从占用转向释放，变动额超过全部经营现金增量。",
+      "alternative": "替代解释是酵母毛利扩大已足以解释现金改善。存货调节反而多占用资金，经营性应收的转向比净利润增量更大。",
+      "calculations": [
+        {
+          "id": "operating_ar_change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "operating_ar_change",
+              "1"
+            ],
+            [
+              "operating_ar_change_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "917610036.29"
+        },
+        {
+          "id": "net_profit",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "net_profit",
+              "1"
+            ],
+            [
+              "net_profit_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "235992771.03"
+        }
+      ],
+      "test": {
+        "period": "2026FY",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一年若经营性应收调节同比贡献低于本期，经营现金仍维持本期增量，便要改查利润与存货释放。",
+        "baseline_calc": "operating_ar_change",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      },
+      "html_sha256": "2c4ba73797b752049bc1a02758dd97487dbd90a41a441883313e692698bbb071",
+      "figures": [
+        "profit-formation",
+        "contrast",
+        "disclosed-business-economics",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-formation",
+        "operating-cash-direct",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ],
+      "browser_widths": {
+        "chromium": [
+          1440,
+          768,
+          390
+        ],
+        "webkit": [
+          375
+        ]
+      },
+      "strict_revision": [
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING"
+      ]
+    },
+    "601021": {
+      "period": "20259M",
+      "source": "https://static.cninfo.com.cn/finalpage/2025-10-31/1224770041.PDF",
+      "pdf_sha256": "977d8882648e1758a794e6712feed89ae2a9df1d1b66af97a78074eaf4509fd0",
+      "pages": 9,
+      "baseline": {
+        "count": 187,
+        "facts_sha256": "b2196299e68b29c4ff834774718f77ab5095e680d43d9009749eb7ef6e7383bd",
+        "identities_passed": 18,
+        "profit_bridge": "RESIDUAL_LINES_NOT_IN_BRIDGE"
+      },
+      "runs": [
+        {
+          "count": 187,
+          "facts_sha256": "5f4972acc9931e4a3951b2fc7d90b813f73368b0a03fde8d22d80fe8fe4b32d9",
+          "identities_passed": 18,
+          "profit_bridge": null
+        },
+        {
+          "count": 187,
+          "facts_sha256": "5f4972acc9931e4a3951b2fc7d90b813f73368b0a03fde8d22d80fe8fe4b32d9",
+          "identities_passed": 18,
+          "profit_bridge": null
+        }
+      ],
+      "high_review": [
+        "non-operating-gains",
+        "margin-shift"
+      ],
+      "notes": [
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          7
+        ],
+        [
+          1,
+          2,
+          7
+        ],
+        [
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          9
+        ]
+      ],
+      "thesis": "归母利润降幅主要落在所得税这一行，税前利润仅小幅收缩。",
+      "alternative": "替代解释是航线盈利恶化。毛利确实回落，但其他收益增加抵消了一部分，现有披露无法分拆票价、客座率和油价。",
+      "calculations": [
+        {
+          "id": "income_tax",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "income_tax",
+              "1"
+            ],
+            [
+              "income_tax_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "223185934"
+        },
+        {
+          "id": "pretax",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "pretax",
+              "1"
+            ],
+            [
+              "pretax_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-45541707"
+        }
+      ],
+      "test": {
+        "period": "20269M",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一份同季累计若所得税增量低于本期，归母仍等额或更大幅下降，就应转向税前经营压力。",
+        "baseline_calc": "income_tax",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      },
+      "html_sha256": "03541ba9a2f50c53ea928a425b29793fda6160ed9b7e2282d5735a075ec3dc5d",
+      "figures": [
+        "profit-formation",
+        "contrast",
+        "gross-profit-change",
+        "profit-quality",
+        "operating-cash-direct",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ],
+      "browser_widths": {
+        "chromium": [
+          1440,
+          768,
+          390
+        ],
+        "webkit": [
+          375
+        ]
+      },
+      "strict_revision": [
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING"
+      ]
+    },
+    "603156": {
+      "period": "2025FY",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-25/1225192154.PDF",
+      "pdf_sha256": "8a8ce864e479f8c40b65048b39fa53f0ff4345579ca2447ea286f55765d1ee05",
+      "pages": 207,
+      "baseline": {
+        "count": 247,
+        "facts_sha256": "c88202327eabf2a276a3ac10b6da6ce5ecbf23d282e9133f6a7730394262249a",
+        "identities_passed": 22,
+        "profit_bridge": "EXACT"
+      },
+      "runs": [
+        {
+          "count": 247,
+          "facts_sha256": "e48a6cf640eafcfdb498f30cbcf4f95c86dccd302a2f536630e95e8899653b8f",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        },
+        {
+          "count": 247,
+          "facts_sha256": "e48a6cf640eafcfdb498f30cbcf4f95c86dccd302a2f536630e95e8899653b8f",
+          "identities_passed": 22,
+          "profit_bridge": "EXACT"
+        }
+      ],
+      "high_review": [
+        "cash-vs-profit",
+        "working-capital",
+        "profit-vs-revenue"
+      ],
+      "notes": [
+        [
+          15
+        ],
+        [
+          14,
+          77,
+          81
+        ],
+        [
+          81
+        ],
+        [
+          81
+        ],
+        [
+          85,
+          173
+        ],
+        [
+          77,
+          85
+        ],
+        [
+          76,
+          86,
+          156
+        ]
+      ],
+      "thesis": "其他经营收款增量超过全部经营现金增量，销售收现仅小幅增加。",
+      "alternative": "替代解释是经销商预付回升。合同负债确实增加，但销售收现增量远小于其他经营收款，不能把现金改善都解释成需求回升。",
+      "calculations": [
+        {
+          "id": "other_op_in",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "other_op_in",
+              "1"
+            ],
+            [
+              "other_op_in_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "798149493.88"
+        },
+        {
+          "id": "sales_cash",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "sales_cash",
+              "1"
+            ],
+            [
+              "sales_cash_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "63719504.22"
+        }
+      ],
+      "test": {
+        "period": "2026FY",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下一年若其他经营收款增量低于本期，而销售回款足以维持现金增量，就应调高对主营收现的判断。",
+        "baseline_calc": "other_op_in",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      },
+      "html_sha256": "f4f696cf03e8c0128aac327ae834021a39d5090b00fb9db0e2936fb844c41bd6",
+      "figures": [
+        "profit-formation",
+        "contrast",
+        "disclosed-business-economics",
+        "gross-profit-change",
+        "cash-formation",
+        "operating-cash-direct",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ],
+      "browser_widths": {
+        "chromium": [
+          1440,
+          768,
+          390
+        ],
+        "webkit": [
+          375
+        ]
+      },
+      "strict_revision": [
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING"
+      ]
+    }
+  },
+  "controls": {
+    "600206": "b30f2da5906c4be45a6b075fba2bf56d7fb3bde306cd6c5ab4eaf1d0c088795f",
+    "688498": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7"
+  },
+  "cmb": {
+    "H": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103001615_c.pdf",
+    "H_sha256": "6180012d9d81b1404a4eb367060590688dd20d023608e41c60cb993637ba98f9",
+    "H_pages": 22,
+    "unit": "CNY million",
+    "columns": [
+      "20269M",
+      "20259M"
+    ],
+    "rows": [
+      {
+        "page": 18,
+        "row": "A 营业收入",
+        "cells": [
+          {
+            "printed": "264,852",
+            "bbox": [
+              249.50779724121094,
+              323.49029541015625,
+              283.711669921875,
+              337.37457275390625
+            ]
+          },
+          {
+            "printed": "251,420",
+            "bbox": [
+              334.7278137207031,
+              323.49029541015625,
+              368.9316711425781,
+              337.37457275390625
+            ]
+          }
+        ]
+      },
+      {
+        "page": 15,
+        "row": "H 營業總收入",
+        "cells": [
+          {
+            "printed": "258,579",
+            "bbox": [
+              249.43690490722656,
+              347.77960205078125,
+              283.4749450683594,
+              358.4446105957031
+            ]
+          },
+          {
+            "printed": "246,669",
+            "bbox": [
+              334.4779052734375,
+              347.99560546875,
+              368.5159606933594,
+              358.4446105957031
+            ]
+          }
+        ]
+      },
+      {
+        "page": 15,
+        "row": "H 對合營企業的投資收益",
+        "cells": [
+          {
+            "printed": "2,646",
+            "bbox": [
+              259.9578857421875,
+              420.7906188964844,
+              283.4839172363281,
+              431.45562744140625
+            ]
+          },
+          {
+            "printed": "3,439",
+            "bbox": [
+              344.9989013671875,
+              421.0066223144531,
+              368.5249328613281,
+              431.45562744140625
+            ]
+          }
+        ]
+      },
+      {
+        "page": 15,
+        "row": "H 對聯營企業的投資收益",
+        "cells": [
+          {
+            "printed": "3,539",
+            "bbox": [
+              259.9578857421875,
+              434.79461669921875,
+              283.4839172363281,
+              445.4596252441406
+            ]
+          },
+          {
+            "printed": "1,174",
+            "bbox": [
+              344.9989013671875,
+              435.0106201171875,
+              368.5249328613281,
+              445.4596252441406
+            ]
+          }
+        ]
+      },
+      {
+        "page": 3,
+        "row": "H 管理层营业收入",
+        "cells": [
+          {
+            "printed": "264,764",
+            "bbox": [
+              433.69940185546875,
+              349.9866027832031,
+              467.7374572753906,
+              360.651611328125
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
