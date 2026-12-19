@@ -1,0 +1,22 @@
+{
+  "baseline":"6e31e2ce40cda2793bb78d9f0b1d9bcd42989809",
+  "scope":"Two unseen positive filings, no tuning. Withdraw and replace if used to develop. Known 600298 and 601021 excluded. No API or historical editorial input. Two fresh output roots per PDF, same financial findings and boundaries, browser evidence and a separately executed post-run check. Refusal is a failure for either positive.",
+  "source":"巨潮资讯正式披露全文，人民币元，合并。电子版以下载文件 SHA256 固定。仅验收程序可读本表。",
+  "cases":[
+    {
+      "code":"603288","version":"2026-10-30 第三季度报告全文","period":"20269M","pages":13,
+      "url":"https://static.cninfo.com.cn/finalpage/2026-10-30/1225642742.PDF","sha256":"f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab",
+      "test":"p2 同一控制下合并，单季与累计前后两列，归母单季与累计方向相反。p8–11 合并报表。未确认的上期成本不作归因。",
+      "yuan":{"rev":"22552931085.00","rev_prior":"21630142229.89","parent_net":"5379828889.33","parent_net_prior":"5317824636.82","cfo":"2085923546.83","cfo_prior":"3144110194.62","cash_capex":"820382349.01","net_profit":"5379683471.89"},
+      "summary":{"rev":["6406657247.47","6397972128.31","6398695466.22","22552931085.00","21627895206.21","21630142229.89"],"parent_net":["1189672626.33","1408203007.51","1406364743.74","5379828889.33","5322208031.39","5317824636.82"]},
+      "changes":{"parent_net":"62004252.51","cfo":"-1058186647.79"}
+    },
+    {
+      "code":"603195","version":"2026-08-28 半年度报告全文","period":"2026H1","pages":162,
+      "url":"https://static.cninfo.com.cn/finalpage/2026-08-28/1225516226.PDF","sha256":"2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "test":"p6,42–43 利润增加，p46–47 经营现金下降与购建少付，p129 存货调节、经营性应付方向相反。核购建后余额，不能说现金转换改善。",
+      "yuan":{"rev":"8393791113.74","rev_prior":"8167927348.91","parent_net":"2150989185.45","parent_net_prior":"2059627603.63","net_profit":"2154999426.57","net_profit_prior":"2063149514.88","cfo":"2235882405.13","cfo_prior":"2377802849.73","cash_capex":"164970093.67","cash_capex_prior":"335243272.27","inventory_release":"-20340606.76","inventory_release_prior":"347876679.43"},
+      "changes":{"net_profit":"91849911.69","cfo":"-141920444.60","cash_capex":"-170273178.60","inventory_release":"-368217286.19"}
+    }
+  ]
+}
