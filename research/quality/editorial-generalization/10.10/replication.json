@@ -1,0 +1,7 @@
+{
+  "protocol": "holdout.json. Replication after first sample exposed a label error. No new tuning.",
+  "holdout": [
+    ["600298", "2025FY", 218, "7bee6f0f30a5da24746dd431f1947f15c8189fa9fbf5db75df4d3ba3c512c800", "https://static.cninfo.com.cn/finalpage/2026-03-31/1225056953.PDF"],
+    ["601021", "20259M", 9, "977d8882648e1758a794e6712feed89ae2a9df1d1b66af97a78074eaf4509fd0", "https://static.cninfo.com.cn/finalpage/2025-10-31/1224770041.PDF"]
+  ]
+}
