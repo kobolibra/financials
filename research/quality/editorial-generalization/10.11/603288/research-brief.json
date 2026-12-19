@@ -1,0 +1,252 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "OFFLINE_RESEARCH",
+  "issuer": "603288",
+  "fiscal_period": "20269M",
+  "source_pdf_sha256": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "mechanism",
+      "question": "归母利润的变化，扣非后还成立吗？",
+      "conclusion": "归母净利润增加，最大同向贡献来自非经常损益净影响。",
+      "mechanism": "归母减扣非只识别非经常损益的净影响，不能把其他收益整行视作一次性利润。",
+      "strongest_alternative": "若归母变化来自持续经营，扣非应与之同向。实际两者方向相反，需先剥离非经常损益。归母单季减少、累计增加，单季结果不支持把累计方向直接外推。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "line_0",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "parent_net",
+              "1"
+            ],
+            [
+              "parent_net_prior",
+              "-1"
+            ],
+            [
+              "adjusted_parent",
+              "-1"
+            ],
+            [
+              "adjusted_parent_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "140580871.07"
+        },
+        {
+          "id": "line_1",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "adjusted_parent",
+              "1"
+            ],
+            [
+              "adjusted_parent_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-78576618.56"
+        },
+        {
+          "id": "headline",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "parent_net",
+              "1"
+            ],
+            [
+              "parent_net_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "62004252.51"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "ar",
+        "assets",
+        "borrow_cash",
+        "cash_capex",
+        "cash_close",
+        "cash_fx",
+        "cash_open",
+        "cff",
+        "cfi",
+        "cfo",
+        "cfo_prior",
+        "cogs",
+        "equity",
+        "finance",
+        "income_tax",
+        "inventory",
+        "investment_income",
+        "lease",
+        "liabilities",
+        "nci",
+        "net_cash_change",
+        "net_profit",
+        "nonop_expense",
+        "nonop_income",
+        "op_inflow",
+        "op_outflow",
+        "operating_profit",
+        "other_income",
+        "parent_net",
+        "parent_net_prior",
+        "pretax",
+        "pretax_prior",
+        "purchase_cash",
+        "q3_rev",
+        "rev",
+        "rev_prior",
+        "sales_cash"
+      ],
+      "argument": {
+        "driver": "headline",
+        "rival": "line_1"
+      },
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "adjusted_parent_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "20279M",
+        "metric": "同一期间逐项贡献方向与净变动",
+        "baseline_calc": "headline",
+        "operator": "LE",
+        "falsifies_when": "下次同长度报告若归母净利润仍增加，而非经常损益净影响的贡献归零或反向，就推翻本期主因延续的判断。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "mechanism",
+    "candidates": [
+      {
+        "question": "归母利润的变化，扣非后还成立吗？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "adjusted_parent_prior",
+          "parent_net",
+          "parent_net_prior"
+        ],
+        "rationale": "归母净利润增加，最大同向贡献来自非经常损益净影响。"
+      },
+      {
+        "question": "期末资金能否说明经营改善？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cff",
+          "cash_close"
+        ],
+        "rationale": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "effects",
+      "answer": "归母净利润增加，最大同向贡献来自非经常损益净影响。",
+      "alternative": "两期水平并排比较",
+      "tradeoff": "同一零轴同时保留相反贡献及净影响，原始水平另列源表。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "answer": "营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。",
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q2": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。前三季度收入中，上半年按累计减单季为{first_half}，第三季度为{q3_rev}，不按时间占比分摊成本。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，与归母方向相反，归母变化不能代表经常性盈利。",
+      "source_fact_keys": [
+        "rev",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q3": {
+      "decision": "B",
+      "answer": "营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。收入同比变动{d_rev}。成本的比较基础未单独证实，不拆同比毛利。",
+      "source_fact_keys": [
+        "pretax",
+        "income_tax"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q4": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。前三季度收入中，上半年按累计减单季为{first_half}，第三季度为{q3_rev}，不按时间占比分摊成本。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，与归母方向相反，归母变化不能代表经常性盈利。不由税前水平推断经营质量。",
+      "source_fact_keys": [
+        "net_profit",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q5": {
+      "decision": "B",
+      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。本期经营现金与合并净利润之比为{conversion}。本期销售收现{sales_cash}，采购付现{purchase_cash}，不将未核比较期的收付明细用于解释变动。",
+      "source_fact_keys": [
+        "cfo",
+        "sales_cash"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q6": {
+      "decision": "B",
+      "answer": "经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，足以覆盖这项支出。",
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q7": {
+      "decision": "B",
+      "answer": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。",
+      "source_fact_keys": [
+        "liabilities",
+        "cff"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q8": {
+      "decision": "B",
+      "answer": "下次同长度报告若归母净利润仍增加，而非经常损益净影响的贡献归零或反向，就推翻本期主因延续的判断。",
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "parent_net",
+        "parent_net_prior"
+      ],
+      "thesis_id": "mechanism"
+    }
+  },
+  "workbook_review": {
+    "verified-cfo": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "经营现金净流量占收入比由 14.54% 变为 9.25%。按上期比率和本期收入计算，本期实际金额与该基准相差 -11.92 亿元。仅供定位差异，尚不能归因。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。"
+    },
+    "verified-parent-net": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "归母净利率由 24.59% 变为 23.85%。按上期比率和本期收入计算，本期实际金额与该基准相差 -1.65 亿元。仅供定位差异，尚不能归因。。归母净利润{parent_net}，同比变动{d_parent_net}。前三季度收入中，上半年按累计减单季为{first_half}，第三季度为{q3_rev}，不按时间占比分摊成本。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，与归母方向相反，归母变化不能代表经常性盈利。"
+    }
+  }
+}

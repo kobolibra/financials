@@ -6,7 +6,15 @@
 
 > 用本仓库的财报 Skill，从附件这一份完整原始财报 PDF 生成一份中文离线研究报告，保留源格账本、研究简报和逐图验收。
 
-本地启动：
+离线成稿使用同一入口的交付模式。每次指定全新目录，成功后在公司和期间子目录取得 `report.html` 及 `acceptance.json`。[适用范围与验收](skills/ashare-financial-storytelling/playbooks/10_DELIVERY_BLUEPRINT.md#offline)。
+
+```bash
+python -m pip install pymupdf playwright
+python -m playwright install chromium webkit
+python skills/ashare-financial-storytelling/tools/start_report.py /absolute/path/filing.pdf --work-root work/fresh --deliver
+```
+
+以下为原有底稿、编稿和公开交付流程。
 
 ```bash
 python -m pip install pymupdf

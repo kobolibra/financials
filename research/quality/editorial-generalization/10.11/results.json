@@ -1,0 +1,287 @@
+{
+  "engine": "b8c128ac3e8812ee0cc82e5b48ef3ae82a22cb04",
+  "baseline": "6e31e2ce40cda2793bb78d9f0b1d9bcd42989809",
+  "unmapped": {
+    "1": 149,
+    "2": 410,
+    "3": 275
+  },
+  "cases": {
+    "603288": {
+      "baseline": {
+        "ledger_facts": 202,
+        "report": false,
+        "source_sha": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab"
+      },
+      "current": [
+        {
+          "ledger_facts": 206,
+          "report": true,
+          "source_sha": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab"
+        },
+        {
+          "ledger_facts": 206,
+          "report": true,
+          "source_sha": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab"
+        }
+      ],
+      "status": "OFFLINE_DELIVERED",
+      "comparison": {
+        "runs": [
+          {
+            "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+            "research-brief.json": "4f515dbbbffa64f1f55462b358f03a6970e1cce3d33f55941291873638ec14fd",
+            "publication.json": "be83aca143af81505187484541ef42f022146e18da42feae2c9ca050eaf1abb9",
+            "report.html": "4a8e07dcd2255f74a18a483d8d0248a2d9d28867cdcc9a360241948165507e2f"
+          },
+          {
+            "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+            "research-brief.json": "4f515dbbbffa64f1f55462b358f03a6970e1cce3d33f55941291873638ec14fd",
+            "publication.json": "be83aca143af81505187484541ef42f022146e18da42feae2c9ca050eaf1abb9",
+            "report.html": "4a8e07dcd2255f74a18a483d8d0248a2d9d28867cdcc9a360241948165507e2f"
+          }
+        ],
+        "facts_thesis_boundary": "MATCH",
+        "html_identical": true
+      },
+      "receipts": [
+        "1214512d450e9a27ada20892a991ac15a4aa68441af53ecefa5e2694a149b966",
+        "1214512d450e9a27ada20892a991ac15a4aa68441af53ecefa5e2694a149b966"
+      ]
+    },
+    "603195": {
+      "baseline": {
+        "ledger_facts": 224,
+        "report": false,
+        "source_sha": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a"
+      },
+      "current": [
+        {
+          "ledger_facts": 224,
+          "report": false,
+          "source_sha": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a"
+        },
+        {
+          "ledger_facts": 224,
+          "report": false,
+          "source_sha": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a"
+        }
+      ],
+      "status": "FAIL",
+      "blocked_runs": [
+        "ValueError: ['MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']",
+        "ValueError: ['MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      ]
+    },
+    "603129": {
+      "baseline": {
+        "ledger_facts": 224,
+        "report": false,
+        "source_sha": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04"
+      },
+      "current": [
+        {
+          "ledger_facts": 224,
+          "report": true,
+          "source_sha": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04"
+        },
+        {
+          "ledger_facts": 224,
+          "report": true,
+          "source_sha": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04"
+        }
+      ],
+      "status": "OFFLINE_DELIVERED",
+      "comparison": {
+        "runs": [
+          {
+            "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+            "research-brief.json": "e69cd6785f884e90f17ebc927d736ec688792bc5828e0f874f0a4d1176e5c67f",
+            "publication.json": "3fc2f80db39bf3dd94005171eab2a1a74bda1d8e63cfb3a87c907e21acb1a94c",
+            "report.html": "18bedf82f9215900a299fcff7dc023baef96cce4bdb2401efa5498a5c4105a62"
+          },
+          {
+            "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+            "research-brief.json": "e69cd6785f884e90f17ebc927d736ec688792bc5828e0f874f0a4d1176e5c67f",
+            "publication.json": "3fc2f80db39bf3dd94005171eab2a1a74bda1d8e63cfb3a87c907e21acb1a94c",
+            "report.html": "18bedf82f9215900a299fcff7dc023baef96cce4bdb2401efa5498a5c4105a62"
+          }
+        ],
+        "facts_thesis_boundary": "MATCH",
+        "html_identical": true
+      },
+      "receipts": [
+        "e80f914f5d3e2ab184214523655bbac118280bd7a243dd24fc14dd6feb30c67d",
+        "e80f914f5d3e2ab184214523655bbac118280bd7a243dd24fc14dd6feb30c67d"
+      ]
+    },
+    "601021": {
+      "status": "KNOWN_REGRESSION_ONLY",
+      "source": "977d8882648e1758a794e6712feed89ae2a9df1d1b66af97a78074eaf4509fd0",
+      "lead": {
+        "mode": "tax",
+        "target": "net_profit",
+        "name": "合并净利润",
+        "question": "净利润变化，来自经营还是税费？",
+        "answer": "合并净利润减少，最大同向贡献来自所得税影响。",
+        "limit": "税前利润还包含投资与其他收益。所得税费用与实际缴税不同，缺税率调节证据时不能推断税收优惠变化。",
+        "rival": "若税前经营变化占主导，利润总额的变动就应更大。实际税费变动的绝对额超过了税前变动。",
+        "test": "下次同长度报告若合并净利润仍减少，而所得税影响的贡献归零或反向，就推翻本期主因延续的判断。",
+        "rows": [
+          [
+            "所得税影响",
+            [
+              [
+                "income_tax",
+                -1
+              ]
+            ]
+          ],
+          [
+            "利润总额",
+            [
+              [
+                "pretax",
+                1
+              ]
+            ]
+          ]
+        ],
+        "driver": 0,
+        "challenger": 1
+      },
+      "amounts": {
+        "d_pretax": "-45541707",
+        "d_net_profit": "-268727641",
+        "d_cfo": "28355628",
+        "line_0": "-223185934",
+        "line_1": "-45541707",
+        "net": "-268727641"
+      }
+    },
+    "600298": {
+      "status": "KNOWN_REGRESSION_ONLY",
+      "source": "7bee6f0f30a5da24746dd431f1947f15c8189fa9fbf5db75df4d3ba3c512c800",
+      "lead": {
+        "mode": "conversion",
+        "target": "cfo",
+        "name": "经营现金净额",
+        "question": "现金变化，利润和营运资金各占多少？",
+        "answer": "经营现金净额增加，最大同向贡献来自经营性应收调节。",
+        "limit": "应收调节含经营性往来，不能等同于客户回款。存货调节也不能直接证明销售变化。",
+        "rival": "若只看经营性应付调节，会得到相反方向。它抵消了部分变动，不能解释最终方向。若利润增长足以解释全部变化，营运资金项应当次要。实际须把应收、应付及存货逐项剔出再判断。",
+        "test": "下次同长度报告若经营现金净额仍增加，而经营性应收调节的贡献归零或反向，就推翻本期主因延续的判断。",
+        "rows": [
+          [
+            "经营性应收调节",
+            [
+              [
+                "operating_ar_change",
+                1
+              ]
+            ]
+          ],
+          [
+            "经营性应付调节",
+            [
+              [
+                "operating_ap_change",
+                1
+              ]
+            ]
+          ],
+          [
+            "存货调节",
+            [
+              [
+                "inventory_release",
+                1
+              ]
+            ]
+          ],
+          [
+            "折旧等其余调节",
+            [
+              [
+                "provisions",
+                1
+              ],
+              [
+                "credit_provision",
+                1
+              ],
+              [
+                "depreciation",
+                1
+              ],
+              [
+                "rou_amort",
+                1
+              ],
+              [
+                "intangible_amort",
+                1
+              ],
+              [
+                "deferred_amort",
+                1
+              ],
+              [
+                "disposal_loss",
+                1
+              ],
+              [
+                "scrap_loss",
+                1
+              ],
+              [
+                "fair_loss",
+                1
+              ],
+              [
+                "finance_adjustment",
+                1
+              ],
+              [
+                "investment_loss",
+                1
+              ],
+              [
+                "dta_decrease",
+                1
+              ],
+              [
+                "dtl_increase",
+                1
+              ],
+              [
+                "cfo_other",
+                1
+              ]
+            ]
+          ],
+          [
+            "合并净利润",
+            [
+              [
+                "net_profit",
+                1
+              ]
+            ]
+          ]
+        ],
+        "driver": 0,
+        "challenger": 1
+      },
+      "amounts": {
+        "d_pretax": "282573775.65",
+        "d_net_profit": "235992771.03",
+        "d_cfo": "828102629.16",
+        "line_0": "917610036.29",
+        "line_1": "-288613636.20",
+        "net": "828102629.16",
+        "without_ar": "-89507407.13"
+      }
+    }
+  }
+}
