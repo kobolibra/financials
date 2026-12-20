@@ -1,0 +1,215 @@
+"""Independent acceptance of predicates and material disclosures.
+No authoring imports. Text offsets refer to the original physical page."""
+
+from decimal import Decimal as D
+import re
+
+
+def need(ok, error):
+    if not ok:
+        raise ValueError(error)
+
+
+def falsified(test, net, contribution):
+    """Evaluate the continuation hypothesis in a future comparable window."""
+    if net is None or contribution is None:
+        return None
+    sign = 1 if test['net_direction'] == '增加' else -1
+    threshold = D(test['threshold_yuan'])
+    return sign * D(net) > 0 and (
+        D(contribution) <= threshold if test['operator'] == 'LE' else D(contribution) >= threshold
+    )
+
+
+def predicate(story, brief, values):
+    lead = story['lead']
+    thesis = brief['theses'][0]
+    t = thesis['next_disclosure_test']
+    i = lead['driver']
+    baseline = 'line_' + str(i)
+    label, terms = lead['rows'][i]
+    n = values[baseline]
+    # Compute the metric from signed source deltas, not from the headline ID.
+    calc = next(c for c in thesis['calculations'] if c['id'] == baseline)
+    expected = sorted((k + s, D(a) * b) for k, a in terms for s, b in (('', 1), ('_prior', -1)))
+    need(
+        t['baseline_calc'] == baseline
+        and t['metric_terms'] == terms
+        and sorted((k, D(a)) for k, a in calc['terms']) == expected
+        and D(calc['expected_yuan']) == D(t['baseline_yuan']) == n
+        and t['metric'] == label + '对同比变动的贡献',
+        'FALSIFIER_METRIC',
+    )
+    now = story['period']
+    suffixes = ['Q1', 'H1', '9M', 'FY']
+    next_index = (suffixes.index(now[4:]) + 1) % 4
+    if lead['mode'] == 'conversion' and next_index % 2 == 0:
+        next_index += 1
+    suffix = suffixes[next_index]
+    year = int(now[:4]) + int(now.endswith('FY'))
+    need(
+        story['future'] == t['period'] == str(year) + suffix
+        and t['comparison'] == str(year - 1) + suffix
+        and t['period_alignment'] == 'NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL',
+        'FALSIFIER_WINDOW',
+    )
+    sign = 1 if values['net'] > 0 else -1
+    need(
+        t['net_direction'] == ('增加' if sign > 0 else '减少')
+        and D(t['threshold_yuan']) == 0
+        and t['operator'] == ('LE' if n > 0 else 'GE')
+        and falsified(t, sign, -sign)
+        and falsified(t, sign, 0)
+        and not falsified(t, -sign, 0)
+        and not falsified(t, sign, sign),
+        'FALSIFIER_PREDICATE',
+    )
+    window = ('第一季度', '半年报', '前三季度', '年报')[next_index]
+    need(
+        str(year) + '年' + window in t['falsifies_when']
+        and label + '同比贡献' + ('不大于零' if n > 0 else '不小于零') in t['falsifies_when']
+        and lead['name'] + '仍' + t['net_direction'] in t['falsifies_when'],
+        'FALSIFIER_RENDER',
+    )
+    return dict(
+        baseline=baseline,
+        yuan=str(n),
+        next_window=t['period'],
+        comparator=t['comparison'],
+        at_zero=falsified(t, sign, 0),
+        same_direction=falsified(t, sign, sign),
+    )
+
+
+def check_notes(doc, notes, story, brief, values):
+    pages = [re.sub(r'\s+', '', page.get_text()) for page in doc]
+    items = story['findings']
+    records = notes['records']
+    for r in records:
+        text = pages[r['page'] - 1]
+        need(
+            r['sha256'] == story['sha256']
+            and r['period'] == story['period']
+            and text[r['start'] : r['end']] == r['printed']
+            and r['printed']
+            and r['version'] == '本次披露原文'
+            and not r['scope'].startswith('母公司'),
+            'NOTE_SOURCE',
+        )
+        if r['kind'] == 'fair_ytd':
+            before = text[: r['start']]
+            need(
+                '年初至报告期末' in before
+                and r['unit'] == '元'
+                and r['column'] == '年初至报告期末金额'
+                and re.search(r'非金融企业持有金融资产.{1,98}损益-?[\d,]+\.\d\d$', before),
+                'NOTE_YTD_COLUMN',
+            )
+    bodies = {r['kind']: r['text'] for r in items}
+    need(
+        brief['theses'][0]['observations'] == [items[i] for i in story['lead']['observations']],
+        'OBSERVATION_DRIFT',
+    )
+    for item in items:
+        used = [records[i] for i in item['evidence']]
+        need(all(r['page'] in item['pages'] for r in used), 'NOTE_PAGE')
+        if item['kind'] in ('cost_reason', 'presentation', 'cash_reason', 'funding_reason'):
+            need(
+                item['status'] == '公司解释'
+                and item['text'] == '公司称“' + used[0]['printed'] + '” 这段说明不能单独确定因果和贡献金额。',
+                'NARRATIVE_CAUSATION',
+            )
+        if item['kind'] == 'exception':
+            (r,) = used
+            need(
+                r['kind'] == 'fair_ytd'
+                and item['status'] == '披露'
+                and f"{D(r['printed'].replace(',',''))/10**8:,.4f}亿元" in item['text']
+                and '本期单项金额' in item['text']
+                and '不能把本期项目当作净影响的同比贡献' in item['text']
+                and not re.search('同比增加|同比减少|同比贡献为', item['text']),
+                'LEVEL_AS_CHANGE',
+            )
+    for page in pages:
+        if '年初至报告期末金额' in page and '非金融企业持有金融资产' in page and 'exception' in values:
+            need('exception' in bodies, 'MISSING_EXCEPTION')
+        if re.search(r'经营活动产生的现金流量净额_年初至报告期末[-.\d%]+主要', page):
+            need('cash_reason' in bodies and 'direct' in bodies, 'MISSING_CASH_REASON')
+        if '重分类至主营业务成本' in page:
+            need('presentation' in bodies, 'MISSING_PRESENTATION')
+        if '产销量情况分析表' in page and re.search(r'销售量.{1,150}公斤[\d,]+\.\d\d', page):
+            need('volume' in bodies, 'MISSING_VOLUME')
+        if re.search(r'销量[\d.]+万台、(?:营业收入|营收)[\d.]+亿元', page):
+            need('operations' in bodies, 'MISSING_OPERATIONS')
+
+    def check(k, n):
+        need(f'{n/10**8:,.4f}亿元' in bodies.get(k, ''), 'NOTE_ARITHMETIC ' + k)
+
+    for r in records:
+        if r['kind'] == 'investing':
+            numbers = [D(x.replace(',', '')) for x in re.findall(r'-?[0-9,]+\.\d{2}', r['printed'])]
+            if (
+                len(numbers) > 1
+                and sum(numbers[:-1]) == numbers[-1]
+                and values.get('invest_outflow') == numbers[-1] + values['cash_capex']
+            ):
+                need(
+                    'investing' in bodies
+                    and all(
+                        x in bodies['investing'] for x in re.findall(r'-?[0-9,]+\.\d{2}', r['printed'])[:-1]
+                    ),
+                    'MISSING_INVESTMENT',
+                )
+        if r['kind'] == 'product':
+            need('product' in bodies, 'MISSING_PRODUCT')
+    if 'volume' in bodies:
+        first = next(r for r in records if r['kind'] == 'volume')
+        cells = re.findall(r'-?[0-9,]+\.\d{2}', first['printed'])
+        need(cells[1] in bodies['volume'] and cells[4] + '%' in bodies['volume'], 'VOLUME_COLUMN')
+    if 'product' in bodies and '本期收入' in bodies['product']:
+        product_rows = [
+            (r['row'], [D(x.replace(',', '')) for x in re.findall(r'-?[0-9,]+\.\d{2}', r['printed'])])
+            for r in records
+            if r['kind'] == 'product'
+        ]
+        label, (a, b) = max(product_rows, key=lambda row: row[1][0])
+        need(label in bodies['product'], 'PRODUCT_LABEL')
+        for x in (a, b, a - b):
+            check('product', x)
+        rv = sum(row[1][0] for row in product_rows)
+        cv = sum(row[1][1] for row in product_rows)
+        if (rv, cv) != (values['rev'], values['cogs']):
+            (other,) = [r for r in records if r['kind'] == 'business_pair' and r['row'] == '其他业务']
+            extras = [D(x.replace(',', '')) for x in re.findall(r'-?[0-9,]+\.\d{2}', other['printed'])]
+            need(rv + extras[0] == values['rev'] and cv + extras[1] == values['cogs'], 'PRODUCT_CLOSURE')
+    if 'wc_change' in values:
+        check('cash_quality', values['d_cfo'] - values['wc_change'])
+    if 'gross' in bodies:
+        prior_rev = values['rev'] - values['d_rev']
+        old_margin = (values['gp'] - values['d_gp']) / prior_rev
+        check('gross', old_margin * values['d_rev'])
+        check('gross', values['d_gp'] - old_margin * values['d_rev'])
+    if 'comparable' in bodies:
+        check('comparable', values['d_admin'] + values['d_cogs'])
+    if 'investing' in bodies:
+        check('investing', values['invest_outflow'] - values['cash_capex'])
+    if 'direct' in bodies:
+        check('direct', values['tax_paid'] + values['purchase_cash'])
+    if 'funding_gap' in bodies:
+        check('funding_gap', values['borrow_cash'] - values['debt_repay'])
+    kinds = {item['kind'] for item in brief['theses'][0]['observations']}
+    allowed = {
+        'quality': {'exception'},
+        'gross': {'volume', 'segment_change'},
+        'liquidity': {'investing'},
+        'conversion': {'direct', 'cash_quality'},
+        'reinvestment': {'cash_quality'},
+    }
+    supported = bool(kinds & allowed.get(story['lead']['mode'], set()))
+    need(story['lead']['grade'] == ('SUPPORTED' if supported else 'NARROW'), 'UNSUPPORTED_GRADE')
+    return dict(
+        kinds=sorted(bodies),
+        records=len(records),
+        scope='SELECTED_ONLY',
+        review=predicate(story, brief, values),
+    )

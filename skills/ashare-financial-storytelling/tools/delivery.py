@@ -28,6 +28,7 @@ def clean_root(root, args):
 def deliver(base, ledger, opportunities):
     shared = fi.ROOT / 'research/shared'
     sys.path.insert(0, str(shared))
+    from material_notes import extract, comparable
     from delivery_research import build
     from source_publication import publish_offline_evidence
     from delivery_audit import inspect, LayoutError
@@ -35,9 +36,12 @@ def deliver(base, ledger, opportunities):
     source = fi.ROOT / ledger['source']['source_path']
     with fi.pymupdf().open(source) as doc:
         bind(ledger, doc)
+        notes = extract(doc, ledger)
+    notes['comparable_segments'] = comparable(ledger, analysis_workbook.Book(ledger))
+    write(base / 'disclosures.json', notes)
     write(base / 'source-ledger.json', ledger)
     wb = analysis_workbook.write(base, ledger, opportunities)
-    brief, story = build(ledger, wb)
+    brief, story = build(ledger, wb, notes)
     write(base / 'research-brief.json', brief)
     write(base / 'publication.json', story)
     write(

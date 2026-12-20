@@ -27,6 +27,9 @@ figure,details{margin:18px 0;background:white;padding:26px;border:1px solid #dce
 .bar svg{display:block;width:100%;height:28px}
 .bar b,.axis span:last-child{text-align:right}
 .net{border-top:2px solid #234556;font-weight:700;font-size:18px}
+.observation{padding:4px 0 0;font-size:16px}
+[data-finding] b{color:#166253}
+[data-finding] small{white-space:normal}
 .insight{margin-top:14px;padding:14px 18px;background:#eef5f2;border-left:4px solid #288572;font-size:16px}
 .insight p{margin:3px 0} .caption{margin:12px 0 0}
 section{border-top:1px solid #bacdca;margin-top:30px;padding:24px 0 0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px}
@@ -59,9 +62,7 @@ def table(head, rows):
         + ''.join('<th>' + h(k) + '</th>' for k in head)
         + '</tr></thead><tbody>'
         + ''.join(
-            '<tr>'
-            + ''.join(f'<td data-title="{h(k)}">{h(str(v))}</td>' for k, v in zip(head, row))
-            + '</tr>'
+            '<tr>' + ''.join(f'<td data-title="{h(k)}">{h(str(v))}</td>' for k, v in zip(head, row)) + '</tr>'
             for row in rows
         )
         + '</tbody></table>'
@@ -71,9 +72,7 @@ def table(head, rows):
 def page(ledger, story, compact=False):
     f, v, lead = ledger['facts'], story['values'], story['lead']
     period = story['period']
-    title = (
-        period[:4] + '年' + {'9M': '前三季度', 'H1': '上半年', 'Q1': '第一季度', 'FY': '全年'}[period[4:]]
-    )
+    title = period[:4] + '年' + {'9M': '前三季度', 'H1': '上半年', 'Q1': '第一季度', 'FY': '全年'}[period[4:]]
 
     def pages(keys):
         return '、'.join(str(n) for n in sorted({f[k]['page'] for k in keys}))
@@ -91,14 +90,14 @@ def page(ledger, story, compact=False):
         return re.sub(r'\{(\w+)\}', lambda m: number(m[1]), h(text))
 
     name = h(story['name'])
-    style = STYLE + (
-        '@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else ''
-    )
+    style = STYLE + ('@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else '')
     body = [
         f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name} · {title}</title><style>{style}</style><main>',
         f'<header><b>{name}　{story["issuer"]}</b><span>{title}　合并报表研究</span></header>',
         '<h1>' + h(lead['question']) + '</h1>',
     ]
+    if lead['grade'] == 'NARROW':
+        body.append('<p class="caption">证据范围有限，仅就已核实的收支与利润关系作判断。</p>')
     labels = [row[0] for row in lead['rows']]
     keys = ['line_' + str(i) for i in range(len(labels))]
     i, j = lead['driver'], lead['challenger']
@@ -123,6 +122,19 @@ def page(ledger, story, compact=False):
             f'<svg viewBox="0 0 1000 28" preserveAspectRatio="none" aria-label="{h(label)}">'
             f'<path d="M500 0V28" stroke="#82979d" stroke-width="2"/><rect x="{x}" width="{width}" y="5" height="18" fill="{color}"/></svg><b>{number(k)}</b></div>'
         )
+    # Place discriminating observations next to the rival, before the ledger.
+    observations = lead['observations']
+
+    def finding(i):
+        item = story['findings'][i]
+        ref = '、'.join(map(str, item['pages']))
+        return (
+            f'<p data-finding="{i}"><b>{h(item["status"])}　</b>'
+            f'<span>{h(item["text"])}</span> <small>原件第 {ref} 页</small></p>'
+        )
+
+    if observations:
+        body.append('<div class="observation">' + finding(observations[0]) + '</div>')
     basis = '调整后上年同期' if story['comparisons'] else '上年同期'
     body.append(
         '<div class="insight"><p><b>反证　</b>'
@@ -173,6 +185,19 @@ def page(ledger, story, compact=False):
             )
             + '</figure>'
         )
+    slots = {
+        'operations': 1,
+        'volume': 1,
+        'gross': 1,
+        'product': 1,
+        'presentation': 1,
+        'cost_reason': 1,
+        'comparable': 1,
+        'exception': 2,
+        'cash_reason': 3,
+        'cash_quality': 3,
+        'direct': 3,
+    }
     for i, (heading, *paragraphs) in enumerate(story['sections'], 1):
         body.append(f'<section><h2><span class="key">0{i}</span>{h(heading)}</h2><div>')
         for para in paragraphs:
@@ -183,11 +208,16 @@ def page(ledger, story, compact=False):
                 + ('</p><p class="evidence">原件第 ' + pages(refs) + ' 页' if refs else '')
                 + '</p>'
             )
+        for j, item in enumerate(story['findings']):
+            if slots.get(item['kind'], 4) == i and (not observations or j != observations[0]):
+                body.append(finding(j))
         body.append('</div></section>')
     body.append(
         '<section><h2>下一次怎样验证</h2><div><p>'
+        + '<span id="predicate">'
         + h(lead['test'])
-        + '</p><p>以次年同期的同口径变动复核。仅使用本份披露，未作同行排名、估值或经营因果推断。</p></div></section>'
+        + '</span>'
+        + '</p><p>后续累计期与各自上年同期比较。仅使用本份披露，未作同行排名、估值或经营因果推断。</p></div></section>'
     )
     bundle = build(ledger)
     used = set(bundle['facts']) | set(bundle['comparatives']['facts'])
