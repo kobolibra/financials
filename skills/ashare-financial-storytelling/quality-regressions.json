@@ -1692,6 +1692,26 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "ACCOUNTING_CORE",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-153",
+      "root_cause": "金额闭合却把窄列产品名截成中间两个字。",
+      "correction": "左列空间位置和文本顺序双重取证，图签与原件名称不符时拒绝。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_caption_requires_adjacent_anchor",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-154",
+      "root_cause": "产销表头在前页末尾，下一页实物量未进入判断。",
+      "correction": "只向相邻页传递完整列序，记录两个页码，不穿越说明段。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_volume_header_can_cross_one_page",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

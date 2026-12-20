@@ -28,7 +28,12 @@ def need(ok, msg):
 def audit(root):
     pdf = root / 'filing.pdf'
     sha = digest(pdf)
-    (case,) = [r for r in read(HERE / 'freeze.json')['cases'] if r['sha256'] == sha]
+    (case,) = [
+        r
+        for name in ('freeze', 'reserve')
+        for r in read(HERE / (name + '.json'))['cases']
+        if r['sha256'] == sha
+    ]
     code = case['code']
     d = root / 'work/out' / code / case['period']
     need((d / 'report.html').is_file() and (d / 'acceptance.json').is_file(), 'NOT_DELIVERED')
@@ -66,7 +71,16 @@ def audit(root):
 
     t = b['next_disclosure_test']
     observations = {r['kind'] for r in article['findings']}
+    sources = l.get('segments') or (l.get('revenue_partition') or {}).get('rows', [])
+    source_labels = {s['label'] for s in sources}
+    if sources:
+        need(sum(v[s['rev']] for s in sources) == v['rev'], 'OVERLAPPING_GROUPS')
+        need(
+            all(label in html.split('id="chain"')[1].split('</details>')[0] for label in source_labels),
+            'SVG_CAPTION',
+        )
     if code == '603866':
+        need('面包及糕点' in source_labels, 'TRUNCATED_BAKERY_CAPTION')
         net = delta('rev') - delta('cogs')
         driver = delta('rev')
         need(net == D('-196450930.82') and delta('cfo') == D('-233661837.70'), 'ANNUAL_BRIDGE')
@@ -82,6 +96,22 @@ def audit(root):
                 f'{(net-scale)/10**8:.4f}亿元',
             )
             and {'product', 'volume', 'gross', 'cash_quality'} <= observations
+        )
+        expected = ('2026Q1', '2025Q1', [['rev', 1]])
+    elif code == '603697':
+        net = delta('rev') - delta('cogs')
+        driver = delta('rev')
+        need(not ('肉制品' in source_labels and {'禽类制品', '畜类制品'} & source_labels), 'DOUBLE_COUNT')
+        need(
+            delta('cfo') == D('172460372.21')
+            and delta('operating_ar_change') == D('126501477.24')
+            and delta('inventory_release') == D('-51743180.23'),
+            'CASH_EVIDENCE',
+        )
+        scale = driver * (v['rev_prior'] - v['cogs_prior']) / v['rev_prior']
+        full = (
+            has('26,868.24', '23.58%', f'{scale/10**8:.4f}亿元', f'{(net-scale)/10**8:.4f}亿元')
+            and {'volume', 'gross', 'cash_quality'} <= observations
         )
         expected = ('2026Q1', '2025Q1', [['rev', 1]])
     else:
@@ -105,7 +135,7 @@ def audit(root):
     )
     need(
         t['baseline_calc'] == 'line_0'
-        and t['operator'] == 'GE'
+        and t['operator'] == ('GE' if driver < 0 else 'LE')
         and t['threshold_yuan'] == '0'
         and t['falsifies_when'] in html
         and (t['period'], t['comparison'], t['metric_terms']) == expected,
@@ -127,7 +157,7 @@ def audit(root):
         net=str(net),
         driver=str(driver),
         scope=a['disclosures'],
-        verdict='DELIVERED' if full else 'NARROW',
+        verdict='DELIVERED' if full and a['research'] == 'SUPPORTED' else 'NARROW',
     )
 
 

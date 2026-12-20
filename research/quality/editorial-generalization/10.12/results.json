@@ -202,6 +202,125 @@
         },
         "verdict": "DELIVERED"
       }
+    ],
+    "adjudication": {
+      "first": "FAIL_TRUNCATED_SOURCE_LABEL",
+      "credit": "REGRESSION_ONLY",
+      "initial_receipts": "Unrevised automated verdicts below, superseded by screenshot review."
+    },
+    "092a042": [
+      {
+        "pdf_sha256": "7743373822dfd09820a5ddd986fd4f27df1333e66f7113c321b98db5b3e95c5f",
+        "ledger_facts": 235,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "answer": "营业毛利减少，最大同向贡献来自营业收入。",
+        "predicate": {
+          "period": "2026Q1",
+          "metric": "营业收入对同比变动的贡献",
+          "metric_terms": [
+            [
+              "rev",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "-639005161.33",
+          "threshold_yuan": "0",
+          "net_direction": "减少",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "2025Q1",
+          "operator": "GE",
+          "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍减少，而营业收入同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "cash_quality",
+            "cost_reason",
+            "funding",
+            "funding_gap",
+            "funding_reason",
+            "gross",
+            "product",
+            "volume"
+          ],
+          "records": 12,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "-639005161.33",
+            "next_window": "2026Q1",
+            "comparator": "2025Q1",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "03e95ad759b6c8fd7b99413ec8996cacf7beca0d094768354ed737e369b4bf4b",
+          "report.html": "fb93c080c575cbfee06114182edbc7faf1f70c7547394b3081b24941922be059",
+          "source-ledger.json": "5e039aaa124bbeb43ea32c23d13e8ab5a291b97a9f96e836c41ee9c87f4c0f4c",
+          "research-brief.json": "c5ed00e769c1958acb6840b0f30b52eb5a26f11a1fd16f12165dcff1c36af01e",
+          "publication.json": "0963581a23cda09bdd2e4917da517903416a84800e0dcb42508c9413d898267a",
+          "disclosures.json": "b385a75a624fd602df222100df0b07f69bed61a9865fb68abe7e61b0cb57a9cf"
+        }
+      },
+      {
+        "pdf_sha256": "7743373822dfd09820a5ddd986fd4f27df1333e66f7113c321b98db5b3e95c5f",
+        "ledger_facts": 235,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "answer": "营业毛利减少，最大同向贡献来自营业收入。",
+        "predicate": {
+          "period": "2026Q1",
+          "metric": "营业收入对同比变动的贡献",
+          "metric_terms": [
+            [
+              "rev",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "-639005161.33",
+          "threshold_yuan": "0",
+          "net_direction": "减少",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "2025Q1",
+          "operator": "GE",
+          "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍减少，而营业收入同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "cash_quality",
+            "cost_reason",
+            "funding",
+            "funding_gap",
+            "funding_reason",
+            "gross",
+            "product",
+            "volume"
+          ],
+          "records": 12,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "-639005161.33",
+            "next_window": "2026Q1",
+            "comparator": "2025Q1",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "03e95ad759b6c8fd7b99413ec8996cacf7beca0d094768354ed737e369b4bf4b",
+          "report.html": "fb93c080c575cbfee06114182edbc7faf1f70c7547394b3081b24941922be059",
+          "source-ledger.json": "5e039aaa124bbeb43ea32c23d13e8ab5a291b97a9f96e836c41ee9c87f4c0f4c",
+          "research-brief.json": "c5ed00e769c1958acb6840b0f30b52eb5a26f11a1fd16f12165dcff1c36af01e",
+          "publication.json": "0963581a23cda09bdd2e4917da517903416a84800e0dcb42508c9413d898267a",
+          "disclosures.json": "b385a75a624fd602df222100df0b07f69bed61a9865fb68abe7e61b0cb57a9cf"
+        }
+      }
     ]
   },
   "601816": {
@@ -406,6 +525,114 @@
           }
         },
         "verdict": "DELIVERED"
+      }
+    ],
+    "092a042": [
+      {
+        "pdf_sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "ledger_facts": 182,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "经营与投资合计现金变化，能用购建支出解释吗？",
+        "answer": "经营与投资合计净额减少，最大同向贡献来自投资现金净额。",
+        "predicate": {
+          "period": "20269M",
+          "metric": "投资现金净额对同比变动的贡献",
+          "metric_terms": [
+            [
+              "cfi",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "-6890581175.91",
+          "threshold_yuan": "0",
+          "net_direction": "减少",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "20259M",
+          "operator": "GE",
+          "falsifies_when": "2026年前三季度披露后，按该期累计与可比上年同期重算。若经营与投资合计净额仍减少，而投资现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "comparable",
+            "funding",
+            "funding_gap",
+            "investing",
+            "presentation"
+          ],
+          "records": 5,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "-6890581175.91",
+            "next_window": "20269M",
+            "comparator": "20259M",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "4c8a30b9b850aa49beba0a12bb74a96af1c3d285880544cc7ac04a1b2438e1f8",
+          "report.html": "65bfde33978f70198500b6e8fd8c098a8494f92e1417d69c53f820a74e7ebe4e",
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "research-brief.json": "a0ff5ed9f3decb24feb600457d710b50549f12b5d7af89db5c0df285d776b857",
+          "publication.json": "8a2e794b9247197b56c47b53cbdc4a8cd8b649377639e925fba67d0c53e6da49",
+          "disclosures.json": "33291ec1aaf34e21f6f0b9d47850abc300463395329a4db56051ce3cf068e93d"
+        }
+      },
+      {
+        "pdf_sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "ledger_facts": 182,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "经营与投资合计现金变化，能用购建支出解释吗？",
+        "answer": "经营与投资合计净额减少，最大同向贡献来自投资现金净额。",
+        "predicate": {
+          "period": "20269M",
+          "metric": "投资现金净额对同比变动的贡献",
+          "metric_terms": [
+            [
+              "cfi",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "-6890581175.91",
+          "threshold_yuan": "0",
+          "net_direction": "减少",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "20259M",
+          "operator": "GE",
+          "falsifies_when": "2026年前三季度披露后，按该期累计与可比上年同期重算。若经营与投资合计净额仍减少，而投资现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "comparable",
+            "funding",
+            "funding_gap",
+            "investing",
+            "presentation"
+          ],
+          "records": 5,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "-6890581175.91",
+            "next_window": "20269M",
+            "comparator": "20259M",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "4c8a30b9b850aa49beba0a12bb74a96af1c3d285880544cc7ac04a1b2438e1f8",
+          "report.html": "65bfde33978f70198500b6e8fd8c098a8494f92e1417d69c53f820a74e7ebe4e",
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "research-brief.json": "a0ff5ed9f3decb24feb600457d710b50549f12b5d7af89db5c0df285d776b857",
+          "publication.json": "8a2e794b9247197b56c47b53cbdc4a8cd8b649377639e925fba67d0c53e6da49",
+          "disclosures.json": "33291ec1aaf34e21f6f0b9d47850abc300463395329a4db56051ce3cf068e93d"
+        }
       }
     ]
   },
@@ -1109,6 +1336,201 @@
           "research-brief.json": "42363a7d29bd25f88a540e90306e3208821b03ecbf47dabfa488f269b3969066",
           "publication.json": "764f86c6804e9bc219fc4da0ebfb9266e92829508cb740b036e92cda93fa1499",
           "disclosures.json": "42f691cad9f02e122221cea548fb89f2bbccdef896c7a5220eb23eca6f66ba21"
+        }
+      }
+    ]
+  },
+  "603697": {
+    "f436f3f": {
+      "pdf_sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "ledger_facts": 241,
+      "status": "OFFLINE_DELIVERED",
+      "tier": "10.11",
+      "question": "经营现金能覆盖新增购建支出吗？",
+      "answer": "购建后现金余量增加，最大同向贡献来自经营现金净额。",
+      "predicate": {
+        "period": "2026FY",
+        "metric": "同一期间逐项贡献方向与净变动",
+        "baseline_calc": "line_0",
+        "operator": "LE",
+        "falsifies_when": "下次同长度报告若购建后现金余量仍增加，而经营现金净额的贡献归零或反向，就推翻本期主因延续的判断。"
+      },
+      "findings": null,
+      "hashes": {
+        "acceptance.json": "5718861e5c948b2870190a3fe1a84d036e7b8930e9c1cdf086aa0d89a802286b",
+        "report.html": "1784418d57dbe95e60fa9e34eaa1e2629954a71cb988cc55bf9041081b42a2f6",
+        "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+        "research-brief.json": "e3901464e74dcb49a31f6248766fc483ca704d871fc5e1e1d2ba2e796c5e8e10",
+        "publication.json": "85630ee0cfb3bbc029c8392b1c506693662a36e242367440115f29b56a490b12"
+      }
+    },
+    "4bbc315": [
+      {
+        "pdf_sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+        "ledger_facts": 241,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "NARROW",
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "answer": "营业毛利增加，最大同向贡献来自营业收入。",
+        "predicate": {
+          "period": "2026Q1",
+          "metric": "营业收入对同比变动的贡献",
+          "metric_terms": [
+            [
+              "rev",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "406607426.08",
+          "threshold_yuan": "0",
+          "net_direction": "增加",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "2025Q1",
+          "operator": "LE",
+          "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍增加，而营业收入同比贡献不大于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "cash_quality",
+            "cash_reason",
+            "cost_reason",
+            "direct",
+            "gross"
+          ],
+          "records": 5,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "406607426.08",
+            "next_window": "2026Q1",
+            "comparator": "2025Q1",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "b06a24c5d793a890c50db487d769793cb479745fd7346b1981fc21f1d4051fd0",
+          "report.html": "1dd83bb533ce41f1c8af9056674e45740a48fff99b3934e880ff9090beab777c",
+          "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+          "research-brief.json": "1d822e32e496ca9b47c617867f8fd31d1c37b50587f3fa83b11fd65f8a579cce",
+          "publication.json": "874243d1eefe9e14a0e69c6313c150d56cea6fc41febadfcb6641ab63d1437cb",
+          "disclosures.json": "b991ebf0368e091b52dfa78b753a5a40b0ecb72a1981e1ead0d4d392b719957c"
+        }
+      }
+    ],
+    "adjudication": {
+      "first": "NARROW",
+      "reason": "volume continuation absent in pre-repair extraction",
+      "first_pinned": "092a042"
+    },
+    "092a042": [
+      {
+        "pdf_sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+        "ledger_facts": 241,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "answer": "营业毛利增加，最大同向贡献来自营业收入。",
+        "predicate": {
+          "period": "2026Q1",
+          "metric": "营业收入对同比变动的贡献",
+          "metric_terms": [
+            [
+              "rev",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "406607426.08",
+          "threshold_yuan": "0",
+          "net_direction": "增加",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "2025Q1",
+          "operator": "LE",
+          "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍增加，而营业收入同比贡献不大于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "cash_quality",
+            "cash_reason",
+            "cost_reason",
+            "direct",
+            "gross",
+            "volume"
+          ],
+          "records": 10,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "406607426.08",
+            "next_window": "2026Q1",
+            "comparator": "2025Q1",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "f1b5c19f00b1fe8ad4495ea3f1d83d2b9b012cab1171f70d1db79ea462698b48",
+          "report.html": "c8c9dc5573ce8f86de4253a8b00798fe5b48884caf02e6a50ca00a69099afaf1",
+          "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+          "research-brief.json": "f6912e8e287019804c81ade4223090c4dc2c4349bd04af779a35793b93a089f5",
+          "publication.json": "c5fc3d3bd23e30e86dbdd8f3f2cffca9c7dd2bfb7025ddd349516659581832ad",
+          "disclosures.json": "633038c3c1feea50bfd6df24522b27c7dde754c21bdfc19a28e5d5f0b12a9f9b"
+        }
+      },
+      {
+        "pdf_sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+        "ledger_facts": 241,
+        "status": "OFFLINE_DELIVERED",
+        "tier": "SUPPORTED",
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "answer": "营业毛利增加，最大同向贡献来自营业收入。",
+        "predicate": {
+          "period": "2026Q1",
+          "metric": "营业收入对同比变动的贡献",
+          "metric_terms": [
+            [
+              "rev",
+              1
+            ]
+          ],
+          "baseline_calc": "line_0",
+          "baseline_yuan": "406607426.08",
+          "threshold_yuan": "0",
+          "net_direction": "增加",
+          "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+          "comparison": "2025Q1",
+          "operator": "LE",
+          "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍增加，而营业收入同比贡献不大于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        },
+        "findings": {
+          "kinds": [
+            "cash_quality",
+            "cash_reason",
+            "cost_reason",
+            "direct",
+            "gross",
+            "volume"
+          ],
+          "records": 10,
+          "scope": "SELECTED_ONLY",
+          "review": {
+            "baseline": "line_0",
+            "yuan": "406607426.08",
+            "next_window": "2026Q1",
+            "comparator": "2025Q1",
+            "at_zero": true,
+            "same_direction": false
+          }
+        },
+        "hashes": {
+          "acceptance.json": "f1b5c19f00b1fe8ad4495ea3f1d83d2b9b012cab1171f70d1db79ea462698b48",
+          "report.html": "c8c9dc5573ce8f86de4253a8b00798fe5b48884caf02e6a50ca00a69099afaf1",
+          "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+          "research-brief.json": "f6912e8e287019804c81ade4223090c4dc2c4349bd04af779a35793b93a089f5",
+          "publication.json": "c5fc3d3bd23e30e86dbdd8f3f2cffca9c7dd2bfb7025ddd349516659581832ad",
+          "disclosures.json": "633038c3c1feea50bfd6df24522b27c7dde754c21bdfc19a28e5d5f0b12a9f9b"
         }
       }
     ]

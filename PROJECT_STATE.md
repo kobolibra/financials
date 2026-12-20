@@ -1,6 +1,6 @@
 # ACTIVE PROJECT STATE — 10.12.0 · 2026-12-20
 
-依赖 #138 的 f436f3f。[重大披露、证伪与离线验收](research/quality/editorial-generalization/10.12/README.md)记录 66ef707 先封存、699eacf 首跑。桃李面包年报、京沪高铁半年报首跑均成稿。海天、春风和公牛仅计回归。目录和 public 未改。独立人工财经和视觉审稿均为 NOT_CHECKED。
+依赖 #138 的 f436f3f。[重大披露、证伪与离线验收](research/quality/editorial-generalization/10.12/README.md)记录 66ef707 先封存、699eacf 首跑。首批 1/2。京沪高铁交付，桃李产品图签截断转回归。替补有友食品旧代码首跑降级，092a042 补取跨页数据。海天、春风和公牛仅计回归。目录和 public 未改。独立人工财经和视觉审稿均为 NOT_CHECKED。
 
 # ACTIVE PROJECT STATE — 10.11.0 · 2026-12-20
 

@@ -5548,7 +5548,7 @@
     },
     "seg1_rev": {
       "yuan": "5323633953.08",
-      "label": "及糕（分产品收入）",
+      "label": "面包及糕点（分产品收入）",
       "page": 22,
       "type": "flow",
       "period": "2025FY",
@@ -5568,13 +5568,13 @@
           "wrapped_number": false
         }
       ],
-      "source_row_label": "及糕",
+      "source_row_label": "面包及糕点",
       "source_column": "本期/期末",
       "extraction": "NOTES_EXTRACT_V1"
     },
     "seg1_cost": {
       "yuan": "4134523656.78",
-      "label": "及糕（分产品成本）",
+      "label": "面包及糕点（分产品成本）",
       "page": 22,
       "type": "flow",
       "period": "2025FY",
@@ -5594,7 +5594,7 @@
           "wrapped_number": false
         }
       ],
-      "source_row_label": "及糕",
+      "source_row_label": "面包及糕点",
       "source_column": "本期/期末",
       "extraction": "NOTES_EXTRACT_V1"
     },
@@ -6699,7 +6699,7 @@
     "scope": "consolidated",
     "rows": [
       {
-        "label": "及糕",
+        "label": "面包及糕点",
         "rev": "seg1_rev"
       },
       {
