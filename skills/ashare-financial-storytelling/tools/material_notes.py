@@ -158,6 +158,26 @@ def by_kind(notes, kind):
     return [r for r in notes['records'] if r['kind'] == kind]
 
 
+def reconciled_investment(notes, facts):
+    # A hit on the note heading alone is not evidence. Adjacent numeric
+    # columns could be a comparative, never add them as separate uses.
+    if not {'cash_capex', 'invest_outflow'} <= facts.keys():
+        return []
+    matched = []
+    for row in by_kind(notes, 'investing'):
+        raw = row['printed'].partition('上期发生额')[2]
+        if not raw or re.search(r'\.\d{2}-?\d', raw):
+            continue
+        amounts = list(map(money, re.findall(NUMBER, raw)))
+        if (
+            len(amounts) > 1
+            and sum(amounts[:-1]) == amounts[-1]
+            and D(facts['cash_capex']['yuan']) + amounts[-1] == D(facts['invest_outflow']['yuan'])
+        ):
+            matched.append(row)
+    return matched if len(matched) == 1 else []
+
+
 def parts(notes, facts):
     """Current products have to close independently, never backsolve prior levels."""
     products = by_kind(notes, 'product')
@@ -357,31 +377,25 @@ def findings(notes, values, facts):
                 for s in ('', '_prior')
             ],
         )
-    for r in rows('investing'):
-        if 'invest_outflow' in values:
-            lst = list(map(money, re.findall(NUMBER, r['printed'])))
-            if (
-                len(lst) > 1
-                and sum(lst[:-1]) == lst[-1]
-                and num('cash_capex') + lst[-1] == num('invest_outflow')
-            ):
-                add(
-                    'investing',
-                    '复算',
-                    re.sub(
-                        r'([0-9]\.\d{2})(?=[^0-9])',
-                        r'\1元、',
-                        r['printed'].split('上期发生额')[-1].split('合计')[0],
-                    )
-                    + '元'
-                    + '。附注明细合计'
-                    + amount(lst[-1])
-                    + '，与购建付现'
-                    + amount(num('cash_capex'))
-                    + '合计等于投资流出。投资净流出不能全部解释为扩产，资金期限和可动用性需另核。',
-                    [r],
-                    ['invest_outflow', 'cash_capex'],
-                )
+    for r in reconciled_investment(notes, facts):
+        lst = list(map(money, re.findall(NUMBER, r['printed'])))
+        add(
+            'investing',
+            '复算',
+            re.sub(
+                r'([0-9]\.\d{2})(?=[^0-9])',
+                r'\1元、',
+                r['printed'].split('上期发生额')[-1].split('合计')[0],
+            )
+            + '元'
+            + '。附注明细合计'
+            + amount(lst[-1])
+            + '，与购建付现'
+            + amount(num('cash_capex'))
+            + '合计等于投资流出。投资净流出不能全部解释为扩产，资金期限和可动用性需另核。',
+            [r],
+            ['invest_outflow', 'cash_capex'],
+        )
     for r in rows('finance')[:2]:
         add(
             'funding',

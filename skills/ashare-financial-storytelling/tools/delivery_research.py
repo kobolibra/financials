@@ -3,7 +3,7 @@
 from decimal import Decimal as D
 
 import analysis_workbook as aw
-from material_notes import findings, by_kind, parts
+from material_notes import findings, by_kind, parts, reconciled_investment
 import research_evidence as evidence
 
 
@@ -88,7 +88,7 @@ def select(ledger, book, notes):
             rows = [line('pretax'), ['税及少数股东合计影响', [['parent_net', 1], ['pretax', -1]]]]
             limit = '税前至归母的合计差异包含所得税与少数股东损益，不单独归因于税率。'
     elif (
-        by_kind(notes, 'investing')
+        reconciled_investment(notes, ledger['facts'])
         and pair('cfi')
         and pair('cash_capex')
         and abs(delta('cfi')) > max(abs(delta('cfo')), abs(delta('cash_capex')))
