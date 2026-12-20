@@ -81,7 +81,54 @@ def predicate(story, brief, values):
     )
 
 
-def check_notes(doc, notes, story, brief, values):
+def check_cash_columns(records, body, page, summary, period):
+    """Read cents from each named line, independently of the ledger pairs."""
+    labels = (
+        '经营活动现金流入小计',
+        '购买商品、接受劳务支付的现金',
+        '支付给职工及为职工支付的现金',
+        '支付的各项税费',
+        '支付其他与经营活动有关的现金',
+        '经营活动现金流出小计',
+        '经营活动产生的现金流量净额',
+    )
+    need(len(records) == len(labels), 'CASH_BRIDGE_MISSING')
+    pairs = []
+    for r, label in zip(records, labels):
+        matches = re.findall(re.escape(label) + r'(-?[\d,]+\.\d{2})(-?[\d,]+\.\d{2})(?!\d)', page)
+        need(
+            len(matches) == 1
+            and r['row'] == label
+            and r['printed'] == label + ''.join(matches[0])
+            and r['scope'] == '合并'
+            and r['unit'] == '元'
+            and r['column'] == '本期、比较期（与调整后经营净额勾稽）'
+            and r['comparison_period'] == str(int(period[:4]) - 1) + period[4:],
+            'CASH_BRIDGE_COLUMN',
+        )
+        pair = tuple(D(v.replace(',', '')) for v in matches[0])
+        need(pair == (D(r['current_yuan']), D(r['comparison_yuan'])), 'CASH_BRIDGE_CELL')
+        pairs.append(pair)
+    now, original, adjusted = map(D, summary)
+    need(original != adjusted and pairs[-1] == (now, adjusted), 'CASH_BRIDGE_VERSION')
+    for inflow, purchase, staff, tax, other, outflow, net in zip(*pairs):
+        need(inflow - net == outflow == purchase + staff + tax + other, 'CASH_BRIDGE_SUM')
+    changes = [a - b for a, b in pairs]
+    effects = [
+        ('购货及劳务', -changes[1]),
+        ('税费', -changes[3]),
+        ('职工及其他', -changes[2] - changes[4]),
+        ('经营流入', changes[0]),
+        ('合计', now - adjusted),
+    ]
+    need(
+        all(label + f'{n/10**8:,.4f}亿元' in body for label, n in effects)
+        and '不能据此识别各分项的重述金额或业务原因' in body,
+        'CASH_BRIDGE_SIGN',
+    )
+
+
+def check_notes(doc, notes, story, brief, values, cash_page=None):
     pages = [re.sub(r'\s+', '', page.get_text()) for page in doc]
     items = story['findings']
     records = notes['records']
@@ -193,6 +240,26 @@ def check_notes(doc, notes, story, brief, values):
         check('comparable', values['d_admin'] + values['d_cogs'])
     if 'investing' in bodies:
         check('investing', values['invest_outflow'] - values['cash_capex'])
+    bridge = [r for r in records if r['kind'] == 'cash_columns']
+    if cash_page and 'cash_reason' in bodies:
+        printed = pages[cash_page - 1]
+        if bridge or (
+            '经营活动现金流入小计' in printed
+            and '经营活动现金流出小计' in printed
+            and '支付给职工及为职工支付的现金' in printed
+            and '购买商品、接受劳务支付的现金' in printed
+            and '支付的各项税费' in printed
+            and '支付其他与经营活动有关的现金' in printed
+        ):
+            need(all(r['page'] == cash_page for r in bridge), 'CASH_BRIDGE_PAGE')
+            (summary,) = [
+                c['amounts']
+                for c in story['comparisons']
+                if c['key'] == 'cfo' and c['period'] == 'cumulative'
+            ]
+            check_cash_columns(bridge, bodies.get('direct', ''), printed, summary, story['period'])
+    else:
+        need(not bridge, 'CASH_BRIDGE_VERSION')
     if 'direct' in bodies:
         check('direct', values['tax_paid'] + values['purchase_cash'])
     if 'funding_gap' in bodies:

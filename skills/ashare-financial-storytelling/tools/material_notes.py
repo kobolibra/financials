@@ -23,6 +23,41 @@ def money(text):
     return D(text.replace(',', ''))
 
 
+def statement_bridge(facts, page_text):
+    """Within one printed table only. Never certify an individual restatement."""
+    keys = ('op_inflow', 'purchase_cash', 'employee_cash', 'tax_paid', 'other_op_out', 'op_outflow', 'cfo')
+    anchor = facts.get('cfo_prior', {})
+    if anchor.get('disclosure_version') != 'restated':
+        return []
+    pairs = []
+    for key in keys:
+        cells = []
+        for suffix, column in (('', '本期/期末'), ('_prior', '上期/期初')):
+            f = facts.get(key + suffix, {})
+            if (
+                f.get('page') != anchor['page']
+                or f.get('measure_basis') != 'cf:' + key
+                or f.get('source_column') != column
+                or f.get('source_sha256') != anchor['source_sha256']
+                or f.get('scope') != 'consolidated'
+                or f.get('unit') != '元'
+                or f.get('currency') != 'CNY'
+                or f.get('period') != facts['cfo' + suffix]['period']
+                or f.get('disclosure_version') == 'original_before_restatement'
+            ):
+                return []
+            cells.append(f['source_cells'][0]['printed'])
+        label = facts[key]['source_row_label']
+        printed = label + ''.join(cells)
+        if page_text.count(printed) != 1:
+            return []
+        pairs.append((label, printed, *map(money, cells)))
+    for flows in zip(*(r[2:] for r in pairs)):
+        if sum(flows[1:5]) != flows[5] or flows[0] - flows[5] != flows[6]:
+            return []
+    return pairs
+
+
 def extract(doc, ledger):
     issuer = ledger['issuer']
     facts = ledger['facts']
@@ -162,6 +197,22 @@ def extract(doc, ledger):
     # assigning them a group period by proximity to a nearby statement.
     tied = {r['page'] for r in rows if r['kind'] == 'partition_total'}
     rows = [r for r in rows if r['kind'] not in ('business_pair', 'product') or r['page'] in tied]
+    anchor = facts.get('cfo_prior', {})
+    if anchor.get('disclosure_version') == 'restated' and any(r['kind'] == 'cash_reason' for r in rows):
+        page = anchor['page']
+        text = pages[page - 1]
+        for label, printed, current, prior in statement_bridge(facts, text):
+            record(
+                'cash_columns',
+                re.search(re.escape(printed), text),
+                label,
+                '本期、比较期（与调整后经营净额勾稽）',
+                '元',
+                '合并',
+            )
+            rows[-1].update(
+                current_yuan=str(current), comparison_yuan=str(prior), comparison_period=anchor['period']
+            )
     return dict(index=leads, records=rows)
 
 
@@ -263,7 +314,31 @@ def findings(notes, values, facts):
                 '公司称“' + rows(k)[0]['printed'] + '” 这段说明不能单独确定因果和贡献金额。',
                 rows(k)[:1],
             )
-    if rows('cash_reason') and 'tax_paid' in values:
+    if rows('cash_columns'):
+        evidence = rows('cash_columns')
+        inflow, purchase, staff, tax, other, outflow, net = [
+            D(r['current_yuan']) - D(r['comparison_yuan']) for r in evidence
+        ]
+        add(
+            'direct',
+            '复算',
+            '本期购货和劳务、税费两项合计付现'
+            + amount(num('purchase_cash') + num('tax_paid'))
+            + '。合并现金表两列均闭合，比较列与调整后净额相符。按对净额的影响计，购货及劳务'
+            + amount(-purchase)
+            + '，税费'
+            + amount(-tax)
+            + '，职工及其他'
+            + amount(-staff - other)
+            + '，经营流入'
+            + amount(inflow)
+            + '，合计'
+            + amount(net)
+            + '。这是表内贡献，不能据此识别各分项的重述金额或业务原因。',
+            evidence,
+            ['cfo', 'cfo_prior'],
+        )
+    elif rows('cash_reason') and 'tax_paid' in values:
         add(
             'direct',
             '复算',

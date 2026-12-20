@@ -176,3 +176,49 @@ class OriginalCaptions(unittest.TestCase):
         ledger = dict(issuer=dict(fiscal_period='2025FY', filing_sha256='x' * 64), facts={})
         (row,) = extract(pages, ledger)['records']
         self.assertEqual((row['kind'], row['page'], row['header_page']), ('volume', 2, 1))
+
+    def test_restated_cash_table_must_close_both_columns(self):
+        from material_review import check_cash_columns
+
+        labels = [
+            '经营活动现金流入小计',
+            '购买商品、接受劳务支付的现金',
+            '支付给职工及为职工支付的现金',
+            '支付的各项税费',
+            '支付其他与经营活动有关的现金',
+            '经营活动现金流出小计',
+            '经营活动产生的现金流量净额',
+        ]
+
+        def check(old_tax=1, original=6, sign='-'):
+            rows = []
+            for label, x, y in zip(labels, [10, 4, 1, 2, 1, 8, 2], [11, 3, 1, old_tax, 1, 6, 5]):
+                rows.append(
+                    dict(
+                        row=label,
+                        printed=label + f'{x}00000000.00{y}00000000.00',
+                        scope='合并',
+                        unit='元',
+                        column='本期、比较期（与调整后经营净额勾稽）',
+                        comparison_period='20259M',
+                        current_yuan=str(x * 10**8),
+                        comparison_yuan=str(y * 10**8),
+                    )
+                )
+            body = (
+                '购货及劳务-1.0000亿元，税费'
+                + sign
+                + '1.0000亿元，职工及其他0.0000亿元，经营流入-1.0000亿元，合计-3.0000亿元。不能据此识别各分项的重述金额或业务原因。'
+            )
+            check_cash_columns(
+                rows,
+                body,
+                ''.join(r['printed'] for r in rows),
+                [2 * 10**8, original * 10**8, 5 * 10**8],
+                '20269M',
+            )
+
+        check()
+        for bad, reason in [(dict(old_tax=2), 'SUM'), (dict(original=5), 'VERSION'), (dict(sign=''), 'SIGN')]:
+            with self.assertRaisesRegex(ValueError, 'CASH_BRIDGE_' + reason):
+                check(**bad)

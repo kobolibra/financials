@@ -331,7 +331,9 @@ def build(ledger, wb, notes):
     if num('net_profit') > 0:
         value('conversion', [['cfo', 1]], denominator='net_profit')
         cash += '本期经营现金与合并净利润之比为{conversion}。'
-    if has('d_sales_cash', 'd_purchase_cash'):
+    if any(r['kind'] == 'cash_columns' for r in notes['records']):
+        cash += '列报变化按本次合并现金流量表核对，原披露分项不参与计算。'
+    elif has('d_sales_cash', 'd_purchase_cash'):
         cash += '销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。'
     else:
         cash += '本期销售收现{sales_cash}，采购付现{purchase_cash}，不将未核比较期的收付明细用于解释变动。'

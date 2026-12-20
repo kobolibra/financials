@@ -516,7 +516,11 @@ def inspect(folder, source, path):
 
         verify_captions(doc, l)
 
-        disclosure_review = check_notes(doc, read(folder / 'disclosures.json'), story, brief, amounts)
+        anchor = l['facts'].get('cfo_prior', {})
+        cash_page = anchor['page'] if anchor.get('disclosure_version') == 'restated' else None
+        disclosure_review = check_notes(
+            doc, read(folder / 'disclosures.json'), story, brief, amounts, cash_page
+        )
     viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)
     return dict(
         status='OFFLINE_DELIVERED',
