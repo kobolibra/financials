@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.12.0 · 2026-12-20
+
+依赖 #138 的 f436f3f。[重大披露、证伪与离线验收](research/quality/editorial-generalization/10.12/README.md)记录 66ef707 先封存、699eacf 首跑。桃李面包年报、京沪高铁半年报首跑均成稿。海天、春风和公牛仅计回归。目录和 public 未改。独立人工财经和视觉审稿均为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 10.11.0 · 2026-12-20
 
 [单 PDF 离线交付与盲测](research/quality/editorial-generalization/10.11/README.md)以 #137 为基线。首批 1/2 成稿，冻结补测 1/1 成稿。公牛原始失败保留，修复后只计回归。目录和 public 未改，独立人工财经与视觉二审、真实同行比较均为 NOT_CHECKED。

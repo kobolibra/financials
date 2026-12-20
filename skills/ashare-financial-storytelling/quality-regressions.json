@@ -1652,6 +1652,46 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-149",
+      "root_cause": "证伪文字讲主因，结构化字段却指向归母总变化。",
+      "correction": "按主图实际贡献重建公式，分别测试阈值、方向和观察窗口。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_wrong_driver_and_window",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-150",
+      "root_cause": "单项本期值被当成同比贡献，或把公司解释升级成因果。",
+      "correction": "回读原文与期间，拒绝重大遗漏、错范围和叙述越界。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_material_omission_and_basis",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-151",
+      "root_cause": "把单期合同分类或混合地区与产品当成两期可比毛利。",
+      "correction": "同时核两期全部成本和收入与同一维度互斥性。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_segment_requires_both_periods",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-152",
+      "root_cause": "投资付现附注有两列，标题命中却不能与本期流出勾稽，抢占了可验证的现金调节选题。",
+      "correction": "选题前验证投资明细与投资流出，禁止横加上期数字。不能闭合时保留可核的其他论证。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_investment_must_tie_before_topic_selection",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

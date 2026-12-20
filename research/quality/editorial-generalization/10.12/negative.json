@@ -1,0 +1,14 @@
+{
+  "baseline_calc": "FALSIFIER_METRIC",
+  "operator": "FALSIFIER_PREDICATE",
+  "prior work": "EDITORIAL_INPUT_FORBIDDEN",
+  "scope": "RESEARCH_FACT_BASIS_MISMATCH mechanism:rev",
+  "restated": "COMPARISON_RESTATEMENT_PROOF_REQUIRED parent_net",
+  "missing": "MISSING_CASH_REASON",
+  "level as change": "OBSERVATION_DRIFT",
+  "management as cause": "OBSERVATION_DRIFT",
+  "blocked": "NOT_A_DELIVERY",
+  "signed width": "BAR_VALUE_OR_WIDTH",
+  "net": "VISIBLE_AMOUNT_DRIFT net",
+  "conversion": "VISIBLE_AMOUNT_DRIFT conversion"
+}

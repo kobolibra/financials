@@ -1,0 +1,320 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "OFFLINE_RESEARCH",
+  "issuer": "601816",
+  "fiscal_period": "2026H1",
+  "source_pdf_sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "mechanism",
+      "question": "经营与投资合计现金变化，能用购建支出解释吗？",
+      "conclusion": "经营与投资合计净额减少，最大同向贡献来自投资现金净额。",
+      "mechanism": "投资净额包括资产处置及金融安排，不能全部作为实体再投资。",
+      "observations": [
+        {
+          "kind": "investing",
+          "status": "复算",
+          "text": "定期存款存入7,000,000,000.00元、委托贷款手续费100,000.00元。附注明细合计70.0010亿元，与购建付现3.4360亿元合计等于投资流出。投资净流出不能全部解释为扩产，资金期限和可动用性需另核。",
+          "pages": [
+            37,
+            108
+          ],
+          "evidence": [
+            3
+          ],
+          "keys": [
+            "invest_outflow",
+            "cash_capex"
+          ]
+        },
+        {
+          "kind": "presentation",
+          "status": "公司解释",
+          "text": "公司称“客观反映土地收益对象，满足精细化管理需要，经梳理将土地摊销由管理费用重分类至主营业务成本，优化报表列报结构，不影响当期及前期损益。” 这段说明不能单独确定因果和贡献金额。",
+          "pages": [
+            10
+          ],
+          "evidence": [
+            0
+          ],
+          "keys": []
+        },
+        {
+          "kind": "comparable",
+          "status": "复算",
+          "text": "列报位置变化使单项同比失去解释力。营业成本与管理费用合看，变动3.4207亿元。管理费用单项变化不能直接视为经营效率变化。",
+          "pages": [
+            10,
+            33,
+            34
+          ],
+          "evidence": [
+            0
+          ],
+          "keys": [
+            "cogs",
+            "cogs_prior",
+            "admin",
+            "admin_prior"
+          ]
+        }
+      ],
+      "strongest_alternative": "若购建是投资变化的主要解释，购建影响应与投资净变化同向且占较大份额。实际方向相反。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "line_0",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cfi",
+              "1"
+            ],
+            [
+              "cfi_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-6890581175.91"
+        },
+        {
+          "id": "line_1",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cfo",
+              "1"
+            ],
+            [
+              "cfo_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "416357910.85"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "admin",
+        "admin_prior",
+        "ar",
+        "ar_prior",
+        "assets",
+        "assets_prior",
+        "borrow_cash",
+        "borrow_cash_prior",
+        "cash_capex",
+        "cash_capex_prior",
+        "cash_close",
+        "cash_close_prior",
+        "cash_open",
+        "cash_open_prior",
+        "cff",
+        "cff_prior",
+        "cfi",
+        "cfi_prior",
+        "cfo",
+        "cfo_prior",
+        "cogs",
+        "cogs_prior",
+        "debt_repay",
+        "debt_repay_prior",
+        "equity",
+        "equity_prior",
+        "finance",
+        "finance_prior",
+        "income_tax",
+        "income_tax_prior",
+        "invest_outflow",
+        "invest_outflow_prior",
+        "liabilities",
+        "liabilities_prior",
+        "nci",
+        "nci_prior",
+        "net_cash_change",
+        "net_cash_change_prior",
+        "net_profit",
+        "net_profit_prior",
+        "nonop_expense",
+        "nonop_expense_prior",
+        "nonop_income",
+        "nonop_income_prior",
+        "op_inflow",
+        "op_inflow_prior",
+        "op_outflow",
+        "op_outflow_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "other_income",
+        "other_income_prior",
+        "parent_net",
+        "parent_net_prior",
+        "pretax",
+        "pretax_prior",
+        "purchase_cash",
+        "purchase_cash_prior",
+        "rev",
+        "rev_prior",
+        "sales_cash",
+        "sales_cash_prior",
+        "tax_paid",
+        "tax_paid_prior"
+      ],
+      "argument": {
+        "driver": "line_0",
+        "rival": "line_1"
+      },
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cfo",
+          "cfo_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "20269M",
+        "metric": "投资现金净额对同比变动的贡献",
+        "metric_terms": [
+          [
+            "cfi",
+            1
+          ]
+        ],
+        "baseline_calc": "line_0",
+        "baseline_yuan": "-6890581175.91",
+        "threshold_yuan": "0",
+        "net_direction": "减少",
+        "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+        "comparison": "20259M",
+        "operator": "GE",
+        "falsifies_when": "2026年前三季度披露后，按该期累计与可比上年同期重算。若经营与投资合计净额仍减少，而投资现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "mechanism",
+    "candidates": [
+      {
+        "question": "经营与投资合计现金变化，能用购建支出解释吗？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "cfi",
+          "cfi_prior",
+          "cfo",
+          "cfo_prior"
+        ],
+        "rationale": "经营与投资合计净额减少，最大同向贡献来自投资现金净额。"
+      },
+      {
+        "question": "期末资金能否说明经营改善？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cff",
+          "cash_close"
+        ],
+        "rationale": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。取得借款收现变动{d_borrow_cash}，借入和偿还须分开看。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "effects",
+      "answer": "经营与投资合计净额减少，最大同向贡献来自投资现金净额。",
+      "alternative": "两期水平并排比较",
+      "tradeoff": "同一零轴同时保留相反贡献及净影响，原始水平另列源表。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "answer": "营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。",
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q2": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。",
+      "source_fact_keys": [
+        "rev",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q3": {
+      "decision": "B",
+      "answer": "营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。收入同比变动{d_rev}，成本变动{d_cogs}，毛利变动{d_gp}。其余税前损益合计变动{below_gp}，与毛利变化同向或持平。其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。税前变动{d_pretax}，减去税费变动{d_income_tax}，得到净利润变动{d_net_profit}。",
+      "source_fact_keys": [
+        "pretax",
+        "income_tax"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q4": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。不由税前水平推断经营质量。",
+      "source_fact_keys": [
+        "net_profit",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q5": {
+      "decision": "B",
+      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。合并净利变动{d_net_profit}，与现金变化需分开看。本期经营现金与合并净利润之比为{conversion}。销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。两项收付之差同比变动{trading}，其余收支仍会改变净额。",
+      "source_fact_keys": [
+        "cfo",
+        "sales_cash"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q6": {
+      "decision": "B",
+      "answer": "经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，足以覆盖这项支出。购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。仅凭购建付款不能指定对应项目。余量未扣并购、租赁与分红，不代表可分配现金。投资净额{cfi}，同比变动{d_cfi}。",
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q7": {
+      "decision": "B",
+      "answer": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。取得借款收现变动{d_borrow_cash}，借入和偿还须分开看。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。",
+      "source_fact_keys": [
+        "liabilities",
+        "cff"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q8": {
+      "decision": "B",
+      "answer": "2026年前三季度披露后，按该期累计与可比上年同期重算。若经营与投资合计净额仍减少，而投资现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。",
+      "source_fact_keys": [
+        "cfi",
+        "cfi_prior",
+        "cfo",
+        "cfo_prior"
+      ],
+      "thesis_id": "mechanism"
+    }
+  },
+  "workbook_review": {
+    "admin-ratio": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "管理费用率由 1.91% 变为 0.19%（-1.71 个百分点）。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "毛利率由 46.54% 变为 45.36%（-1.18 个百分点）；毛利变化 1.28 亿元中，规模效应 3.86 亿元、利润率效应 -2.57 亿元。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。"
+    }
+  }
+}
