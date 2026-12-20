@@ -134,3 +134,45 @@ class Contract(unittest.TestCase):
         pairs['c2'] = (4, 4)
         rows[1]['dimension'] = 'region'
         self.assertFalse(comparable(ledger, Book))
+
+
+class OriginalCaptions(unittest.TestCase):
+    def test_caption_requires_adjacent_anchor(self):
+        from notes_extract import wrapped_caption
+        from material_review import verify_captions
+
+        words = [(4, y, 26, y + 8, s) for y, s in [(10, '柔性'), (23, '复合'), (36, '材料')]]
+        cell = dict(printed='120.00', bbox=[40, 23, 98, 31])
+        text = '柔性复合材料120.00'
+        self.assertEqual(wrapped_caption(words, text, '复合', cell), '柔性复合材料')
+        self.assertEqual(wrapped_caption(words, '柔性复合材料121.00', '复合', cell), '复合')
+
+        class Page:
+            def get_text(self):
+                return text
+
+        fact = dict(page=1, source_cells=[cell], source_row_label='复合', yuan='120', period='2025FY')
+        ledger = dict(
+            segments=[dict(label='复合', rev='a')],
+            facts=dict(a=fact, b=dict(fact, source_row_label='柔性复合材料')),
+        )
+        with self.assertRaisesRegex(ValueError, 'TRUNCATED_SOURCE_LABEL'):
+            verify_captions([Page()], ledger)
+
+    def test_volume_header_can_cross_one_page(self):
+        from material_notes import extract
+
+        class Page:
+            def __init__(self, text):
+                self.text = text
+
+            def get_text(self):
+                return self.text
+
+        pages = [
+            Page('产销量情况分析表 生产量 销售量 库存量'),
+            Page('复合材料 吨 110.00 101.00 9.00 10.00 1.00 3.50'),
+        ]
+        ledger = dict(issuer=dict(fiscal_period='2025FY', filing_sha256='x' * 64), facts={})
+        (row,) = extract(pages, ledger)['records']
+        self.assertEqual((row['kind'], row['page'], row['header_page']), ('volume', 2, 1))

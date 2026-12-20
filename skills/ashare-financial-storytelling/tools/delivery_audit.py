@@ -512,7 +512,9 @@ def inspect(folder, source, path):
         values = reread(doc, l, keys)
         summary = verify_summary(doc, l, story)
         amounts = accounting(values, story)
-        from material_review import check_notes
+        from material_review import check_notes, verify_captions
+
+        verify_captions(doc, l)
 
         disclosure_review = check_notes(doc, read(folder / 'disclosures.json'), story, brief, amounts)
     viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)

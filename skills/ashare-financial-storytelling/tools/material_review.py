@@ -213,3 +213,33 @@ def check_notes(doc, notes, story, brief, values):
         scope='SELECTED_ONLY',
         review=predicate(story, brief, values),
     )
+
+
+def verify_captions(doc, ledger):
+    """Read the unbroken name next to a printed amount, independent of row clustering."""
+    rows = ledger.get('segments') or (ledger.get('revenue_partition') or {}).get('rows', [])
+    for r in rows:
+        fact = ledger['facts'][r['rev']]
+        printed = fact['source_cells'][0]['printed']
+        text = re.sub(r'\s+', '', doc[fact['page'] - 1].get_text())
+        # The note may contain multiple occurrences. Inspect the amount's
+        # left-hand label against all exact corroborating captions.
+        label = r['label']
+        need(fact['source_row_label'] == label or label in fact['source_row_label'], 'PARTITION_LABEL')
+        for other in ledger['facts'].values():
+            full = other.get('source_row_label', '')
+            if (
+                full
+                and label != full
+                and label in full
+                and other.get('yuan') == fact['yuan']
+                and full + printed in text
+                and other.get('period') == fact['period']
+            ):
+                raise ValueError('TRUNCATED_SOURCE_LABEL')
+        if label + printed not in text and len(label) <= 4:
+            need(
+                label in text
+                and not re.search(re.escape(label) + r'[\u4e00-\u9fff]{1,5}' + re.escape(printed), text),
+                'AMBIGUOUS_SOURCE_LABEL',
+            )

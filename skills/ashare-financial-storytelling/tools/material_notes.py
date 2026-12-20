@@ -78,7 +78,14 @@ def extract(doc, ledger):
                 text,
             ):
                 record('operations', m, m[1], '经营披露，按原文单位')
-            if '产销量情况分析表' in text and '销售量' in text:
+            previous = pages[page - 2][-180:] if page > 1 else ''
+            carried = (
+                '产销量情况分析表' in previous
+                and '销售量' in previous
+                and '库存量' in previous
+                and '产销量情况说明' not in previous
+            )
+            if ('产销量情况分析表' in text and '销售量' in text) or carried:
                 for m in re.finditer(
                     r'([\u4e00-\u9fff]{2,10}?)(公斤|吨|千升|台|辆|件)('
                     + NUMBER
@@ -89,7 +96,11 @@ def extract(doc, ledger):
                     + r')(-?\d+\.\d{2})(-?\d+\.\d{2})(-?\d+\.\d{2})',
                     text,
                 ):
+                    if carried and '产销量情况说明' in text[: m.start()]:
+                        continue
                     record('volume', m, m[1], '生产、销售、库存及各自增减率', m[2] + '、%')
+                    if carried:
+                        rows[-1]['header_page'] = page - 1
         if '非经常性损益项目' in text and '单位：元' in text:
             start = text.index('非经常性损益项目')
             if '年初至报告期末' in text[start : start + 115]:
