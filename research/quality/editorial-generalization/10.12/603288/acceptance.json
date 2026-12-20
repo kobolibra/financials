@@ -8,7 +8,7 @@
       "exception",
       "funding_gap"
     ],
-    "records": 2,
+    "records": 9,
     "scope": "SELECTED_ONLY",
     "review": {
       "baseline": "line_0",
@@ -20,7 +20,7 @@
     }
   },
   "pdf_sha256": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab",
-  "html_sha256": "1ad720376cc608166c0c74b45c4266360534eebaa8e7c2872c1bc8bbfd78662e",
+  "html_sha256": "42ee4627e8e2cff5ae56c9c56a52fc8665ddbc98a16d26d1173a4c6f3c0d6cfb",
   "independent_cells": 50,
   "calculations": {
     "rev": "22552931085.00",
@@ -82,7 +82,7 @@
     {
       "engine": "chromium",
       "width": 1440,
-      "amounts": 34,
+      "amounts": 32,
       "bars": 3,
       "issues": [],
       "labels": 38
@@ -90,7 +90,7 @@
     {
       "engine": "chromium",
       "width": 768,
-      "amounts": 34,
+      "amounts": 32,
       "bars": 3,
       "issues": [],
       "labels": 27
@@ -98,7 +98,7 @@
     {
       "engine": "chromium",
       "width": 390,
-      "amounts": 34,
+      "amounts": 32,
       "bars": 3,
       "issues": [],
       "labels": 27
@@ -106,7 +106,7 @@
     {
       "engine": "webkit",
       "width": 375,
-      "amounts": 34,
+      "amounts": 32,
       "bars": 3,
       "issues": [],
       "labels": 27

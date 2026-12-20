@@ -250,7 +250,7 @@
     },
     "Q5": {
       "decision": "B",
-      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。本期经营现金与合并净利润之比为{conversion}。本期销售收现{sales_cash}，采购付现{purchase_cash}，不将未核比较期的收付明细用于解释变动。",
+      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。本期经营现金与合并净利润之比为{conversion}。列报变化按本次合并现金流量表核对，原披露分项不参与计算。",
       "source_fact_keys": [
         "cfo",
         "sales_cash"

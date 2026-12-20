@@ -89,6 +89,20 @@ exercise(
     'OBSERVATION_DRIFT|NARRATIVE_CAUSATION',
 )
 exercise(
+    'cash column',
+    'disclosures.json',
+    mutate(
+        lambda d: next(r for r in d['records'] if r['kind'] == 'cash_columns').update(comparison_yuan='0')
+    ),
+    'CASH_BRIDGE_CELL',
+)
+exercise(
+    'cash sign',
+    'publication.json',
+    mutate(lambda d: next(r for r in d['findings'] if r['kind'] == 'direct').update(text='支出增加了净现金')),
+    'CASH_BRIDGE_SIGN',
+)
+exercise(
     'blocked', 'report.html', lambda s: s.replace('<section>', '<section>NOT_DELIVERED', 1), 'NOT_A_DELIVERY'
 )
 exercise(

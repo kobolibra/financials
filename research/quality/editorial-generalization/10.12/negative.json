@@ -7,6 +7,8 @@
   "missing": "MISSING_CASH_REASON",
   "level as change": "OBSERVATION_DRIFT",
   "management as cause": "OBSERVATION_DRIFT",
+  "cash column": "CASH_BRIDGE_CELL",
+  "cash sign": "CASH_BRIDGE_SIGN",
   "blocked": "NOT_A_DELIVERY",
   "signed width": "BAR_VALUE_OR_WIDTH",
   "net": "VISIBLE_AMOUNT_DRIFT net",
