@@ -271,6 +271,12 @@ def check_notes(doc, notes, story, brief, values, cash_page=None):
         need(not bridge, 'CASH_BRIDGE_VERSION')
     if 'direct' in bodies:
         check('direct', values['tax_paid'] + values['purchase_cash'])
+        if not bridge:
+            for k, label in [('tax_paid', '税费付现'), ('purchase_cash', '购货付现'),
+                             ('employee_cash', '职工付现'), ('sales_cash', '销售收现')]:
+                if 'd_' + k in values:
+                    contribution = values['d_' + k] * (1 if k == 'sales_cash' else -1)
+                    need(label + f'{contribution / 10**8:,.4f}亿元' in bodies['direct'], 'DIRECT_SIGN')
     if 'funding_gap' in bodies:
         check('funding_gap', values['borrow_cash'] - values['debt_repay'])
     kinds = {item['kind'] for item in brief['theses'][0]['observations']}

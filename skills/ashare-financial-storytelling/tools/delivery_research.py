@@ -50,6 +50,7 @@ LABELS = dict(
     debt_repay='偿还债务',
     invest_outflow='投资流出合计',
     tax_paid='支付税费',
+    employee_cash='职工付现',
     borrow_cash='借款收现',
 )
 

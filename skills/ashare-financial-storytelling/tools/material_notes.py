@@ -100,7 +100,7 @@ def extract(doc, ledger):
             for kind, pattern in (
                 (
                     'cash_reason',
-                    r'经营活动产生的现金流量净额(?:_年初至报告期末|变动原因说明)?[：:\d.+%\-]*主要[^。；]{4,115}[。；]',
+                    r'经营活动产生的现金流量净额变动原因说明[：:](?:[1一]、[^。]{4,150}。|[^。；]{0,32}主要[^。；]{4,115}[。；])|经营活动产生的现金流量净额(?:_年初至报告期末|变动原因说明)?[：:\d.+%\-]*主要[^。；]{4,115}[。；]',
                 ),
                 ('presentation', r'(?:管理费用变动原因说明[：:]|主要系|将|把|^)[^。；]{0,90}?(?:由|从)管理费用(?:重分类至|重分类到|调整至)(?:主营业务成本|营业成本)[^。；]{0,64}[。；]'),
                 ('cost_reason', r'(?:毛利率|营业成本)[^。]{0,40}主要(?:系|是|由于|原因)[^。]{3,85}。'),
@@ -340,21 +340,21 @@ def findings(notes, values, facts):
             evidence,
             ['cfo', 'cfo_prior'],
         )
-    elif rows('cash_reason') and 'tax_paid' in values:
+    elif rows('cash_reason') and 'tax_paid' in values and 'purchase_cash' in values:
+        legs = [('sales_cash', '销售收现', 1), ('employee_cash', '职工付现', -1),
+                ('purchase_cash', '购货付现', -1), ('tax_paid', '税费付现', -1)]
+        available = [(k, label, sign) for k, label, sign in legs if 'd_' + k in values]
+        detail = '，'.join(label + amount(sign * num('d_' + k)) for k, label, sign in available)
         add(
             'direct',
             '复算',
             '本期购货和劳务、税费两项合计付现'
             + amount(num('purchase_cash') + num('tax_paid'))
-            + (
-                '。两项同比多付的现金对净额影响为'
-                + amount(-num('d_purchase_cash') - num('d_tax_paid'))
-                + '。'
-                if 'd_purchase_cash' in values and 'd_tax_paid' in values
-                else '。累计净额有可比基准，支出分项未获同口径证明，不能据此量化各自的同比影响。'
-            ),
+            + ('。按对经营现金同比变化的贡献计算，' + detail
+               + '。这里只列可比收支，不能与间接法调节相加。付款分类不足以单独验证具体用途。'
+               if detail else '。分项缺可比数，不推算同比贡献。'),
             [],
-            ['purchase_cash', 'tax_paid', 'cfo'],
+            ['purchase_cash', 'tax_paid', 'cfo'] + [key for k, _, _ in available for key in (k, k + '_prior')],
         )
     if rows('operations'):
 
