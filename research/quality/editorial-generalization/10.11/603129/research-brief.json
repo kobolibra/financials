@@ -1,0 +1,275 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "OFFLINE_RESEARCH",
+  "issuer": "603129",
+  "fiscal_period": "2026H1",
+  "source_pdf_sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "mechanism",
+      "question": "经营现金能覆盖新增购建支出吗？",
+      "conclusion": "购建后现金余量减少，最大同向贡献来自购建付现影响。",
+      "mechanism": "购建付现受付款进度影响。扣除购建后的余额没有计入收购、租赁与分红，不代表可自由分配的现金。",
+      "strongest_alternative": "经营现金净额也支持这一方向，但绝对贡献没有超过购建付现影响。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "line_0",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cash_capex",
+              "-1"
+            ],
+            [
+              "cash_capex_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "-484866289.88"
+        },
+        {
+          "id": "line_1",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cfo",
+              "1"
+            ],
+            [
+              "cfo_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-153390972.41"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "ar",
+        "ar_prior",
+        "assets",
+        "assets_prior",
+        "cash_capex",
+        "cash_capex_prior",
+        "cash_close",
+        "cash_close_prior",
+        "cash_fx",
+        "cash_fx_prior",
+        "cash_open",
+        "cash_open_prior",
+        "cff",
+        "cff_prior",
+        "cfi",
+        "cfi_prior",
+        "cfo",
+        "cfo_prior",
+        "cogs",
+        "cogs_prior",
+        "equity",
+        "equity_prior",
+        "finance",
+        "finance_prior",
+        "income_tax",
+        "income_tax_prior",
+        "inventory",
+        "inventory_prior",
+        "inventory_release",
+        "inventory_release_prior",
+        "investment_income",
+        "investment_income_prior",
+        "lease",
+        "lease_prior",
+        "liabilities",
+        "liabilities_prior",
+        "nci",
+        "nci_prior",
+        "net_cash_change",
+        "net_cash_change_prior",
+        "net_profit",
+        "net_profit_prior",
+        "nonop_expense",
+        "nonop_expense_prior",
+        "nonop_income",
+        "nonop_income_prior",
+        "op_inflow",
+        "op_inflow_prior",
+        "op_outflow",
+        "op_outflow_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "other_income",
+        "other_income_prior",
+        "parent_net",
+        "parent_net_prior",
+        "pretax",
+        "pretax_prior",
+        "purchase_cash",
+        "purchase_cash_prior",
+        "rev",
+        "rev_prior",
+        "sales_cash",
+        "sales_cash_prior"
+      ],
+      "argument": {
+        "driver": "line_0",
+        "rival": "line_1"
+      },
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cfo",
+          "cfo_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2027H1",
+        "metric": "同一期间逐项贡献方向与净变动",
+        "baseline_calc": "line_0",
+        "operator": "GE",
+        "falsifies_when": "下次同长度报告若购建后现金余量仍减少，而购建付现影响的贡献归零或反向，就推翻本期主因延续的判断。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "mechanism",
+    "candidates": [
+      {
+        "question": "经营现金能覆盖新增购建支出吗？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "cash_capex",
+          "cash_capex_prior",
+          "cfo",
+          "cfo_prior"
+        ],
+        "rationale": "购建后现金余量减少，最大同向贡献来自购建付现影响。"
+      },
+      {
+        "question": "期末资金能否说明经营改善？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cff",
+          "cash_close"
+        ],
+        "rationale": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。期末现金还须区分筹资来源。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "effects",
+      "answer": "购建后现金余量减少，最大同向贡献来自购建付现影响。",
+      "alternative": "两期水平并排比较",
+      "tradeoff": "同一零轴同时保留相反贡献及净影响，原始水平另列源表。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "answer": "营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。",
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q2": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。",
+      "source_fact_keys": [
+        "rev",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q3": {
+      "decision": "B",
+      "answer": "营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。收入同比变动{d_rev}，成本变动{d_cogs}，毛利变动{d_gp}。其余税前损益合计变动{below_gp}，抵消部分毛利变动。其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。税前变动{d_pretax}，减去税费变动{d_income_tax}，得到净利润变动{d_net_profit}。",
+      "source_fact_keys": [
+        "pretax",
+        "income_tax"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q4": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。不由税前水平推断经营质量。",
+      "source_fact_keys": [
+        "net_profit",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q5": {
+      "decision": "B",
+      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。合并净利变动{d_net_profit}，与现金方向相反。本期经营现金与合并净利润之比为{conversion}。销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。两项收付之差同比变动{trading}，其余收支仍会改变净额。",
+      "source_fact_keys": [
+        "cfo",
+        "sales_cash"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q6": {
+      "decision": "B",
+      "answer": "经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，足以覆盖这项支出。购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。",
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q7": {
+      "decision": "B",
+      "answer": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。期末现金还须区分筹资来源。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。",
+      "source_fact_keys": [
+        "liabilities",
+        "cff"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q8": {
+      "decision": "B",
+      "answer": "下次同长度报告若购建后现金余量仍减少，而购建付现影响的贡献归零或反向，就推翻本期主因延续的判断。",
+      "source_fact_keys": [
+        "cash_capex",
+        "cash_capex_prior",
+        "cfo",
+        "cfo_prior"
+      ],
+      "thesis_id": "mechanism"
+    }
+  },
+  "workbook_review": {
+    "leverage-shift": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "资产负债率由年初 59.85% 变为 65.45%。。期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。期末现金还须区分筹资来源。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+    },
+    "working-capital": {
+      "decision": "defer",
+      "thesis_id": "mechanism",
+      "reason": "应付账款较年初变动 29.20 亿元（67.57%），经营性营运资本净变动 -5.17 亿元。。缺少可逐格核对的同口径分项，不对本项作经营归因。"
+    },
+    "finance-ratio": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "财务费用率由 -1.15% 变为 0.97%（2.12 个百分点）。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "毛利率由 28.38% 变为 27.26%（-1.12 个百分点）；毛利变化 8.52 亿元中，规模效应 10.02 亿元、利润率效应 -1.50 亿元。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。"
+    },
+    "impairment-shift": {
+      "decision": "defer",
+      "thesis_id": "mechanism",
+      "reason": "信用与资产减值合计由 0.41 亿元变为 -0.38 亿元（利润表原符号，负数为损失）。。缺少可逐格核对的同口径分项，不对本项作经营归因。"
+    }
+  }
+}

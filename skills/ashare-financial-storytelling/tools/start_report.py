@@ -52,7 +52,11 @@ def main(argv=None, *, require_source_coverage=True):
     parser.add_argument('--short')
     parser.add_argument('--url')
     parser.add_argument('--work-root', default='work/dossiers')
+    parser.add_argument('--deliver', action='store_true', help='Build and verify an offline article in an empty work root')
     args = parser.parse_args(argv)
+    if args.deliver:
+        from delivery import clean_root
+        clean_root(args.work_root, args)
     os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
     code, name, period = identity(args.pdf, args.code, args.name)
     dossier = Namespace(code=code, period=period, name=name, short=args.short or name,
@@ -84,6 +88,9 @@ def main(argv=None, *, require_source_coverage=True):
         print('READING_LEADS', base / discovery.INDEX_FILE)
     (base / 'capabilities.json').write_text(json.dumps(plan, ensure_ascii=False, indent=2) + '\n')
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
+    if args.deliver:
+        from delivery import deliver
+        return deliver(base, ledger, opportunities)
     book = workbook.write(base, ledger, opportunities)
     print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
           'high', len(workbook.material_ids(book)))

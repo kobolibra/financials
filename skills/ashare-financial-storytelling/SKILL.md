@@ -5,7 +5,13 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 # A股财报深度研究与可视化 · 统一生产技能
 
-Contract version: 10.10.0
+Contract version: 10.11.0
+
+### 单原件离线交付优先规则
+
+需要离线研究成稿时运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/fresh --deliver`。使用全新空目录和完整官方原件。只做底稿或为公开入库备稿时保留原入口。详见 [交付蓝图的离线规则](playbooks/10_DELIVERY_BLUEPRINT.md#offline)。
+
+仅在此离线模式，本节优先于后文及 Playbook 08–10 中的手填简报、双同行、固定首图、逐图自评和人工放行步骤。禁止旧编稿、评审输入与公司特例。由证据选择净影响主图，单独复算利润链。没有真实可比证据时限定于本公司，不向用户索要同业。独立人工审稿保持 NOT_CHECKED。只有独立程序复算与实测通过才交付本地报告，失败或底稿不计交付。不得把离线回执用于发布放行，公开交付仍执行全部原有门禁。
 
 新档案按 [交付蓝图 §3.3](playbooks/10_DELIVERY_BLUEPRINT.md#33-原件到反证) 执行 SOURCE_BOUND_V1。先核本期与比较期各自的合并表，再排出金额最大的相反证据。单看变动闭合会漏掉两期等额错账。研究门禁回读原件的自动源格。只有可区分且可量化的主张才进入成稿，缺证则停留在工作底稿。
 

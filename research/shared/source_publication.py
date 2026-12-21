@@ -911,3 +911,14 @@ if __name__ == '__main__':
     parser.add_argument('--catalog-report', action='store_true')
     args = parser.parse_args()
     publish(ROOT / args.folder, args.out, catalog_report=args.catalog_report)
+
+
+def publish_offline_evidence(folder, ledger, story, compact=False):
+    """Local research only. Never register an article or write through a catalog route."""
+    from offline_article import page
+    path = Path(folder).resolve()
+    if ROOT / 'work' not in path.parents or story['composition'] != 'OFFLINE_EVIDENCE_ONLY':
+        raise ValueError('OFFLINE_RESEARCH_DESTINATION')
+    html, keys = page(ledger, story, compact)
+    (path / 'candidate.html').write_text(html, encoding='utf-8')
+    return keys
