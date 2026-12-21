@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.14.0 · 2026-12-21
+
+[现金解释与盲测](research/quality/editorial-generalization/10.14/README.md)。首批 0/2。未发布，独立人工审稿 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 10.13.0 · 2026-12-21
 
 [离线长文、四端复算和盲测记录](research/quality/editorial-generalization/10.13/README.md)。#139 依赖 #138。以 ead6cf3 作前版，正文默认展开利润链，新增经营、利润、现金、资本图证。首批有阻断和降级，见分批记录。未发布，独立人工财经和视觉二审 NOT_CHECKED。

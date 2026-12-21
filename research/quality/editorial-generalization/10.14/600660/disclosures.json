@@ -1,0 +1,98 @@
+{
+  "index": {
+    "operations": [
+      11,
+      22,
+      24,
+      149,
+      150
+    ],
+    "exception": [
+      10,
+      187
+    ],
+    "partition": [
+      24,
+      151,
+      180,
+      186
+    ],
+    "conversion": [
+      159
+    ],
+    "investment": [
+      27,
+      28,
+      88,
+      89,
+      134,
+      135,
+      158
+    ],
+    "funding": [
+      141,
+      146,
+      158
+    ]
+  },
+  "records": [
+    {
+      "kind": "cost_reason",
+      "page": 24,
+      "start": 73,
+      "end": 104,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "c4e8428c7af7f16cc81f8980ae5562baf7ab9cc44b91165203eaa88ae0c05b25",
+      "printed": "营业成本变动原因说明：营业成本增加主要是因为营业收入增加所致。"
+    },
+    {
+      "kind": "funding_reason",
+      "page": 24,
+      "start": 396,
+      "end": 460,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "c4e8428c7af7f16cc81f8980ae5562baf7ab9cc44b91165203eaa88ae0c05b25",
+      "printed": "筹资活动产生的现金流量净额变动原因说明：筹资活动产生的现金流量流出增加主要为本报告期支付的股息同比增加人民币35.73亿元所致。"
+    },
+    {
+      "kind": "volume",
+      "page": 25,
+      "start": 96,
+      "end": 134,
+      "row": "汽车玻璃",
+      "column": "生产、销售、库存及各自增减率",
+      "unit": "百万平方米、%",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "c4e8428c7af7f16cc81f8980ae5562baf7ab9cc44b91165203eaa88ae0c05b25",
+      "printed": "汽车玻璃百万平方米174.57169.1821.107.768.549.66"
+    },
+    {
+      "kind": "volume",
+      "page": 25,
+      "start": 134,
+      "end": 170,
+      "row": "浮法玻璃",
+      "column": "生产、销售、库存及各自增减率",
+      "unit": "万吨、%",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "c4e8428c7af7f16cc81f8980ae5562baf7ab9cc44b91165203eaa88ae0c05b25",
+      "printed": "浮法玻璃万吨173.45174.5125.880.322.37-7.37"
+    }
+  ],
+  "axes": [],
+  "comparable_segments": []
+}
