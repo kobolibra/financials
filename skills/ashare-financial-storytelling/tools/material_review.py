@@ -143,6 +143,9 @@ def check_notes(doc, notes, story, brief, values, cash_page=None):
             and not r['scope'].startswith('母公司'),
             'NOTE_SOURCE',
         )
+        if r['kind'] == 'presentation':
+            need(re.search(r'[由从]管理费用(?:重分类[至到]|调整至)(?:主营业务|营业)成本', r['printed']),
+                 'PRESENTATION_ENDPOINTS')
         if r['kind'] == 'fair_ytd':
             before = text[: r['start']]
             need(
@@ -182,7 +185,7 @@ def check_notes(doc, notes, story, brief, values, cash_page=None):
             need('exception' in bodies, 'MISSING_EXCEPTION')
         if re.search(r'经营活动产生的现金流量净额_年初至报告期末[-.\d%]+主要', page):
             need('cash_reason' in bodies and 'direct' in bodies, 'MISSING_CASH_REASON')
-        if '重分类至主营业务成本' in page:
+        if re.search(r'[由从]管理费用(?:重分类[至到]|调整至)(?:主营业务|营业)成本', page):
             need('presentation' in bodies, 'MISSING_PRESENTATION')
         if '产销量情况分析表' in page and re.search(r'销售量.{1,150}公斤[\d,]+\.\d\d', page):
             need('volume' in bodies, 'MISSING_VOLUME')

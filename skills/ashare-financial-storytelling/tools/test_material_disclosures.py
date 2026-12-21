@@ -95,6 +95,8 @@ class Contract(unittest.TestCase):
         ]:
             with self.assertRaisesRegex(ValueError, code):
                 audit(dict(record, **wrong))
+        with self.assertRaisesRegex(ValueError, 'PRESENTATION_ENDPOINTS'):
+            audit(dict(record, kind='presentation'))
         item = dict(kind='exception', status='披露', text='该项目同比增加2元', evidence=[0], pages=[1])
         data['findings'] = [item]
         with self.assertRaisesRegex(ValueError, 'LEVEL_AS_CHANGE'):
