@@ -259,14 +259,14 @@ def compose(ledger, notes, story):
             )
             panels[-1]['blocks'] = dict(groups)
     changes = sorted([(label, delta(k), k) for k, label in wc.items() if pair(k)], key=lambda r: -abs(r[1]))
-    if changes and lead['mode'] != 'conversion':
+    if changes:
         label, x, k = changes[0]
         rest = N('d_cfo') - sum(r[1] for r in changes)
         add(
             'working',
             3,
             '若经营往来的调节不变，现金还会同向吗？',
-            '对经营现金同比变化影响最大的是'
+            '图列调节中，绝对变化最大的是'
             + label
             + '调节，贡献'
             + amount(x)
@@ -390,6 +390,12 @@ def compose(ledger, notes, story):
     return panels
 
 
+def cash_driver(rows, change):
+    # An offset can be larger than the driver. Never use it as evidence for the direction.
+    return max((r for r in rows if change * D(r[1]) > 0),
+               key=lambda r: abs(D(r[1])), default=None)
+
+
 def edit(story, notes, ledger):
     panels = compose(ledger, notes, story)
     v = story['values']
@@ -484,7 +490,7 @@ def edit(story, notes, ledger):
             + story['lead']['answer']
         )
     hinge = None
-    if 'sales' in groups and kind == 'gross':
+    if 'sales' in groups and 'd_gp' in v:
         line, x, y = groups['sales']['rows'][0]
         rest = num('d_rev') - (D(x) - D(y))
         if rest * num('d_rev') < 0:
@@ -500,8 +506,9 @@ def edit(story, notes, ledger):
                 + move(num('d_gp'))
                 + '。'
             )
-    if 'working' in groups and num('d_cfo') * (num('d_cfo') - D(groups['working']['rows'][0][1])) < 0:
-        label, x = groups['working']['rows'][0]
+    driver = cash_driver(groups.get('working', {}).get('rows', []), num('d_cfo'))
+    if driver and num('d_cfo') * (num('d_cfo') - D(driver[1])) < 0:
+        label, x = driver
         hinge = ('working', 'cfo', label, D(x), num('d_cfo') - D(x))
         title = '拿掉' + label + '调节变化，现金还会' + ('增长' if num('d_cfo') > 0 else '下降') + '吗？'
         dek = (
@@ -646,10 +653,10 @@ def edit(story, notes, ledger):
             '下期同时核对投资收益与收到的投资回报，不能把账面收益直接计作回款。',
             ['d_investment_income', 'd_pretax'],
         )
-    if 'working' in groups:
+    if driver:
         p = groups['working']
-        key = p['rows'][0][0]
-        x = D(p['rows'][0][1])
+        key, value = driver
+        x = D(value)
         d = num('d_cfo') - x
         argue(
             3,
@@ -664,7 +671,8 @@ def edit(story, notes, ledger):
                 if d * num('d_cfo') < 0
                 else '这一项影响了幅度，单独剔除仍不足以改变方向。' if d else '现金增量恰好消失。'
             ),
-            p['test'],
+            '下次现金流补充资料公布时，以同口径上年同期为基准，若经营现金增量与扣除'
+            + key + '调节变化后的增量异号，则方向依赖这一项。任一为零时不作反转判断。',
             ['d_cfo'],
         )
     if 'sales' in groups:

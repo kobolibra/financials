@@ -203,11 +203,26 @@ def review(doc, v, notes, brief, story, manifest):
     ):
         require('split' in kinds, 'MISSING_SCALE')
     test = story['cover'].get('test')
+    net_cash = v['cfo'] - v['cfo_prior']
+    legs = [(label, v[k] - v[k + '_prior']) for label, k in
+            [('经营性应付', 'operating_ap_change'), ('经营性应收', 'operating_ar_change'),
+             ('存货', 'inventory_release')] if k in v and k + '_prior' in v]
+    if legs:
+        evidence = [p for p in panels if p['kind'] == 'working']
+        require(len(evidence) == 1 and sorted((a, D(x)) for a, x in evidence[0]['rows']) == sorted(legs),
+                'MISSING_WORKING_LEG')
+        if any(net_cash * (net_cash - x) < 0 for _, x in legs):
+            require(test and test['axis'] == 'working', 'MISSING_CASH_REVERSAL')
     if test:
         axis = test['axis']
         key = {'working': 'cfo', 'sales': 'rev'}[axis]
         group = next(p for p in reversed(panels) if p['kind'] == axis)
-        name, *xs = group['rows'][0]
+        if axis == 'working':
+            candidates = [row for row in group['rows'] if D(row[1]) * net_cash > 0]
+            require(candidates, 'NO_SAME_DIRECTION_DRIVER')
+            name, *xs = max(candidates, key=lambda row: abs(D(row[1])))
+        else:
+            name, *xs = group['rows'][0]
         effect = D(xs[0]) - (D(xs[1]) if len(xs) == 2 else 0)
         net = v[key] - v[key + '_prior']
         year = int(story['period'][:4]) + (story['period'].endswith('FY'))

@@ -106,3 +106,13 @@ class OriginalLayouts(unittest.TestCase):
         for old, new in [('甲', '乙'), ('2025', '2024'), ('123456', '123457')]:
             self.assertFalse(check(original.replace(old, new)))
         self.assertFalse(check(original + '证券代码：123457'))
+
+
+class Counterfactual(unittest.TestCase):
+    def test_larger_offset_cannot_explain_direction(self):
+        from research_panels import cash_driver
+        rows = [['存货', '90'], ['经营性应付', '-60'], ['经营性应收', '-20']]
+        self.assertEqual(cash_driver(rows, D('-12')), rows[1])
+        self.assertEqual(cash_driver(rows[::-1], D('12')), rows[0])
+        self.assertIsNone(cash_driver(rows, D(0)))
+        self.assertIsNone(cash_driver(rows[:1], D('-1')))
