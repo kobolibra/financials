@@ -7,6 +7,7 @@ import re
 from dossier_profit_chain import build
 from income_flow_v3 import render
 from income_flow_audit import check
+from reading_layout import STYLE as READING, panel
 
 STYLE = """
 *{box-sizing:border-box}
@@ -27,6 +28,9 @@ figure,details{margin:18px 0;background:white;padding:26px;border:1px solid #dce
 .bar svg{display:block;width:100%;height:28px}
 .bar b,.axis span:last-child{text-align:right}
 .net{border-top:2px solid #234556;font-weight:700;font-size:18px}
+.observation{padding:4px 0 0;font-size:16px}
+[data-finding] b{color:#166253}
+[data-finding] small{white-space:normal}
 .insight{margin-top:14px;padding:14px 18px;background:#eef5f2;border-left:4px solid #288572;font-size:16px}
 .insight p{margin:3px 0} .caption{margin:12px 0 0}
 section{border-top:1px solid #bacdca;margin-top:30px;padding:24px 0 0;display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px}
@@ -59,9 +63,7 @@ def table(head, rows):
         + ''.join('<th>' + h(k) + '</th>' for k in head)
         + '</tr></thead><tbody>'
         + ''.join(
-            '<tr>'
-            + ''.join(f'<td data-title="{h(k)}">{h(str(v))}</td>' for k, v in zip(head, row))
-            + '</tr>'
+            '<tr>' + ''.join(f'<td data-title="{h(k)}">{h(str(v))}</td>' for k, v in zip(head, row)) + '</tr>'
             for row in rows
         )
         + '</tbody></table>'
@@ -71,9 +73,7 @@ def table(head, rows):
 def page(ledger, story, compact=False):
     f, v, lead = ledger['facts'], story['values'], story['lead']
     period = story['period']
-    title = (
-        period[:4] + '年' + {'9M': '前三季度', 'H1': '上半年', 'Q1': '第一季度', 'FY': '全年'}[period[4:]]
-    )
+    title = period[:4] + '年' + {'9M': '前三季度', 'H1': '上半年', 'Q1': '第一季度', 'FY': '全年'}[period[4:]]
 
     def pages(keys):
         return '、'.join(str(n) for n in sorted({f[k]['page'] for k in keys}))
@@ -91,26 +91,55 @@ def page(ledger, story, compact=False):
         return re.sub(r'\{(\w+)\}', lambda m: number(m[1]), h(text))
 
     name = h(story['name'])
-    style = STYLE + (
-        '@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else ''
+    style = (
+        STYLE
+        + READING
+        + ('@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else '')
     )
     body = [
         f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name} · {title}</title><style>{style}</style><main>',
-        f'<header><b>{name}　{story["issuer"]}</b><span>{title}　合并报表研究</span></header>',
-        '<h1>' + h(lead['question']) + '</h1>',
+        f'<header><span class="mast">FINANCIALS IN VISUALS</span><span>{title}　/　合并报表研究</span></header>',
     ]
+    cover = story['cover']
+    stats = ''.join(
+        f'<div><small>{h(label)}</small><b>{number(k)}</b><small>同比变动 {number(d)}</small></div>'
+        for label, k, d in cover['stats']
+    )
+    body.append(
+        f"""<div class="hero"><div><div class="kicker">{name}　/　{story['issuer']}</div>
+        <h1>{h(cover['title'])}</h1><p class="dek">{h(cover['dek'])}</p></div><aside class="stats">{stats}</aside></div>
+        <nav><a href="#effects">核心判断</a><a href="#chain">利润全图</a><a href="#s1">业务结构</a><a href="#s2">利润质量</a><a href="#s3">现金兑现</a><a href="#s4">资金安排</a><a href="#predicate">跟踪条件</a><a href="#source">源表</a></nav>"""
+    )
+    if lead['grade'] == 'NARROW':
+        body.append('<p class="caption">证据范围有限，仅就已核实的收支与利润关系作判断。</p>')
     labels = [row[0] for row in lead['rows']]
     keys = ['line_' + str(i) for i in range(len(labels))]
     i, j = lead['driver'], lead['challenger']
+    hinge = cover.get('test')
+    body.append('<figure id="effects">')
+    if hinge:
+        label = hinge['label']
+        key = hinge['metric']
+        name_of_metric = '经营现金' if key == 'cfo' else '营业收入'
+        values = [D(v['d_' + key]['result']), D(hinge['without'])]
+        scale = max(map(abs, values))
+        source = next(p for p in reversed(story['panels']) if p['kind'] == hinge['axis'])
+        folios = sorted(set(source['pages']) | {f[key]['page']})
+        body.append('<h3>图 01　' + name_of_metric + '同比变化的两种情形</h3>')
+        for caption, x in zip(['实际变动', '固定' + label + '后'], values):
+            w = abs(x) * 49 / scale
+            offset = 50 - w if x < 0 else 50
+            body.append(
+                f'<div class="scenario"><span>{h(caption)}</span><div class="track" style="--zero:50%"><i class="{"down" if x<0 else ""}" style="left:{offset}%;width:{w}%"></i></div><b>{display(x,True)}</b></div>'
+            )
+        body.append(
+            f'<p class="caption">仅把{h(label)}固定在上年同期，其余保持本期原值。两种情形相差 {display(abs(values[0]-values[1]))}，不可相加。原件第 {"、".join(map(str,folios))} 页。</p>'
+        )
     body.append(
-        f'<p class="dek">{lead["name"]}同比变动 {number("net")}。{labels[i]}贡献 {number(keys[i])}，{labels[j]}贡献 {number(keys[j])}。</p>'
-    )
-    body.append(
-        '<figure id="effects"><h3>'
-        + title
-        + ' · '
-        + lead['name']
-        + '同比拆解</h3><div class="axis"><span>对净变动的贡献</span><span><i>减少</i><i>0</i><i>增加</i></span><span>人民币</span></div>'
+        '<h3>'
+        + ('同期对照　' if hinge else '图 01　')
+        + h(lead['name'])
+        + '的同比变化由什么构成？</h3><div class="axis"><span>对净变动的贡献</span><span><i>减少</i><i>0</i><i>增加</i></span><span>人民币</span></div>'
     )
     peak = max(abs(D(v[k]['result'])) for k in keys + ['net'])
     for k, label in zip(keys + ['net'], labels + ['净变动']):
@@ -123,6 +152,19 @@ def page(ledger, story, compact=False):
             f'<svg viewBox="0 0 1000 28" preserveAspectRatio="none" aria-label="{h(label)}">'
             f'<path d="M500 0V28" stroke="#82979d" stroke-width="2"/><rect x="{x}" width="{width}" y="5" height="18" fill="{color}"/></svg><b>{number(k)}</b></div>'
         )
+    # Place discriminating observations next to the rival, before the ledger.
+    observations = lead['observations']
+
+    def finding(i):
+        item = story['findings'][i]
+        ref = '、'.join(map(str, item['pages']))
+        return (
+            f'<p data-finding="{i}"><b>{h(item["status"])}　</b>'
+            f'<span>{h(item["text"])}</span> <small>原件第 {ref} 页</small></p>'
+        )
+
+    if observations:
+        body.append('<div class="observation">' + finding(observations[0]) + '</div>')
     basis = '调整后上年同期' if story['comparisons'] else '上年同期'
     body.append(
         '<div class="insight"><p><b>反证　</b>'
@@ -173,8 +215,32 @@ def page(ledger, story, compact=False):
             )
             + '</figure>'
         )
+    chain_position = len(body)
+    slots = {
+        'operations': 1,
+        'volume': 1,
+        'gross': 1,
+        'product': 1,
+        'presentation': 1,
+        'cost_reason': 1,
+        'comparable': 1,
+        'exception': 2,
+        'cash_reason': 3,
+        'cash_quality': 3,
+        'direct': 3,
+    }
     for i, (heading, *paragraphs) in enumerate(story['sections'], 1):
-        body.append(f'<section><h2><span class="key">0{i}</span>{h(heading)}</h2><div>')
+        body.append(f'<section><h2 id="s{i}"><span class="key">0{i}</span>{h(heading)}</h2><div>')
+        for a in story['discussion']:
+            if a['chapter'] == i:
+                refs = [k for key in a['keys'] for k, _ in v[key]['terms']]
+                body.append(
+                    f'''<div class="essay"><h3>{h(a["title"])}</h3><p>{h(a["body"])}</p><small>下一期　{h(a["watch"])}　·　本节原件第 {"、".join(map(str,sorted(set(a['pages'])|{f[k]['page'] for k in refs})))} 页</small></div>'''
+                )
+        for j, p in enumerate(story['panels']):
+            if p['chapter'] == i:
+                body.append(panel(p, j, display, table))
+        body.append('<details open><summary>本节账目与披露依据</summary>')
         for para in paragraphs:
             refs = [k for key in re.findall(r'\{(\w+)\}', para) for k, _ in v[key]['terms']]
             body.append(
@@ -183,11 +249,21 @@ def page(ledger, story, compact=False):
                 + ('</p><p class="evidence">原件第 ' + pages(refs) + ' 页' if refs else '')
                 + '</p>'
             )
-        body.append('</div></section>')
+        for j, item in enumerate(story['findings']):
+            if slots.get(item['kind'], 4) == i and (not observations or j != observations[0]):
+                body.append(finding(j))
+        body.append('</details></div></section>')
     body.append(
         '<section><h2>下一次怎样验证</h2><div><p>'
+        + (
+            '<b>标题判断　</b>' + h(cover['test']['text']) + '</p><p><b>贡献桥　</b>'
+            if 'test' in cover
+            else ''
+        )
+        + '<span id="predicate">'
         + h(lead['test'])
-        + '</p><p>以次年同期的同口径变动复核。仅使用本份披露，未作同行排名、估值或经营因果推断。</p></div></section>'
+        + '</span>'
+        + '</p><p>后续累计期与各自上年同期比较。仅使用本份披露，未作同行排名、估值或经营因果推断。</p></div></section>'
     )
     bundle = build(ledger)
     used = set(bundle['facts']) | set(bundle['comparatives']['facts'])
@@ -200,12 +276,13 @@ def page(ledger, story, compact=False):
         svg = render(bundle, mobile=mobile)
         check(svg, bundle)
         graphs.append('<div class="flow ' + ('phone' if mobile else 'desktop') + '">' + svg + '</div>')
-    body.append(
-        '<details id="chain"><summary>核对当期利润形成 · 从营业收入到归母净利润</summary>'
+    body.insert(
+        chain_position,
+        '<details id="chain" open><summary>图 02　营业收入如何变成归母净利润？</summary>'
         + ''.join(graphs)
         + '<small>会计关系，非现金流向。原件第 '
         + pages(bundle['facts'])
-        + ' 页。</small></details>'
+        + ' 页。</small></details>',
     )
     rows = []
     for k in sorted(used, key=lambda k: (f[k]['page'], f[k]['source_cells'][0]['bbox'][1], k)):

@@ -1,0 +1,151 @@
+{
+  "index": {
+    "operations": [
+      14,
+      24,
+      127,
+      129
+    ],
+    "exception": [
+      6,
+      7,
+      171
+    ],
+    "partition": [
+      129,
+      158,
+      170
+    ],
+    "conversion": [
+      137,
+      138
+    ],
+    "investment": [
+      62,
+      63,
+      111,
+      112,
+      136
+    ],
+    "funding": [
+      119,
+      123,
+      137
+    ]
+  },
+  "records": [
+    {
+      "kind": "operations",
+      "page": 14,
+      "start": 546,
+      "end": 615,
+      "row": "高端车型驱动量价齐升全地形车",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "高端车型驱动量价齐升全地形车作为公司核心营收支柱，上半年业务稳健向好，累计实现销量13.11万台、营收71.46亿元，同比增长51.05%"
+    },
+    {
+      "kind": "operations",
+      "page": 14,
+      "start": 1050,
+      "end": 1082,
+      "row": "报告期内燃油两轮车",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "报告期内燃油两轮车实现总销量19.64万台，同比增长30.62%"
+    },
+    {
+      "kind": "operations",
+      "page": 15,
+      "start": 147,
+      "end": 194,
+      "row": "国内市场上半年两轮车累计",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "国内市场上半年两轮车累计实现销量9.84万台，营业收入16.85亿元，细分赛道龙头优势持续巩固"
+    },
+    {
+      "kind": "operations",
+      "page": 15,
+      "start": 449,
+      "end": 487,
+      "row": "极核电动",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "极核电动实现销量33.80万台，营业收入11.62亿元，同比增长33.15%"
+    },
+    {
+      "kind": "operations",
+      "page": 30,
+      "start": 579,
+      "end": 666,
+      "row": "全地形车",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "全地形车作为公司核心营收支柱，上半年业务稳健向好，累计实现销量13.11万台、营业收入71.46亿元，同比增长51.05%，在国内全地形车出口市占率持续领先，行业龙头地位稳固"
+    },
+    {
+      "kind": "operations",
+      "page": 30,
+      "start": 746,
+      "end": 806,
+      "row": "报告期内燃油两轮车",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "报告期内燃油两轮车实现总销量19.64万台，同比增长30.62%，200cc以上跨骑式摩托车国内市占率行业第一、断层领跑"
+    },
+    {
+      "kind": "operations",
+      "page": 30,
+      "start": 848,
+      "end": 902,
+      "row": "报告期内",
+      "column": "经营披露，按原文单位",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "报告期内实现销量33.80万台、营业收入11.62亿元，同比增长33.15%，在行业调整周期中展现出强劲韧性"
+    },
+    {
+      "kind": "finance",
+      "page": 137,
+      "start": 74,
+      "end": 109,
+      "row": "租赁负债支付的现金",
+      "column": "本期与上期",
+      "unit": "元",
+      "scope": "附注列示",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+      "printed": "租赁负债支付的现金36,197,686.5219,539,037.77"
+    }
+  ],
+  "comparable_segments": []
+}

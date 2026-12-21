@@ -1,0 +1,110 @@
+{
+  "index": {
+    "operations": [
+      9,
+      11,
+      167,
+      168
+    ],
+    "exception": [
+      7,
+      8,
+      210
+    ],
+    "partition": [
+      12,
+      169,
+      197,
+      208
+    ],
+    "conversion": [
+      177
+    ],
+    "investment": [
+      75,
+      76,
+      90,
+      145,
+      146,
+      176
+    ],
+    "funding": [
+      156,
+      164,
+      176
+    ]
+  },
+  "records": [
+    {
+      "kind": "cash_reason",
+      "page": 11,
+      "start": 1061,
+      "end": 1117,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "printed": "经营活动产生的现金流量净额变动原因说明：主要系报告期销售商品收到的现金增加，采购原材料使用现金支付货款减少所致。"
+    },
+    {
+      "kind": "cost_reason",
+      "page": 11,
+      "start": 999,
+      "end": 1035,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "printed": "营业成本变动原因说明：主要系报告期主营业务收入规模增长导致成本相应增加。"
+    },
+    {
+      "kind": "business_pair",
+      "page": 169,
+      "start": 110,
+      "end": 176,
+      "row": "主营业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "printed": "主营业务1,579,010,959.411,171,931,212.111,171,123,696.47828,776,058.47"
+    },
+    {
+      "kind": "business_pair",
+      "page": 169,
+      "start": 176,
+      "end": 230,
+      "row": "其他业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "printed": "其他业务9,922,159.608,174,676.5211,201,996.4611,074,195.50"
+    },
+    {
+      "kind": "partition_total",
+      "page": 169,
+      "start": 230,
+      "end": 294,
+      "row": "合计",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "合并",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+      "printed": "合计1,588,933,119.011,180,105,888.631,182,325,692.93839,850,253.97"
+    }
+  ],
+  "comparable_segments": []
+}

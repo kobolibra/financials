@@ -1,0 +1,343 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "OFFLINE_RESEARCH",
+  "issuer": "603697",
+  "fiscal_period": "2025FY",
+  "source_pdf_sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "mechanism",
+      "question": "毛利变化来自收入规模还是毛利率？",
+      "conclusion": "营业毛利增加，最大同向贡献来自营业收入。",
+      "mechanism": "桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。",
+      "observations": [
+        {
+          "kind": "gross",
+          "status": "复算",
+          "text": "按上期毛利率固定，收入规模变化对应毛利变动1.1778亿元。按本期收入计，毛利率变化对应-0.5143亿元。规模影响更大。规模包含量、价和组合，不等于销量效应。",
+          "pages": [
+            70
+          ],
+          "evidence": [],
+          "keys": [
+            "rev",
+            "rev_prior",
+            "cogs",
+            "cogs_prior"
+          ]
+        },
+        {
+          "kind": "cost_reason",
+          "status": "公司解释",
+          "text": "公司称“营业成本变动原因说明：主要系报告期主营业务收入规模增长导致成本相应增加。” 这段说明不能单独确定因果和贡献金额。",
+          "pages": [
+            11
+          ],
+          "evidence": [
+            1
+          ],
+          "keys": []
+        },
+        {
+          "kind": "volume",
+          "status": "经营披露",
+          "text": "肉制品销售量26,868.24吨，同比变动23.58%。数量方向可与收入对读，不能由集团收入倒算单一产品价格。",
+          "pages": [
+            14
+          ],
+          "evidence": [
+            2
+          ],
+          "keys": []
+        }
+      ],
+      "strongest_alternative": "如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "line_0",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              "1"
+            ],
+            [
+              "rev_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "406607426.08"
+        },
+        {
+          "id": "line_1",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cogs",
+              "-1"
+            ],
+            [
+              "cogs_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "-340255634.66"
+        }
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "admin",
+        "admin_prior",
+        "ar",
+        "ar_prior",
+        "assets",
+        "assets_prior",
+        "cash_capex",
+        "cash_capex_prior",
+        "cash_close",
+        "cash_close_prior",
+        "cash_fx",
+        "cash_fx_prior",
+        "cash_open",
+        "cash_open_prior",
+        "cff",
+        "cff_prior",
+        "cfi",
+        "cfi_prior",
+        "cfo",
+        "cfo_prior",
+        "cogs",
+        "cogs_prior",
+        "equity",
+        "equity_prior",
+        "finance",
+        "finance_prior",
+        "income_tax",
+        "income_tax_prior",
+        "inventory",
+        "inventory_prior",
+        "inventory_release",
+        "inventory_release_prior",
+        "invest_outflow",
+        "invest_outflow_prior",
+        "investment_income",
+        "investment_income_prior",
+        "lease",
+        "lease_prior",
+        "liabilities",
+        "liabilities_prior",
+        "net_cash_change",
+        "net_cash_change_prior",
+        "net_profit",
+        "net_profit_prior",
+        "nonop_expense",
+        "nonop_expense_prior",
+        "nonop_income",
+        "nonop_income_prior",
+        "op_inflow",
+        "op_inflow_prior",
+        "op_outflow",
+        "op_outflow_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "other_income",
+        "other_income_prior",
+        "parent_net",
+        "parent_net_prior",
+        "pretax",
+        "pretax_prior",
+        "purchase_cash",
+        "purchase_cash_prior",
+        "rev",
+        "rev_prior",
+        "sales_cash",
+        "sales_cash_prior",
+        "seg1_cost",
+        "seg1_rev",
+        "tax_paid",
+        "tax_paid_prior"
+      ],
+      "argument": {
+        "driver": "line_0",
+        "rival": "line_1"
+      },
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cogs",
+          "cogs_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026Q1",
+        "metric": "营业收入对同比变动的贡献",
+        "metric_terms": [
+          [
+            "rev",
+            1
+          ]
+        ],
+        "baseline_calc": "line_0",
+        "baseline_yuan": "406607426.08",
+        "threshold_yuan": "0",
+        "net_direction": "增加",
+        "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+        "comparison": "2025Q1",
+        "operator": "LE",
+        "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍增加，而营业收入同比贡献不大于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "mechanism",
+    "candidates": [
+      {
+        "question": "毛利变化来自收入规模还是毛利率？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "cogs",
+          "cogs_prior",
+          "rev",
+          "rev_prior"
+        ],
+        "rationale": "营业毛利增加，最大同向贡献来自营业收入。"
+      },
+      {
+        "question": "期末资金能否说明经营改善？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cff",
+          "cash_close"
+        ],
+        "rationale": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "effects",
+      "answer": "营业毛利增加，最大同向贡献来自营业收入。",
+      "alternative": "两期水平并排比较",
+      "tradeoff": "同一零轴同时保留相反贡献及净影响，原始水平另列源表。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "answer": "营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。披露的同一分类里，禽类制品贡献毛利最多，为{segment_profit}。本期规模不能替代增长归因。",
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q2": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。",
+      "source_fact_keys": [
+        "rev",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q3": {
+      "decision": "B",
+      "answer": "营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。收入同比变动{d_rev}，成本变动{d_cogs}，毛利变动{d_gp}。其余税前损益合计变动{below_gp}，抵消部分毛利变动。其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。税前变动{d_pretax}，减去税费变动{d_income_tax}，得到净利润变动{d_net_profit}。",
+      "source_fact_keys": [
+        "pretax",
+        "income_tax"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q4": {
+      "decision": "B",
+      "answer": "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。不由税前水平推断经营质量。",
+      "source_fact_keys": [
+        "net_profit",
+        "parent_net"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q5": {
+      "decision": "B",
+      "answer": "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。合并净利变动{d_net_profit}，与现金变化需分开看。本期经营现金与合并净利润之比为{conversion}。销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。两项收付之差同比变动{trading}，其余收支仍会改变净额。",
+      "source_fact_keys": [
+        "cfo",
+        "sales_cash"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q6": {
+      "decision": "B",
+      "answer": "经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，足以覆盖这项支出。购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。仅凭购建付款不能指定对应项目。余量未扣并购、租赁与分红，不代表可分配现金。",
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q7": {
+      "decision": "B",
+      "answer": "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。",
+      "source_fact_keys": [
+        "liabilities",
+        "cff"
+      ],
+      "thesis_id": "mechanism"
+    },
+    "Q8": {
+      "decision": "B",
+      "answer": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍增加，而营业收入同比贡献不大于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。",
+      "source_fact_keys": [
+        "cogs",
+        "cogs_prior",
+        "rev",
+        "rev_prior"
+      ],
+      "thesis_id": "mechanism"
+    }
+  },
+  "workbook_review": {
+    "leverage-shift": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "资产负债率由年初 13.33% 变为 25.69%。。期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+    },
+    "working-capital": {
+      "decision": "defer",
+      "thesis_id": "mechanism",
+      "reason": "应付票据较年初变动 2.97 亿元（306.10%），经营性营运资本净变动 -2.41 亿元。。缺少可逐格核对的同口径分项，不对本项作经营归因。"
+    },
+    "cash-vs-profit": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "经营现金净额相当于净利润的 216.09%（上年同期 145.25%）。。归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。不由税前水平推断经营质量。"
+    },
+    "margin-shift": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "毛利率由 28.97% 变为 25.73%（-3.24 个百分点）；毛利变化 0.66 亿元中，规模效应 1.18 亿元、利润率效应 -0.51 亿元。。营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。披露的同一分类里，禽类制品贡献毛利最多，为{segment_profit}。本期规模不能替代增长归因。"
+    },
+    "nonrecurring": {
+      "decision": "support",
+      "thesis_id": "mechanism",
+      "reason": "非经常性损益净额 0.28 亿元，占归母净利润 15.18%；扣非同比 25.36%。。归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。"
+    },
+    "selling-ratio": {
+      "decision": "defer",
+      "thesis_id": "mechanism",
+      "reason": "销售费用率由 10.64% 变为 8.97%（-1.68 个百分点）。。缺少可逐格核对的同口径分项，不对本项作经营归因。"
+    },
+    "segment-economics": {
+      "decision": "defer",
+      "thesis_id": "mechanism",
+      "reason": "毛利率最高的「畜类制品」41.59% 与最低的「其他业务」17.61% 相差 23.98 个百分点。。缺少可逐格核对的同口径分项，不对本项作经营归因。"
+    }
+  }
+}

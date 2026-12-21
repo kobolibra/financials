@@ -1,0 +1,214 @@
+{
+  "index": {
+    "operations": [
+      10,
+      13,
+      16,
+      17,
+      179,
+      180
+    ],
+    "exception": [
+      8,
+      217
+    ],
+    "partition": [
+      13,
+      181,
+      208,
+      209,
+      215,
+      216
+    ],
+    "conversion": [
+      189
+    ],
+    "investment": [
+      13,
+      17,
+      81,
+      83,
+      120,
+      161,
+      162,
+      188
+    ],
+    "funding": [
+      169,
+      176,
+      188
+    ]
+  },
+  "records": [
+    {
+      "kind": "cash_reason",
+      "page": 13,
+      "start": 382,
+      "end": 426,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "经营活动产生的现金流量净额变动原因说明：主要系营业收入减少致销售商品收到的现金减少所致。"
+    },
+    {
+      "kind": "cost_reason",
+      "page": 13,
+      "start": 209,
+      "end": 250,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "营业成本变动原因说明：主要系报告期内，白酒市场消费疲软，高档产品营业收入减少所致。"
+    },
+    {
+      "kind": "funding_reason",
+      "page": 13,
+      "start": 475,
+      "end": 514,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "筹资活动产生的现金流量净额变动原因说明：主要系本期分配股利支付的现金减少所致。"
+    },
+    {
+      "kind": "volume",
+      "page": 14,
+      "start": 918,
+      "end": 964,
+      "row": "白酒",
+      "column": "生产、销售、库存及各自增减率",
+      "unit": "千升、%",
+      "scope": "管理层披露",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "白酒千升30,756.8030,232.198,670.11-22.19-19.986.44"
+    },
+    {
+      "kind": "business_pair",
+      "page": 181,
+      "start": 509,
+      "end": 577,
+      "row": "主营业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "主营业务3,902,650,062.821,213,484,466.555,875,501,759.201,507,986,662.90"
+    },
+    {
+      "kind": "business_pair",
+      "page": 181,
+      "start": 577,
+      "end": 634,
+      "row": "其他业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "其他业务87,945,859.0619,354,254.69139,203,603.5120,488,582.75"
+    },
+    {
+      "kind": "partition_total",
+      "page": 181,
+      "start": 634,
+      "end": 700,
+      "row": "合计",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "合并",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "合计3,990,595,921.881,232,838,721.246,014,705,362.711,528,475,245.65"
+    },
+    {
+      "kind": "product",
+      "page": 181,
+      "start": 767,
+      "end": 803,
+      "row": "高档白酒",
+      "column": "本期收入、营业成本",
+      "unit": "元",
+      "scope": "合同分类待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "高档白酒3,688,093,925.151,052,449,501.26"
+    },
+    {
+      "kind": "product",
+      "page": 181,
+      "start": 803,
+      "end": 833,
+      "row": "中档白酒",
+      "column": "本期收入、营业成本",
+      "unit": "元",
+      "scope": "合同分类待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "中档白酒53,978,373.2136,262,640.39"
+    },
+    {
+      "kind": "product",
+      "page": 181,
+      "start": 833,
+      "end": 865,
+      "row": "低档白酒",
+      "column": "本期收入、营业成本",
+      "unit": "元",
+      "scope": "合同分类待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "低档白酒160,577,764.46124,772,324.90"
+    },
+    {
+      "kind": "product",
+      "page": 181,
+      "start": 865,
+      "end": 906,
+      "row": "按经营地区分类安徽省内",
+      "column": "本期收入、营业成本",
+      "unit": "元",
+      "scope": "合同分类待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "按经营地区分类安徽省内3,245,692,158.71944,780,326.56"
+    },
+    {
+      "kind": "product",
+      "page": 181,
+      "start": 906,
+      "end": 938,
+      "row": "安徽省外",
+      "column": "本期收入、营业成本",
+      "unit": "元",
+      "scope": "合同分类待勾稽",
+      "period": "2025FY",
+      "version": "本次披露原文",
+      "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "printed": "安徽省外656,957,904.11268,704,139.99"
+    }
+  ],
+  "axes": [],
+  "comparable_segments": []
+}

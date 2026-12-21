@@ -43,6 +43,10 @@ def norm(label: str) -> str:
     if NOTE_REF.fullmatch(s):
         return ''
     if re.search(r'[一-龥]', s):
+        # Numbered subnotes on opening/closing cash must not hide the balance check.
+        s = re.sub(r'(期[初末]现金及现金等价物余额)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
+        # Bare Chinese note reference after a caption or inside a wrapped loss hint.
+        s = re.sub(r'(?<=[一-龥）)])[（(][一二三四五六七八九十百]+[）)](?=$|列[）)])', '', s)
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
         # 营业收入五、（四十七）: the note number itself written in Chinese numerals inside brackets
         ref = r'(?:附注)?(?:[一二三四五六七八九十]+(?:[、.．][0-9]+|[、.．][（(][一二三四五六七八九十0-9]+[)）]|[（(][0-9]+[)）])|[（(][一二三四五六七八九十]+[)）][0-9]+)(?:[（(][0-9a-z]+[)）])*'
@@ -399,6 +403,19 @@ def labelled_rows(rows, statement=None):
                     and re.fullmatch(r'归属于(?:母公司|本行|本公司)(?:股东|所有者)的?', norm(prev['label']))
                     and canonical(norm(prev['label'] + label))):
                 label = prev['label'] + label
+                normalized = norm(label)
+        # A centered note reference can sit on the amount baseline between
+        # two halves of a cash subtotal. Never consume a neighbouring value.
+        if (statement == 'cf' and 0 < i < len(rows) - 1
+                and re.fullmatch(r'(?:附注)?[一二三四五六七八九十]+[（(]\d+[）)](?:[（(]\d+[）)])?', re.sub(r'\s+', '', label))):
+            top, bottom = rows[i - 1], rows[i + 1]
+            joined = top['label'] + bottom['label']
+            if (not top['numbers'] and not bottom['numbers']
+                    and 0 < row['y'] - top['y'] <= 10 and 0 < bottom['y'] - row['y'] <= 10
+                    and top['label'].strip() and bottom['label'].strip()
+                    and norm(joined).endswith('现金流量净额') and canonical(norm(joined))
+                    and canonical(norm(joined + label))):
+                label = joined + label
                 normalized = norm(label)
         short = len(normalized) < 2
         if short or not canonical(normalized):

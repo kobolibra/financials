@@ -39,6 +39,10 @@ PCT = re.compile(r'^[(（]?[-+]?[0-9]+(\.[0-9]+)?%?[)）]?$')
 SKIP = re.compile(r'(合计|小计|总计|抵销|抵消|分部间|内部交易)')
 
 
+class NotANumber(ValueError):
+    """A nonnumeric printed cell must never silently become zero."""
+
+
 def num(p):
     t = p.strip().replace(',', '').replace('−', '-')
     neg = t.startswith(('(', '（'))
@@ -68,6 +72,24 @@ def dim_of(label):
     return None
 
 
+def wrapped_caption(words, text, lab, first):
+    """Recover the left cell only with both spatial and text-order evidence."""
+    if not re.fullmatch(r'[\u4e00-\u9fff]{1,6}', lab) or 'bbox' not in first:
+        return lab
+    x, top, _, bottom = first['bbox']
+    mid = (top + bottom) / 2
+    group = [w for w in words if w[2] < x and abs((w[1]+w[3])/2-mid) <= 17
+             and re.fullmatch(r'[\u4e00-\u9fff]{1,8}',w[4])]
+    if not any(w[4] == lab and abs((w[1]+w[3])/2-mid)<4 for w in group):
+        return lab
+    if not 2 <= len(group) <= 3 or max(w[0] for w in group)-min(w[0] for w in group)>10:
+        return lab
+    candidate = ''.join(w[4] for w in sorted(group,key=lambda w:w[1]))
+    if candidate + first['printed'] not in text or re.search('合计|其中|上年|单位|比重|本期|项目',candidate):
+        return lab
+    return candidate
+
+
 def tables(doc, rows_on_page, squash, unit_of, pages=None):
     """Candidate segment rows: label, dimension (from the nearest header), amount cells, percentage cells.
 
@@ -80,6 +102,7 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
         if not re.search(r'(营业收入|营业成本|主营业务)', text):
             continue
         raw = rows_on_page(doc[p - 1])
+        page_words = doc[p - 1].get_text("words")
         lab_by_y = {x['y']: x for x in se.labelled_rows(raw)}
         if p - last_page != 1:
             dim, unit, header = None, D(1), None
@@ -109,18 +132,20 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
             pcts = [c for c in r['numbers'] if c not in amts and PCT.match(c['printed'].strip())]
             if not amts or not lab or len(lab) > 30:
                 continue
+            if dim in ('product', 'region', 'channel', 'industry') and len(amts) >= 2:
+                lab = wrapped_caption(page_words, text, lab, amts[0])
             kind = 'plain'
             if len(amts) >= 2 and pcts and r['numbers'].index(amts[1]) - r['numbers'].index(amts[0]) == 1:
                 # revenue, cost, margin% ... : the margin must be reproduced
                 try:
-                    if close_pct((1 - num(amts[1]['printed']) / num(amts[0]['printed'])) * 100, pcts[0]['printed']):
+                    if num(amts[0]['printed']) and close_pct((1 - num(amts[1]['printed']) / num(amts[0]['printed'])) * 100, pcts[0]['printed']):
                         kind = 'margin'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass
             if len(amts) >= 2 and len(pcts) >= 3 and kind == 'plain':
                 # amount, share%, prior amount, share%, YoY% : the YoY must be reproduced
                 try:
-                    if close_pct((num(amts[0]['printed']) / num(amts[1]['printed']) - 1) * 100, pcts[-1]['printed']):
+                    if num(amts[1]['printed']) and close_pct((num(amts[0]['printed']) / num(amts[1]['printed']) - 1) * 100, pcts[-1]['printed']):
                         kind = 'composition'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass

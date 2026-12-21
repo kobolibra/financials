@@ -1,3 +1,15 @@
+# ACTIVE PROJECT STATE — 10.14.0 · 2026-12-21
+
+[现金解释与盲测](research/quality/editorial-generalization/10.14/README.md)。首批 0/2。未发布，独立人工审稿 NOT_CHECKED。
+
+# ACTIVE PROJECT STATE — 10.13.0 · 2026-12-21
+
+[离线长文、四端复算和盲测记录](research/quality/editorial-generalization/10.13/README.md)。#139 依赖 #138。以 ead6cf3 作前版，正文默认展开利润链，新增经营、利润、现金、资本图证。首批有阻断和降级，见分批记录。未发布，独立人工财经和视觉二审 NOT_CHECKED。
+
+# ACTIVE PROJECT STATE — 10.12.0 · 2026-12-20
+
+依赖 #138 的 f436f3f。[重大披露、证伪与离线验收](research/quality/editorial-generalization/10.12/README.md)记录 66ef707 先封存、699eacf 首跑。首批 1/2。京沪高铁交付，桃李产品图签截断转回归。替补有友食品旧代码首跑降级，092a042 补取跨页数据。676a193 从同表列核到调整后经营现金净额，海天、春风和公牛仅计回归。目录和 public 未改。独立人工财经和视觉审稿均为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 10.11.0 · 2026-12-20
 
 [单 PDF 离线交付与盲测](research/quality/editorial-generalization/10.11/README.md)以 #137 为基线。首批 1/2 成稿，冻结补测 1/1 成稿。公牛原始失败保留，修复后只计回归。目录和 public 未改，独立人工财经与视觉二审、真实同行比较均为 NOT_CHECKED。

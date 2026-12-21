@@ -1652,6 +1652,116 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "EDT-149",
+      "root_cause": "证伪文字讲主因，结构化字段却指向归母总变化。",
+      "correction": "按主图实际贡献重建公式，分别测试阈值、方向和观察窗口。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_wrong_driver_and_window",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-150",
+      "root_cause": "单项本期值被当成同比贡献，或把公司解释升级成因果。",
+      "correction": "回读原文与期间，拒绝重大遗漏、错范围和叙述越界。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_material_omission_and_basis",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-151",
+      "root_cause": "把单期合同分类或混合地区与产品当成两期可比毛利。",
+      "correction": "同时核两期全部成本和收入与同一维度互斥性。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_segment_requires_both_periods",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-152",
+      "root_cause": "投资付现附注有两列，标题命中却不能与本期流出勾稽，抢占了可验证的现金调节选题。",
+      "correction": "选题前验证投资明细与投资流出，禁止横加上期数字。不能闭合时保留可核的其他论证。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_investment_must_tie_before_topic_selection",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-153",
+      "root_cause": "金额闭合却把窄列产品名截成中间两个字。",
+      "correction": "左列空间位置和文本顺序双重取证，图签与原件名称不符时拒绝。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_caption_requires_adjacent_anchor",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-154",
+      "root_cause": "产销表头在前页末尾，下一页实物量未进入判断。",
+      "correction": "只向相邻页传递完整列序，记录两个页码，不穿越说明段。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_volume_header_can_cross_one_page",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-155",
+      "root_cause": "Restated net cash comparison left a complete same-table payment reconciliation unused.",
+      "correction": "Tie both printed columns and signed payments to the verified restated CFO without assigning earlier component versions.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_material_disclosures.py",
+      "assertion_marker": "test_restated_cash_table_must_close_both_columns",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-156",
+      "root_cause": "One visible bridge passed while editorial evidence was absent.",
+      "correction": "Expose full chain and verify analytical panel geometry and content against source.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_geometry_and_omission",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-157",
+      "root_cause": "A partial axis or a shifted unit could change the inferred margin contribution.",
+      "correction": "Tie each axis to its own subtotal and reject unsupported scales.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_dimension_is_exhaustive",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-158",
+      "root_cause": "Net cash alone hid wrong signed legs.",
+      "correction": "Compare each group to the original adjustment keys without a synthetic plug.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_no_invented_other",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-159",
+      "root_cause": "Missing numeric exception masked zero-base division.",
+      "correction": "Reject non-numeric cells and avoid computing ratios with zero denominators.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_zero_missing",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

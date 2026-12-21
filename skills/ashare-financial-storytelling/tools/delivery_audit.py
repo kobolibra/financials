@@ -39,9 +39,7 @@ def money(text):
 def read_cell(page, cell):
     box = pymupdf.Rect(cell['bbox'])
     tokens = [
-        w
-        for w in page.get_text('words')
-        if box.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
+        w for w in page.get_text('words') if box.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
     ]
     token = squash(''.join(w[4] for w in tokens))
     need(token == squash(cell['printed']), 'PDF_CELL_DRIFT ' + token)
@@ -175,8 +173,7 @@ def verify_summary(doc, ledger, story):
     need(
         observed
         == [
-            (r['key'], r['period'], list(map(D, r['amounts'])), D(r['change']))
-            for r in story['comparisons']
+            (r['key'], r['period'], list(map(D, r['amounts'])), D(r['change'])) for r in story['comparisons']
         ],
         'SUMMARY_PROSE_DRIFT',
     )
@@ -190,9 +187,7 @@ def accounting(v, story):
     eq(
         'operating_profit',
         v['rev']
-        - sum(
-            v[k] for k in ('cogs', 'selling', 'admin', 'rd_expense', 'tax_surcharge', 'finance') if k in v
-        )
+        - sum(v[k] for k in ('cogs', 'selling', 'admin', 'rd_expense', 'tax_surcharge', 'finance') if k in v)
         + sum(
             v[k]
             for k in (
@@ -236,6 +231,12 @@ def accounting(v, story):
         expected = list(legs.values())
         if rest or len(story['lead']['rows']) > 4:
             expected.append(rest)
+    elif mode == 'gross':
+        expected = [delta('rev'), -delta('cogs')]
+        total = sum(expected)
+    elif mode == 'liquidity':
+        expected = [delta('cfo'), delta('cfi')]
+        total = sum(expected)
     elif mode == 'tax':
         total = delta('net_profit')
         expected = [delta('pretax'), -delta('income_tax')]
@@ -254,6 +255,17 @@ def accounting(v, story):
     impacts = [result['line_' + str(i)] for i in range(len(story['lead']['rows']))]
     need(total == result['net'] == sum(impacts) and sorted(impacts) == sorted(expected), 'DRIVER_OR_NET')
     for name, n in result.items():
+        if name in v:
+            need(n == v[name], 'SUBSTITUTED_FACT ' + name)
+        if name in ('conversion', 'debt_pct'):
+            num, den = ('cfo', 'net_profit') if name == 'conversion' else ('liabilities', 'assets')
+            need(n == v[num] * 100 / v[den] and story['values'][name]['denominator'] == den, 'RATIO_DRIFT')
+        if name == 'wc_change':
+            need(
+                n
+                == sum(delta(k) for k in ('inventory_release', 'operating_ar_change', 'operating_ap_change')),
+                'WC_DRIFT',
+            )
         if name.startswith('d_') and name[2:] in v:
             need(n == delta(name[2:]), 'PERIOD_CHANGE ' + name)
     need(
@@ -264,8 +276,10 @@ def accounting(v, story):
         need(terms and all(sign in (-1, 1) for _, sign in terms), 'INVALID_LEG')
         expected_terms = [(key, sign) for k, s in terms for key, sign in ((k, s), (k + '_prior', -s))]
         formula = story['values']['line_' + str(i)]
-        need(not formula['denominator'] and
-             sorted(map(tuple, formula['terms'])) == sorted(expected_terms), 'ROW_FORMULA')
+        need(
+            not formula['denominator'] and sorted(map(tuple, formula['terms'])) == sorted(expected_terms),
+            'ROW_FORMULA',
+        )
     ranked = sorted(range(len(impacts)), key=lambda i: -abs(impacts[i]))
     driver = next((i for i in ranked if impacts[i] * total > 0), None)
     need(driver is not None and story['lead']['driver'] == driver, 'WRONG_DRIVER')
@@ -360,6 +374,18 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                     layout = page.evaluate(GEOMETRY)
                     if layout['issues'] or not layout['labels']:
                         raise LayoutError(str(width) + ' ' + str(layout['issues'][:6]))
+                    observations = page.locator('[data-finding]').evaluate_all(
+                        "xs=>xs.map(e=>[+e.dataset.finding,e.querySelector('span').innerText,e.querySelector('small').innerText])"
+                    )
+                    need(
+                        sorted(observations)
+                        == [
+                            [i, item['text'], '原件第 ' + '、'.join(map(str, item['pages'])) + ' 页']
+                            for i, item in enumerate(story['findings'])
+                        ],
+                        'FINDING_DRIFT',
+                    )
+                    need(page.locator('#predicate').inner_text() == story['lead']['test'], 'FALSIFIER_VIEW')
                     labels = page.locator('[data-value]').evaluate_all(
                         'es=>es.map(e=>[e.dataset.value,e.innerText])'
                     )
@@ -387,6 +413,11 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                             and abs(x + (w if n < 0 else 0) - 500) < 0.0001,
                             'BAR_VALUE_OR_WIDTH',
                         )
+                        color = page.locator('.bar rect').nth(i).get_attribute('fill')
+                        need(
+                            color == ('#1e4151' if k == 'net' else '#ba5247' if n < 0 else '#19836b'),
+                            'BAR_COLOR',
+                        )
                     rows = page.locator('#versions tbody tr').evaluate_all(
                         'es=>es.map(e=>[...e.cells].map(c=>c.textContent))'
                     )
@@ -398,7 +429,15 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                             == [visible_amount(x)[0] for x in nums + [delta]],
                             'SUMMARY_VIEW',
                         )
+                    from panel_review import view
+
+                    view(page, story)
                     if width == 1440:
+                        page.evaluate('window.scrollTo(0,0)')
+                        page.screenshot(path=folder / 'cover.png')
+                        page.evaluate('document.querySelectorAll(".plot details").forEach(x=>x.open=false)')
+                        for i in range(len(story['panels'])):
+                            page.locator(f'#panel-{i}').screenshot(path=folder / f'panel-{i}.png')
                         need(len(labels) > 12 and len(bars) >= 3, 'EMPTY_REPORT')
                         cells = page.locator('#source tbody tr').evaluate_all(
                             'es=>es.map(e=>[...e.cells].map(c=>c.textContent))'
@@ -435,6 +474,43 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
     return receipts
 
 
+def verify_identity(doc, code, name):
+    # Never override a different explicit cover code. Some issuers print
+    # their code only in the full legal identity table.
+    front = [squash(doc[i].get_text()) for i in range(min(12, len(doc)))]
+    pattern = r'(?:公司代码|证券代码|股票代码|A股代码)[：:]?(\d{6})(?!\d)'
+    codes = set(re.findall(pattern, front[0]))
+    if codes:
+        return codes == {code} and name in front[0]
+    return (
+        name in front[0]
+        and {x for s in front for x in re.findall(pattern, s)} == {code}
+        and any(name in s and '公司信息' in s and code in re.findall(pattern, s) for s in front)
+    )
+
+
+def filing_cover(doc, code, name, period):
+    title = period[:4] + '年' + {
+        '9M': '第三季度', 'H1': '半年度', 'FY': '年度', 'Q1': '第一季度'
+    }[period[4:]] + '报告'
+    front = squash(doc[0].get_text())
+    if '香港聯合交易所' not in front or '股份代號' not in front:
+        return verify_identity(doc, code, name) and name in front and title in front
+    # H-share announcement enclosing an A-share original. Require the same
+    # legal name, period and a unique A-share cover, preserving physical pages.
+    traditional = str.maketrans('團報證碼稱', '团报证码称')
+    wrapper = front.translate(traditional)
+    if (name not in front or title + '（A股）' not in wrapper
+            or '上海证券交易所' not in wrapper and '深圳证券交易所' not in wrapper):
+        return False
+    pattern = r'(?:公司代码|证券代码|股票代码|A股代码)[：:]?(\d{6})(?!\d)'
+    pages = [squash(doc[i].get_text()).translate(traditional) for i in range(min(12, len(doc)))]
+    if {c for page in pages for c in re.findall(pattern, page)} != {code}:
+        return False
+    return any(name.translate(traditional) in page and title in page and code in re.findall(pattern, page)
+               and '重要提示' in page for page in pages[1:4])
+
+
 def inspect(folder, source, path):
     from dossier_profit_chain import build
     from research_evidence import validate
@@ -467,23 +543,28 @@ def inspect(folder, source, path):
     bundle = build(l)
     need(set(bundle['facts']) <= keys and set(bundle['comparatives']['facts']) <= keys, 'OMITTED_CELL')
     with pymupdf.open(source) as doc:
-        cover = squash(doc[0].get_text())
-        need(
-            story['issuer'] in cover
-            and story['name'] in cover
-            and story['period'][:4]
-            + '年'
-            + {'9M': '第三季度', 'H1': '半年度', 'FY': '年度', 'Q1': '第一季度'}[story['period'][4:]]
-            + '报告'
-            in cover,
-            'COVER',
-        )
+        need(filing_cover(doc, story['issuer'], story['name'], story['period']), 'COVER')
         values = reread(doc, l, keys)
         summary = verify_summary(doc, l, story)
-    amounts = accounting(values, story)
+        amounts = accounting(values, story)
+        from material_review import check_notes, verify_captions
+
+        verify_captions(doc, l)
+
+        anchor = l['facts'].get('cfo_prior', {})
+        cash_page = anchor['page'] if anchor.get('disclosure_version') == 'restated' else None
+        disclosure_review = check_notes(
+            doc, read(folder / 'disclosures.json'), story, brief, amounts, cash_page
+        )
+        from panel_review import review
+
+        count = review(doc, values, read(folder / 'disclosures.json'), brief, story, manifest)
     viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)
     return dict(
         status='OFFLINE_DELIVERED',
+        research=story['lead']['grade'],
+        visible_analytical_figures=count + 2,
+        disclosures=disclosure_review,
         pdf_sha256=digest,
         html_sha256=sha256(path.read_bytes()).hexdigest(),
         independent_cells=len(keys),

@@ -3,6 +3,7 @@
 from decimal import Decimal as D
 
 import analysis_workbook as aw
+from material_notes import findings, by_kind, parts, reconciled_investment
 import research_evidence as evidence
 
 
@@ -45,6 +46,11 @@ LABELS = dict(
     cash_fx='汇率影响',
     net_cash_change='现金净变动',
     lease='租赁负债',
+    admin='管理费用',
+    debt_repay='偿还债务',
+    invest_outflow='投资流出合计',
+    tax_paid='支付税费',
+    employee_cash='职工付现',
     borrow_cash='借款收现',
 )
 
@@ -53,7 +59,7 @@ def direction(n):
     return '增加' if n > 0 else '减少' if n < 0 else '持平'
 
 
-def select(ledger, book):
+def select(ledger, book, notes):
     """Each row is a signed sum of comparative changes. No unconstrained remainder."""
     pair = book.pair
 
@@ -82,6 +88,27 @@ def select(ledger, book):
             question = '税前利润和归母利润为何不同步？'
             rows = [line('pretax'), ['税及少数股东合计影响', [['parent_net', 1], ['pretax', -1]]]]
             limit = '税前至归母的合计差异包含所得税与少数股东损益，不单独归因于税率。'
+    elif (
+        reconciled_investment(notes, ledger['facts'])
+        and pair('cfi')
+        and pair('cash_capex')
+        and abs(delta('cfi')) > max(abs(delta('cfo')), abs(delta('cash_capex')))
+    ):
+        mode, target = 'liquidity', 'after_investing'
+        question = '经营与投资合计现金变化，能用购建支出解释吗？'
+        rows = [line('cfo'), line('cfi')]
+        limit = '投资净额包括资产处置及金融安排，不能全部作为实体再投资。'
+    elif (
+        pair('cogs')
+        and not by_kind(notes, 'presentation')
+        and (by_kind(notes, 'product') or by_kind(notes, 'volume') or by_kind(notes, 'cost_reason'))
+        and abs(delta('rev') - delta('cogs')) > abs(delta('parent_net')) / 2
+        and delta('rev') != delta('cogs')
+    ):
+        mode, target = 'gross', 'gp'
+        question = '毛利变化来自收入规模还是毛利率？'
+        rows = [line('rev'), ['营业成本影响', [['cogs', -1]]]]
+        limit = '桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。'
     elif pair('income_tax') and pair('pretax') and abs(delta('income_tax')) > abs(delta('pretax')):
         mode, target = 'tax', 'net_profit'
         question = '净利润变化，来自经营还是税费？'
@@ -123,13 +150,23 @@ def select(ledger, book):
 
     rows.sort(key=lambda r: -abs(impact(r)))
     net = sum(map(impact, rows))
-    if net != (delta(target) if target != 'surplus' else delta('cfo') - delta('cash_capex')):
+    if target == 'surplus':
+        expected = delta('cfo') - delta('cash_capex')
+    elif target == 'gp':
+        expected = delta('rev') - delta('cogs')
+    elif target == 'after_investing':
+        expected = delta('cfo') + delta('cfi')
+    else:
+        expected = delta(target)
+    if net != expected:
         raise ValueError('DELIVERY_CHANGE_DOES_NOT_CLOSE')
     if not net or not impact(rows[0]):
         raise ValueError('NO_MATERIAL_MOVEMENT')
     driver = next(r for r in rows if impact(r) * net > 0)
     rival = next(r for r in rows if r != driver)
-    name = LABELS.get(target, '购建后现金余量')
+    name = {'gp': '营业毛利', 'after_investing': '经营与投资合计净额', 'surplus': '购建后现金余量'}.get(
+        target, LABELS.get(target)
+    )
     answer = name + direction(net) + '，最大同向贡献来自' + driver[0] + '。'
     opposite = impact(rival) * net < 0
     rival_text = (
@@ -137,6 +174,10 @@ def select(ledger, book):
         if opposite
         else rival[0] + '也支持这一方向，但绝对贡献没有超过' + driver[0] + '。'
     )
+    if mode == 'liquidity':
+        rival_text = '若购建是投资变化的主要解释，购建影响应与投资净变化同向且占较大份额。' + (
+            '实际方向相反。' if delta('cash_capex') * delta('cfi') > 0 else '需单列购建以外的投资收付。'
+        )
     if mode == 'quality':
         rival_text = (
             '若归母变化来自持续经营，扣非应与之同向。实际两者方向相反，需先剥离非经常损益。'
@@ -151,15 +192,6 @@ def select(ledger, book):
             if abs(delta('net_profit')) < abs(impact(driver))
             else '利润贡献也应与三项营运资金净影响比较。'
         )
-    test = (
-        '下次同长度报告若'
-        + name
-        + '仍'
-        + direction(net)
-        + '，而'
-        + driver[0]
-        + '的贡献归零或反向，就推翻本期主因延续的判断。'
-    )
     return dict(
         mode=mode,
         target=target,
@@ -168,14 +200,13 @@ def select(ledger, book):
         answer=answer,
         limit=limit,
         rival=rival_text,
-        test=test,
         rows=rows,
         driver=rows.index(driver),
         challenger=rows.index(rival),
     )
 
 
-def build(ledger, wb):
+def build(ledger, wb, notes):
     issuer, facts = ledger['issuer'], ledger['facts']
     if wb.get('route_blockers'):
         raise ValueError(str(wb['route_blockers']))
@@ -185,7 +216,7 @@ def build(ledger, wb):
     pair = book.pair
     if not all(pair(k) for k in ('rev', 'parent_net', 'cfo')):
         raise ValueError('INSUFFICIENT_COMPARABLE_HEADLINES')
-    lead = select(ledger, book)
+    lead = select(ledger, book, notes)
     calcs = [aw.yoy_calc('line_' + str(i), terms, book) for i, (_, terms) in enumerate(lead['rows'])]
     driver, rival = (calcs[lead[x]] for x in ('driver', 'challenger'))
     # If an economic difference contains the rival's operand, take the
@@ -231,8 +262,16 @@ def build(ledger, wb):
     ):
         raise ValueError('INSUFFICIENT_CORE_CELLS')
     segments = ledger.get('segments') or []
+    for segment in notes['comparable_segments']:
+        for k in ('rev', 'cost'):
+            key = segment[k]
+            value('d_' + key, [[key, 1], [key + '_prior', -1]])
     business = '营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。'
-    if segments and all(s.get('rev') in facts and s.get('cost') in facts for s in segments):
+    if notes['comparable_segments']:
+        business += '同一分类下两期收入和成本均与合并表相符。'
+    elif parts(notes, facts):
+        business += '本期合同分类与相应收入和成本小计相符。上期没有完成同维度核验，不拆产品同比毛利。'
+    elif segments and all(s.get('rev') in facts and s.get('cost') in facts for s in segments):
         best = max(segments, key=lambda s: book.flow(s['rev']) - book.flow(s['cost']))
         value('segment_profit', [[best['rev'], 1], [best['cost'], -1]])
         business += (
@@ -242,9 +281,7 @@ def build(ledger, wb):
         )
     else:
         business += '未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。'
-    operating = (
-        '营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。'
-    )
+    operating = '营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。'
     if has('d_cogs'):
         gp_delta = value('d_gp', [['rev', 1], ['rev_prior', -1], ['cogs', -1], ['cogs_prior', 1]])
         operating += '收入同比变动{d_rev}，成本变动{d_cogs}，毛利变动{d_gp}。'
@@ -295,7 +332,9 @@ def build(ledger, wb):
     if num('net_profit') > 0:
         value('conversion', [['cfo', 1]], denominator='net_profit')
         cash += '本期经营现金与合并净利润之比为{conversion}。'
-    if has('d_sales_cash', 'd_purchase_cash'):
+    if any(r['kind'] == 'cash_columns' for r in notes['records']):
+        cash += '列报变化按本次合并现金流量表核对，原披露分项不参与计算。'
+    elif has('d_sales_cash', 'd_purchase_cash'):
         cash += '销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。'
     else:
         cash += '本期销售收现{sales_cash}，采购付现{purchase_cash}，不将未核比较期的收付明细用于解释变动。'
@@ -367,6 +406,11 @@ def build(ledger, wb):
             if has('d_net_profit')
             else ''
         )
+    if has('d_cash_capex'):
+        invest += '仅凭购建付款不能指定对应项目。余量未扣并购、租赁与分红，不代表可分配现金。'
+    if lead['mode'] == 'liquidity':
+        invest += '投资净额{cfi}，同比变动{d_cfi}。'
+    details = findings(notes, values, facts)
     sections = [
         ['利润从哪里来', business, operating],
         ['归母能否代表持续盈利', quality],
@@ -374,7 +418,67 @@ def build(ledger, wb):
         ['再投资后的资金空间', invest, capital],
     ]
     period = issuer['fiscal_period']
-    future = str(int(period[:4]) + 1) + period[4:]
+    detailed = lead['mode'] == 'conversion'
+    year, suffix = int(period[:4]), period[4:]
+    next_suffix = {
+        'FY': 'H1' if detailed else 'Q1',
+        'Q1': 'H1',
+        'H1': 'FY' if detailed else '9M',
+        '9M': 'FY',
+    }[suffix]
+    future = str(year + int(suffix == 'FY')) + next_suffix
+    baseline = calcs[lead['driver']]
+    next_metric = lead['rows'][lead['driver']][0]
+    sign = D(baseline['expected_yuan']) > 0
+    window = {'Q1': '第一季度', 'H1': '半年报', '9M': '前三季度', 'FY': '年报'}
+    lead['test'] = (
+        future[:4]
+        + '年'
+        + window[next_suffix]
+        + '披露后，按该期累计与可比上年同期重算。若'
+        + lead['name']
+        + '仍'
+        + direction(num('net'))
+        + '，而'
+        + next_metric
+        + '同比贡献'
+        + ('不大于零' if sign else '不小于零')
+        + '，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。'
+    )
+    links = {
+        'quality': ['exception', 'cash_reason'],
+        'gross': ['gross', 'volume', 'product', 'cost_reason', 'segment_change'],
+        'liquidity': ['investing', 'comparable', 'presentation'],
+        'reinvestment': ['cash_quality', 'operations', 'funding'],
+        'conversion': ['cash_quality', 'cash_reason', 'direct'],
+    }
+    decisive = [i for i, item in enumerate(details) if item['kind'] in links.get(lead['mode'], [])]
+    priority = {
+        'liquidity': 'investing',
+        'gross': 'gross',
+        'reinvestment': 'cash_quality',
+        'quality': 'exception',
+    }
+    decisive.sort(key=lambda i: details[i]['kind'] != priority.get(lead['mode']))
+    lead['observations'] = decisive
+    required = {
+        'gross': {'volume', 'segment_change'},
+        'liquidity': {'investing'},
+        'quality': {'exception'},
+        'reinvestment': {'cash_quality'},
+        'conversion': {'direct', 'cash_quality'},
+    }
+    lead['grade'] = (
+        'SUPPORTED'
+        if required.get(lead['mode'], set()) & {details[i]['kind'] for i in decisive}
+        else 'NARROW'
+    )
+    if lead['mode'] == 'gross':
+        lead['rival'] = (
+            '如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。'
+        )
+    if lead['mode'] == 'reinvestment' and 'wc_change' in values:
+        lead['rival'] += ' 经营现金还受营运资金调节影响，不能把利润增减直接代入。'
     questions = [
         (['rev', 'cogs'], business),
         (['rev', 'parent_net'], quality),
@@ -391,6 +495,7 @@ def build(ledger, wb):
         question=lead['question'],
         conclusion=lead['answer'],
         mechanism=lead['limit'],
+        observations=[details[i] for i in decisive],
         strongest_alternative=lead['rival'],
         evidence_status='ACCOUNTING_ATTRIBUTION',
         calculations=calcs,
@@ -399,9 +504,15 @@ def build(ledger, wb):
         discriminating_evidence=dict(status='SOURCE_FACTS', source_fact_keys=aw.calc_keys([rival])),
         next_disclosure_test=dict(
             period=future,
-            metric='同一期间逐项贡献方向与净变动',
-            baseline_calc=driver['id'],
-            operator='LE' if D(driver['expected_yuan']) > 0 else 'GE',
+            metric=next_metric + '对同比变动的贡献',
+            metric_terms=lead['rows'][lead['driver']][1],
+            baseline_calc=baseline['id'],
+            baseline_yuan=baseline['expected_yuan'],
+            threshold_yuan='0',
+            net_direction=direction(num('net')),
+            period_alignment='NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL',
+            comparison=str(int(future[:4]) - 1) + next_suffix,
+            operator='LE' if sign else 'GE',
             falsifies_when=lead['test'],
         ),
     )
@@ -496,5 +607,12 @@ def build(ledger, wb):
         values=values,
         future=future,
         comparisons=comparisons,
+        findings=details,
     )
+    from research_panels import edit
+
+    edit(story, notes, ledger)
+    brief['research_sections'] = story['discussion']
+    brief['evidence_panels'] = story['panels']
+    brief['cover'] = story['cover']
     return brief, story

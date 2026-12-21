@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-20",
+  "updated_date": "2026-12-21",
   "offline_pdf_research_candidate_20261120": {
     "scope": "CATALOG_CANDIDATE_PENDING_LIVE",
     "evidence": "research/quality/pdf-generalization-20261120/README.md",
@@ -176,7 +176,10 @@
   "editorial_product_type": "SOURCE_LIMITED_EQUITY_RESEARCH_PREVIEWS_NOT_COMPLETE_INSTITUTIONAL_CERTIFICATION",
   "skill": {
     "path": "skills/ashare-financial-storytelling/SKILL.md",
-    "version": "10.11.0",
+    "version": "10.14.0",
+    "cash_comparison": "research/quality/editorial-generalization/10.14/README.md",
+    "offline_reading": "research/quality/editorial-generalization/10.13/README.md",
+    "material_disclosures": "research/quality/editorial-generalization/10.12/README.md",
     "offline_delivery_evidence": "research/quality/editorial-generalization/10.11/README.md",
     "source_bound_evidence": "research/quality/editorial-generalization/10.10/README.md",
     "new_report_release": "NOT_CHECKED",
