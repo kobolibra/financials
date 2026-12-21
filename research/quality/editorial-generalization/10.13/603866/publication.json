@@ -1,0 +1,2217 @@
+{
+  "composition": "OFFLINE_EVIDENCE_ONLY",
+  "scope": "PRIMARY_FILING_ONLY",
+  "peers": [],
+  "period": "2025FY",
+  "issuer": "603866",
+  "name": "桃李面包股份有限公司",
+  "sha256": "7743373822dfd09820a5ddd986fd4f27df1333e66f7113c321b98db5b3e95c5f",
+  "lead": {
+    "mode": "gross",
+    "target": "gp",
+    "name": "营业毛利",
+    "question": "毛利变化来自收入规模还是毛利率？",
+    "answer": "营业毛利减少，最大同向贡献来自营业收入。",
+    "limit": "桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。",
+    "rival": "如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。",
+    "rows": [
+      [
+        "营业收入",
+        [
+          [
+            "rev",
+            1
+          ]
+        ]
+      ],
+      [
+        "营业成本影响",
+        [
+          [
+            "cogs",
+            -1
+          ]
+        ]
+      ]
+    ],
+    "driver": 0,
+    "challenger": 1,
+    "test": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍减少，而营业收入同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。",
+    "observations": [
+      4,
+      0,
+      2,
+      3
+    ],
+    "grade": "SUPPORTED"
+  },
+  "sections": [
+    [
+      "利润从哪里来",
+      "营业收入{rev}，扣除成本{cogs}，留下毛利{gp}。本期合同分类与相应收入和成本小计相符。上期没有完成同维度核验，不拆产品同比毛利。",
+      "营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。收入同比变动{d_rev}，成本变动{d_cogs}，毛利变动{d_gp}。其余税前损益合计变动{below_gp}，与毛利变化同向或持平。其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。税前变动{d_pretax}，减去税费变动{d_income_tax}，得到净利润变动{d_net_profit}。"
+    ],
+    [
+      "归母能否代表持续盈利",
+      "归母净利润{parent_net}，同比变动{d_parent_net}。扣非归母{adjusted_parent}，两者相差{exception}。扣非同比变动{d_adjusted_parent}，需区分经营结果与非经常损益的幅度。"
+    ],
+    [
+      "利润兑现与资金占用",
+      "经营现金{cfo}，同比变动{d_cfo}。相对合并净利的差额为{cash_gap}。合并净利变动{d_net_profit}，与现金变化需分开看。本期经营现金与合并净利润之比为{conversion}。销售收现变动{d_sales_cash}，采购付现变动{d_purchase_cash}。收付含税且可能跨期，不能将销售收现等同本期收入。两项收付之差同比变动{trading}，其余收支仍会改变净额。",
+      "补充资料中，存货调节同比贡献{d_inventory_release}、经营性应收调节同比贡献{d_operating_ar_change}、经营性应付调节同比贡献{d_operating_ap_change}。应收调节范围宽于应收账款，不能据此确认客户账期变化。应收账款较年初变动{d_ar}。存货较年初变动{d_inventory}。期末余额受范围及非现金变动影响，不能代替现金流调节。三项合计影响{wc_change}。其中经营性应收调节变动最大。"
+    ],
+    [
+      "再投资后的资金空间",
+      "经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，足以覆盖这项支出。购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。余量扩大靠购建少付，经营现金并未改善。付款时点与项目完工进度可能不同。仅凭购建付款不能指定对应项目。余量未扣并购、租赁与分红，不代表可分配现金。",
+      "期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。取得借款收现变动{d_borrow_cash}，借入和偿还须分开看。负债较年初变动{d_liabilities}，其中还可能包括经营性应付，不代表等额新增借款。租赁负债{lease}，购建口径未扣未来租金。筹资净流出也在消耗现金。缺少逐笔到期安排与可用现金核对，不能推定偿债安全。"
+    ]
+  ],
+  "values": {
+    "inventory_release": {
+      "terms": [
+        [
+          "inventory_release",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-2217718.65"
+    },
+    "d_inventory_release": {
+      "terms": [
+        [
+          "inventory_release",
+          1
+        ],
+        [
+          "inventory_release_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-34931104.82"
+    },
+    "operating_ar_change": {
+      "terms": [
+        [
+          "operating_ar_change",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "37777458.98"
+    },
+    "d_operating_ar_change": {
+      "terms": [
+        [
+          "operating_ar_change",
+          1
+        ],
+        [
+          "operating_ar_change_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-65295887.02"
+    },
+    "operating_ap_change": {
+      "terms": [
+        [
+          "operating_ap_change",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "45306449.62"
+    },
+    "d_operating_ap_change": {
+      "terms": [
+        [
+          "operating_ap_change",
+          1
+        ],
+        [
+          "operating_ap_change_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "20339929.16"
+    },
+    "rev": {
+      "terms": [
+        [
+          "rev",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "5448153351.32"
+    },
+    "d_rev": {
+      "terms": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-639005161.33"
+    },
+    "cogs": {
+      "terms": [
+        [
+          "cogs",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "4220953554.03"
+    },
+    "d_cogs": {
+      "terms": [
+        [
+          "cogs",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-442554230.51"
+    },
+    "operating_profit": {
+      "terms": [
+        [
+          "operating_profit",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "496866138.66"
+    },
+    "d_operating_profit": {
+      "terms": [
+        [
+          "operating_profit",
+          1
+        ],
+        [
+          "operating_profit_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-196156534.50"
+    },
+    "pretax": {
+      "terms": [
+        [
+          "pretax",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "502425050.88"
+    },
+    "d_pretax": {
+      "terms": [
+        [
+          "pretax",
+          1
+        ],
+        [
+          "pretax_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-197947147.91"
+    },
+    "income_tax": {
+      "terms": [
+        [
+          "income_tax",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "218571281.55"
+    },
+    "d_income_tax": {
+      "terms": [
+        [
+          "income_tax",
+          1
+        ],
+        [
+          "income_tax_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "40283052.56"
+    },
+    "parent_net": {
+      "terms": [
+        [
+          "parent_net",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "283853769.33"
+    },
+    "d_parent_net": {
+      "terms": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-238230200.47"
+    },
+    "adjusted_parent": {
+      "terms": [
+        [
+          "adjusted_parent",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "268985529.30"
+    },
+    "d_adjusted_parent": {
+      "terms": [
+        [
+          "adjusted_parent",
+          1
+        ],
+        [
+          "adjusted_parent_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-228450749.06"
+    },
+    "net_profit": {
+      "terms": [
+        [
+          "net_profit",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "283853769.33"
+    },
+    "d_net_profit": {
+      "terms": [
+        [
+          "net_profit",
+          1
+        ],
+        [
+          "net_profit_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-238230200.47"
+    },
+    "cash_capex": {
+      "terms": [
+        [
+          "cash_capex",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "335753642.91"
+    },
+    "d_cash_capex": {
+      "terms": [
+        [
+          "cash_capex",
+          1
+        ],
+        [
+          "cash_capex_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-320886703.31"
+    },
+    "cfo": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "764135977.22"
+    },
+    "d_cfo": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "cfo_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-233661837.70"
+    },
+    "sales_cash": {
+      "terms": [
+        [
+          "sales_cash",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "6076258834.24"
+    },
+    "d_sales_cash": {
+      "terms": [
+        [
+          "sales_cash",
+          1
+        ],
+        [
+          "sales_cash_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-788647586.20"
+    },
+    "purchase_cash": {
+      "terms": [
+        [
+          "purchase_cash",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "3714126304.77"
+    },
+    "d_purchase_cash": {
+      "terms": [
+        [
+          "purchase_cash",
+          1
+        ],
+        [
+          "purchase_cash_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-450015189.20"
+    },
+    "cff": {
+      "terms": [
+        [
+          "cff",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-240251273.64"
+    },
+    "d_cff": {
+      "terms": [
+        [
+          "cff",
+          1
+        ],
+        [
+          "cff_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "286250273.82"
+    },
+    "cash_close": {
+      "terms": [
+        [
+          "cash_close",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "152454963.72"
+    },
+    "d_cash_close": {
+      "terms": [
+        [
+          "cash_close",
+          1
+        ],
+        [
+          "cash_close_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-26082919.32"
+    },
+    "assets": {
+      "terms": [
+        [
+          "assets",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "7229431276.75"
+    },
+    "d_assets": {
+      "terms": [
+        [
+          "assets",
+          1
+        ],
+        [
+          "assets_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "154775963.11"
+    },
+    "liabilities": {
+      "terms": [
+        [
+          "liabilities",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "2021057174.01"
+    },
+    "d_liabilities": {
+      "terms": [
+        [
+          "liabilities",
+          1
+        ],
+        [
+          "liabilities_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "78885683.93"
+    },
+    "equity": {
+      "terms": [
+        [
+          "equity",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "5208374102.74"
+    },
+    "d_equity": {
+      "terms": [
+        [
+          "equity",
+          1
+        ],
+        [
+          "equity_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "75890279.18"
+    },
+    "inventory": {
+      "terms": [
+        [
+          "inventory",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "138304128.95"
+    },
+    "d_inventory": {
+      "terms": [
+        [
+          "inventory",
+          1
+        ],
+        [
+          "inventory_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "2217718.65"
+    },
+    "ar": {
+      "terms": [
+        [
+          "ar",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "342960383.75"
+    },
+    "d_ar": {
+      "terms": [
+        [
+          "ar",
+          1
+        ],
+        [
+          "ar_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-35726424.62"
+    },
+    "nonop_income": {
+      "terms": [
+        [
+          "nonop_income",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "15521504.89"
+    },
+    "d_nonop_income": {
+      "terms": [
+        [
+          "nonop_income",
+          1
+        ],
+        [
+          "nonop_income_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-5151804.23"
+    },
+    "nonop_expense": {
+      "terms": [
+        [
+          "nonop_expense",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "9962592.67"
+    },
+    "d_nonop_expense": {
+      "terms": [
+        [
+          "nonop_expense",
+          1
+        ],
+        [
+          "nonop_expense_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-3361190.82"
+    },
+    "other_income": {
+      "terms": [
+        [
+          "other_income",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "7105788.52"
+    },
+    "d_other_income": {
+      "terms": [
+        [
+          "other_income",
+          1
+        ],
+        [
+          "other_income_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-5990250.48"
+    },
+    "investment_income": {
+      "terms": [
+        [
+          "investment_income",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "8135599.45"
+    },
+    "d_investment_income": {
+      "terms": [
+        [
+          "investment_income",
+          1
+        ],
+        [
+          "investment_income_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-7378841.31"
+    },
+    "finance": {
+      "terms": [
+        [
+          "finance",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "29770962.53"
+    },
+    "d_finance": {
+      "terms": [
+        [
+          "finance",
+          1
+        ],
+        [
+          "finance_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-2712517.61"
+    },
+    "op_inflow": {
+      "terms": [
+        [
+          "op_inflow",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "6155260047.16"
+    },
+    "d_op_inflow": {
+      "terms": [
+        [
+          "op_inflow",
+          1
+        ],
+        [
+          "op_inflow_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-773576753.65"
+    },
+    "op_outflow": {
+      "terms": [
+        [
+          "op_outflow",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "5391124069.94"
+    },
+    "d_op_outflow": {
+      "terms": [
+        [
+          "op_outflow",
+          1
+        ],
+        [
+          "op_outflow_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-539914915.95"
+    },
+    "cash_open": {
+      "terms": [
+        [
+          "cash_open",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "178537883.04"
+    },
+    "d_cash_open": {
+      "terms": [
+        [
+          "cash_open",
+          1
+        ],
+        [
+          "cash_open_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "15708895.49"
+    },
+    "cfi": {
+      "terms": [
+        [
+          "cfi",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-549967622.90"
+    },
+    "d_cfi": {
+      "terms": [
+        [
+          "cfi",
+          1
+        ],
+        [
+          "cfi_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-94380250.93"
+    },
+    "net_cash_change": {
+      "terms": [
+        [
+          "net_cash_change",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-26082919.32"
+    },
+    "d_net_cash_change": {
+      "terms": [
+        [
+          "net_cash_change",
+          1
+        ],
+        [
+          "net_cash_change_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-41791814.81"
+    },
+    "lease": {
+      "terms": [
+        [
+          "lease",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "6828934.26"
+    },
+    "d_lease": {
+      "terms": [
+        [
+          "lease",
+          1
+        ],
+        [
+          "lease_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-11244880.31"
+    },
+    "admin": {
+      "terms": [
+        [
+          "admin",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "125514791.82"
+    },
+    "d_admin": {
+      "terms": [
+        [
+          "admin",
+          1
+        ],
+        [
+          "admin_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-10853248.88"
+    },
+    "debt_repay": {
+      "terms": [
+        [
+          "debt_repay",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "734870312.39"
+    },
+    "d_debt_repay": {
+      "terms": [
+        [
+          "debt_repay",
+          1
+        ],
+        [
+          "debt_repay_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "209630312.39"
+    },
+    "invest_outflow": {
+      "terms": [
+        [
+          "invest_outflow",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "844753642.91"
+    },
+    "d_invest_outflow": {
+      "terms": [
+        [
+          "invest_outflow",
+          1
+        ],
+        [
+          "invest_outflow_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "88113296.69"
+    },
+    "tax_paid": {
+      "terms": [
+        [
+          "tax_paid",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "574124671.16"
+    },
+    "d_tax_paid": {
+      "terms": [
+        [
+          "tax_paid",
+          1
+        ],
+        [
+          "tax_paid_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-31380785.14"
+    },
+    "borrow_cash": {
+      "terms": [
+        [
+          "borrow_cash",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "746630411.84"
+    },
+    "d_borrow_cash": {
+      "terms": [
+        [
+          "borrow_cash",
+          1
+        ],
+        [
+          "borrow_cash_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "216630411.84"
+    },
+    "line_0": {
+      "terms": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-639005161.33"
+    },
+    "line_1": {
+      "terms": [
+        [
+          "cogs",
+          -1
+        ],
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "442554230.51"
+    },
+    "net": {
+      "terms": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ],
+        [
+          "cogs",
+          -1
+        ],
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-196450930.82"
+    },
+    "gp": {
+      "terms": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "1227199797.29"
+    },
+    "surplus": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "cash_capex",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "428382334.31"
+    },
+    "debt_pct": {
+      "terms": [
+        [
+          "liabilities",
+          1
+        ]
+      ],
+      "denominator": "assets",
+      "result": "27.95596356949628292211429936"
+    },
+    "d_gp": {
+      "terms": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ],
+        [
+          "cogs",
+          -1
+        ],
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-196450930.82"
+    },
+    "below_gp": {
+      "terms": [
+        [
+          "pretax",
+          1
+        ],
+        [
+          "pretax_prior",
+          -1
+        ],
+        [
+          "rev",
+          -1
+        ],
+        [
+          "rev_prior",
+          1
+        ],
+        [
+          "cogs",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-1496217.09"
+    },
+    "exception": {
+      "terms": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "adjusted_parent",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "14868240.03"
+    },
+    "cash_gap": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "net_profit",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "480282207.89"
+    },
+    "conversion": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ]
+      ],
+      "denominator": "net_profit",
+      "result": "269.2005743040312086878427220"
+    },
+    "trading": {
+      "terms": [
+        [
+          "sales_cash",
+          1
+        ],
+        [
+          "sales_cash_prior",
+          -1
+        ],
+        [
+          "purchase_cash",
+          -1
+        ],
+        [
+          "purchase_cash_prior",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "-338632397.00"
+    },
+    "wc_change": {
+      "terms": [
+        [
+          "inventory_release",
+          1
+        ],
+        [
+          "inventory_release_prior",
+          -1
+        ],
+        [
+          "operating_ar_change",
+          1
+        ],
+        [
+          "operating_ar_change_prior",
+          -1
+        ],
+        [
+          "operating_ap_change",
+          1
+        ],
+        [
+          "operating_ap_change_prior",
+          -1
+        ]
+      ],
+      "denominator": null,
+      "result": "-79887062.68"
+    },
+    "d_surplus": {
+      "terms": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "cfo_prior",
+          -1
+        ],
+        [
+          "cash_capex",
+          -1
+        ],
+        [
+          "cash_capex_prior",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "87224865.61"
+    },
+    "rev_prior": {
+      "terms": [
+        [
+          "rev_prior",
+          1
+        ]
+      ],
+      "result": "6087158512.65",
+      "denominator": null
+    },
+    "cogs_prior": {
+      "terms": [
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "result": "4663507784.54",
+      "denominator": null
+    },
+    "operating_profit_prior": {
+      "terms": [
+        [
+          "operating_profit_prior",
+          1
+        ]
+      ],
+      "result": "693022673.16",
+      "denominator": null
+    },
+    "pretax_prior": {
+      "terms": [
+        [
+          "pretax_prior",
+          1
+        ]
+      ],
+      "result": "700372198.79",
+      "denominator": null
+    },
+    "net_profit_prior": {
+      "terms": [
+        [
+          "net_profit_prior",
+          1
+        ]
+      ],
+      "result": "522083969.80",
+      "denominator": null
+    },
+    "parent_net_prior": {
+      "terms": [
+        [
+          "parent_net_prior",
+          1
+        ]
+      ],
+      "result": "522083969.80",
+      "denominator": null
+    },
+    "adjusted_parent_prior": {
+      "terms": [
+        [
+          "adjusted_parent_prior",
+          1
+        ]
+      ],
+      "result": "497436278.36",
+      "denominator": null
+    },
+    "admin_prior": {
+      "terms": [
+        [
+          "admin_prior",
+          1
+        ]
+      ],
+      "result": "136368040.70",
+      "denominator": null
+    },
+    "tax_surcharge": {
+      "terms": [
+        [
+          "tax_surcharge",
+          1
+        ]
+      ],
+      "result": "83691032.01",
+      "denominator": null
+    },
+    "tax_surcharge_prior": {
+      "terms": [
+        [
+          "tax_surcharge_prior",
+          1
+        ]
+      ],
+      "result": "78814894.81",
+      "denominator": null
+    },
+    "rd_expense": {
+      "terms": [
+        [
+          "rd_expense",
+          1
+        ]
+      ],
+      "result": "26254779.82",
+      "denominator": null
+    },
+    "rd_expense_prior": {
+      "terms": [
+        [
+          "rd_expense_prior",
+          1
+        ]
+      ],
+      "result": "22968394.81",
+      "denominator": null
+    },
+    "selling": {
+      "terms": [
+        [
+          "selling",
+          1
+        ]
+      ],
+      "result": "478955256.79",
+      "denominator": null
+    },
+    "selling_prior": {
+      "terms": [
+        [
+          "selling_prior",
+          1
+        ]
+      ],
+      "result": "481924084.54",
+      "denominator": null
+    },
+    "finance_prior": {
+      "terms": [
+        [
+          "finance_prior",
+          1
+        ]
+      ],
+      "result": "32483480.14",
+      "denominator": null
+    },
+    "provisions": {
+      "terms": [
+        [
+          "provisions",
+          1
+        ]
+      ],
+      "result": "3100148.68",
+      "denominator": null
+    },
+    "credit_provision": {
+      "terms": [
+        [
+          "credit_provision",
+          1
+        ]
+      ],
+      "result": "-1055422.52",
+      "denominator": null
+    },
+    "depreciation": {
+      "terms": [
+        [
+          "depreciation",
+          1
+        ]
+      ],
+      "result": "269141343.83",
+      "denominator": null
+    },
+    "rou_amort": {
+      "terms": [
+        [
+          "rou_amort",
+          1
+        ]
+      ],
+      "result": "11374125.64",
+      "denominator": null
+    },
+    "intangible_amort": {
+      "terms": [
+        [
+          "intangible_amort",
+          1
+        ]
+      ],
+      "result": "10932383.58",
+      "denominator": null
+    },
+    "deferred_amort": {
+      "terms": [
+        [
+          "deferred_amort",
+          1
+        ]
+      ],
+      "result": "25664433.41",
+      "denominator": null
+    },
+    "disposal_loss": {
+      "terms": [
+        [
+          "disposal_loss",
+          1
+        ]
+      ],
+      "result": "75925.93",
+      "denominator": null
+    },
+    "scrap_loss": {
+      "terms": [
+        [
+          "scrap_loss",
+          1
+        ]
+      ],
+      "result": "266301.38",
+      "denominator": null
+    },
+    "fair_loss": {
+      "terms": [
+        [
+          "fair_loss",
+          1
+        ]
+      ],
+      "result": "-732428.46",
+      "denominator": null
+    },
+    "finance_adjustment": {
+      "terms": [
+        [
+          "finance_adjustment",
+          1
+        ]
+      ],
+      "result": "30929312.71",
+      "denominator": null
+    },
+    "investment_loss": {
+      "terms": [
+        [
+          "investment_loss",
+          1
+        ]
+      ],
+      "result": "-8135599.45",
+      "denominator": null
+    },
+    "dta_decrease": {
+      "terms": [
+        [
+          "dta_decrease",
+          1
+        ]
+      ],
+      "result": "57855493.21",
+      "denominator": null
+    },
+    "operating_ar_change_prior": {
+      "terms": [
+        [
+          "operating_ar_change_prior",
+          1
+        ]
+      ],
+      "result": "103073346.00",
+      "denominator": null
+    },
+    "inventory_release_prior": {
+      "terms": [
+        [
+          "inventory_release_prior",
+          1
+        ]
+      ],
+      "result": "32713386.17",
+      "denominator": null
+    },
+    "operating_ap_change_prior": {
+      "terms": [
+        [
+          "operating_ap_change_prior",
+          1
+        ]
+      ],
+      "result": "24966520.46",
+      "denominator": null
+    },
+    "cfo_prior": {
+      "terms": [
+        [
+          "cfo_prior",
+          1
+        ]
+      ],
+      "result": "997797814.92",
+      "denominator": null
+    },
+    "cash_capex_prior": {
+      "terms": [
+        [
+          "cash_capex_prior",
+          1
+        ]
+      ],
+      "result": "656640346.22",
+      "denominator": null
+    },
+    "short_debt": {
+      "terms": [
+        [
+          "short_debt",
+          1
+        ]
+      ],
+      "result": "80944639.30",
+      "denominator": null
+    },
+    "short_debt_prior": {
+      "terms": [
+        [
+          "short_debt_prior",
+          1
+        ]
+      ],
+      "result": "163909865.98",
+      "denominator": null
+    },
+    "current_debt": {
+      "terms": [
+        [
+          "current_debt",
+          1
+        ]
+      ],
+      "result": "381657278.01",
+      "denominator": null
+    },
+    "current_debt_prior": {
+      "terms": [
+        [
+          "current_debt_prior",
+          1
+        ]
+      ],
+      "result": "365394423.98",
+      "denominator": null
+    },
+    "long_debt": {
+      "terms": [
+        [
+          "long_debt",
+          1
+        ]
+      ],
+      "result": "704759703.31",
+      "denominator": null
+    },
+    "long_debt_prior": {
+      "terms": [
+        [
+          "long_debt_prior",
+          1
+        ]
+      ],
+      "result": "565180000.00",
+      "denominator": null
+    },
+    "lease_prior": {
+      "terms": [
+        [
+          "lease_prior",
+          1
+        ]
+      ],
+      "result": "18073814.57",
+      "denominator": null
+    },
+    "dividend_interest": {
+      "terms": [
+        [
+          "dividend_interest",
+          1
+        ]
+      ],
+      "denominator": null,
+      "result": "240399459.79"
+    }
+  },
+  "future": "2026Q1",
+  "comparisons": [],
+  "findings": [
+    {
+      "kind": "cost_reason",
+      "status": "公司解释",
+      "text": "公司称“营业成本422,095.36万元，同比下降9.49%，毛利率同比减少0.86个百分点，主要是由于本期新建项目投产后折旧费用等固定成本增加所致。” 这段说明不能单独确定因果和贡献金额。",
+      "pages": [
+        22
+      ],
+      "evidence": [
+        1
+      ],
+      "keys": []
+    },
+    {
+      "kind": "funding_reason",
+      "status": "公司解释",
+      "text": "公司称“筹资活动产生的现金流量净额变动原因说明：筹资活动产生的现金流量净额同比增加286,250,273.82元，主要是由于本期分配股利支付的现金减少所致。” 这段说明不能单独确定因果和贡献金额。",
+      "pages": [
+        21
+      ],
+      "evidence": [
+        0
+      ],
+      "keys": []
+    },
+    {
+      "kind": "volume",
+      "status": "经营披露",
+      "text": "面包及糕点销售量295,213,069.67公斤，同比变动-10.95%。数量方向可与收入对读，不能由集团收入倒算单一产品价格。",
+      "pages": [
+        23
+      ],
+      "evidence": [
+        2
+      ],
+      "keys": []
+    },
+    {
+      "kind": "product",
+      "status": "复算",
+      "text": "面包及糕点本期收入53.2363亿元、成本41.3452亿元，毛利11.8911亿元。未核两期同维度完整金额，不反推上期产品毛利。",
+      "pages": [
+        184
+      ],
+      "evidence": [
+        8,
+        9,
+        10,
+        7,
+        5,
+        6
+      ],
+      "keys": []
+    },
+    {
+      "kind": "gross",
+      "status": "复算",
+      "text": "按上期毛利率固定，收入规模变化对应毛利变动-1.4945亿元。按本期收入计，毛利率变化对应-0.4700亿元。规模影响更大。规模包含量、价和组合，不等于销量效应。",
+      "pages": [
+        82
+      ],
+      "evidence": [],
+      "keys": [
+        "rev",
+        "rev_prior",
+        "cogs",
+        "cogs_prior"
+      ]
+    },
+    {
+      "kind": "cash_quality",
+      "status": "复算",
+      "text": "存货和经营性应收调节合计变化-1.0023亿元，经营性应付调节变化0.2034亿元。若三项贡献都保持上期水平，其余不变，经营现金变动为-1.5377亿元。三项之外仍有利润和非现金调节的影响。",
+      "pages": [
+        86,
+        192
+      ],
+      "evidence": [],
+      "keys": [
+        "inventory_release",
+        "inventory_release_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "cfo",
+        "cfo_prior"
+      ]
+    },
+    {
+      "kind": "funding",
+      "status": "披露",
+      "text": "不涉及现金收支的供应商融资安排本期列示1.9168亿元。该金额不再从经营现金扣减，非现金安排也不能作为新增现金。",
+      "pages": [
+        192
+      ],
+      "evidence": [
+        11
+      ],
+      "keys": []
+    },
+    {
+      "kind": "funding_gap",
+      "status": "复算",
+      "text": "本期取得借款减偿还债务为0.1176亿元。该差额不含利息、分红或其他融资，不代表全部筹资净额。",
+      "pages": [
+        86,
+        87
+      ],
+      "evidence": [],
+      "keys": [
+        "borrow_cash",
+        "debt_repay"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "kind": "split",
+      "chapter": 1,
+      "question": "规模与毛利率，哪一项更重要？",
+      "answer": "按上期毛利率 23.39% 计算，收入规模变化使毛利减少1.4945亿元。本期毛利率为 22.53%，按本期收入计算的率差影响为-0.4700亿元。",
+      "rival": "规模包含销量、售价和品类组合。若只看收入增减，会漏掉每元收入留下的毛利变化。",
+      "test": "下期若毛利仍沿原方向变化，比较固定上期毛利率后的规模贡献与实际增量。",
+      "keys": [
+        "rev",
+        "rev_prior",
+        "cogs",
+        "cogs_prior"
+      ],
+      "pages": [
+        82
+      ],
+      "source": null,
+      "rows": [
+        [
+          "收入规模",
+          "-149449067.4594676338104280400"
+        ],
+        [
+          "毛利率变化",
+          "-47001863.3605323661895719600"
+        ],
+        [
+          "毛利净变动",
+          "-196450930.8200000000000000000"
+        ]
+      ]
+    },
+    {
+      "kind": "margin",
+      "chapter": 2,
+      "question": "每百元收入，最后能留下多少？",
+      "answer": "合并净利率从8.58%变为5.21%，相差3.37个百分点。从毛利到税前，其余损益合计对增量的影响为-0.0150亿元。",
+      "rival": "净利率还受税负影响。若税前与税后不同步，不能只从成本解释净利变化。",
+      "test": "下一期若净利率改善而税前利润率走低，优先核对税费与递延所得税。",
+      "keys": [
+        "rev",
+        "rev_prior",
+        "cogs",
+        "cogs_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "pretax",
+        "pretax_prior",
+        "net_profit",
+        "net_profit_prior"
+      ],
+      "pages": [
+        82,
+        83
+      ],
+      "source": null,
+      "rows": [
+        [
+          "毛利率",
+          "22.52505974327373166522169832",
+          "23.38777157111067333394554821"
+        ],
+        [
+          "营业利润率",
+          "9.119900021529631131176013411",
+          "11.38499468544803248167143818"
+        ],
+        [
+          "税前利润率",
+          "9.221932983187238748004926266",
+          "11.50573288562347752187872377"
+        ],
+        [
+          "合并净利率",
+          "5.210091402093643224861941697",
+          "8.576809174839683234513773066"
+        ]
+      ]
+    },
+    {
+      "kind": "quality",
+      "chapter": 2,
+      "question": "扣除非经常项目，盈利方向变了吗？",
+      "answer": "归母净利润减少2.3823亿元，扣非后减少2.2845亿元。非经常净影响的变化与扣非变化同向或持平。",
+      "rival": "扣非仍包括经营中的价格、费用和减值波动，不等于可稳定重复的利润。",
+      "test": "若归母继续增长而扣非回落，需重新判断增长的持续性。",
+      "keys": [
+        "parent_net",
+        "parent_net_prior",
+        "adjusted_parent",
+        "adjusted_parent_prior"
+      ],
+      "pages": [
+        8,
+        83
+      ],
+      "source": null,
+      "rows": [
+        [
+          "扣非归母",
+          "-228450749.06"
+        ],
+        [
+          "非经常净影响",
+          "-9779451.41"
+        ],
+        [
+          "归母变动",
+          "-238230200.47"
+        ]
+      ]
+    },
+    {
+      "kind": "cost",
+      "chapter": 2,
+      "question": "哪项费用对营业利润影响最大？",
+      "answer": "列示项目中，管理费用变动最大，对营业利润的影响为0.1085亿元。",
+      "rival": "图中只比较可核对的费用项。减值、投资收益和其他损益也会改变营业利润，不能把几项相加当作完整利润桥。",
+      "test": "下期比较管理费用与收入的相对变化，检查费用压力是否持续。",
+      "keys": [
+        "admin",
+        "admin_prior",
+        "tax_surcharge",
+        "tax_surcharge_prior",
+        "rd_expense",
+        "rd_expense_prior",
+        "selling",
+        "selling_prior",
+        "finance",
+        "finance_prior"
+      ],
+      "pages": [
+        82
+      ],
+      "source": null,
+      "rows": [
+        [
+          "管理费用",
+          "10853248.88"
+        ],
+        [
+          "税金及附加",
+          "-4876137.20"
+        ],
+        [
+          "研发费用",
+          "-3286385.01"
+        ],
+        [
+          "销售费用",
+          "2968827.75"
+        ],
+        [
+          "财务费用",
+          "2712517.61"
+        ]
+      ]
+    },
+    {
+      "kind": "realization",
+      "chapter": 3,
+      "question": "本期利润如何兑现成现金？",
+      "answer": "从合并净利到经营现金，差额为4.8028亿元。其中折旧与摊销的影响最大，为3.1711亿元。",
+      "rival": "折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。",
+      "test": "下一份补充资料中，对照净利、非现金调节与经营性往来的方向。",
+      "keys": [
+        "net_profit",
+        "provisions",
+        "credit_provision",
+        "depreciation",
+        "rou_amort",
+        "intangible_amort",
+        "deferred_amort",
+        "disposal_loss",
+        "scrap_loss",
+        "fair_loss",
+        "finance_adjustment",
+        "investment_loss",
+        "dta_decrease",
+        "inventory_release",
+        "operating_ar_change",
+        "operating_ap_change",
+        "cfo"
+      ],
+      "pages": [
+        83,
+        86,
+        191,
+        192
+      ],
+      "source": null,
+      "rows": [
+        [
+          "合并净利",
+          "283853769.33"
+        ],
+        [
+          "折旧与摊销",
+          "317112286.46"
+        ],
+        [
+          "存货",
+          "-2217718.65"
+        ],
+        [
+          "经营性应收",
+          "37777458.98"
+        ],
+        [
+          "经营性应付",
+          "45306449.62"
+        ],
+        [
+          "其余已披露调节",
+          "82303731.48"
+        ],
+        [
+          "经营现金",
+          "764135977.22"
+        ]
+      ],
+      "blocks": {
+        "折旧与摊销": [
+          "depreciation",
+          "rou_amort",
+          "intangible_amort",
+          "deferred_amort"
+        ],
+        "存货": [
+          "inventory_release"
+        ],
+        "经营性应收": [
+          "operating_ar_change"
+        ],
+        "经营性应付": [
+          "operating_ap_change"
+        ],
+        "其余已披露调节": [
+          "provisions",
+          "credit_provision",
+          "disposal_loss",
+          "scrap_loss",
+          "fair_loss",
+          "finance_adjustment",
+          "investment_loss",
+          "dta_decrease"
+        ]
+      }
+    },
+    {
+      "kind": "working",
+      "chapter": 3,
+      "question": "若经营往来的调节不变，现金还会同向吗？",
+      "answer": "对经营现金同比变化影响最大的是经营性应收调节，贡献-0.6530亿元。若图中各项维持上期水平，其余不变，经营现金将减少1.5377亿元。原来的方向仍成立。",
+      "rival": "这是现金流量表补充资料中的调节量。经营性应收范围宽于应收账款，不能单独证明客户提前付款。",
+      "test": "下一份现金流补充资料若显示经营性应收的贡献反向，复查扣除这些调节后的现金趋势。",
+      "keys": [
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "inventory_release",
+        "inventory_release_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "cfo",
+        "cfo_prior"
+      ],
+      "pages": [
+        86,
+        192
+      ],
+      "source": null,
+      "rows": [
+        [
+          "经营性应收",
+          "-65295887.02"
+        ],
+        [
+          "存货",
+          "-34931104.82"
+        ],
+        [
+          "经营性应付",
+          "20339929.16"
+        ]
+      ]
+    },
+    {
+      "kind": "cover",
+      "chapter": 4,
+      "question": "购建支出之后，还剩多少经营现金？",
+      "answer": "经营现金减少2.3366亿元，购建付款减少3.2089亿元。扣除购建后余下4.2838亿元，同比增加0.8722亿元。",
+      "rival": "付款节奏可能与投产错开。差额尚未扣除并购、租赁及分红，不能视作可分配现金。",
+      "test": "下期若购建恢复而经营现金未跟上，重新核对余量能否覆盖资金需求。",
+      "keys": [
+        "cfo",
+        "cfo_prior",
+        "cash_capex",
+        "cash_capex_prior"
+      ],
+      "pages": [
+        86
+      ],
+      "source": null,
+      "rows": [
+        [
+          "经营现金",
+          "764135977.22",
+          "997797814.92"
+        ],
+        [
+          "购建付现",
+          "335753642.91",
+          "656640346.22"
+        ],
+        [
+          "扣后余量",
+          "428382334.31",
+          "341157468.70"
+        ]
+      ]
+    },
+    {
+      "kind": "cash",
+      "chapter": 4,
+      "question": "期末现金的变化来自哪里？",
+      "answer": "期初现金及等价物1.7854亿元，期末1.5245亿元。其中经营活动的净额绝对值最大。若剔除筹资收支，现金将增加2.1417亿元。",
+      "rival": "筹资净额包括还本、借款与分配。现金等价物与货币资金的范围不同，期末余额不能直接当作偿债空间。",
+      "test": "下期比较不含筹资的现金变化与实际净变化，若前者转负而余额仍上升，须查资金来源。",
+      "keys": [
+        "cfo",
+        "cfi",
+        "cff",
+        "cash_open",
+        "cash_close"
+      ],
+      "pages": [
+        86,
+        87
+      ],
+      "source": null,
+      "rows": [
+        [
+          "经营活动",
+          "764135977.22"
+        ],
+        [
+          "投资活动",
+          "-549967622.90"
+        ],
+        [
+          "筹资活动",
+          "-240251273.64"
+        ],
+        [
+          "净变动",
+          "-26082919.32"
+        ]
+      ]
+    },
+    {
+      "kind": "debt",
+      "chapter": 4,
+      "question": "负债期限结构哪里变动最大？",
+      "answer": "长期借款较年初增加1.3958亿元。同期筹资现金净额为-2.4025亿元。",
+      "rival": "到期重分类也会改变长短端余额，不能视作等额借款或偿付。这里只列两端都有披露的项目，不代表全部债务。",
+      "test": "下期若短端继续增加，同时购建后余量收窄，优先检查偿付安排和现金限制。",
+      "keys": [
+        "short_debt",
+        "short_debt_prior",
+        "current_debt",
+        "current_debt_prior",
+        "long_debt",
+        "long_debt_prior",
+        "lease",
+        "lease_prior",
+        "cff"
+      ],
+      "pages": [
+        78,
+        79,
+        87
+      ],
+      "source": null,
+      "rows": [
+        [
+          "短期借款",
+          "80944639.30",
+          "163909865.98"
+        ],
+        [
+          "一年内到期的非流动负债",
+          "381657278.01",
+          "365394423.98"
+        ],
+        [
+          "长期借款",
+          "704759703.31",
+          "565180000.00"
+        ],
+        [
+          "租赁负债",
+          "6828934.26",
+          "18073814.57"
+        ]
+      ]
+    }
+  ],
+  "cover": {
+    "title": "收入收缩，毛利率也在回落",
+    "dek": "毛利减少1.9645亿元。按上期毛利率 23.39% 计算，收入规模变化使毛利减少1.4945亿元。本期毛利率为 22.53%，按本期收入计算的率差影响为-0.4700亿元。",
+    "stats": [
+      [
+        "营业收入",
+        "rev",
+        "d_rev"
+      ],
+      [
+        "营业毛利",
+        "gp",
+        "d_gp"
+      ],
+      [
+        "经营现金",
+        "cfo",
+        "d_cfo"
+      ]
+    ]
+  },
+  "discussion": [
+    {
+      "chapter": 3,
+      "title": "单独拿掉经营性应收的变化",
+      "body": "仅把经营性应收调节固定在上年同期，经营现金将减少1.6837亿元。这一项影响了幅度，单独剔除仍不足以改变方向。",
+      "watch": "下一份现金流补充资料若显示经营性应收的贡献反向，复查扣除这些调节后的现金趋势。",
+      "keys": [
+        "d_cfo"
+      ],
+      "pages": [
+        83,
+        86,
+        191,
+        192
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "从经营余量走到期末现金",
+      "body": "经营现金扣购建后为4.2838亿元，实际现金余额减少0.2608亿元。仅分配股利、利润及偿付利息就付出2.4040亿元。不能把合计付现视为本期股东分红。把购建之外的投资收支和筹资放回去，才能看清现金为何变化。",
+      "watch": "下期比较不含筹资的现金变化与实际净变化，若前者转负而余额仍上升，须查资金来源。",
+      "keys": [
+        "surplus",
+        "cash_open",
+        "cash_close",
+        "dividend_interest"
+      ],
+      "pages": [
+        78,
+        79,
+        86,
+        87
+      ]
+    }
+  ]
+}

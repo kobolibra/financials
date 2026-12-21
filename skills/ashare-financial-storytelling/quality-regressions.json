@@ -1722,6 +1722,46 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "VIS-156",
+      "root_cause": "One visible bridge passed while editorial evidence was absent.",
+      "correction": "Expose full chain and verify analytical panel geometry and content against source.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_geometry_and_omission",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-157",
+      "root_cause": "A partial axis or a shifted unit could change the inferred margin contribution.",
+      "correction": "Tie each axis to its own subtotal and reject unsupported scales.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_dimension_is_exhaustive",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-158",
+      "root_cause": "Net cash alone hid wrong signed legs.",
+      "correction": "Compare each group to the original adjustment keys without a synthetic plug.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_no_invented_other",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-159",
+      "root_cause": "Missing numeric exception masked zero-base division.",
+      "correction": "Reject non-numeric cells and avoid computing ratios with zero denominators.",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_reading_path.py",
+      "assertion_marker": "test_zero_missing",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

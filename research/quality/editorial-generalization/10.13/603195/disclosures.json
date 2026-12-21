@@ -1,0 +1,139 @@
+{
+  "index": {
+    "operations": [
+      9,
+      18,
+      117,
+      118
+    ],
+    "exception": [
+      6,
+      7,
+      162
+    ],
+    "partition": [
+      122,
+      149,
+      159
+    ],
+    "conversion": [
+      128,
+      129
+    ],
+    "investment": [
+      19,
+      47,
+      49,
+      64,
+      104,
+      128
+    ],
+    "funding": [
+      111,
+      115,
+      128
+    ]
+  },
+  "records": [
+    {
+      "kind": "cash_reason",
+      "page": 18,
+      "start": 450,
+      "end": 493,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "经营活动产生的现金流量净额变动原因说明：主要系购买原材料、接受劳务支付的现金增加所致；"
+    },
+    {
+      "kind": "funding_reason",
+      "page": 18,
+      "start": 530,
+      "end": 570,
+      "row": "经营说明",
+      "column": "公司解释",
+      "unit": "原文",
+      "scope": "管理层披露",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "筹资活动产生的现金流量净额变动原因说明：主要系归还借款较同期增加、分红增加所致。"
+    },
+    {
+      "kind": "business_pair",
+      "page": 122,
+      "start": 238,
+      "end": 306,
+      "row": "主营业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "主营业务8,365,228,498.604,880,314,911.278,142,344,477.974,703,434,220.66"
+    },
+    {
+      "kind": "business_pair",
+      "page": 122,
+      "start": 306,
+      "end": 361,
+      "row": "其他业务",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "其他业务28,562,615.1412,339,710.8425,582,870.947,300,179.79"
+    },
+    {
+      "kind": "partition_total",
+      "page": 122,
+      "start": 361,
+      "end": 427,
+      "row": "合计",
+      "column": "本期收入、成本及上期收入、成本",
+      "unit": "元",
+      "scope": "合并",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "合计8,393,791,113.744,892,654,622.118,167,927,348.914,710,734,400.45"
+    },
+    {
+      "kind": "investing",
+      "page": 128,
+      "start": 151,
+      "end": 290,
+      "row": "支付的其他与投资活动有关的现金",
+      "column": "本期、上期按原表，空白不补零",
+      "unit": "元",
+      "scope": "附注明细待勾稽",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "支付的其他与投资活动有关的现金√适用□不适用单位：元币种：人民币项目本期发生额上期发生额银行理财等投资支出10,452,629,810.008,945,268,292.21支付期货保证金额51,042,415.2595,000,000.00合计10,503,672,225.25"
+    },
+    {
+      "kind": "finance",
+      "page": 128,
+      "start": 385,
+      "end": 420,
+      "row": "偿还租赁负债支付的金额",
+      "column": "本期与上期",
+      "unit": "元",
+      "scope": "附注列示",
+      "period": "2026H1",
+      "version": "本次披露原文",
+      "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+      "printed": "偿还租赁负债支付的金额8,080,141.104,314,367.95"
+    }
+  ],
+  "axes": [],
+  "comparable_segments": []
+}

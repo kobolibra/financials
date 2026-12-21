@@ -1,0 +1,1346 @@
+[
+  {
+    "group": "baseline",
+    "commit": "ead6cf3",
+    "code": "002557",
+    "attempts": [
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "1bcaf2250c4fa625586681a961bd6e8b1c0b4465bb102af0185e663cc621d0e7",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "NameError: name 'NotANumber' is not defined"
+      }
+    ]
+  },
+  {
+    "group": "baseline",
+    "commit": "ead6cf3",
+    "code": "600012",
+    "attempts": [
+      {
+        "sha256": "900dc5808b234a41220e83e2b8e10abbd647ffe48479985f369d1dc43634603f",
+        "hashes": {
+          "source-ledger.json": "b63aeee2598c60c261364c6c9c4224ad03a543f5d6c09bd18eede3808b3654f7",
+          "disclosures.json": "a659b5298ba2664a66489b605380bd0f2f2eed37365f7191267c72726fa6199d",
+          "research-brief.json": "27935e73b46394c39e2031acb97c2a59ae1fa7451bb59cefe02af14c7642078f",
+          "publication.json": "5bb3487673edd94b942a5d6de11ef500cc8bfb793c4674a8f8ad1d133cbd8336",
+          "editorial-manifest.json": "3de5f291d489ce9e912b4dce612f9c2e70f6b021735954d1e45b893723aec299",
+          "report.html": "94d941c2082ed73ef642d8fb591ff1a7c101232c4322794a5a5917f40056d7ea",
+          "acceptance.json": "d3668c90d4508db801d26efc4779bf56b3cc4eee6ae9b8c3f5d60e8985d6e630"
+        },
+        "outcome": "NARROW",
+        "figures": null,
+        "headline": null,
+        "disclosures": [
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ]
+  },
+  {
+    "group": "trial",
+    "commit": "54037d8",
+    "code": "002557",
+    "attempts": [
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "cfbc992aadca6ae7bd9f9d12ab36fd1cd40f5dd7f69c0b52ba90c76812ff5d6d",
+          "research-brief.json": "f0b0c8002869175de8168fa6cecf6e4bcdc5cce7d0b53005f0373d0e490a5141",
+          "publication.json": "eb74a802a0b7af6b56a1d1b25dec1c571f25b7e0a248bd737bca292192eeb34b",
+          "editorial-manifest.json": "496e4b863d8bead2fc283e93027128892f27e764008cc4f6eb1a6a25a7b219ca"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: COVER"
+      },
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "cfbc992aadca6ae7bd9f9d12ab36fd1cd40f5dd7f69c0b52ba90c76812ff5d6d",
+          "research-brief.json": "f0b0c8002869175de8168fa6cecf6e4bcdc5cce7d0b53005f0373d0e490a5141",
+          "publication.json": "eb74a802a0b7af6b56a1d1b25dec1c571f25b7e0a248bd737bca292192eeb34b",
+          "editorial-manifest.json": "496e4b863d8bead2fc283e93027128892f27e764008cc4f6eb1a6a25a7b219ca"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: COVER"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "trial",
+    "commit": "54037d8",
+    "code": "600012",
+    "attempts": [
+      {
+        "sha256": "900dc5808b234a41220e83e2b8e10abbd647ffe48479985f369d1dc43634603f",
+        "hashes": {
+          "source-ledger.json": "b63aeee2598c60c261364c6c9c4224ad03a543f5d6c09bd18eede3808b3654f7",
+          "disclosures.json": "0c9d26a414a0679634e8c940173e1de0e9d4f901820f1333c32f166aeeb501c1",
+          "research-brief.json": "fa855f85ca592df2733e78e7b9bcba81f4fb61f260c0eeb14d3cd89e28c7aa98",
+          "publication.json": "7af709c3cc2bbef537da4cf286840aed82ecde37fea13f0f7057445c0676e75e",
+          "editorial-manifest.json": "055a7876287d398183b6dd7fa59fb0e75ac9129e654f9a8e9a544e34ef049cf5",
+          "report.html": "159b174513d2dc60a3ce74daede34c669b7880ad215d2cd1124c6bd002ba3106",
+          "acceptance.json": "5e752c7ff9d653b74eb8161871ae5d8fdf9198ced75929b399f9956513fda198"
+        },
+        "outcome": "NARROW",
+        "figures": 10,
+        "headline": "毛利率回升，能抵消收入收缩吗？",
+        "disclosures": [
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "900dc5808b234a41220e83e2b8e10abbd647ffe48479985f369d1dc43634603f",
+        "hashes": {
+          "source-ledger.json": "b63aeee2598c60c261364c6c9c4224ad03a543f5d6c09bd18eede3808b3654f7",
+          "disclosures.json": "0c9d26a414a0679634e8c940173e1de0e9d4f901820f1333c32f166aeeb501c1",
+          "research-brief.json": "fa855f85ca592df2733e78e7b9bcba81f4fb61f260c0eeb14d3cd89e28c7aa98",
+          "publication.json": "7af709c3cc2bbef537da4cf286840aed82ecde37fea13f0f7057445c0676e75e",
+          "editorial-manifest.json": "055a7876287d398183b6dd7fa59fb0e75ac9129e654f9a8e9a544e34ef049cf5",
+          "report.html": "159b174513d2dc60a3ce74daede34c669b7880ad215d2cd1124c6bd002ba3106",
+          "acceptance.json": "5e752c7ff9d653b74eb8161871ae5d8fdf9198ced75929b399f9956513fda198"
+        },
+        "outcome": "NARROW",
+        "figures": 10,
+        "headline": "毛利率回升，能抵消收入收缩吗？",
+        "disclosures": [
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "trial",
+    "commit": "54037d8",
+    "code": "603027",
+    "attempts": [
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "57dc059b91781701375747f31dd6e6e809028fad06c627b9d5eeaf3e059dada3",
+          "publication.json": "19c3603ee6d076f7d05500ea9013f93422e561ae74fb3f61007c5c38e9204593",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "5cc1d7cc3631104ef33e19a2cb97b5fd8ac5768c89a8bc65e3c1a00c77aa736b",
+          "acceptance.json": "c729ff4481fc4f1bcedf31793424d1c5f388766ff91151171b4d43e2802cc084"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "经营现金回升，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "57dc059b91781701375747f31dd6e6e809028fad06c627b9d5eeaf3e059dada3",
+          "publication.json": "19c3603ee6d076f7d05500ea9013f93422e561ae74fb3f61007c5c38e9204593",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "5cc1d7cc3631104ef33e19a2cb97b5fd8ac5768c89a8bc65e3c1a00c77aa736b",
+          "acceptance.json": "c729ff4481fc4f1bcedf31793424d1c5f388766ff91151171b4d43e2802cc084"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "经营现金回升，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "held",
+    "commit": "132cbf6",
+    "code": "600004",
+    "attempts": [
+      {
+        "sha256": "802a972844488593b180b76fa321cad25a0c590c0ef525dec21c857308aa41ae",
+        "hashes": {
+          "source-ledger.json": "79deb5c38ba0ca61731972766ceee9a42ae6800b890fbc4a54888f855ec65c70",
+          "disclosures.json": "d1f5c7a9b78cc4112a50cfcf756503ab91d7e2dde28d1c26fcdeed5646bf0709",
+          "research-brief.json": "6a29c78a4eb2a77f45a8a690039393c25774c4f78b37e419c56cc1822377407a",
+          "publication.json": "a5b817669f76d269057067b5a184a428dfd9d52ee9cf6f9ef299a95edc613e00",
+          "editorial-manifest.json": "92285ffcdc51e724568a53ac2e5c4ad60070f66dc89ddda6bc73456880b79a1a",
+          "report.html": "a5a9f832a6d6832480cd2689179530776a255d1a3658ed4c6a9043228fa334b8",
+          "acceptance.json": "6d1503edee52472965b355bc0e8892068cb9b91912a553b62304a9f11c250068"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "拿掉经营性应付调节变化，现金还会增长吗？",
+        "disclosures": [
+          "cash_quality",
+          "funding_reason",
+          "gross",
+          "investing"
+        ]
+      },
+      {
+        "sha256": "802a972844488593b180b76fa321cad25a0c590c0ef525dec21c857308aa41ae",
+        "hashes": {
+          "source-ledger.json": "79deb5c38ba0ca61731972766ceee9a42ae6800b890fbc4a54888f855ec65c70",
+          "disclosures.json": "d1f5c7a9b78cc4112a50cfcf756503ab91d7e2dde28d1c26fcdeed5646bf0709",
+          "research-brief.json": "6a29c78a4eb2a77f45a8a690039393c25774c4f78b37e419c56cc1822377407a",
+          "publication.json": "a5b817669f76d269057067b5a184a428dfd9d52ee9cf6f9ef299a95edc613e00",
+          "editorial-manifest.json": "92285ffcdc51e724568a53ac2e5c4ad60070f66dc89ddda6bc73456880b79a1a",
+          "report.html": "a5a9f832a6d6832480cd2689179530776a255d1a3658ed4c6a9043228fa334b8",
+          "acceptance.json": "6d1503edee52472965b355bc0e8892068cb9b91912a553b62304a9f11c250068"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "拿掉经营性应付调节变化，现金还会增长吗？",
+        "disclosures": [
+          "cash_quality",
+          "funding_reason",
+          "gross",
+          "investing"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "held",
+    "commit": "132cbf6",
+    "code": "603027",
+    "attempts": [
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "37617e294080f3ced67ae1026d655bb24dad834fdee38ce19b07b6435283f020",
+          "publication.json": "d6a33f5fc3054017364c1c7ac60b43a27ff5b766dfe5eed18d15ccd9dd2c3b4b",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "57d2b2012e123b5f5ab5295baabc6e02726317ab6447fd25a4030e5e2c073044",
+          "acceptance.json": "23c3a9aa230ae4c85b1d92cdd700b2224add9e985d18413de567196bfc0e8829"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "拿掉经营性应付调节变化，现金还会增长吗？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "37617e294080f3ced67ae1026d655bb24dad834fdee38ce19b07b6435283f020",
+          "publication.json": "d6a33f5fc3054017364c1c7ac60b43a27ff5b766dfe5eed18d15ccd9dd2c3b4b",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "57d2b2012e123b5f5ab5295baabc6e02726317ab6447fd25a4030e5e2c073044",
+          "acceptance.json": "23c3a9aa230ae4c85b1d92cdd700b2224add9e985d18413de567196bfc0e8829"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "拿掉经营性应付调节变化，现金还会增长吗？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "transfer",
+    "commit": "1c3a6fc",
+    "code": "002304",
+    "attempts": [
+      {
+        "sha256": "10af27149ab8b7b5f7a5678b76ada3bc1d422bc068a9fd52f5c1b253f610032c",
+        "hashes": {
+          "source-ledger.json": "52a1f5067ffe3582b3731561f9ed9c2e224e287318e20a63a9e0dc043512bc91",
+          "disclosures.json": "8b542032d1a42187d17af10594912aad2e4664e07093d32ebc3377eb397883e7",
+          "research-brief.json": "d3d40018f3181f009387fcef51527c02f30ddbb0e0fbb09a95273c28915beccf",
+          "publication.json": "d33d0c6817fb6bf5e14c712c4578c29e3b4f839697f7c9ff8fcbb181cb5b3450",
+          "editorial-manifest.json": "fdd836b244384489f862e69f860425fbcbbb02d0c78eae2e01a0bd6cda5353ff",
+          "report.html": "9834dcc27ae1c1a75ba51bfa1c7191e117fc90b39253fa7dc9f1c85ca4bc15d7",
+          "acceptance.json": "003194fc0562b3bbd24f155147cb22b81b5a968ef5c705b60bb61a3082fe74b2"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "funding_gap",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "10af27149ab8b7b5f7a5678b76ada3bc1d422bc068a9fd52f5c1b253f610032c",
+        "hashes": {
+          "source-ledger.json": "52a1f5067ffe3582b3731561f9ed9c2e224e287318e20a63a9e0dc043512bc91",
+          "disclosures.json": "8b542032d1a42187d17af10594912aad2e4664e07093d32ebc3377eb397883e7",
+          "research-brief.json": "d3d40018f3181f009387fcef51527c02f30ddbb0e0fbb09a95273c28915beccf",
+          "publication.json": "d33d0c6817fb6bf5e14c712c4578c29e3b4f839697f7c9ff8fcbb181cb5b3450",
+          "editorial-manifest.json": "fdd836b244384489f862e69f860425fbcbbb02d0c78eae2e01a0bd6cda5353ff",
+          "report.html": "9834dcc27ae1c1a75ba51bfa1c7191e117fc90b39253fa7dc9f1c85ca4bc15d7",
+          "acceptance.json": "003194fc0562b3bbd24f155147cb22b81b5a968ef5c705b60bb61a3082fe74b2"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "funding_gap",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "transfer",
+    "commit": "1c3a6fc",
+    "code": "600018",
+    "attempts": [
+      {
+        "sha256": "d0867c2994f79519c6c60ae1cd590e5adb336d9021789691d4f5751896f7bef0",
+        "hashes": {
+          "source-ledger.json": "e4e4863852760a600e741ec93153e73350738eb21b5d7502cd693dd6d5cecf96",
+          "disclosures.json": "3d8fb39ef8b02700b96317b8699626d9c1dba4470417d9c2c2686204d09f2bdc",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      },
+      {
+        "sha256": "d0867c2994f79519c6c60ae1cd590e5adb336d9021789691d4f5751896f7bef0",
+        "hashes": {
+          "source-ledger.json": "e4e4863852760a600e741ec93153e73350738eb21b5d7502cd693dd6d5cecf96",
+          "disclosures.json": "3d8fb39ef8b02700b96317b8699626d9c1dba4470417d9c2c2686204d09f2bdc",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "transfer",
+    "commit": "1c3a6fc",
+    "code": "600315",
+    "attempts": [
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "2d69251282cbdfd09a2fd5f371a38e4e5d50072cbec8616b12c1e9105339a166",
+          "disclosures.json": "5e08b6c6df3d2a0f3e393743747d321143e1657204f149342aeddb4f72ed2603",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      },
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "2d69251282cbdfd09a2fd5f371a38e4e5d50072cbec8616b12c1e9105339a166",
+          "disclosures.json": "5e08b6c6df3d2a0f3e393743747d321143e1657204f149342aeddb4f72ed2603",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "transfer",
+    "commit": "1c3a6fc",
+    "code": "600377",
+    "attempts": [
+      {
+        "sha256": "c834d8c05c8e6eaeaf3828758603bc2dcb0951028413acd6921d1d5979c76510",
+        "hashes": {
+          "source-ledger.json": "511877289b30f259553435b3859c6966eacf7703ba143185999852cf1c9a0df8",
+          "disclosures.json": "35862bd72004fcef27b1188ee6baa20224c476a33592064dde1d0059defdc021",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      },
+      {
+        "sha256": "c834d8c05c8e6eaeaf3828758603bc2dcb0951028413acd6921d1d5979c76510",
+        "hashes": {
+          "source-ledger.json": "511877289b30f259553435b3859c6966eacf7703ba143185999852cf1c9a0df8",
+          "disclosures.json": "35862bd72004fcef27b1188ee6baa20224c476a33592064dde1d0059defdc021",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "transfer",
+    "commit": "1c3a6fc",
+    "code": "603345",
+    "attempts": [
+      {
+        "sha256": "6a7ff976002655a500030b95b1a9cdeb910fc11739d3ccd6b00456891d62747b",
+        "hashes": {
+          "source-ledger.json": "9a05c1000ab1f8841076c4a596d39325e1e009bad317ae84e66c55e0bddcbf60",
+          "disclosures.json": "aeabf510cc2ffcf5a206294bffd3300e1e59b1898d0b85bbaac4f12753edb54f",
+          "research-brief.json": "b73b73d7f5524a208404fa44b9cf8fb71a69caf79316e2fee16c5f8e3daa2efb",
+          "publication.json": "3575c6057db4dcc8926733b962290a5bd41fb46b055cd2184b337a221458e0d9",
+          "editorial-manifest.json": "474d717244e12051e658617e4ff85a8350e572d8ae8f62cb585797c3bcfd1a9f"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: COVER"
+      },
+      {
+        "sha256": "6a7ff976002655a500030b95b1a9cdeb910fc11739d3ccd6b00456891d62747b",
+        "hashes": {
+          "source-ledger.json": "9a05c1000ab1f8841076c4a596d39325e1e009bad317ae84e66c55e0bddcbf60",
+          "disclosures.json": "aeabf510cc2ffcf5a206294bffd3300e1e59b1898d0b85bbaac4f12753edb54f",
+          "research-brief.json": "b73b73d7f5524a208404fa44b9cf8fb71a69caf79316e2fee16c5f8e3daa2efb",
+          "publication.json": "3575c6057db4dcc8926733b962290a5bd41fb46b055cd2184b337a221458e0d9",
+          "editorial-manifest.json": "474d717244e12051e658617e4ff85a8350e572d8ae8f62cb585797c3bcfd1a9f"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: COVER"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "retry",
+    "commit": "7e18cc0",
+    "code": "600018",
+    "attempts": [
+      {
+        "sha256": "d0867c2994f79519c6c60ae1cd590e5adb336d9021789691d4f5751896f7bef0",
+        "hashes": {
+          "source-ledger.json": "b2e9a9337273a20c287cd04a93234ef5f74f5d205a2b17a5fa2fc8216d433af3",
+          "disclosures.json": "3d8fb39ef8b02700b96317b8699626d9c1dba4470417d9c2c2686204d09f2bdc",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION']"
+      },
+      {
+        "sha256": "d0867c2994f79519c6c60ae1cd590e5adb336d9021789691d4f5751896f7bef0",
+        "hashes": {
+          "source-ledger.json": "b2e9a9337273a20c287cd04a93234ef5f74f5d205a2b17a5fa2fc8216d433af3",
+          "disclosures.json": "3d8fb39ef8b02700b96317b8699626d9c1dba4470417d9c2c2686204d09f2bdc",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION']"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "retry",
+    "commit": "7e18cc0",
+    "code": "600315",
+    "attempts": [
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "8abe559d9ada1d11d91b3bcd3f6513caaa52d83363ec10ce5dda5fd2b0bc59cc",
+          "disclosures.json": "5e08b6c6df3d2a0f3e393743747d321143e1657204f149342aeddb4f72ed2603",
+          "research-brief.json": "76f5350128775dceff7329cafece156627316eefe575c1d931e42a60c5d00bc3",
+          "publication.json": "a3ae9f039f91fa7f9c6dc87ef450258a5246956e66d26f99f72ac4e0c2f1beb8",
+          "editorial-manifest.json": "2e5a372af6bc513908d77b4e0f1d4751b1281269056255e5f39fa71a605b3663",
+          "report.html": "f419f04cf82c9d2d78347c5488655bf920d5f4c5bc48b5d4b4ceb208dd37f131",
+          "acceptance.json": "2fa4cc3b3824879448853b7622075548e230be4a7afd604c452593323418e281"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 9,
+        "headline": "经营性应付调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "comparable",
+          "direct",
+          "funding_gap",
+          "presentation"
+        ]
+      },
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "8abe559d9ada1d11d91b3bcd3f6513caaa52d83363ec10ce5dda5fd2b0bc59cc",
+          "disclosures.json": "5e08b6c6df3d2a0f3e393743747d321143e1657204f149342aeddb4f72ed2603",
+          "research-brief.json": "76f5350128775dceff7329cafece156627316eefe575c1d931e42a60c5d00bc3",
+          "publication.json": "a3ae9f039f91fa7f9c6dc87ef450258a5246956e66d26f99f72ac4e0c2f1beb8",
+          "editorial-manifest.json": "2e5a372af6bc513908d77b4e0f1d4751b1281269056255e5f39fa71a605b3663",
+          "report.html": "f419f04cf82c9d2d78347c5488655bf920d5f4c5bc48b5d4b4ceb208dd37f131",
+          "acceptance.json": "2fa4cc3b3824879448853b7622075548e230be4a7afd604c452593323418e281"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 9,
+        "headline": "经营性应付调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "comparable",
+          "direct",
+          "funding_gap",
+          "presentation"
+        ]
+      }
+    ],
+    "identical": true,
+    "rejected": "UNSUPPORTED_RECLASS"
+  },
+  {
+    "group": "retry",
+    "commit": "7e18cc0",
+    "code": "600377",
+    "attempts": [
+      {
+        "sha256": "c834d8c05c8e6eaeaf3828758603bc2dcb0951028413acd6921d1d5979c76510",
+        "hashes": {
+          "source-ledger.json": "511877289b30f259553435b3859c6966eacf7703ba143185999852cf1c9a0df8",
+          "disclosures.json": "35862bd72004fcef27b1188ee6baa20224c476a33592064dde1d0059defdc021",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      },
+      {
+        "sha256": "c834d8c05c8e6eaeaf3828758603bc2dcb0951028413acd6921d1d5979c76510",
+        "hashes": {
+          "source-ledger.json": "511877289b30f259553435b3859c6966eacf7703ba143185999852cf1c9a0df8",
+          "disclosures.json": "35862bd72004fcef27b1188ee6baa20224c476a33592064dde1d0059defdc021",
+          "publication.json": "a3253cada118f2adc27f51a451bdc25e9c6472e07f1d7ecbe41be4a26ad08e78"
+        },
+        "outcome": "BLOCKED",
+        "error": "ValueError: ['REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', 'MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED']"
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "retry",
+    "commit": "7e18cc0",
+    "code": "603345",
+    "attempts": [
+      {
+        "sha256": "6a7ff976002655a500030b95b1a9cdeb910fc11739d3ccd6b00456891d62747b",
+        "hashes": {
+          "source-ledger.json": "9a05c1000ab1f8841076c4a596d39325e1e009bad317ae84e66c55e0bddcbf60",
+          "disclosures.json": "aeabf510cc2ffcf5a206294bffd3300e1e59b1898d0b85bbaac4f12753edb54f",
+          "research-brief.json": "b73b73d7f5524a208404fa44b9cf8fb71a69caf79316e2fee16c5f8e3daa2efb",
+          "publication.json": "3575c6057db4dcc8926733b962290a5bd41fb46b055cd2184b337a221458e0d9",
+          "editorial-manifest.json": "474d717244e12051e658617e4ff85a8350e572d8ae8f62cb585797c3bcfd1a9f",
+          "report.html": "5852d62372f8fdb241d9ea577d3abe4a7db1731974bd972622c7f84e6837a0ab",
+          "acceptance.json": "ced15558b2e1c232ab388cb8b38cbeb27f888b45044dcc3c00a6f674a8c7b96c"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "利润下滑，经营性应付撑住了多少现金？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross",
+          "product",
+          "volume"
+        ]
+      },
+      {
+        "sha256": "6a7ff976002655a500030b95b1a9cdeb910fc11739d3ccd6b00456891d62747b",
+        "hashes": {
+          "source-ledger.json": "9a05c1000ab1f8841076c4a596d39325e1e009bad317ae84e66c55e0bddcbf60",
+          "disclosures.json": "aeabf510cc2ffcf5a206294bffd3300e1e59b1898d0b85bbaac4f12753edb54f",
+          "research-brief.json": "b73b73d7f5524a208404fa44b9cf8fb71a69caf79316e2fee16c5f8e3daa2efb",
+          "publication.json": "3575c6057db4dcc8926733b962290a5bd41fb46b055cd2184b337a221458e0d9",
+          "editorial-manifest.json": "474d717244e12051e658617e4ff85a8350e572d8ae8f62cb585797c3bcfd1a9f",
+          "report.html": "5852d62372f8fdb241d9ea577d3abe4a7db1731974bd972622c7f84e6837a0ab",
+          "acceptance.json": "ced15558b2e1c232ab388cb8b38cbeb27f888b45044dcc3c00a6f674a8c7b96c"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "利润下滑，经营性应付撑住了多少现金？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross",
+          "product",
+          "volume"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "603345",
+      "cash_change": "212878310.36",
+      "outcome": "SUPPORTED",
+      "payables": "556117511.70",
+      "without": "-343239201.34"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "002304",
+    "attempts": [
+      {
+        "sha256": "10af27149ab8b7b5f7a5678b76ada3bc1d422bc068a9fd52f5c1b253f610032c",
+        "hashes": {
+          "source-ledger.json": "52a1f5067ffe3582b3731561f9ed9c2e224e287318e20a63a9e0dc043512bc91",
+          "disclosures.json": "8b542032d1a42187d17af10594912aad2e4664e07093d32ebc3377eb397883e7",
+          "research-brief.json": "d3d40018f3181f009387fcef51527c02f30ddbb0e0fbb09a95273c28915beccf",
+          "publication.json": "d33d0c6817fb6bf5e14c712c4578c29e3b4f839697f7c9ff8fcbb181cb5b3450",
+          "editorial-manifest.json": "fdd836b244384489f862e69f860425fbcbbb02d0c78eae2e01a0bd6cda5353ff",
+          "report.html": "9834dcc27ae1c1a75ba51bfa1c7191e117fc90b39253fa7dc9f1c85ca4bc15d7",
+          "acceptance.json": "003194fc0562b3bbd24f155147cb22b81b5a968ef5c705b60bb61a3082fe74b2"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "funding_gap",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "10af27149ab8b7b5f7a5678b76ada3bc1d422bc068a9fd52f5c1b253f610032c",
+        "hashes": {
+          "source-ledger.json": "52a1f5067ffe3582b3731561f9ed9c2e224e287318e20a63a9e0dc043512bc91",
+          "disclosures.json": "8b542032d1a42187d17af10594912aad2e4664e07093d32ebc3377eb397883e7",
+          "research-brief.json": "d3d40018f3181f009387fcef51527c02f30ddbb0e0fbb09a95273c28915beccf",
+          "publication.json": "d33d0c6817fb6bf5e14c712c4578c29e3b4f839697f7c9ff8fcbb181cb5b3450",
+          "editorial-manifest.json": "fdd836b244384489f862e69f860425fbcbbb02d0c78eae2e01a0bd6cda5353ff",
+          "report.html": "9834dcc27ae1c1a75ba51bfa1c7191e117fc90b39253fa7dc9f1c85ca4bc15d7",
+          "acceptance.json": "003194fc0562b3bbd24f155147cb22b81b5a968ef5c705b60bb61a3082fe74b2"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "funding_gap",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "002304",
+      "cash_change": "-5391751564.07",
+      "outcome": "NARROW"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "002557",
+    "attempts": [
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "cfbc992aadca6ae7bd9f9d12ab36fd1cd40f5dd7f69c0b52ba90c76812ff5d6d",
+          "research-brief.json": "63bec6953317170c8340b90c318ff253539b6b869d282a23c0603bb6fa49aef3",
+          "publication.json": "e7429cafe1c3b2f0ffa4f8202c65cc7b87759e817b71755ee13a4c57e65dde4c",
+          "editorial-manifest.json": "496e4b863d8bead2fc283e93027128892f27e764008cc4f6eb1a6a25a7b219ca",
+          "report.html": "216396bcc5c2ca3879c5c19999ecca659e4655c5cc3f283c6029b30cdeb20ced",
+          "acceptance.json": "4f809ad06fcbe7a188422b325a8744f77a7c9205946f373b22666f5392680f1a"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经销和其他渠道的变化，遮住了什么？",
+        "disclosures": [
+          "cash_quality",
+          "cost_reason",
+          "funding_gap",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "cfbc992aadca6ae7bd9f9d12ab36fd1cd40f5dd7f69c0b52ba90c76812ff5d6d",
+          "research-brief.json": "63bec6953317170c8340b90c318ff253539b6b869d282a23c0603bb6fa49aef3",
+          "publication.json": "e7429cafe1c3b2f0ffa4f8202c65cc7b87759e817b71755ee13a4c57e65dde4c",
+          "editorial-manifest.json": "496e4b863d8bead2fc283e93027128892f27e764008cc4f6eb1a6a25a7b219ca",
+          "report.html": "216396bcc5c2ca3879c5c19999ecca659e4655c5cc3f283c6029b30cdeb20ced",
+          "acceptance.json": "4f809ad06fcbe7a188422b325a8744f77a7c9205946f373b22666f5392680f1a"
+        },
+        "outcome": "NARROW",
+        "figures": 12,
+        "headline": "经销和其他渠道的变化，遮住了什么？",
+        "disclosures": [
+          "cash_quality",
+          "cost_reason",
+          "funding_gap",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "002557",
+      "cash_change": "-968457183.79",
+      "outcome": "NARROW"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "600004",
+    "attempts": [
+      {
+        "sha256": "802a972844488593b180b76fa321cad25a0c590c0ef525dec21c857308aa41ae",
+        "hashes": {
+          "source-ledger.json": "79deb5c38ba0ca61731972766ceee9a42ae6800b890fbc4a54888f855ec65c70",
+          "disclosures.json": "d1f5c7a9b78cc4112a50cfcf756503ab91d7e2dde28d1c26fcdeed5646bf0709",
+          "research-brief.json": "f7d36444712686f779cf10b8381ec2a19fd3d7eec5d311a5d38076103b40a24b",
+          "publication.json": "3604d0abcebc0de07138aca8b073c3023ffc0d514f4a22694325a06ee80d51ee",
+          "editorial-manifest.json": "92285ffcdc51e724568a53ac2e5c4ad60070f66dc89ddda6bc73456880b79a1a",
+          "report.html": "e996a832520772414e5f124fc578b5175fa3a0e668fd0a00cf56414ff0546d90",
+          "acceptance.json": "c09edeb7ccc21033a49e879b786200743f4b02404df0f5661c39245cfbebf1d8"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "利润下滑，经营性应付撑住了多少现金？",
+        "disclosures": [
+          "cash_quality",
+          "funding_reason",
+          "gross",
+          "investing"
+        ]
+      },
+      {
+        "sha256": "802a972844488593b180b76fa321cad25a0c590c0ef525dec21c857308aa41ae",
+        "hashes": {
+          "source-ledger.json": "79deb5c38ba0ca61731972766ceee9a42ae6800b890fbc4a54888f855ec65c70",
+          "disclosures.json": "d1f5c7a9b78cc4112a50cfcf756503ab91d7e2dde28d1c26fcdeed5646bf0709",
+          "research-brief.json": "f7d36444712686f779cf10b8381ec2a19fd3d7eec5d311a5d38076103b40a24b",
+          "publication.json": "3604d0abcebc0de07138aca8b073c3023ffc0d514f4a22694325a06ee80d51ee",
+          "editorial-manifest.json": "92285ffcdc51e724568a53ac2e5c4ad60070f66dc89ddda6bc73456880b79a1a",
+          "report.html": "e996a832520772414e5f124fc578b5175fa3a0e668fd0a00cf56414ff0546d90",
+          "acceptance.json": "c09edeb7ccc21033a49e879b786200743f4b02404df0f5661c39245cfbebf1d8"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "利润下滑，经营性应付撑住了多少现金？",
+        "disclosures": [
+          "cash_quality",
+          "funding_reason",
+          "gross",
+          "investing"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "600004",
+      "cash_change": "6877920.52",
+      "outcome": "SUPPORTED",
+      "payables": "528976763.59",
+      "without": "-522098843.07"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "600012",
+    "attempts": [
+      {
+        "sha256": "900dc5808b234a41220e83e2b8e10abbd647ffe48479985f369d1dc43634603f",
+        "hashes": {
+          "source-ledger.json": "b63aeee2598c60c261364c6c9c4224ad03a543f5d6c09bd18eede3808b3654f7",
+          "disclosures.json": "cd3aa9ac68f0c4a4c85f6b94c226bf3e9379b51c5c7ee8995ccedcc02011a5b3",
+          "research-brief.json": "622f7923dabc356684a9c9a48ff8d0ef5cf10d8ebaacc237c0dfb69beeeb42da",
+          "publication.json": "e78743e61a750050deadbe8be147cd1cab25f8ee1de0349219abdbf7c343e056",
+          "editorial-manifest.json": "b5130f7afc97168c0b902f6199bd1b8e63feeb6e2335bc1b0da628117e74a127",
+          "report.html": "f90465f6f867046ac57776ce7bc22da8d3c3bc8fc618f72910954d5cf68a9bee",
+          "acceptance.json": "e0674145fd43b1bf8b970428b7c094f3ebfc48001b49e7d6ea83ad5dc1ff0f39"
+        },
+        "outcome": "NARROW",
+        "figures": 11,
+        "headline": "建造服务收入的变化，遮住了什么？",
+        "disclosures": [
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "900dc5808b234a41220e83e2b8e10abbd647ffe48479985f369d1dc43634603f",
+        "hashes": {
+          "source-ledger.json": "b63aeee2598c60c261364c6c9c4224ad03a543f5d6c09bd18eede3808b3654f7",
+          "disclosures.json": "cd3aa9ac68f0c4a4c85f6b94c226bf3e9379b51c5c7ee8995ccedcc02011a5b3",
+          "research-brief.json": "622f7923dabc356684a9c9a48ff8d0ef5cf10d8ebaacc237c0dfb69beeeb42da",
+          "publication.json": "e78743e61a750050deadbe8be147cd1cab25f8ee1de0349219abdbf7c343e056",
+          "editorial-manifest.json": "b5130f7afc97168c0b902f6199bd1b8e63feeb6e2335bc1b0da628117e74a127",
+          "report.html": "f90465f6f867046ac57776ce7bc22da8d3c3bc8fc618f72910954d5cf68a9bee",
+          "acceptance.json": "e0674145fd43b1bf8b970428b7c094f3ebfc48001b49e7d6ea83ad5dc1ff0f39"
+        },
+        "outcome": "NARROW",
+        "figures": 11,
+        "headline": "建造服务收入的变化，遮住了什么？",
+        "disclosures": [
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "600012",
+      "cash_change": "192257376.43",
+      "outcome": "NARROW"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "601816",
+    "attempts": [
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "c4c06cf34588efb1c440fb64861fa55899849274c1947ef63f8116c20057e25e",
+          "research-brief.json": "18ea9f046e3e7d7353e48af5037a0d00f6c7867770bd59f7134a4f5b6a3f0119",
+          "publication.json": "000be2aab6427c096cde83324980e37f0e0e0f8052cd22ec319883faa81e91c2",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "d4e9c25deda36a91d1b5a1298fdfc9d80c195069c69eef4f4781388fd4e7a930",
+          "acceptance.json": "f4da23d1c42c6774046cadfcc5531b39120200fae11492d73b5c9d91383ff52e"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      },
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "c4c06cf34588efb1c440fb64861fa55899849274c1947ef63f8116c20057e25e",
+          "research-brief.json": "18ea9f046e3e7d7353e48af5037a0d00f6c7867770bd59f7134a4f5b6a3f0119",
+          "publication.json": "000be2aab6427c096cde83324980e37f0e0e0f8052cd22ec319883faa81e91c2",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "d4e9c25deda36a91d1b5a1298fdfc9d80c195069c69eef4f4781388fd4e7a930",
+          "acceptance.json": "f4da23d1c42c6774046cadfcc5531b39120200fae11492d73b5c9d91383ff52e"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603027",
+    "attempts": [
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "3192ccfffe8250e5e2cc963cfeff4b96799702e0d500ddc44fb26200e02221ea",
+          "publication.json": "e6b5c85bbd4352226765490dac03f8c81634eec55dcd12ad70dc9a56778f4022",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "337fc4a216d3b7884f1dbe1024df07b38ac6538020a7f509c414f9f57a8f6dfb",
+          "acceptance.json": "b0e252298ac84393d22850b640499bd8b37674d7dcd63efa1bf6b81f1988136d"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "收入收缩，现金回升靠的是经营性应付吗？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "a141b36459963b375510c651298135240c76967041ce78f0d607a19b27b763bd",
+        "hashes": {
+          "source-ledger.json": "2049019f0ce1ba31abb148663f3b02b8db51b24f3397a715eb1d92bab3604127",
+          "disclosures.json": "976c0cccbe97938f938da99a4daae6f72719080c12436738a76a12c5b873af80",
+          "research-brief.json": "3192ccfffe8250e5e2cc963cfeff4b96799702e0d500ddc44fb26200e02221ea",
+          "publication.json": "e6b5c85bbd4352226765490dac03f8c81634eec55dcd12ad70dc9a56778f4022",
+          "editorial-manifest.json": "03bf55bad90aaf1a2ff9e12ecd74ea7c75fd56da78cbe44bc903ac2939dc3303",
+          "report.html": "337fc4a216d3b7884f1dbe1024df07b38ac6538020a7f509c414f9f57a8f6dfb",
+          "acceptance.json": "b0e252298ac84393d22850b640499bd8b37674d7dcd63efa1bf6b81f1988136d"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "收入收缩，现金回升靠的是经营性应付吗？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "603027",
+      "cash_change": "104718283.95",
+      "outcome": "SUPPORTED",
+      "payables": "201076128.72",
+      "without": "-96357844.77"
+    }
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603129",
+    "attempts": [
+      {
+        "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+        "hashes": {
+          "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+          "disclosures.json": "0271eb6a1a8f45942922878c3dace54e70e7b460c949cdf6d5cb26b5ec3766b2",
+          "research-brief.json": "f1984995c0370b5a01115ed76feb556ff640429b217b0e4096182c1ea6916e5f",
+          "publication.json": "b6655252e0e730f0e5378318742acc26a5eaa73f32e69d4f8051e4439df62d9d",
+          "editorial-manifest.json": "b9a4b70342b00dc442a9cdc7b42154443bc505256767c25f70118f7e1ed05d01",
+          "report.html": "8b97d042b0b2203015369f2b3ed8a851d860ebe228d7e0df1b296a40fddd6eb0",
+          "acceptance.json": "19a09fd6ed3bab45002b8fbc3827b4d006ae3188de699c775c3353d9d0cda6b6"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "funding",
+          "gross",
+          "operations"
+        ]
+      },
+      {
+        "sha256": "4a171cc2513374fd0d707cb044ddeb5d6be40ff1f552338e6cccf91a58da8a04",
+        "hashes": {
+          "source-ledger.json": "e1037df9e127f57bff86b1e5254435757ed4ba41bfb069e5a2c2713506f5556f",
+          "disclosures.json": "0271eb6a1a8f45942922878c3dace54e70e7b460c949cdf6d5cb26b5ec3766b2",
+          "research-brief.json": "f1984995c0370b5a01115ed76feb556ff640429b217b0e4096182c1ea6916e5f",
+          "publication.json": "b6655252e0e730f0e5378318742acc26a5eaa73f32e69d4f8051e4439df62d9d",
+          "editorial-manifest.json": "b9a4b70342b00dc442a9cdc7b42154443bc505256767c25f70118f7e1ed05d01",
+          "report.html": "8b97d042b0b2203015369f2b3ed8a851d860ebe228d7e0df1b296a40fddd6eb0",
+          "acceptance.json": "19a09fd6ed3bab45002b8fbc3827b4d006ae3188de699c775c3353d9d0cda6b6"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "funding",
+          "gross",
+          "operations"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603195",
+    "attempts": [
+      {
+        "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+        "hashes": {
+          "source-ledger.json": "072b7f0dd5d62e96100f02a0ac8515bf197a768593a99239931ab56fa3b175ae",
+          "disclosures.json": "60219736632562db7ace9034159e34cd6bb9c35c36d4b1a1d521bc9371b7a6ec",
+          "research-brief.json": "37760b4ad41cc807379a9a744151b569f95d3d1fcb208fab8e61de515b39d897",
+          "publication.json": "2e03cd055e6b2f913827fa4e1155172a9f8b9e967f679709dfa44a7b3ed3db10",
+          "editorial-manifest.json": "50f9ccc4f9a367dc1fca28b5ae151584cd952ddfc83d08c3838d5bf273ba553a",
+          "report.html": "d5da7f7ab321b4a9dd32451e717e2750dd65e330f2da6fbb42917eec59ef79a3",
+          "acceptance.json": "37200286f39eb7e72163410b2f30262938bf460d1cb0d8db3c694dce52882a56"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "存货调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "2bcce8a397d72ad7bdb9a414a357246bddbc842e5c1afbe3bc384238be4aad8a",
+        "hashes": {
+          "source-ledger.json": "072b7f0dd5d62e96100f02a0ac8515bf197a768593a99239931ab56fa3b175ae",
+          "disclosures.json": "60219736632562db7ace9034159e34cd6bb9c35c36d4b1a1d521bc9371b7a6ec",
+          "research-brief.json": "37760b4ad41cc807379a9a744151b569f95d3d1fcb208fab8e61de515b39d897",
+          "publication.json": "2e03cd055e6b2f913827fa4e1155172a9f8b9e967f679709dfa44a7b3ed3db10",
+          "editorial-manifest.json": "50f9ccc4f9a367dc1fca28b5ae151584cd952ddfc83d08c3838d5bf273ba553a",
+          "report.html": "d5da7f7ab321b4a9dd32451e717e2750dd65e330f2da6fbb42917eec59ef79a3",
+          "acceptance.json": "37200286f39eb7e72163410b2f30262938bf460d1cb0d8db3c694dce52882a56"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 10,
+        "headline": "存货调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding",
+          "funding_gap",
+          "funding_reason",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603288",
+    "attempts": [
+      {
+        "sha256": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab",
+        "hashes": {
+          "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+          "disclosures.json": "8bf585f27646bf150a75f71d8aa67ff3e17a3999c7d503add5b4467809c59101",
+          "research-brief.json": "aa496a9cde6721a6ce4eb44a1c6e26411a881701226a1db2a019804f903a269b",
+          "publication.json": "4e3906b34b72c1bf024bd668e41a49b181432970f72bdc0f859e98d12ef652d4",
+          "editorial-manifest.json": "6e974162e053feff960d13d26de0dab462b4d4eee056d38ee11cb141c142de51",
+          "report.html": "568b08c1f068ad993d346e6cb33acee38362f4719ef6922d1f68e8c483459adb",
+          "acceptance.json": "83a50afdd964abf1a3e6c953f3f0d4a76d04e9bc650ddbd458d1bfb78e9d261e"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 5,
+        "headline": "归母与扣非，为什么走向两边？",
+        "disclosures": [
+          "cash_reason",
+          "direct",
+          "exception",
+          "funding_gap"
+        ]
+      },
+      {
+        "sha256": "f9419296571c283a2abd80f068cfc76c2755f27b505d444b41a7696e244816ab",
+        "hashes": {
+          "source-ledger.json": "259e54323bde2accb3fcb823755e9a6135cd5bd0436870a4f6b6a6504dc91afe",
+          "disclosures.json": "8bf585f27646bf150a75f71d8aa67ff3e17a3999c7d503add5b4467809c59101",
+          "research-brief.json": "aa496a9cde6721a6ce4eb44a1c6e26411a881701226a1db2a019804f903a269b",
+          "publication.json": "4e3906b34b72c1bf024bd668e41a49b181432970f72bdc0f859e98d12ef652d4",
+          "editorial-manifest.json": "6e974162e053feff960d13d26de0dab462b4d4eee056d38ee11cb141c142de51",
+          "report.html": "568b08c1f068ad993d346e6cb33acee38362f4719ef6922d1f68e8c483459adb",
+          "acceptance.json": "83a50afdd964abf1a3e6c953f3f0d4a76d04e9bc650ddbd458d1bfb78e9d261e"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 5,
+        "headline": "归母与扣非，为什么走向两边？",
+        "disclosures": [
+          "cash_reason",
+          "direct",
+          "exception",
+          "funding_gap"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603697",
+    "attempts": [
+      {
+        "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+        "hashes": {
+          "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+          "disclosures.json": "a319ea0507e78ccadb077f0ef9a7f6b94de2840932d3dd20bd7bd72a5549835d",
+          "research-brief.json": "56cde434952f401ae242dde614a37b0029ab1cc60818ccefe1f85e705a550d1e",
+          "publication.json": "a2ae01002abc0e5a08beee3a3e674f0c515f81618d110bc3e45e26661fb64616",
+          "editorial-manifest.json": "8c695db0e004f4c361d030bfc4cdb06a5401f3ee53b28131a0ea1b20352570ed",
+          "report.html": "4b1a838413d599840d53d3411304b5e9a3317a0224021295c65dc8cef06df87b",
+          "acceptance.json": "8b1ea1bd137d54e8ae165dd61a294e0c662078fc9abfd836766631a54746aa16"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 14,
+        "headline": "收入扩张，毛利率却在回落",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "gross",
+          "volume"
+        ]
+      },
+      {
+        "sha256": "e79d675d587ff277a0fce24a8f51e5d66b60d7610d7bd610c561d7a1f4efaacd",
+        "hashes": {
+          "source-ledger.json": "c00259e3d7d244958e48a476790831ae515ae414f37570f30e92f62e39d22a8c",
+          "disclosures.json": "a319ea0507e78ccadb077f0ef9a7f6b94de2840932d3dd20bd7bd72a5549835d",
+          "research-brief.json": "56cde434952f401ae242dde614a37b0029ab1cc60818ccefe1f85e705a550d1e",
+          "publication.json": "a2ae01002abc0e5a08beee3a3e674f0c515f81618d110bc3e45e26661fb64616",
+          "editorial-manifest.json": "8c695db0e004f4c361d030bfc4cdb06a5401f3ee53b28131a0ea1b20352570ed",
+          "report.html": "4b1a838413d599840d53d3411304b5e9a3317a0224021295c65dc8cef06df87b",
+          "acceptance.json": "8b1ea1bd137d54e8ae165dd61a294e0c662078fc9abfd836766631a54746aa16"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 14,
+        "headline": "收入扩张，毛利率却在回落",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "cost_reason",
+          "direct",
+          "gross",
+          "volume"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "audit",
+    "commit": "7e18cc0",
+    "code": "603866",
+    "attempts": [
+      {
+        "sha256": "7743373822dfd09820a5ddd986fd4f27df1333e66f7113c321b98db5b3e95c5f",
+        "hashes": {
+          "source-ledger.json": "5e039aaa124bbeb43ea32c23d13e8ab5a291b97a9f96e836c41ee9c87f4c0f4c",
+          "disclosures.json": "f19497499c6dd1284c5de23c2b6a0b4dbc318155820c8b8e60ac2ea87183fedf",
+          "research-brief.json": "5c4e9f011f172aefe6968b863c40e84a9b95fbbc5f4263347cef026099cb1cbe",
+          "publication.json": "89d355150afef5484f5b1085ee0737cee12f19cf86b37d007ce08ffd35acc18e",
+          "editorial-manifest.json": "0bc0e88bfa6cca0541e43234ca8ecd582cec4ca05de52da0d7f6b0331cf68471",
+          "report.html": "96ccf1c56e20346ea321525348f1b4f46df920e0965475fff1dd466d029d03ed",
+          "acceptance.json": "65bd64d9996a64cfe6bdd5b6fac841f3b31fff7e72c39b17f093c7bbb28ca224"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "收入收缩，毛利率也在回落",
+        "disclosures": [
+          "cash_quality",
+          "cost_reason",
+          "funding",
+          "funding_gap",
+          "funding_reason",
+          "gross",
+          "product",
+          "volume"
+        ]
+      },
+      {
+        "sha256": "7743373822dfd09820a5ddd986fd4f27df1333e66f7113c321b98db5b3e95c5f",
+        "hashes": {
+          "source-ledger.json": "5e039aaa124bbeb43ea32c23d13e8ab5a291b97a9f96e836c41ee9c87f4c0f4c",
+          "disclosures.json": "f19497499c6dd1284c5de23c2b6a0b4dbc318155820c8b8e60ac2ea87183fedf",
+          "research-brief.json": "5c4e9f011f172aefe6968b863c40e84a9b95fbbc5f4263347cef026099cb1cbe",
+          "publication.json": "89d355150afef5484f5b1085ee0737cee12f19cf86b37d007ce08ffd35acc18e",
+          "editorial-manifest.json": "0bc0e88bfa6cca0541e43234ca8ecd582cec4ca05de52da0d7f6b0331cf68471",
+          "report.html": "96ccf1c56e20346ea321525348f1b4f46df920e0965475fff1dd466d029d03ed",
+          "acceptance.json": "65bd64d9996a64cfe6bdd5b6fac841f3b31fff7e72c39b17f093c7bbb28ca224"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "收入收缩，毛利率也在回落",
+        "disclosures": [
+          "cash_quality",
+          "cost_reason",
+          "funding",
+          "funding_gap",
+          "funding_reason",
+          "gross",
+          "product",
+          "volume"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "scope",
+    "commit": "0ccbb1b",
+    "code": "600315",
+    "attempts": [
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "8abe559d9ada1d11d91b3bcd3f6513caaa52d83363ec10ce5dda5fd2b0bc59cc",
+          "disclosures.json": "3bb76cdf3ccb6765c1509fc7adbdf1d10470b5696d452b1aa2c7ab4f24d1bee9",
+          "research-brief.json": "b93829463705df28a17594999308cb42362f5087e05aae9f064a121f259568c4",
+          "publication.json": "7feb66a6aeb756fe1cbffaed5a06bc1e672087f4f3010470b03fbeb5feb06b07",
+          "editorial-manifest.json": "2e5a372af6bc513908d77b4e0f1d4751b1281269056255e5f39fa71a605b3663",
+          "report.html": "8d46383cf364d5d39d4390689ea5b980e311127d6322d3a821e3bc104b7f2e98",
+          "acceptance.json": "891dc8823965edc6477db6e23e25108cb666a2c3c4303fd7169597dfed45418b"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 9,
+        "headline": "经营性应付调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "7fa95efa471de73b8807ffbc8077087786034023ccef1701a622660ebda1862f",
+        "hashes": {
+          "source-ledger.json": "8abe559d9ada1d11d91b3bcd3f6513caaa52d83363ec10ce5dda5fd2b0bc59cc",
+          "disclosures.json": "3bb76cdf3ccb6765c1509fc7adbdf1d10470b5696d452b1aa2c7ab4f24d1bee9",
+          "research-brief.json": "b93829463705df28a17594999308cb42362f5087e05aae9f064a121f259568c4",
+          "publication.json": "7feb66a6aeb756fe1cbffaed5a06bc1e672087f4f3010470b03fbeb5feb06b07",
+          "editorial-manifest.json": "2e5a372af6bc513908d77b4e0f1d4751b1281269056255e5f39fa71a605b3663",
+          "report.html": "8d46383cf364d5d39d4390689ea5b980e311127d6322d3a821e3bc104b7f2e98",
+          "acceptance.json": "891dc8823965edc6477db6e23e25108cb666a2c3c4303fd7169597dfed45418b"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 9,
+        "headline": "经营性应付调节，怎样改变了利润兑现？",
+        "disclosures": [
+          "cash_quality",
+          "cash_reason",
+          "direct",
+          "funding_gap",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "600315",
+      "cash_change": "-285186534.11",
+      "outcome": "SUPPORTED",
+      "operating_ar_change": "-147291736.02",
+      "operating_ap_change": "-159971874.57"
+    }
+  },
+  {
+    "group": "scope",
+    "commit": "0ccbb1b",
+    "code": "601816",
+    "attempts": [
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "771b20a7f46ee4117e74d8a9cbe75bb66ffed9e869fce72c588a049a41f356d8",
+          "research-brief.json": "30db49bc4fd425f6f85a3de5b33fce0e4604035129477bf987ba9e7360ed6cb6",
+          "publication.json": "d47b9f7a864f49b524776423acaa9deffbe23859ddbb7b04cacdabde9f6fd5e2",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "a5e2693763c32572d06d9f58a4c4085febe7a566fcd45ea4ce7f27d5c83a578f",
+          "acceptance.json": "2ee05894c4693e847be65e5a071837fe5b6abe4b754e42e6144908a091b29a9f"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      },
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "771b20a7f46ee4117e74d8a9cbe75bb66ffed9e869fce72c588a049a41f356d8",
+          "research-brief.json": "30db49bc4fd425f6f85a3de5b33fce0e4604035129477bf987ba9e7360ed6cb6",
+          "publication.json": "d47b9f7a864f49b524776423acaa9deffbe23859ddbb7b04cacdabde9f6fd5e2",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "a5e2693763c32572d06d9f58a4c4085febe7a566fcd45ea4ce7f27d5c83a578f",
+          "acceptance.json": "2ee05894c4693e847be65e5a071837fe5b6abe4b754e42e6144908a091b29a9f"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      }
+    ],
+    "identical": true
+  }
+]
