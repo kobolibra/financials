@@ -80,3 +80,29 @@ class Reading(unittest.TestCase):
         data.clear()
         with self.assertRaisesRegex(ValueError, 'PANEL_COUNT'):
             view(Page(), story)
+
+
+class OriginalLayouts(unittest.TestCase):
+    def test_centered_reference(self):
+        from statement_extract import labelled_rows, norm
+        rows = [dict(y=12, label='经营活动产生的现金流', numbers=[]),
+                dict(y=19, label='附注七（91）（1）', numbers=[1, 2]),
+                dict(y=26, label='量净额', numbers=[])]
+        expected = '经营活动产生的现金流量净额'
+        self.assertEqual(norm(labelled_rows(rows, 'cf')[0]['label']), expected)
+        rows[2]['y'] = 32
+        self.assertNotEqual(norm(labelled_rows(rows, 'cf')[0]['label']), expected)
+        rows[2].update(y=26, numbers=[3])
+        self.assertNotEqual(norm(labelled_rows(rows, 'cf')[0]['label']), expected)
+
+    def test_foreign_cover(self):
+        from delivery_audit import filing_cover
+        def check(second):
+            wrapper = '香港聯合交易所 股份代號 甲集團 上海證券交易所 2025年年度報告（A股）'
+            doc = [SimpleNamespace(get_text=lambda: wrapper), SimpleNamespace(get_text=lambda: second)]
+            return filing_cover(doc, '123456', '甲集團', '2025FY')
+        original = '甲集团 2025年年度报告 公司代码：123456 重要提示'
+        self.assertTrue(check(original))
+        for old, new in [('甲', '乙'), ('2025', '2024'), ('123456', '123457')]:
+            self.assertFalse(check(original.replace(old, new)))
+        self.assertFalse(check(original + '证券代码：123457'))

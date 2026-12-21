@@ -400,6 +400,19 @@ def labelled_rows(rows, statement=None):
                     and canonical(norm(prev['label'] + label))):
                 label = prev['label'] + label
                 normalized = norm(label)
+        # A centered note reference can sit on the amount baseline between
+        # two halves of a cash subtotal. Never consume a neighbouring value.
+        if (statement == 'cf' and 0 < i < len(rows) - 1
+                and re.fullmatch(r'(?:附注)?[一二三四五六七八九十]+[（(]\d+[）)](?:[（(]\d+[）)])?', re.sub(r'\s+', '', label))):
+            top, bottom = rows[i - 1], rows[i + 1]
+            joined = top['label'] + bottom['label']
+            if (not top['numbers'] and not bottom['numbers']
+                    and 0 < row['y'] - top['y'] <= 10 and 0 < bottom['y'] - row['y'] <= 10
+                    and top['label'].strip() and bottom['label'].strip()
+                    and norm(joined).endswith('现金流量净额') and canonical(norm(joined))
+                    and canonical(norm(joined + label))):
+                label = joined + label
+                normalized = norm(label)
         short = len(normalized) < 2
         if short or not canonical(normalized):
             own = '' if NOTE_REF.fullmatch(re.sub(r'\s+', '', label)) else label

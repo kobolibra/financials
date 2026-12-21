@@ -489,6 +489,28 @@ def verify_identity(doc, code, name):
     )
 
 
+def filing_cover(doc, code, name, period):
+    title = period[:4] + '年' + {
+        '9M': '第三季度', 'H1': '半年度', 'FY': '年度', 'Q1': '第一季度'
+    }[period[4:]] + '报告'
+    front = squash(doc[0].get_text())
+    if '香港聯合交易所' not in front or '股份代號' not in front:
+        return verify_identity(doc, code, name) and name in front and title in front
+    # H-share announcement enclosing an A-share original. Require the same
+    # legal name, period and a unique A-share cover, preserving physical pages.
+    traditional = str.maketrans('團報證碼稱', '团报证码称')
+    wrapper = front.translate(traditional)
+    if (name not in front or title + '（A股）' not in wrapper
+            or '上海证券交易所' not in wrapper and '深圳证券交易所' not in wrapper):
+        return False
+    pattern = r'(?:公司代码|证券代码|股票代码|A股代码)[：:]?(\d{6})(?!\d)'
+    pages = [squash(doc[i].get_text()).translate(traditional) for i in range(min(12, len(doc)))]
+    if {c for page in pages for c in re.findall(pattern, page)} != {code}:
+        return False
+    return any(name.translate(traditional) in page and title in page and code in re.findall(pattern, page)
+               and '重要提示' in page for page in pages[1:4])
+
+
 def inspect(folder, source, path):
     from dossier_profit_chain import build
     from research_evidence import validate
@@ -521,17 +543,7 @@ def inspect(folder, source, path):
     bundle = build(l)
     need(set(bundle['facts']) <= keys and set(bundle['comparatives']['facts']) <= keys, 'OMITTED_CELL')
     with pymupdf.open(source) as doc:
-        cover = squash(doc[0].get_text())
-        need(
-            verify_identity(doc, story['issuer'], story['name'])
-            and story['name'] in cover
-            and story['period'][:4]
-            + '年'
-            + {'9M': '第三季度', 'H1': '半年度', 'FY': '年度', 'Q1': '第一季度'}[story['period'][4:]]
-            + '报告'
-            in cover,
-            'COVER',
-        )
+        need(filing_cover(doc, story['issuer'], story['name'], story['period']), 'COVER')
         values = reread(doc, l, keys)
         summary = verify_summary(doc, l, story)
         amounts = accounting(values, story)
