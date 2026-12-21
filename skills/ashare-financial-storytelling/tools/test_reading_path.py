@@ -141,3 +141,8 @@ class Counterfactual(unittest.TestCase):
         self.assertEqual(run()[0]['rows'][0]['page'], 2)
         pages[1] = pages[1].replace('8.00', '7.00')
         self.assertEqual(run(), [])
+
+    def test_cash_note_number(self):
+        from statement_extract import norm
+        self.assertEqual(norm('六、期末现金及现金等价物余额53(4)'), '期末现金及现金等价物余额')
+        self.assertNotEqual(norm('期末现金及现金等价物余额53.40'), '期末现金及现金等价物余额')

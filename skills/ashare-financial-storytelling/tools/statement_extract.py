@@ -43,6 +43,8 @@ def norm(label: str) -> str:
     if NOTE_REF.fullmatch(s):
         return ''
     if re.search(r'[一-龥]', s):
+        # Numbered subnotes on opening/closing cash must not hide the balance check.
+        s = re.sub(r'(期[初末]现金及现金等价物余额)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
         # Bare Chinese note reference after a caption or inside a wrapped loss hint.
         s = re.sub(r'(?<=[一-龥）)])[（(][一二三四五六七八九十百]+[）)](?=$|列[）)])', '', s)
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
