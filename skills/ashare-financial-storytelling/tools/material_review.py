@@ -143,6 +143,9 @@ def check_notes(doc, notes, story, brief, values, cash_page=None):
             and not r['scope'].startswith('母公司'),
             'NOTE_SOURCE',
         )
+        if r['kind'] == 'cost_reason':
+            need(not re.search(r'分析性程序|审计程序|审计应对|细节测试', r['printed'])
+                 and re.search(r'主要(?:系|是|由于|原因)', r['printed']), 'AUDIT_PROCEDURE_AS_REASON')
         if r['kind'] == 'presentation':
             need(re.search(r'[由从]管理费用(?:重分类[至到]|调整至)(?:主营业务|营业)成本', r['printed']),
                  'PRESENTATION_ENDPOINTS')

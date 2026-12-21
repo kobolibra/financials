@@ -105,6 +105,18 @@ class Contract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'NARRATIVE_CAUSATION'):
             audit(record)
 
+    def test_audit_procedure_is_not_a_cost_explanation(self):
+        from material_notes import extract
+        from types import SimpleNamespace
+        page = SimpleNamespace(get_text=lambda: '毛利率波动分析，主要产品收入成本比较等分析性程序。'
+                               '营业成本变动原因说明：主要系运费支出增加所致。'
+                               '管理费用变动原因说明：主要系将摊销由管理费用重分类至主营业务成本。')
+        ledger = dict(issuer=dict(fiscal_period='2025FY', filing_sha256='a' * 64), facts={})
+        notes = extract([page], ledger)['records']
+        self.assertEqual([n['printed'] for n in notes if n['kind'] == 'cost_reason'],
+                         ['营业成本变动原因说明：主要系运费支出增加所致。'])
+        self.assertTrue(next(n for n in notes if n['kind']=='presentation')['printed'].startswith('管理费用变动'))
+
     def test_investment_must_tie_before_topic_selection(self):
         facts = dict(cash_capex=dict(yuan='2'), invest_outflow=dict(yuan='12'))
 
