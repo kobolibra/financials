@@ -124,7 +124,7 @@ def extract(doc, ledger):
             )
             if ('产销量情况分析表' in text and '销售量' in text) or carried:
                 for m in re.finditer(
-                    r'([\u4e00-\u9fff]{2,10}?)(公斤|吨|千升|台|辆|件)('
+                    r'([\u4e00-\u9fff]{2,10}?)(百万平方米|万平方米|平方米|万吨|千吨|万台|万辆|公斤|吨|千升|台|辆|件)('
                     + NUMBER
                     + ')('
                     + NUMBER

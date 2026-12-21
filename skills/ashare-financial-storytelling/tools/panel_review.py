@@ -90,7 +90,7 @@ def reconcile(p, v, pages, story):
     elif kind == 'split':
         a, b = paired('rev')
         c, d = paired('cogs')
-        scale = (b - d) / b * (a - b)
+        scale = ((b - d) * (a - b) / b).quantize(D('0.01'))
         net = (a - c) - (b - d)
         check([(scale,), (net - scale,), (net,)])
     elif kind == 'reclass':

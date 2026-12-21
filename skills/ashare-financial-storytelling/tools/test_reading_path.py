@@ -122,3 +122,11 @@ class Counterfactual(unittest.TestCase):
         self.assertEqual(norm('营业收入（六十一）'), '营业收入')
         self.assertEqual(norm('公允价值变动收益（损失以“-”号填（七十）列）'), '公允价值变动收益')
         self.assertNotEqual(norm('母公司营业收入（六十一）'), '营业收入')
+
+    def test_volume_scale_in_product_name(self):
+        from material_notes import extract
+        for unit in ('万吨', '吨', '百万平方米'):
+            page = SimpleNamespace(get_text=lambda: '产销量情况分析表销售量（%）玻璃' + unit +
+                                   '123.45122.1245.1212.5612.3411.23')
+            notes = extract([page], dict(issuer=dict(fiscal_period='2025FY', filing_sha256='a'*64), facts={}))
+            self.assertEqual(notes['records'][0]['unit'], unit + '、%')

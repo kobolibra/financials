@@ -114,7 +114,7 @@ def compose(ledger, notes, story):
         r, r0 = pair('rev')
         c, c0 = pair('cogs')
         old = (r0 - c0) / r0
-        a = (r - r0) * old
+        a = ((r - r0) * old).quantize(D('0.01'))
         b = N('d_gp') - a
         rec = any(item['kind'] == 'presentation' for item in story['findings'])
         if not rec:

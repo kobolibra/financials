@@ -218,6 +218,9 @@ def check_notes(doc, notes, story, brief, values, cash_page=None):
     if 'volume' in bodies:
         first = next(r for r in records if r['kind'] == 'volume')
         cells = re.findall(r'-?[0-9,]+\.\d{2}', first['printed'])
+        unit = re.search(r'(百万平方米|万平方米|平方米|万吨|千吨|万台|万辆|公斤|吨|千升|台|辆|件)(?=\d)', first['printed'])
+        need(unit and first['unit'] == unit[1] + '、%' and cells[1] + unit[1] in bodies['volume'],
+             'VOLUME_UNIT')
         need(cells[1] in bodies['volume'] and cells[4] + '%' in bodies['volume'], 'VOLUME_COLUMN')
     if 'product' in bodies and '本期收入' in bodies['product']:
         product_rows = [
