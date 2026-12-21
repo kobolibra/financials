@@ -43,6 +43,8 @@ def norm(label: str) -> str:
     if NOTE_REF.fullmatch(s):
         return ''
     if re.search(r'[一-龥]', s):
+        # Bare Chinese note reference after a caption or inside a wrapped loss hint.
+        s = re.sub(r'(?<=[一-龥）)])[（(][一二三四五六七八九十百]+[）)](?=$|列[）)])', '', s)
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
         # 营业收入五、（四十七）: the note number itself written in Chinese numerals inside brackets
         ref = r'(?:附注)?(?:[一二三四五六七八九十]+(?:[、.．][0-9]+|[、.．][（(][一二三四五六七八九十0-9]+[)）]|[（(][0-9]+[)）])|[（(][一二三四五六七八九十]+[)）][0-9]+)(?:[（(][0-9a-z]+[)）])*'

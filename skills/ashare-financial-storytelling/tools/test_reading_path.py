@@ -116,3 +116,9 @@ class Counterfactual(unittest.TestCase):
         self.assertEqual(cash_driver(rows[::-1], D('12')), rows[0])
         self.assertIsNone(cash_driver(rows, D(0)))
         self.assertIsNone(cash_driver(rows[:1], D('-1')))
+
+    def test_chinese_note_in_wrapped_caption(self):
+        from statement_extract import norm
+        self.assertEqual(norm('营业收入（六十一）'), '营业收入')
+        self.assertEqual(norm('公允价值变动收益（损失以“-”号填（七十）列）'), '公允价值变动收益')
+        self.assertNotEqual(norm('母公司营业收入（六十一）'), '营业收入')
