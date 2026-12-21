@@ -64,7 +64,7 @@ def compose(ledger, notes, story):
             add(
                 'mix',
                 1,
-                '哪一类' + axis + '的毛利率更高？',
+                '按' + axis + '看，哪里的毛利率更高？',
                 f'{scale}占该表收入的{pct(share)}，贡献毛利的{pct(100*(a-b)/gp)}。'
                 + f'{best}的毛利率为{pct(rows[0][1])}，与{rows[-1][0]}相差{rows[0][1]-rows[-1][1]:.2f}个百分点。',
                 '若增长集中在低毛利率一侧，收入扩张也可能伴随综合毛利率下降。只有当期截面，不能量化结构变化的贡献。',
@@ -84,7 +84,7 @@ def compose(ledger, notes, story):
             elif kind == 'related':
                 question = axis + '有多少变化？'
                 answer = f'以下{len(rs)}家关联方合计{movement(total)}。其中{top}{movement(x-y)}。'
-                rival = '只列本期金额靠前且有两期数的交易，不代表全网或全部客户。不能把合并收入的变化只归于终端客流。'
+                rival = '只列本期金额靠前且有两期数的交易，不代表全网或全部客户。不能把合并收入的变化只归于终端需求。'
                 test = '下次核对同一组交易与合并收入的方向是否继续一致。'
             else:
                 question = axis + '的增长与收缩抵消了多少？'
@@ -211,6 +211,35 @@ def compose(ledger, notes, story):
         'operating_ar_change': '经营性应收',
         'operating_ap_change': '经营性应付',
     }
+    adjustments = ledger.get('cash_reconciliation_keys', [])
+    if adjustments and all(k in f for k in adjustments) and len(set(adjustments)) == len(adjustments):
+        groups = [
+            ('折旧与摊销', [k for k in adjustments if k == 'depreciation' or 'amort' in k]),
+            *[(wc[k], [k]) for k in wc if k in adjustments],
+        ]
+        other = [k for k in adjustments if not any(k in block for _, block in groups)]
+        groups.append(('其余已披露调节', other))
+        groups = [(name, keys) for name, keys in groups if keys]
+        rows = [(name, sum(D(f[k]['yuan']) for k in block)) for name, block in groups]
+        if sum(x for _, x in rows) + N('net_profit') == N('cfo'):
+            item, x = max(rows, key=lambda r: abs(r[1]))
+            add(
+                'realization',
+                3,
+                '本期利润如何兑现成现金？',
+                '从合并净利到经营现金，差额为'
+                + amount(N('cfo') - N('net_profit'))
+                + '。其中'
+                + item
+                + '的影响最大，为'
+                + amount(x)
+                + '。',
+                '折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。',
+                '下一份补充资料中，对照净利、非现金调节与经营性往来的方向。',
+                [('合并净利', N('net_profit')), *rows, ('经营现金', N('cfo'))],
+                ['net_profit', *adjustments, 'cfo'],
+            )
+            panels[-1]['blocks'] = dict(groups)
     changes = sorted([(label, delta(k), k) for k, label in wc.items() if pair(k)], key=lambda r: -abs(r[1]))
     if changes and lead['mode'] != 'conversion':
         label, x, k = changes[0]
@@ -441,10 +470,15 @@ def edit(story, notes, ledger):
     story['discussion'] = []
 
     def argue(chapter, title, body, watch, keys):
-        story['discussion'].append(dict(chapter=chapter, title=title, body=body, watch=watch, keys=keys))
+        sources = sorted({page for p in panels if p['chapter'] == chapter for page in p['pages']})
+        story['discussion'].append(
+            dict(chapter=chapter, title=title, body=body, watch=watch, keys=keys, pages=sources)
+        )
 
-    if 'related' in groups and any(
-        '使用费收入' in x['source']['axis'] for x in panels if x['kind'] == 'related'
+    if (
+        'related' in groups
+        and any('铁路' in row[0] for row in groups['related']['rows'])
+        and any('使用费收入' in x['source']['axis'] for x in panels if x['kind'] == 'related')
     ):
         panel = max(
             [x for x in panels if x['kind'] == 'related'], key=lambda p: sum(D(x[1]) for x in p['rows'])
@@ -498,6 +532,19 @@ def edit(story, notes, ledger):
             '若管理费用继续下降而两项合计占收入比重回升，费用效率改善的解释就不成立。',
             ['d_rev', 'd_cogs', 'd_admin', 'd_operating_profit'],
         )
+    if (
+        any('原材料' in x['text'] for x in story['findings'] if x['kind'] == 'cash_reason')
+        and 'd_purchase_cash' in v
+    ):
+        argue(
+            3,
+            '原材料和采购总额能相互验证吗？',
+            '合并表中购买商品、接受劳务付现'
+            + move(num('d_purchase_cash'))
+            + '。公司解释涉及原材料付款。总项还包括其他商品和劳务，不能由总项判定原材料分项的方向。',
+            '若要检验公司解释，须取得同口径原材料结算额和应付款明细。',
+            ['d_purchase_cash'],
+        )
     if 'working' in groups:
         p = groups['working']
         key = p['rows'][0][0]
@@ -518,6 +565,32 @@ def edit(story, notes, ledger):
             ),
             p['test'],
             ['d_cfo'],
+        )
+    if 'sales' in groups:
+        p = max(
+            (x for x in panels if x['kind'] == 'sales'),
+            key=lambda x: abs(D(x['rows'][0][1]) - D(x['rows'][0][2])),
+        )
+        label, a, b = p['rows'][0]
+        effect = D(a) - D(b)
+        rest = num('d_rev') - effect
+        argue(
+            1,
+            '扣除' + label + '，收入方向还成立吗？',
+            '合并收入'
+            + move(num('d_rev'))
+            + '。若只把'
+            + label
+            + '固定在上年同期，其他业务保持实际值，合并收入将'
+            + move(rest)
+            + '。'
+            + (
+                '方向反转，不能把这一项的变化外推给全部业务。'
+                if rest * num('d_rev') < 0
+                else '单项变化不足以解释其余业务的表现。'
+            ),
+            p['test'],
+            ['d_rev'],
         )
     if 'cash' in groups:
         gap = num('cash_close') - num('cash_open')

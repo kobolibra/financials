@@ -30,7 +30,7 @@ h2{font:700 clamp(26px,2.6vw,36px)/1.35 "Songti SC",serif}
 section h2 .key{display:inline;margin-right:15px;font:italic 26px Georgia;color:#9a5c32}
 .essay{max-width:820px;margin:22px auto 32px;font-size:18px}
 .essay h3{font-size:21px;margin:24px 0 10px}.essay small{color:var(--sea)}
-.panel{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,65fr);gap:5%;align-items:center;border-top:1px solid var(--line);padding:32px 0}
+.panel{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,65fr);gap:5%;align-items:start;border-top:1px solid var(--line);padding:32px 0}
 .panel p{margin:10px 0 0;font-size:16px;line-height:1.8}
 .panel figcaption small{display:block;margin-top:13px}
 .panel .note{color:#455c63;font-size:15px;padding-top:9px}
@@ -47,8 +47,8 @@ section h2 .key{display:inline;margin-right:15px;font:italic 26px Georgia;color:
 .track i.down{background:#bd6059}.track i.total{background:#263f47}
 .track .ghost{background:#a1b2b8;top:3px;height:8px}.track .now{top:15px;height:8px}
 .track:before{content:"";position:absolute;left:var(--zero);height:100%;border-left:1px solid #90a5a4}
-.track.dots i{height:12px;width:12px;border-radius:50%;top:8px;transform:translateX(-50%);background:#147765;z-index:2}
-.track.dots i.ghost{background:#fff;border:2px solid #647d85;z-index:3}
+.track.dots i{height:12px;width:12px;border-radius:50%;top:12px;transform:translateX(-50%);background:#147765;z-index:2}
+.track.dots i.ghost{background:#fff;border:2px solid #647d85;z-index:3;top:3px}
 .track.dots u{position:absolute;top:13px;height:2px;background:#637f83}
 .measure.end{border-top:2px solid #49636a;font-weight:700}
 .plot details{border-bottom:0;padding-bottom:0;font-size:14px}
@@ -91,7 +91,14 @@ def panel(p, i, display, table):
 
     graph = []
     for j, (label, *ns) in enumerate(rows):
-        end = j == len(rows) - 1 and kind in ('cash', 'reclass', 'quality', 'split')
+        end = j == len(rows) - 1 and kind in (
+            'cash',
+            'reclass',
+            'quality',
+            'split',
+            'realization',
+            'payments',
+        )
         n = ns[0]
         old = ns[-1]
         stamps = ''
@@ -116,5 +123,5 @@ def panel(p, i, display, table):
     return f"""<figure class="panel" id="panel-{i}" data-kind="{kind}"><figcaption><span class="key">图 {i+3:02d}　/　{h((p['source'] or {}).get('axis','合并报表'))}</span>
     <h3>{h(p['question'])}</h3><p class="answer">{h(p['answer'])}</p><p class="note">{h(p['rival'])}</p></figcaption>
     <div class="plot"><div class="scale"><span>{units}</span><span>{guide}</span><span><em>{''.join('<span>'+x+'</span>' for x in heads)}</em></span></div>
-    {''.join(graph)}<p class="caption">原件第 {caption} 页　·　同图同尺度</p>
+    {''.join(graph)}<p class="caption">原件第 {caption} 页　·　同图同尺度 · 金额按元复算</p>
     <details><summary>复核数据与下期观察</summary>{data}<p>{h(p['test'])}</p></details></div></figure>"""

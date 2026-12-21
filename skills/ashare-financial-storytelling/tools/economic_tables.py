@@ -63,7 +63,11 @@ def read_tables(doc, ledger):
         def sums(rs):
             return tuple(sum(D(r['amounts'][k]) for r in rs) for k in (0, 1))
 
-        if i < len(texts) * 0.45 and '单位：元' in ''.join(texts[max(0, i - 1) : i + 1]):
+        if (
+            i < len(texts) * 0.45
+            and not re.search('单位[：:](千|万|百万)元', flat)
+            and '单位：元' in ''.join(texts[max(0, i - 1) : i + 1])
+        ):
             for m in re.finditer(r'主营业务分(地区|销售模式|行业|产品)情况\n', t):
                 part = t[m.end() :].split('主营业务分')[0]
                 if '营业收入\n营业成本' not in part:

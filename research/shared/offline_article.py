@@ -215,7 +215,7 @@ def page(ledger, story, compact=False):
             if a['chapter'] == i:
                 refs = [k for key in a['keys'] for k, _ in v[key]['terms']]
                 body.append(
-                    f'<div class="essay"><h3>{h(a["title"])}</h3><p>{h(a["body"])}</p><small>下一期　{h(a["watch"])}　·　原件第 {pages(refs)} 页</small></div>'
+                    f'''<div class="essay"><h3>{h(a["title"])}</h3><p>{h(a["body"])}</p><small>下一期　{h(a["watch"])}　·　本节原件第 {"、".join(map(str,sorted(set(a['pages'])|{f[k]['page'] for k in refs})))} 页</small></div>'''
                 )
         for j, p in enumerate(story['panels']):
             if p['chapter'] == i:

@@ -29,7 +29,9 @@ def reconcile(p, v, pages, story):
             and src['period'] == story['period']
             and src['unit'] == '元'
             and src['kind'] == kind
-            and src['anchor'] in pages[src['header'] - 1],
+            and src['anchor'] in pages[src['header'] - 1]
+            and '单位：元' in ''.join(pages[max(0, src['header'] - 2) : src['header']])
+            and not re.search(r'单位[：:](千|万|百万)元', pages[src['header'] - 1]),
             'AXIS_HEADER',
         )
         expected = []
@@ -82,6 +84,17 @@ def reconcile(p, v, pages, story):
     elif kind == 'quality':
         a, b = change('parent_net'), change('adjusted_parent')
         check([(b,), (a - b,), (a,)])
+    elif kind == 'realization':
+        keys = [k for block in p['blocks'].values() for k in block]
+        require(
+            len(set(keys)) == len(keys) and set(keys) == set(p['keys']) - {'net_profit', 'cfo'},
+            'CASH_COMPONENTS',
+        )
+        require(
+            rows[0][1] == v['net_profit'] and rows[-1][1] == v['cfo'] == sum(r[1] for r in rows[:-1]),
+            'CASH_TIE',
+        )
+        require(all(sum(v[k] for k in p['blocks'][label]) == x for label, x in rows[1:-1]), 'CASH_GROUP')
     elif kind == 'cash':
         check(
             [(v[k],) for k in ['cfo', 'cfi', 'cff', 'cash_fx'] if k in v]
@@ -178,6 +191,16 @@ def review(doc, v, notes, brief, story, manifest):
 
 
 def view(page, story):
+    require(
+        page.locator('h1').inner_text() == story['cover']['title']
+        and page.locator('.dek').inner_text() == story['cover']['dek'],
+        'COVER_DRIFT',
+    )
+    require(
+        page.locator('.essay p').all_inner_texts()
+        == [x['body'] for x in sorted(story['discussion'], key=lambda x: x['chapter'])],
+        'ESSAY_DRIFT',
+    )
     rendered = page.locator('figure.panel').evaluate_all(
         """els=>els.map(el=>[el.id,el.querySelector('h3').innerText,el.querySelector('.answer').innerText,
         [...el.querySelectorAll('.measure')].map(r=>{
