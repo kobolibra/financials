@@ -608,4 +608,10 @@ def build(ledger, wb, notes):
         comparisons=comparisons,
         findings=details,
     )
+    from research_panels import edit
+
+    edit(story, notes, ledger)
+    brief['research_sections'] = story['discussion']
+    brief['evidence_panels'] = story['panels']
+    brief['cover'] = story['cover']
     return brief, story

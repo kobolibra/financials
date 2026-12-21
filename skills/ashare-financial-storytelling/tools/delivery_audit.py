@@ -429,7 +429,14 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                             == [visible_amount(x)[0] for x in nums + [delta]],
                             'SUMMARY_VIEW',
                         )
+                    from panel_review import view
+
+                    view(page, story)
                     if width == 1440:
+                        page.evaluate('window.scrollTo(0,0)')
+                        page.screenshot(path=folder / 'cover.png')
+                        for i in range(len(story['panels'])):
+                            page.locator(f'#panel-{i}').screenshot(path=folder / f'panel-{i}.png')
                         need(len(labels) > 12 and len(bars) >= 3, 'EMPTY_REPORT')
                         cells = page.locator('#source tbody tr').evaluate_all(
                             'es=>es.map(e=>[...e.cells].map(c=>c.textContent))'
@@ -521,10 +528,14 @@ def inspect(folder, source, path):
         disclosure_review = check_notes(
             doc, read(folder / 'disclosures.json'), story, brief, amounts, cash_page
         )
+        from panel_review import review
+
+        count = review(doc, values, read(folder / 'disclosures.json'), brief, story, manifest)
     viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)
     return dict(
         status='OFFLINE_DELIVERED',
         research=story['lead']['grade'],
+        visible_analytical_figures=count + 2,
         disclosures=disclosure_review,
         pdf_sha256=digest,
         html_sha256=sha256(path.read_bytes()).hexdigest(),

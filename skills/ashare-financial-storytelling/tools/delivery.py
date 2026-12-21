@@ -37,6 +37,9 @@ def deliver(base, ledger, opportunities):
     with fi.pymupdf().open(source) as doc:
         bind(ledger, doc)
         notes = extract(doc, ledger)
+        from economic_tables import read_tables
+
+        notes["axes"] = read_tables(doc, ledger)
     notes['comparable_segments'] = comparable(ledger, analysis_workbook.Book(ledger))
     write(base / 'disclosures.json', notes)
     write(base / 'source-ledger.json', ledger)
@@ -54,7 +57,7 @@ def deliver(base, ledger, opportunities):
         dict(
             scope=story['scope'],
             source_keys=used,
-            figures=['effects', 'chain'],
+            figures=['effects', 'chain'] + [f'panel-{i}' for i in range(len(story['panels']))],
             issuer=story['issuer'],
             period=story['period'],
             source_sha256=story['sha256'],

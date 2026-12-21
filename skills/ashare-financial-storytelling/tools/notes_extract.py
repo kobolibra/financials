@@ -39,6 +39,10 @@ PCT = re.compile(r'^[(（]?[-+]?[0-9]+(\.[0-9]+)?%?[)）]?$')
 SKIP = re.compile(r'(合计|小计|总计|抵销|抵消|分部间|内部交易)')
 
 
+class NotANumber(ValueError):
+    """A nonnumeric printed cell must never silently become zero."""
+
+
 def num(p):
     t = p.strip().replace(',', '').replace('−', '-')
     neg = t.startswith(('(', '（'))
@@ -134,14 +138,14 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
             if len(amts) >= 2 and pcts and r['numbers'].index(amts[1]) - r['numbers'].index(amts[0]) == 1:
                 # revenue, cost, margin% ... : the margin must be reproduced
                 try:
-                    if close_pct((1 - num(amts[1]['printed']) / num(amts[0]['printed'])) * 100, pcts[0]['printed']):
+                    if num(amts[0]['printed']) and close_pct((1 - num(amts[1]['printed']) / num(amts[0]['printed'])) * 100, pcts[0]['printed']):
                         kind = 'margin'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass
             if len(amts) >= 2 and len(pcts) >= 3 and kind == 'plain':
                 # amount, share%, prior amount, share%, YoY% : the YoY must be reproduced
                 try:
-                    if close_pct((num(amts[0]['printed']) / num(amts[1]['printed']) - 1) * 100, pcts[-1]['printed']):
+                    if num(amts[1]['printed']) and close_pct((num(amts[0]['printed']) / num(amts[1]['printed']) - 1) * 100, pcts[-1]['printed']):
                         kind = 'composition'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass

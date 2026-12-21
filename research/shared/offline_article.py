@@ -7,6 +7,7 @@ import re
 from dossier_profit_chain import build
 from income_flow_v3 import render
 from income_flow_audit import check
+from reading_layout import STYLE as READING, panel
 
 STYLE = """
 *{box-sizing:border-box}
@@ -90,26 +91,35 @@ def page(ledger, story, compact=False):
         return re.sub(r'\{(\w+)\}', lambda m: number(m[1]), h(text))
 
     name = h(story['name'])
-    style = STYLE + ('@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else '')
+    style = (
+        STYLE
+        + READING
+        + ('@media(min-width:841px){main{max-width:1390px}#chain{padding:12px}}' if compact else '')
+    )
     body = [
         f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name} · {title}</title><style>{style}</style><main>',
-        f'<header><b>{name}　{story["issuer"]}</b><span>{title}　合并报表研究</span></header>',
-        '<h1>' + h(lead['question']) + '</h1>',
+        f'<header><span class="mast">FINANCIALS IN VISUALS</span><span>{title}　/　合并报表研究</span></header>',
     ]
+    cover = story['cover']
+    stats = ''.join(
+        f'<div><small>{h(label)}</small><b>{number(k)}</b><small>同比变动 {number(d)}</small></div>'
+        for label, k, d in cover['stats']
+    )
+    body.append(
+        f"""<div class="hero"><div><div class="kicker">{name}　/　{story['issuer']}</div>
+        <h1>{h(cover['title'])}</h1><p class="dek">{h(cover['dek'])}</p></div><aside class="stats">{stats}</aside></div>
+        <nav><a href="#effects">核心判断</a><a href="#chain">利润全图</a><a href="#s1">业务结构</a><a href="#s2">利润质量</a><a href="#s3">现金兑现</a><a href="#s4">资金安排</a><a href="#predicate">跟踪条件</a><a href="#source">源表</a></nav>"""
+    )
     if lead['grade'] == 'NARROW':
         body.append('<p class="caption">证据范围有限，仅就已核实的收支与利润关系作判断。</p>')
     labels = [row[0] for row in lead['rows']]
     keys = ['line_' + str(i) for i in range(len(labels))]
     i, j = lead['driver'], lead['challenger']
     body.append(
-        f'<p class="dek">{lead["name"]}同比变动 {number("net")}。{labels[i]}贡献 {number(keys[i])}，{labels[j]}贡献 {number(keys[j])}。</p>'
-    )
-    body.append(
         '<figure id="effects"><h3>'
-        + title
-        + ' · '
-        + lead['name']
-        + '同比拆解</h3><div class="axis"><span>对净变动的贡献</span><span><i>减少</i><i>0</i><i>增加</i></span><span>人民币</span></div>'
+        + '图 01　'
+        + h(lead['name'])
+        + '的同比变化由什么构成？</h3><div class="axis"><span>对净变动的贡献</span><span><i>减少</i><i>0</i><i>增加</i></span><span>人民币</span></div>'
     )
     peak = max(abs(D(v[k]['result'])) for k in keys + ['net'])
     for k, label in zip(keys + ['net'], labels + ['净变动']):
@@ -185,6 +195,7 @@ def page(ledger, story, compact=False):
             )
             + '</figure>'
         )
+    chain_position = len(body)
     slots = {
         'operations': 1,
         'volume': 1,
@@ -199,7 +210,17 @@ def page(ledger, story, compact=False):
         'direct': 3,
     }
     for i, (heading, *paragraphs) in enumerate(story['sections'], 1):
-        body.append(f'<section><h2><span class="key">0{i}</span>{h(heading)}</h2><div>')
+        body.append(f'<section><h2 id="s{i}"><span class="key">0{i}</span>{h(heading)}</h2><div>')
+        for a in story['discussion']:
+            if a['chapter'] == i:
+                refs = [k for key in a['keys'] for k, _ in v[key]['terms']]
+                body.append(
+                    f'<div class="essay"><h3>{h(a["title"])}</h3><p>{h(a["body"])}</p><small>下一期　{h(a["watch"])}　·　原件第 {pages(refs)} 页</small></div>'
+                )
+        for j, p in enumerate(story['panels']):
+            if p['chapter'] == i:
+                body.append(panel(p, j, display, table))
+        body.append('<details open><summary>本节账目与披露依据</summary>')
         for para in paragraphs:
             refs = [k for key in re.findall(r'\{(\w+)\}', para) for k, _ in v[key]['terms']]
             body.append(
@@ -211,7 +232,7 @@ def page(ledger, story, compact=False):
         for j, item in enumerate(story['findings']):
             if slots.get(item['kind'], 4) == i and (not observations or j != observations[0]):
                 body.append(finding(j))
-        body.append('</div></section>')
+        body.append('</details></div></section>')
     body.append(
         '<section><h2>下一次怎样验证</h2><div><p>'
         + '<span id="predicate">'
@@ -230,12 +251,13 @@ def page(ledger, story, compact=False):
         svg = render(bundle, mobile=mobile)
         check(svg, bundle)
         graphs.append('<div class="flow ' + ('phone' if mobile else 'desktop') + '">' + svg + '</div>')
-    body.append(
-        '<details id="chain"><summary>核对当期利润形成 · 从营业收入到归母净利润</summary>'
+    body.insert(
+        chain_position,
+        '<details id="chain" open><summary>图 02　营业收入如何变成归母净利润？</summary>'
         + ''.join(graphs)
         + '<small>会计关系，非现金流向。原件第 '
         + pages(bundle['facts'])
-        + ' 页。</small></details>'
+        + ' 页。</small></details>',
     )
     rows = []
     for k in sorted(used, key=lambda k: (f[k]['page'], f[k]['source_cells'][0]['bbox'][1], k)):
