@@ -79,6 +79,8 @@ def compose(ledger, notes, story):
             if kind == 'partial':
                 question = '经营性往来对现金变化有多大影响？'
                 answer = f'{top}一项同比影响为{amount(x-y)}，图列各项合计影响为{amount(total)}。'
+                rest = N('d_cfo') - (x - y)
+                answer += f'仅将{top}调节固定在上年同期，经营现金同比将{movement(rest)}。'
                 rival = '只比较能够复核的调节项。补充资料未逐项闭合，不列完整利润转现金桥。'
                 test = '下一期同时核对经营性应收和应付调节，观察二者能否继续相互抵消。'
             elif kind == 'stock':

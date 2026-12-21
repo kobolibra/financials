@@ -69,8 +69,10 @@ def reconcile(p, v, pages, story):
         totals = [sum(D(r['amounts'][i]) for r in src['rows']) for i in range(2)]
         if kind == 'partial':
             require(
-                '经营活动产生的现金流量净额' + ''.join(f'{x:,.2f}' for x in paired('cfo'))
-                in pages[src['header'] - 1],
+                '现金流量表补充资料' in pages[src['header'] - 1]
+                and all(r['page'] in (src['header'], src['header'] + 1)
+                        and ('经营活动产生的现金流量净额' + ''.join(f'{x:,.2f}' for x in paired('cfo')))
+                        in pages[r['page'] - 1][r['start']:] for r in src['rows']),
                 'UNBOUND_ADJUSTMENTS',
             )
         if kind == 'stock':

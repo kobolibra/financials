@@ -130,3 +130,14 @@ class Counterfactual(unittest.TestCase):
                                    '123.45122.1245.1212.5612.3411.23')
             notes = extract([page], dict(issuer=dict(fiscal_period='2025FY', filing_sha256='a'*64), facts={}))
             self.assertEqual(notes['records'][0]['unit'], unit + '、%')
+
+    def test_continuation_needs_both_cash_totals(self):
+        pages = ['现金流量表补充资料\n单位：元\n本期金额\n上期金额',
+                 '经营性应收项目的减少（增加以\n负号填列）\n1.00\n2.00\n经营性应付项目的增加（减少以负号填列）\n3.00\n4.00\n经营活动产生的现金流量净额\n9.00\n8.00']
+        ledger = dict(issuer=dict(fiscal_period='2025FY', filing_sha256='a'*64),
+                      facts=dict(cfo=dict(yuan='9'), cfo_prior=dict(yuan='8')))
+        def run():
+            return read_tables([SimpleNamespace(get_text=lambda s=s:s) for s in pages], ledger)
+        self.assertEqual(run()[0]['rows'][0]['page'], 2)
+        pages[1] = pages[1].replace('8.00', '7.00')
+        self.assertEqual(run(), [])

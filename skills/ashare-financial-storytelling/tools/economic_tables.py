@@ -96,20 +96,20 @@ def read_tables(doc, ledger):
                         and all(a <= n(k) for a, k in zip(sums(rs), ('rev', 'rev_prior')))
                     ):
                         add('sales', '主营业务', rs, i, m[1])
-        if (
-            '本期金额上期金额' in flat
-            and '单位：元' in flat
-            and '现金流量表补充资料' in flat
-            and not ledger.get('cash_reconciliation_keys')
-        ):
-            # Isolated printed adjustments, not an inferred residual or a complete reconciliation.
-            end = rows(rf'^(经营活动产生的现金流量净额)\n({M})\n({M})$', t)
-            if len(end) == 1 and sums(end) == (n('cfo'), n('cfo_prior')):
-                rs = rows(
-                    rf'^(经营性应收项目的减少|经营性应付项目的增加|存货的减少)（[^\n]{{3,22}}）\n({M})\n({M})$',
-                    t,
-                )
-                add('partial', '营运资金调节', rs, i, '本期金额上期金额')
+        if not ledger.get('cash_reconciliation_keys') and '经营活动产生的现金流量净额' in flat:
+            # A continuation inherits only the immediately preceding verified header.
+            header = i if '本期金额上期金额' in flat else i - 1
+            intro = texts[header].replace('\n', '') if header >= 0 else ''
+            if ('现金流量表补充资料' in intro and '本期金额上期金额' in intro and '单位：元' in intro
+                    and not re.search('单位[：:](千|万|百万)元|母公司现金流量表', intro + flat)):
+                end = rows(rf'^(经营活动产生的现金流量净额)\n({M})\n({M})$', t)
+                if len(end) == 1 and sums(end) == (n('cfo'), n('cfo_prior')):
+                    before = t.split('经营活动产生的现金流量净额')[0]
+                    rs = rows(
+                        rf'^(经营性应收项目的减少|经营性应付项目的增加|存货的减少)（[^（）]{{3,25}}）\n({M})\n({M})$',
+                        before,
+                    )
+                    add('partial', '营运资金调节', rs, header, '本期金额上期金额')
         if '存货分类' in flat and '期末余额期初余额' in flat and '单位：元' in flat:
             rs = rows(rf'^({NAME})\n({M})\n\2\n({M})\n\3$', t.split('存货分类')[-1])
             if (
