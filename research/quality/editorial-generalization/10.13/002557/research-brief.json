@@ -8,39 +8,32 @@
   "theses": [
     {
       "id": "mechanism",
-      "question": "毛利变化来自收入规模还是毛利率？",
-      "conclusion": "营业毛利减少，最大同向贡献来自营业收入。",
-      "mechanism": "桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。",
+      "question": "购建后的现金余量，靠经营还是少付？",
+      "conclusion": "购建后现金余量减少，最大同向贡献来自经营现金净额。",
+      "mechanism": "购建付现受付款进度影响。扣除购建后的余额没有计入收购、租赁与分红，不代表可自由分配的现金。",
       "observations": [
         {
-          "kind": "gross",
+          "kind": "cash_quality",
           "status": "复算",
-          "text": "按上期毛利率固定，收入规模变化对应毛利变动-1.6049亿元。按本期收入计，毛利率变化对应-3.5276亿元。毛利率影响不小于规模影响。规模包含量、价和组合，不等于销量效应。",
+          "text": "存货和经营性应收调节合计变化-3.5581亿元，经营性应付调节变化-1.5880亿元。若三项贡献都保持上期水平，其余不变，经营现金变动为-4.5384亿元。三项之外仍有利润和非现金调节的影响。",
           "pages": [
-            90
+            93,
+            193
           ],
           "evidence": [],
           "keys": [
-            "rev",
-            "rev_prior",
-            "cogs",
-            "cogs_prior"
+            "inventory_release",
+            "inventory_release_prior",
+            "operating_ar_change",
+            "operating_ar_change_prior",
+            "operating_ap_change",
+            "operating_ap_change_prior",
+            "cfo",
+            "cfo_prior"
           ]
-        },
-        {
-          "kind": "cost_reason",
-          "status": "公司解释",
-          "text": "公司称“毛利率波动分析，主要产品本期收入、成本、毛利率与上期比较分析等分析性程序。” 这段说明不能单独确定因果和贡献金额。",
-          "pages": [
-            82
-          ],
-          "evidence": [
-            0
-          ],
-          "keys": []
         }
       ],
-      "strongest_alternative": "如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。",
+      "strongest_alternative": "若只看购建付现影响，会得到相反方向。它抵消了部分变动，不能解释最终方向。 经营现金还受营运资金调节影响，不能把利润增减直接代入。",
       "evidence_status": "ACCOUNTING_ATTRIBUTION",
       "calculations": [
         {
@@ -48,30 +41,30 @@
           "type": "FLOW_YOY_DELTA",
           "terms": [
             [
-              "rev",
+              "cfo",
               "1"
             ],
             [
-              "rev_prior",
+              "cfo_prior",
               "-1"
             ]
           ],
-          "expected_yuan": "-557675492.89"
+          "expected_yuan": "-968457183.79"
         },
         {
           "id": "line_1",
           "type": "FLOW_YOY_DELTA",
           "terms": [
             [
-              "cogs",
+              "cash_capex",
               "-1"
             ],
             [
-              "cogs_prior",
+              "cash_capex_prior",
               "1"
             ]
           ],
-          "expected_yuan": "44432529.61"
+          "expected_yuan": "62161202.56"
         }
       ],
       "source_fact_keys": [
@@ -165,27 +158,27 @@
       "discriminating_evidence": {
         "status": "SOURCE_FACTS",
         "source_fact_keys": [
-          "cogs",
-          "cogs_prior"
+          "cash_capex",
+          "cash_capex_prior"
         ]
       },
       "next_disclosure_test": {
         "period": "2026Q1",
-        "metric": "营业收入对同比变动的贡献",
+        "metric": "经营现金净额对同比变动的贡献",
         "metric_terms": [
           [
-            "rev",
+            "cfo",
             1
           ]
         ],
         "baseline_calc": "line_0",
-        "baseline_yuan": "-557675492.89",
+        "baseline_yuan": "-968457183.79",
         "threshold_yuan": "0",
         "net_direction": "减少",
         "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
         "comparison": "2025Q1",
         "operator": "GE",
-        "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍减少，而营业收入同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
+        "falsifies_when": "2026年第一季度披露后，按该期累计与可比上年同期重算。若购建后现金余量仍减少，而经营现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。"
       }
     }
   ],
@@ -194,15 +187,15 @@
     "lead_thesis_id": "mechanism",
     "candidates": [
       {
-        "question": "毛利变化来自收入规模还是毛利率？",
+        "question": "购建后的现金余量，靠经营还是少付？",
         "decision": "lead",
         "source_fact_keys": [
-          "cogs",
-          "cogs_prior",
-          "rev",
-          "rev_prior"
+          "cash_capex",
+          "cash_capex_prior",
+          "cfo",
+          "cfo_prior"
         ],
-        "rationale": "营业毛利减少，最大同向贡献来自营业收入。"
+        "rationale": "购建后现金余量减少，最大同向贡献来自经营现金净额。"
       },
       {
         "question": "期末资金能否说明经营改善？",
@@ -216,7 +209,7 @@
     ],
     "lead_exhibit": {
       "figure_id": "effects",
-      "answer": "营业毛利减少，最大同向贡献来自营业收入。",
+      "answer": "购建后现金余量减少，最大同向贡献来自经营现金净额。",
       "alternative": "两期水平并排比较",
       "tradeoff": "同一零轴同时保留相反贡献及净影响，原始水平另列源表。"
     }
@@ -287,12 +280,12 @@
     },
     "Q8": {
       "decision": "B",
-      "answer": "2026年第一季度披露后，按该期累计与可比上年同期重算。若营业毛利仍减少，而营业收入同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。",
+      "answer": "2026年第一季度披露后，按该期累计与可比上年同期重算。若购建后现金余量仍减少，而经营现金净额同比贡献不小于零，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。",
       "source_fact_keys": [
-        "cogs",
-        "cogs_prior",
-        "rev",
-        "rev_prior"
+        "cash_capex",
+        "cash_capex_prior",
+        "cfo",
+        "cfo_prior"
       ],
       "thesis_id": "mechanism"
     }
@@ -737,42 +730,6 @@
       ]
     },
     {
-      "kind": "cover",
-      "chapter": 4,
-      "question": "购建支出之后，还剩多少经营现金？",
-      "answer": "经营现金减少9.6846亿元，购建付款减少0.6216亿元。扣除购建后仍缺0.2641亿元，同比减少9.0630亿元。",
-      "rival": "付款节奏可能与投产错开。差额尚未扣除并购、租赁及分红，不能视作可分配现金。",
-      "test": "下期若购建恢复而经营现金未跟上，重新核对余量能否覆盖资金需求。",
-      "keys": [
-        "cfo",
-        "cfo_prior",
-        "cash_capex",
-        "cash_capex_prior"
-      ],
-      "pages": [
-        93,
-        94
-      ],
-      "source": null,
-      "rows": [
-        [
-          "经营现金",
-          "70447310.36",
-          "1038904494.15"
-        ],
-        [
-          "购建付现",
-          "96860883.63",
-          "159022086.19"
-        ],
-        [
-          "扣后余量",
-          "-26413573.27",
-          "879882407.96"
-        ]
-      ]
-    },
-    {
       "kind": "cash",
       "chapter": 4,
       "question": "期末现金的变化来自哪里？",
@@ -857,35 +814,24 @@
     }
   ],
   "cover": {
-    "title": "经销和其他渠道的变化，遮住了什么？",
-    "dek": "经销和其他渠道同比减少10.9847亿元。把这一项固定在上期，合并收入将增加5.4080亿元。实际营业毛利减少5.1324亿元。",
+    "title": "经营现金缩水，购建后还剩多少？",
+    "dek": "经营现金减少9.6846亿元。购建付现减少0.6216亿元，两项合看，购建后余量减少9.0630亿元。",
     "stats": [
       [
-        "营业收入",
-        "rev",
-        "d_rev"
+        "购建付现",
+        "cash_capex",
+        "d_cash_capex"
       ],
       [
-        "营业毛利",
-        "gp",
-        "d_gp"
+        "归母净利润",
+        "parent_net",
+        "d_parent_net"
       ],
       [
         "经营现金",
         "cfo",
         "d_cfo"
       ]
-    ],
-    "test": {
-      "axis": "sales",
-      "metric": "rev",
-      "label": "经销和其他渠道",
-      "effect": "-1098473927.34",
-      "without": "540798434.45",
-      "window": "2026H1",
-      "prior": "2025H1",
-      "operator": "SAME_SIGN_OR_ZERO",
-      "text": "2026年半年报披露后，按同口径上年同期重算。若扣除经销和其他渠道的变动后，营业收入的同比方向与扣除前一致，或任一变动为零，则该项再次扭转方向的判断不成立。缺少分项时不判定。"
-    }
+    ]
   }
 }

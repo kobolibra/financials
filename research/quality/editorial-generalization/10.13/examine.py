@@ -116,6 +116,19 @@ def examine(root):
         for k in ('operating_ar_change', 'operating_ap_change'):
             require(values[k] < values[k + '_prior'] and facts[k]['page'] == 125, 'WORKING')
             result[k] = str(values[k] - values[k + '_prior'])
+    if code == '002557':
+        sales, = [q for q in p['panels'] if q['kind'] == 'sales']
+        require(sales['rows'] == [['经销和其他渠道', '4570492829.00', '5668966756.34'],
+                                  ['直营', '2003195757.48', '1462397323.03']], 'CHANNEL_ROWS')
+        require(values['rev'] - values['rev_prior'] == D('-1098473927.34') + D('540798434.45'),
+                'CHANNEL_NET')
+        require(delta - values['cash_capex'] + values['cash_capex_prior'] == D('-906295981.23'),
+                'SURPLUS')
+        if 'test' not in p['cover']:
+            require(p['lead']['target'] == 'surplus' and D(a['calculations']['d_surplus']) == D('-906295981.23'),
+                    'CASH_LEAD')
+            result['coverage'] = 'NARROW_MISSING_CHANNEL_PREDICATE'
+            return result
     if code in ('002557', '600012'):
         effect = D('-1098473927.34' if code == '002557' else '-533015042.75')
         t = p['cover']['test']

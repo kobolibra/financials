@@ -1,19 +1,18 @@
 {
   "status": "OFFLINE_DELIVERED",
-  "research": "NARROW",
-  "visible_analytical_figures": 12,
+  "research": "SUPPORTED",
+  "visible_analytical_figures": 11,
   "disclosures": {
     "kinds": [
       "cash_quality",
-      "cost_reason",
       "funding_gap",
       "gross"
     ],
-    "records": 5,
+    "records": 4,
     "scope": "SELECTED_ONLY",
     "review": {
       "baseline": "line_0",
-      "yuan": "-557675492.89",
+      "yuan": "-968457183.79",
       "next_window": "2026Q1",
       "comparator": "2025Q1",
       "at_zero": true,
@@ -21,7 +20,7 @@
     }
   },
   "pdf_sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
-  "html_sha256": "216396bcc5c2ca3879c5c19999ecca659e4655c5cc3f283c6029b30cdeb20ced",
+  "html_sha256": "e4bea6f941e6946476502add2874e37c0d780ea2f2e395062c1e172da7665264",
   "independent_cells": 115,
   "calculations": {
     "inventory_release": "-388583698.98",
@@ -104,9 +103,9 @@
     "d_tax_paid": "-155383913.75",
     "borrow_cash": "1250105249.62",
     "d_borrow_cash": "-56782500.76",
-    "line_0": "-557675492.89",
-    "line_1": "44432529.61",
-    "net": "-513242963.28",
+    "line_0": "-968457183.79",
+    "line_1": "62161202.56",
+    "net": "-906295981.23",
     "gp": "1539013178.11",
     "surplus": "-26413573.27",
     "debt_pct": "44.49367950819899110682888560",
@@ -155,7 +154,6 @@
     "operating_ap_change_prior": "75078273.15",
     "operating_ar_change_prior": "-62541198.02",
     "cfo_prior": "1038904494.15",
-    "cash_capex_prior": "159022086.19",
     "short_debt": "897000000.00",
     "short_debt_prior": "850003104.55",
     "current_debt": "1493484451.74",

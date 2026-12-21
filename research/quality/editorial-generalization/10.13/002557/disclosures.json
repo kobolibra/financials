@@ -29,20 +29,6 @@
   },
   "records": [
     {
-      "kind": "cost_reason",
-      "page": 82,
-      "start": 351,
-      "end": 388,
-      "row": "经营说明",
-      "column": "公司解释",
-      "unit": "原文",
-      "scope": "管理层披露",
-      "period": "2025FY",
-      "version": "本次披露原文",
-      "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
-      "printed": "毛利率波动分析，主要产品本期收入、成本、毛利率与上期比较分析等分析性程序。"
-    },
-    {
       "kind": "business_pair",
       "page": 186,
       "start": 60,

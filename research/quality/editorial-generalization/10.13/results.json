@@ -729,6 +729,7 @@
       }
     ],
     "identical": true,
+    "rejected": "AUDIT_PROCEDURE_AS_REASON",
     "recomputed": {
       "code": "002557",
       "cash_change": "-968457183.79",
@@ -1328,6 +1329,112 @@
           "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
           "report.html": "a5e2693763c32572d06d9f58a4c4085febe7a566fcd45ea4ce7f27d5c83a578f",
           "acceptance.json": "2ee05894c4693e847be65e5a071837fe5b6abe4b754e42e6144908a091b29a9f"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  {
+    "group": "quotes",
+    "commit": "7df4d41",
+    "code": "002557",
+    "attempts": [
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "1040afa35895960ce7ed4f9cda1c5c425813e03f7525724b4f8a12772e21ad50",
+          "research-brief.json": "9b9e42fd98040cdf852bea3f8c34a31751efbdd038f6627abd567dffa2dcc678",
+          "publication.json": "8df74f15f62521bf1325108c4b994f3ba6f447450a8ea755ead99737a81007be",
+          "editorial-manifest.json": "b36927d2e07a8c2bccf38ceb975c4a561473d9f91dfa25b2e35961c041ca3e81",
+          "report.html": "e4bea6f941e6946476502add2874e37c0d780ea2f2e395062c1e172da7665264",
+          "acceptance.json": "4d4702c19953760e8213b3deda8e3ffbd570a588801e1d7cdaac1eca2f327672"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "funding_gap",
+          "gross"
+        ]
+      },
+      {
+        "sha256": "c67a852c71a03b2d4e79d463eaa52a257aaab61e639ebee54bd49ddcd4e3dcc9",
+        "hashes": {
+          "source-ledger.json": "a4f81e548ee17bcb05969bc82b6a84428d247ab2a51866809bdc9554555f015f",
+          "disclosures.json": "1040afa35895960ce7ed4f9cda1c5c425813e03f7525724b4f8a12772e21ad50",
+          "research-brief.json": "9b9e42fd98040cdf852bea3f8c34a31751efbdd038f6627abd567dffa2dcc678",
+          "publication.json": "8df74f15f62521bf1325108c4b994f3ba6f447450a8ea755ead99737a81007be",
+          "editorial-manifest.json": "b36927d2e07a8c2bccf38ceb975c4a561473d9f91dfa25b2e35961c041ca3e81",
+          "report.html": "e4bea6f941e6946476502add2874e37c0d780ea2f2e395062c1e172da7665264",
+          "acceptance.json": "4d4702c19953760e8213b3deda8e3ffbd570a588801e1d7cdaac1eca2f327672"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 11,
+        "headline": "经营现金缩水，购建后还剩多少？",
+        "disclosures": [
+          "cash_quality",
+          "funding_gap",
+          "gross"
+        ]
+      }
+    ],
+    "identical": true,
+    "recomputed": {
+      "code": "002557",
+      "cash_change": "-968457183.79",
+      "outcome": "SUPPORTED",
+      "coverage": "NARROW_MISSING_CHANNEL_PREDICATE"
+    }
+  },
+  {
+    "group": "quotes",
+    "commit": "7df4d41",
+    "code": "601816",
+    "attempts": [
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "aebd05f1c25fb887a4e473ef2c1502555ce1fc9acf950ff9fb069b429f3a22fb",
+          "research-brief.json": "45c158b5930c04cd61226236f0186b3ef393b103fdb0687619fd22c86502e9f6",
+          "publication.json": "77d75d5a90685ede9791a3d436074de92340016970d0822e2607d42b9591323e",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "f338df7c7c82b1db02cfbb3ef896e2ce1ea0c1e36d2fb832cb5f9fd433258b95",
+          "acceptance.json": "ee3677b80b639310640d684b3b7c5739bdff1859b577b6f614c97206714e275e"
+        },
+        "outcome": "SUPPORTED",
+        "figures": 13,
+        "headline": "购建少付了钱，投资净流出为何反而扩大？",
+        "disclosures": [
+          "comparable",
+          "funding",
+          "funding_gap",
+          "investing",
+          "presentation"
+        ]
+      },
+      {
+        "sha256": "20e17cea1cdbe99c311dbfabf44d147d79784d5ffba939bf26c3d85ceac306f5",
+        "hashes": {
+          "source-ledger.json": "f1cc8c85f4532ea46f7aaf18d879535c4aa65c80d90260959510d6b049bd62de",
+          "disclosures.json": "aebd05f1c25fb887a4e473ef2c1502555ce1fc9acf950ff9fb069b429f3a22fb",
+          "research-brief.json": "45c158b5930c04cd61226236f0186b3ef393b103fdb0687619fd22c86502e9f6",
+          "publication.json": "77d75d5a90685ede9791a3d436074de92340016970d0822e2607d42b9591323e",
+          "editorial-manifest.json": "46bf2573bde8c8d533f7594de60a93a4e3f42b453aeb8e08202056de7affbb00",
+          "report.html": "f338df7c7c82b1db02cfbb3ef896e2ce1ea0c1e36d2fb832cb5f9fd433258b95",
+          "acceptance.json": "ee3677b80b639310640d684b3b7c5739bdff1859b577b6f614c97206714e275e"
         },
         "outcome": "SUPPORTED",
         "figures": 13,
