@@ -513,6 +513,16 @@ def edit(story, notes, ledger):
             + move(num('d_cfo') - D(x))
             + '。这一变化足以扭转方向，不能据净额判断收款质量。'
         )
+    if hinge and hinge[0] == 'working':
+        if num('d_rev') < 0 < num('d_cfo'):
+            title = '收入收缩，现金回升靠的是' + label + '吗？'
+        elif num('d_parent_net') < 0 < num('d_cfo'):
+            title = '利润下滑，' + label + '撑住了多少现金？'
+        elif num('d_cfo') < 0 < num('d_parent_net'):
+            title = '利润增长，' + label + '如何拖累现金？'
+        dek = '收入' + move(num('d_rev')) + '，归母净利润' + move(num('d_parent_net')) + '。' + dek
+    if num('cfo') < 0 and 'd_cfo' in v and num('cfo') - num('d_cfo') > 0:
+        dek += '经营现金从净流入转为净流出，本期连购建之前也没有经营结余。'
     story['panels'] = panels
     story['cover'] = dict(title=title, dek=dek, stats=stats)
     if hinge:
@@ -619,6 +629,22 @@ def edit(story, notes, ledger):
             + '。公司解释涉及原材料付款。总项还包括其他商品和劳务，不能由总项判定原材料分项的方向。',
             '若要检验公司解释，须取得同口径原材料结算额和应付款明细。',
             ['d_purchase_cash'],
+        )
+    if (
+        'd_investment_income' in v
+        and 'd_pretax' in v
+        and abs(num('d_investment_income')) > abs(num('d_pretax')) / 5
+    ):
+        argue(
+            2,
+            '把投资收益固定在上期，利润还会同向吗？',
+            '投资收益同比'
+            + move(num('d_investment_income'))
+            + '。若这一项维持上期水平，其余不变，税前利润将'
+            + move(num('d_pretax') - num('d_investment_income'))
+            + '。权益法收益和投资现金收款时点可能不同。',
+            '下期同时核对投资收益与收到的投资回报，不能把账面收益直接计作回款。',
+            ['d_investment_income', 'd_pretax'],
         )
     if 'working' in groups:
         p = groups['working']

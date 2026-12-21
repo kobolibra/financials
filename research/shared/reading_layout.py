@@ -4,6 +4,8 @@ from decimal import Decimal as D
 from html import escape as h
 
 STYLE = """
+.scenario{display:grid;grid-template-columns:190px 1fr 120px;gap:10px;align-items:center;margin-top:12px}.scenario b{text-align:right}.scenario+.scenario{margin-top:3px}#effects .caption+h3{border-top:1px solid #d5deda;margin-top:20px;padding-top:16px;font-size:18px}
+@media(max-width:680px){.scenario{grid-template-columns:1fr auto;gap:4px;font-size:15px}}
 :root{--ink:#19333c;--sea:#137661;--muted:#536970;--copper:#905329;--line:#d5deda}
 body{background:#fff;color:var(--ink);line-height:1.75}
 main{padding-top:0;max-width:1260px}

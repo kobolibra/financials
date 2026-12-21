@@ -115,9 +115,29 @@ def page(ledger, story, compact=False):
     labels = [row[0] for row in lead['rows']]
     keys = ['line_' + str(i) for i in range(len(labels))]
     i, j = lead['driver'], lead['challenger']
+    hinge = cover.get('test')
+    body.append('<figure id="effects">')
+    if hinge:
+        label = hinge['label']
+        key = hinge['metric']
+        name_of_metric = '经营现金' if key == 'cfo' else '营业收入'
+        values = [D(v['d_' + key]['result']), D(hinge['without'])]
+        scale = max(map(abs, values))
+        source = next(p for p in reversed(story['panels']) if p['kind'] == hinge['axis'])
+        folios = sorted(set(source['pages']) | {f[key]['page']})
+        body.append('<h3>图 01　' + name_of_metric + '同比变化的两种情形</h3>')
+        for caption, x in zip(['实际变动', '固定' + label + '后'], values):
+            w = abs(x) * 49 / scale
+            offset = 50 - w if x < 0 else 50
+            body.append(
+                f'<div class="scenario"><span>{h(caption)}</span><div class="track" style="--zero:50%"><i class="{"down" if x<0 else ""}" style="left:{offset}%;width:{w}%"></i></div><b>{display(x,True)}</b></div>'
+            )
+        body.append(
+            f'<p class="caption">仅把{h(label)}固定在上年同期，其余保持本期原值。两种情形相差 {display(abs(values[0]-values[1]))}，不可相加。原件第 {"、".join(map(str,folios))} 页。</p>'
+        )
     body.append(
-        '<figure id="effects"><h3>'
-        + '图 01　'
+        '<h3>'
+        + ('同期对照　' if hinge else '图 01　')
         + h(lead['name'])
         + '的同比变化由什么构成？</h3><div class="axis"><span>对净变动的贡献</span><span><i>减少</i><i>0</i><i>增加</i></span><span>人民币</span></div>'
     )

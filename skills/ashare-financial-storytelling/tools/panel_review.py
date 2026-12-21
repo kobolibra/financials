@@ -239,6 +239,23 @@ def view(page, story):
         == [x['body'] for x in sorted(story['discussion'], key=lambda x: x['chapter'])],
         'ESSAY_DRIFT',
     )
+    hinge = story['cover'].get('test')
+    if hinge:
+        rows = page.locator('.scenario').evaluate_all(
+            'es=>es.map(e=>[e.lastChild.innerText,parseFloat(e.querySelector("i").style.left),parseFloat(e.querySelector("i").style.width)])'
+        )
+        x, y = D(hinge['effect']) + D(hinge['without']), D(hinge['without'])
+        peak = max(abs(x), abs(y))
+        require(len(rows) == 2, 'SCENARIO_MISSING')
+        for (text, left, width), n in zip(rows, (x, y)):
+            scale = 10**8 if abs(n) >= 500000 else 10000 if abs(n) >= 100 else 1
+            require(
+                text[-1] == {1: '元', 10000: '万', 10**8: '亿'}[scale]
+                and D(text[:-1].replace(',', '')) == (n / scale).quantize(D('.01'))
+                and abs(width - float(abs(n) * 49 / peak)) < 0.001
+                and abs(left + (width if n < 0 else 0) - 50) < 0.001,
+                'SCENARIO_DRIFT',
+            )
     rendered = page.locator('figure.panel').evaluate_all(
         """els=>els.map(el=>[el.id,el.querySelector('h3').innerText,el.querySelector('.answer').innerText,
         [...el.querySelectorAll('.measure')].map(r=>{
