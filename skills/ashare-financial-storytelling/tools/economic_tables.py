@@ -96,6 +96,20 @@ def read_tables(doc, ledger):
                         and all(a <= n(k) for a, k in zip(sums(rs), ('rev', 'rev_prior')))
                     ):
                         add('sales', '主营业务', rs, i, m[1])
+        if (
+            '本期金额上期金额' in flat
+            and '单位：元' in flat
+            and '现金流量表补充资料' in flat
+            and not ledger.get('cash_reconciliation_keys')
+        ):
+            # Isolated printed adjustments, not an inferred residual or a complete reconciliation.
+            end = rows(rf'^(经营活动产生的现金流量净额)\n({M})\n({M})$', t)
+            if len(end) == 1 and sums(end) == (n('cfo'), n('cfo_prior')):
+                rs = rows(
+                    rf'^(经营性应收项目的减少|经营性应付项目的增加|存货的减少)（[^\n]{{3,22}}）\n({M})\n({M})$',
+                    t,
+                )
+                add('partial', '营运资金调节', rs, i, '本期金额上期金额')
         if '存货分类' in flat and '期末余额期初余额' in flat and '单位：元' in flat:
             rs = rows(rf'^({NAME})\n({M})\n\2\n({M})\n\3$', t.split('存货分类')[-1])
             if (
@@ -130,4 +144,15 @@ def read_tables(doc, ledger):
                 rs = sorted(rs, key=lambda r: -D(r['amounts'][0]))[:3]
                 if sums(rs)[0] > n('rev') / 10:
                     add('related', axis, rs, i, '关联交易内容本期发生额上期发生额')
+    for table in panels:
+        if table['kind'] != 'sales':
+            continue
+        for row in table['rows']:
+            # Same label, same revenue, cost printed as the identical amount,
+            # and an explicit zero margin. No inference about previous costs.
+            text = texts[row['page'] - 1]
+            a = re.escape(row['printed'][0])
+            match = re.search(r'^' + re.escape(row['label']) + rf'(?:/成本)?\n{a}\n{a}\n0\.00%?$', text, re.M)
+            if match and '营业成本' in text[: match.start()] and '毛利' in text[: match.start()]:
+                row['zero_margin'] = match[0].replace('\n', '')
     return panels

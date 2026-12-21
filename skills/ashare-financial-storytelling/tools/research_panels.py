@@ -76,7 +76,12 @@ def compose(ledger, notes, story):
             rs.sort(key=lambda r: -abs(r[1] - r[2]))
             top, x, y = rs[0]
             total = sum(a - b for _, a, b in rs)
-            if kind == 'stock':
+            if kind == 'partial':
+                question = '经营性往来对现金变化有多大影响？'
+                answer = f'{top}一项同比影响为{amount(x-y)}，图列各项合计影响为{amount(total)}。'
+                rival = '只比较能够复核的调节项。补充资料未逐项闭合，不列完整利润转现金桥。'
+                test = '下一期同时核对经营性应收和应付调节，观察二者能否继续相互抵消。'
+            elif kind == 'stock':
                 question = '存货的变化集中在哪一环？'
                 answer = f'存货账面价值较年初{movement(total)}，其中{top}{movement(x-y)}。'
                 rival = '增加可能来自数量、单价或减值变化。存货余额的差额不能替代现金流量表的存货调节。'
@@ -88,10 +93,23 @@ def compose(ledger, notes, story):
                 test = '下次核对同一组交易与合并收入的方向是否继续一致。'
             else:
                 question = axis + '的增长与收缩抵消了多少？'
-                answer = f'{top}收入{movement(x-y)}，同表其余项目合计{movement(total-x+y)}，净变动为{amount(total)}。'
+                answer = f'{top.removesuffix("收入")}收入{movement(x-y)}，同表其余项目合计{movement(total-x+y)}，净变动为{amount(total)}。'
                 rival = '收入份额不能代替利润份额。没有两期同维度成本就无法判定哪一项贡献了更多毛利。'
                 test = f'下一次核对剔除{top}后其余收入合计的方向。'
-            add(kind, 3 if kind == 'stock' else 1, question, answer, rival, test, rs, source=table)
+                for r in table['rows']:
+                    if 'zero_margin' in r:
+                        answer += r['label'] + '本期收入与成本相等，毛利为零。'
+                        rival = '本期零毛利业务会扩大收入分母。缺上期同口径成本，不能将集团毛利率的全部变化归给结构。'
+            add(
+                kind,
+                3 if kind in ('partial', 'stock') else 1,
+                question,
+                answer,
+                rival,
+                test,
+                rs,
+                source=table,
+            )
     if 'd_gp' in v and pair('rev') and min(pair('rev')) > 0:
         r, r0 = pair('rev')
         c, c0 = pair('cogs')
@@ -135,7 +153,7 @@ def compose(ledger, notes, story):
             add(
                 'margin',
                 2,
-                '每百元收入，最后多留下多少？',
+                '每百元收入，最后能留下多少？',
                 '合并净利率从'
                 + pct(rows[-1][2])
                 + '变为'
@@ -465,8 +483,65 @@ def edit(story, notes, ledger):
             + '。'
             + story['lead']['answer']
         )
+    hinge = None
+    if 'sales' in groups and kind == 'gross':
+        line, x, y = groups['sales']['rows'][0]
+        rest = num('d_rev') - (D(x) - D(y))
+        if rest * num('d_rev') < 0:
+            hinge = ('sales', 'rev', line, D(x) - D(y), rest)
+            title = line + '的变化，遮住了什么？'
+            dek = (
+                line
+                + '同比'
+                + move(D(x) - D(y))
+                + '。把这一项固定在上期，合并收入将'
+                + move(rest)
+                + '。实际营业毛利'
+                + move(num('d_gp'))
+                + '。'
+            )
+    if 'working' in groups and num('d_cfo') * (num('d_cfo') - D(groups['working']['rows'][0][1])) < 0:
+        label, x = groups['working']['rows'][0]
+        hinge = ('working', 'cfo', label, D(x), num('d_cfo') - D(x))
+        title = '拿掉' + label + '调节变化，现金还会' + ('增长' if num('d_cfo') > 0 else '下降') + '吗？'
+        dek = (
+            '经营现金'
+            + move(num('d_cfo'))
+            + '。仅把'
+            + label
+            + '调节固定在上期，经营现金将'
+            + move(num('d_cfo') - D(x))
+            + '。这一变化足以扭转方向，不能据净额判断收款质量。'
+        )
     story['panels'] = panels
     story['cover'] = dict(title=title, dek=dek, stats=stats)
+    if hinge:
+        axis, metric, label, effect, rest = hinge
+        year = int(story['period'][:4])
+        end = story['period'][4:]
+        window = str(year + int(end == 'FY')) + ('H1' if end in ('Q1', 'FY') else 'FY')
+        prior = str(int(window[:4]) - 1) + window[4:]
+        phrase = label + ('调节' if axis == 'working' else '')
+        when = window[:4] + ('年半年报' if window.endswith('H1') else '年年报')
+        test = (
+            when
+            + '披露后，按同口径上年同期重算。若扣除'
+            + phrase
+            + '的变动后，'
+            + ('经营现金' if metric == 'cfo' else '营业收入')
+            + '的同比方向与扣除前一致，或任一变动为零，则该项再次扭转方向的判断不成立。缺少分项时不判定。'
+        )
+        story['cover']['test'] = dict(
+            axis=axis,
+            metric=metric,
+            label=label,
+            effect=str(effect),
+            without=str(rest),
+            window=window,
+            prior=prior,
+            operator='SAME_SIGN_OR_ZERO',
+            text=test,
+        )
     story['discussion'] = []
 
     def argue(chapter, title, body, watch, keys):

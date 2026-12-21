@@ -1,0 +1,82 @@
+"""Synthetic negative cases for the offline article, independent of frozen issuers."""
+
+import unittest
+from decimal import Decimal as D
+from types import SimpleNamespace
+from panel_review import reconcile, view
+from economic_tables import read_tables
+from notes_extract import num, NotANumber
+
+
+class Reading(unittest.TestCase):
+    def test_no_invented_other(self):
+        p = dict(
+            kind='realization',
+            source=None,
+            blocks={'甲': ['a'], '乙': ['b']},
+            keys=['a', 'b', 'net_profit', 'cfo'],
+            rows=[['利润', '10'], ['甲', '6'], ['乙', '-1'], ['现金', '15']],
+        )
+        facts = dict(net_profit=D(10), a=D(6), b=D(-1), cfo=D(15))
+        reconcile(p, facts, [], {})
+        p['rows'][1][1] = '8'
+        p['rows'][2][1] = '-3'
+        with self.assertRaisesRegex(ValueError, 'CASH_GROUP'):
+            reconcile(p, facts, [], {})
+        p['blocks']['乙'] = ['a']
+        with self.assertRaisesRegex(ValueError, 'CASH_COMPONENTS'):
+            reconcile(p, facts, [], {})
+
+    def test_dimension_is_exhaustive(self):
+        text = '单位：元\n主营业务分地区情况\n营业收入\n营业成本\n北方\n80.00\n40.00\n50.00\n南方\n20.00\n5.00\n75.00\n合计\n100.00\n45.00\n55.00'
+        ledger = dict(
+            issuer=dict(fiscal_period='2025FY', filing_sha256='a' * 64), facts=dict(rev=dict(yuan='100'))
+        )
+
+        def tables(raw):
+            return read_tables([SimpleNamespace(get_text=lambda: raw)], ledger)
+
+        self.assertEqual(len(tables(text)), 1)
+        for bad in [
+            text.replace('单位：元', '单位：万元'),
+            text.replace('45.00', '44.00'),
+            text.replace('北方', '南方'),
+        ]:
+            self.assertEqual(tables(bad), [])
+        ledger['issuer']['restatement_review_required'] = True
+        self.assertEqual(tables(text), [])
+
+    def test_zero_missing(self):
+        self.assertEqual(num('0.00'), 0)
+        for x in ['', '—', '无']:
+            self.assertRaises(NotANumber, num, x)
+
+    def test_geometry_and_omission(self):
+        panel = dict(kind='cost', rows=[['费用', '-100000000']], question='费用变化', answer='减少')
+        story = dict(panels=[panel], discussion=[], cover=dict(title='文', dek='文'))
+        row = ['费用', ['-1.00亿'], [[2, 96]], True]
+        data = [['panel-0', '费用变化', '减少', [row]]]
+
+        class Page:
+            def locator(self, _):
+                return self
+
+            def inner_text(self):
+                return '文'
+
+            def all_inner_texts(self):
+                return []
+
+            def evaluate_all(self, _):
+                return data
+
+        view(Page(), story)
+        row[2] = [[2, 90]]
+        with self.assertRaisesRegex(ValueError, 'PANEL_SCALE'):
+            view(Page(), story)
+        row[1] = ['+1.00亿']
+        with self.assertRaisesRegex(ValueError, 'PANEL_VALUE'):
+            view(Page(), story)
+        data.clear()
+        with self.assertRaisesRegex(ValueError, 'PANEL_COUNT'):
+            view(Page(), story)

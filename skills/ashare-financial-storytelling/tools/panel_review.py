@@ -44,6 +44,15 @@ def reconcile(p, v, pages, story):
                 and raw.startswith(r['label']),
                 'AXIS_SOURCE',
             )
+            if 'zero_margin' in r:
+                literal = r['zero_margin']
+                require(
+                    literal in text
+                    and literal.startswith(r['label'])
+                    and literal.endswith(r['printed'][0] * 2 + '0.00')
+                    and '毛利为零' in p['answer'],
+                    'ZERO_MARGIN',
+                )
             a, b = [D(x.replace(',', '')) for x in r['printed']]
             require([a, b] == list(map(D, r['amounts'])), 'AXIS_CELL')
             nums = re.findall(r'-?[\d,]+\.\d{2}', raw)
@@ -52,12 +61,18 @@ def reconcile(p, v, pages, story):
                 require(len(nums) == 3 and abs(D(nums[-1]) - (1 - b / a) * 100) < D('.011'), 'AXIS_MARGIN')
                 expected.append((r['label'], 100 * (a - b) / a))
             else:
-                require(kind in ('related', 'stock', 'sales'), 'AXIS_UNIT')
+                require(kind in ('related', 'stock', 'sales', 'partial'), 'AXIS_UNIT')
                 if kind == 'related':
                     require(r['label'] + src['axis'] + ''.join(r['printed']) == raw, 'AXIS_PARTY')
                 expected.append((r['label'], a, b))
         require(sorted(rows) == sorted(expected), 'AXIS_DRIFT')
         totals = [sum(D(r['amounts'][i]) for r in src['rows']) for i in range(2)]
+        if kind == 'partial':
+            require(
+                '经营活动产生的现金流量净额' + ''.join(f'{x:,.2f}' for x in paired('cfo'))
+                in pages[src['header'] - 1],
+                'UNBOUND_ADJUSTMENTS',
+            )
         if kind == 'stock':
             require(totals == list(paired('inventory')), 'STOCK_CLOSURE')
         if kind == 'mix':
@@ -165,7 +180,7 @@ def review(doc, v, notes, brief, story, manifest):
     )
     require(
         [p['source'] for p in panels if p['source']]
-        == sorted(notes['axes'], key=lambda x: x['kind'] == 'stock'),
+        == sorted(notes['axes'], key=lambda x: x['kind'] in ('stock', 'partial')),
         'MISSING_AXIS',
     )
     pages = [re.sub(r'\s+', '', pg.get_text()) for pg in doc]
@@ -187,6 +202,29 @@ def review(doc, v, notes, brief, story, manifest):
         and not any(x['kind'] == 'presentation' for x in story['findings'])
     ):
         require('split' in kinds, 'MISSING_SCALE')
+    test = story['cover'].get('test')
+    if test:
+        axis = test['axis']
+        key = {'working': 'cfo', 'sales': 'rev'}[axis]
+        group = next(p for p in reversed(panels) if p['kind'] == axis)
+        name, *xs = group['rows'][0]
+        effect = D(xs[0]) - (D(xs[1]) if len(xs) == 2 else 0)
+        net = v[key] - v[key + '_prior']
+        year = int(story['period'][:4]) + (story['period'].endswith('FY'))
+        suffix = 'FY' if story['period'][4:] in ('H1', '9M') else 'H1'
+        require(
+            test['metric'] == key
+            and test['label'] == name
+            and name in story['cover']['title']
+            and test['window'] == str(year) + suffix
+            and test['prior'] == str(year - 1) + suffix
+            and D(test['effect']) == effect
+            and D(test['without']) == net - effect
+            and net * (net - effect) < 0
+            and test['operator'] == 'SAME_SIGN_OR_ZERO'
+            and name in test['text'],
+            'COVER_PREDICATE',
+        )
     return len(panels)
 
 

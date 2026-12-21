@@ -235,6 +235,11 @@ def page(ledger, story, compact=False):
         body.append('</details></div></section>')
     body.append(
         '<section><h2>下一次怎样验证</h2><div><p>'
+        + (
+            '<b>标题判断　</b>' + h(cover['test']['text']) + '</p><p><b>贡献桥　</b>'
+            if 'test' in cover
+            else ''
+        )
         + '<span id="predicate">'
         + h(lead['test'])
         + '</span>'

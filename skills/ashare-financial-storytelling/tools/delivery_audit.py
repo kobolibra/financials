@@ -435,6 +435,7 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                     if width == 1440:
                         page.evaluate('window.scrollTo(0,0)')
                         page.screenshot(path=folder / 'cover.png')
+                        page.evaluate('document.querySelectorAll(".plot details").forEach(x=>x.open=false)')
                         for i in range(len(story['panels'])):
                             page.locator(f'#panel-{i}').screenshot(path=folder / f'panel-{i}.png')
                         need(len(labels) > 12 and len(bars) >= 3, 'EMPTY_REPORT')
@@ -473,6 +474,21 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
     return receipts
 
 
+def verify_identity(doc, code, name):
+    # Never override a different explicit cover code. Some issuers print
+    # their code only in the full legal identity table.
+    front = [squash(doc[i].get_text()) for i in range(min(12, len(doc)))]
+    pattern = r'(?:公司代码|证券代码|股票代码|A股代码)[：:]?(\d{6})(?!\d)'
+    codes = set(re.findall(pattern, front[0]))
+    if codes:
+        return codes == {code} and name in front[0]
+    return (
+        name in front[0]
+        and {x for s in front for x in re.findall(pattern, s)} == {code}
+        and any(name in s and '公司信息' in s and code in re.findall(pattern, s) for s in front)
+    )
+
+
 def inspect(folder, source, path):
     from dossier_profit_chain import build
     from research_evidence import validate
@@ -507,7 +523,7 @@ def inspect(folder, source, path):
     with pymupdf.open(source) as doc:
         cover = squash(doc[0].get_text())
         need(
-            story['issuer'] in cover
+            verify_identity(doc, story['issuer'], story['name'])
             and story['name'] in cover
             and story['period'][:4]
             + '年'
