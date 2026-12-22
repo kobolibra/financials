@@ -48,6 +48,20 @@ def supporting_tests(ledger, brief):
                        falsifies_when='次年同一累计区间若'+metric+('不再增加' if up else '不再减少')+'，则方向延续的判断失效。'))
 
 
+def check_exhibit_value(figures):
+    """Reject repeated data encodings or findings even if titles and IDs change."""
+    from source_publication import cited
+    seen, findings = set(), set()
+    for figure in figures:
+        finding = re.sub(r'[\s，。！？、]', '', figure['takeaway'])
+        keys = frozenset(cited(figure))
+        signature = (figure['family'],keys)
+        if finding in findings or (keys and signature in seen):
+            raise ValueError('FORMAL_REDUNDANT_EXHIBIT '+figure['id'])
+        findings.add(finding)
+        seen.add(signature)
+
+
 def compile_article(ledger, brief, story):
     import v2_builder as vb
     brief = deepcopy(brief)
@@ -174,6 +188,9 @@ def stage(base, ledger, brief, story):
     try:
         os.environ['FINANCIALS_DOSSIER_ROOT'] = str(root.resolve())
         vb.cmd_apply(SimpleNamespace(code=code,period=period))
+        import json
+        from source_publication import expand_claims
+        check_exhibit_value(expand_claims(json.loads((out/'publication.json').read_text()),ledger)['figures'])
         publish(out,out/'report.html')
     finally:
         if old is None:

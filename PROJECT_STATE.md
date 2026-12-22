@@ -1,5 +1,7 @@
 # ACTIVE PROJECT STATE — 10.14.0 · 2026-12-21
 
+2026-12-22 · [口子窖年报](research/issuers/603589/release-gates.json)进入来源限定研究目录候选，12 张图。生产与独立人工复审 NOT_CHECKED。
+
 2026-12-22 · [七份已知原件的正式候选编译记录](research/quality/formal-candidates-20261222.json)。初版图注重复，已补七份图注展开回归。正式候选不等于新增发行，独立审稿 NOT_CHECKED。
 
 2026-12-22 · [法拉电子年报](research/issuers/600563/release-gates.json)进入来源限定研究目录候选，12 张图。生产与独立人工复审 NOT_CHECKED。

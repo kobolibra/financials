@@ -253,3 +253,5 @@ CI 会对目录中声明 `source_publication` 的公司自动干净重建并跑�
 使用 `python skills/ashare-financial-storytelling/tools/start_report.py 原件.pdf --url 官方原件链接 --work-root work/全新目录 --deliver --formal`。只从本次内存中的账本、研究判断与已复算的离线数据生成正式候选，不导入作者文件。外层保留离线验收证据，内层 `formal/代码/期间/` 保留 V2 出版器的账本、结构化判断、图表数据和 HTML。命令报错时外层交付不能代表内层成功。
 
 以命令输出的内层目录作为 B，执行 `python research/shared/autonomous_editorial_audit.py --dossier "$B" --html "$B/report.html" --strict --out work/formal-audit.json`。禁止对外层离线稿应用正式稿的图表字段检查后将字段缺失统计为研究缺失。正式候选的源格、图表和研究覆盖仍须逐项验收。两份方法参照、原生截图、逐图审查与目录最终字节验证不能从外层继承。候选生成不代表通过出版门禁。
+
+A/H 双列证券代码须先按独立行核验交易所与列序。信用减值损失及转回按原列符号入账。每图验收须说明删图会损失哪项判断。共享出版入口拒绝同图种同源项或重复结论的候选；通过去重不能替代实图和竞争解释审查。

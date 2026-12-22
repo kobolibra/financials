@@ -1,7 +1,7 @@
 {
   "edition": "2026H1",
   "primary_home": "/",
-  "published_issuer_count": 18,
+  "published_issuer_count": 19,
   "unified_directory": true,
   "issuers": [
     {
@@ -470,6 +470,28 @@
       "signal_label": "经营现金净额同比",
       "source": "2025年年报完整原件",
       "rank": 18,
+      "spark": [],
+      "spark_names": []
+    },
+    {
+      "code": "603589",
+      "name": "口子窖",
+      "period": "2025FY",
+      "period_label": "2025年年报",
+      "exchange": "SH",
+      "industry": "消费",
+      "sub": "白酒档次、区域销售与经营现金",
+      "story": "经销商净增，口子窖收入为何少了三分之一？",
+      "deck": "省内外销量与每千升收入都在下降。高档酒毛利率收缩，经营现金从净流入转为净流出。",
+      "href": "/603589.html",
+      "kind": "原始财报研究",
+      "stage": "source-review",
+      "note": "原件与计算核验 · 独立二审未完成",
+      "figures": 12,
+      "signal": "−2.16亿元",
+      "signal_label": "经营现金净额",
+      "source": "2025年年报完整原件",
+      "rank": 19,
       "spark": [],
       "spark_names": []
     }
