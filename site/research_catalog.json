@@ -1,7 +1,7 @@
 {
   "edition": "2026H1",
   "primary_home": "/",
-  "published_issuer_count": 17,
+  "published_issuer_count": 18,
   "unified_directory": true,
   "issuers": [
     {
@@ -448,6 +448,28 @@
       "signal_label": "2026年上半年经营现金/净利润",
       "source": "2026年半年报完整原件",
       "rank": 17,
+      "spark": [],
+      "spark_names": []
+    },
+    {
+      "code": "600563",
+      "name": "法拉电子",
+      "period": "2025FY",
+      "period_label": "2025年年报",
+      "exchange": "SH",
+      "industry": "电子元件",
+      "sub": "薄膜电容、购销结算与再投资",
+      "story": "利润增长，现金为何几乎原地踏步？",
+      "deck": "经营性应收少占用5.31亿元，应付却少提供5.64亿元。购建支出增加，经营现金扣除购建后的余量收缩。",
+      "href": "/600563.html",
+      "kind": "原始财报研究",
+      "stage": "source-review",
+      "note": "原件与计算核验 · 独立二审未完成",
+      "figures": 12,
+      "signal": "1.14%",
+      "signal_label": "经营现金净额同比",
+      "source": "2025年年报完整原件",
+      "rank": 18,
       "spark": [],
       "spark_names": []
     }

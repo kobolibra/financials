@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-21",
+  "updated_date": "2026-12-22",
   "offline_pdf_research_candidate_20261120": {
     "scope": "CATALOG_CANDIDATE_PENDING_LIVE",
     "evidence": "research/quality/pdf-generalization-20261120/README.md",
@@ -316,7 +316,7 @@
     "catalog": "site/research_catalog.json",
     "builder": "site/portal_builder.py",
     "root_html": "public/index.html",
-    "company_count": 17,
+    "company_count": 18,
     "company_codes": [
       "300394",
       "300308",
@@ -334,7 +334,8 @@
       "300570",
       "600206",
       "688498",
-      "002415"
+      "002415",
+      "600563"
     ],
     "topic": "/optical-2026h1.html",
     "new_issuer_policy": "ONE_CANONICAL_HOMEPAGE_DYNAMIC_COMPANY_CATALOG_AND_INDEPENDENT_SOURCE_GATES_NO_HARDCODED_ISSUER_COUNT",
@@ -1970,5 +1971,10 @@
     "live_browser": "https://github.com/kobolibra/financials/actions/runs/47338039548",
     "cloudflare_live": "PASS",
     "independent_human_finance_and_visual_review": "NOT_CHECKED"
+  },
+  "catalog_candidate_600563": {
+    "evidence": "research/issuers/600563/release-gates.json",
+    "independent_human_review": "NOT_CHECKED",
+    "production": "NOT_CHECKED"
   }
 }

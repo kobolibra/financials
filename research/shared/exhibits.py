@@ -340,7 +340,7 @@ def render_stock_delta(rows, title, *, dates, mobile=False, layout=None, **ident
     c = Canvas('SOURCE_STOCK_DELTA_V1', title, mobile=mobile, **ident)
     deltas = [r['value'] - r['prior'] for r in rows]
     m = max(abs(d) for d in deltas) or D(1)
-    if layout not in (None, STOCK_DELTA_BALANCES):
+    if layout not in (None, STOCK_DELTA_BALANCES, 'STOCK_SEPARATE_LANES_V1'):
         raise ValueError('STOCK_DELTA_UNKNOWN_LAYOUT ' + str(layout))
     balances = layout == STOCK_DELTA_BALANCES
     desktop = (D(560), D(300))
@@ -358,11 +358,12 @@ def render_stock_delta(rows, title, *, dates, mobile=False, layout=None, **ident
     # Preserve exact historical SVG bytes for all existing short item labels.
     # Only a genuinely long source label needs a separate classification and
     # amount/bar lane; no company-code-specific layout exception.
-    long_label_lane = any(len(str(r["label"])) >= 8 for r in rows)
+    separate = layout == 'STOCK_SEPARATE_LANES_V1' and not mobile
+    long_label_lane = separate or any(len(str(r["label"])) >= 8 for r in rows)
     # Preserve the exact prior row positions for both old short-label and
     # already source-verified long-label articles. Give only the long-label
     # guide-rule extra tail space; the text/bar lanes themselves do not move.
-    row_step = 52 if mobile else 40
+    row_step = 52 if mobile else (56 if separate else 40)
     total_h = len(rows) * ((64 if mobile else 56) if long_label_lane else row_step) + 40
     c.raw(f'<line x1="{center}" x2="{center}" y1="30" y2="{total_h}" stroke="{DARK}" stroke-width="1.5"/>')
     for r, d in zip(rows, deltas):

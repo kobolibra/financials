@@ -506,25 +506,35 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
             own = raw[i]['label']
             above = [raw[j]['label'] for j in (i - 2, i - 1) if j >= 0 and not raw[j]['numbers'] and raw[i]['y'] - raw[j]['y'] <= 16 * (i - j)]
             below = raw[i + 1]['label'] if i + 1 < len(raw) and not raw[i + 1]['numbers'] and raw[i + 1]['y'] - raw[i]['y'] <= 16 else ''
+            if below and i + 2 < len(raw) and not raw[i+2]['numbers'] and raw[i+2]['y'] - raw[i]['y'] <= 32:
+                extended = below + raw[i+2]['label']
+            else:
+                extended = below
             ups = [''] + ([above[-1]] if above else []) + ([''.join(above)] if len(above) == 2 else [])
-            return [clean(u + own + b) for u in ups for b in ('', below)]
+            return [clean(u + own + b) for u in ups for b in ('', below, extended)]
         pn = carried if p == last_p + 1 else None  # the table may continue on the next page
         for i, r in enumerate(raw):
+            if re.search(r'分季度|第[一二三四1234]季度|母公司利润表|非经常性损益项目', squash(r['label'])):
+                pn = None
             amts = [c for c in r['numbers'] if AMT.match(c['printed'].strip())]
             if len(amts) < 2:
                 continue
             labs = cands(i)
             unit = next((u for _, u in labs if u), page_unit)
             vals = [num(c['printed']) * unit for c in amts]
-            if pn is None and any(PN_RX.fullmatch(l) for l, _ in labs):
+            # A parent anchor applies only to the next monetary row. In
+            # particular never carry FY columns into a quarterly table.
+            if any(PN_RX.fullmatch(l) for l, _ in labs):
+                pn = None
                 if PN in vals:
                     ci = vals.index(PN)
                     pj = next((j for j in range(ci + 1, len(vals)) if vals[j] == PNp), None) if PNp is not None else None
                     if PNp is None or pj is not None:
                         pn = (ci, pj, len(amts), unit)
                 continue
-            if pn and any(ADJ_RX.fullmatch(l) for l, _ in labs) and len(amts) == pn[2]:
-                ci, pj, _, unit = pn
+            anchor, pn = pn, None
+            if anchor and any(ADJ_RX.fullmatch(l) for l, _ in labs) and len(amts) == anchor[2] and unit == anchor[3]:
+                ci, pj, _, unit = anchor
                 fy, cp = facts['parent_net']['period'], facts.get('parent_net_prior', {}).get('period')
                 out = {'adjusted_parent': _fact(amts[ci], unit, '扣非归母净利润', p, fy, False, r['label'])}
                 if pj is not None and cp:
