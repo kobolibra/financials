@@ -79,5 +79,18 @@
       "first_candidate_sha256": "f47dea9d17c53f3752841ecbe0b45c790601f4882b6ee08458af78b6bba50339",
       "publication_review": "NOT_CHECKED"
     }
-  ]
+  ],
+  "caption_revision_replay": {
+    "issuer": "603589",
+    "html_sha256": "233cd7fb095307fca5a8142785577035274481034b0ad6ef81dcf75baa355f9b",
+    "verdict": "BLOCK",
+    "source_opportunities": 8,
+    "independent_human_review": "NOT_CHECKED",
+    "issues": [
+      "REVIEW_STALE_HTML",
+      "REVIEW_STALE_PDF",
+      "PEER_CALIBRATION_MISSING",
+      "CHART_BY_CHART_REVIEW_MISSING"
+    ]
+  }
 }

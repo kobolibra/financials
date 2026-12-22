@@ -180,4 +180,36 @@ def stage(base, ledger, brief, story):
             os.environ.pop('FINANCIALS_DOSSIER_ROOT',None)
         else:
             os.environ['FINANCIALS_DOSSIER_ROOT'] = old
+    capture(out)
     print('FORMAL_CANDIDATE_PENDING_REVIEW',out)
+
+
+def capture(out):
+    """Attach browser observations only. Never mark editorial review complete."""
+    import hashlib
+    import json
+    import subprocess
+    import sys
+    import fin_intake as fi
+    html = out/'report.html'
+    digest = hashlib.sha256(html.read_bytes()).hexdigest()
+    evidence = {'current_html_sha256': digest}
+    views = []
+    review = out/'editorial-self-review.json'
+    if review.exists():
+        raise ValueError('FORMAL_REVIEW_ALREADY_EXISTS')
+    for engine, widths in [('chromium',[1440,768,390]),('webkit',[375])]:
+        directory = out/'visual-qa'/engine
+        subprocess.run([sys.executable, str(fi.ROOT/'scripts/qa_offline_candidate.py'),
+                        str(html), '--engine', engine, '--out', str(directory)], check=True)
+        path = directory/'browser.json'
+        receipt = json.loads(path.read_text())
+        if (receipt['sha256'] != digest or receipt['browser'] != engine or
+                sorted(v['width'] for v in receipt['viewports']) != sorted(widths)):
+            raise ValueError('FORMAL_BROWSER_RECEIPT_DRIFT')
+        evidence[engine+'_receipt'] = str(path.resolve().relative_to(fi.ROOT.resolve()))
+        views.extend(dict(browser=engine,width=w) for w in widths)
+    if hashlib.sha256(html.read_bytes()).hexdigest() != digest:
+        raise ValueError('FORMAL_HTML_CHANGED_DURING_CAPTURE')
+    write(review, dict(status='NOT_CHECKED', independent_human_review='NOT_CHECKED',
+                       browser_evidence=evidence, required_viewports=views))

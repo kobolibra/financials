@@ -49,6 +49,26 @@ class Formal(unittest.TestCase):
                 self.assertNotIn('{',''.join(captions))
                 self.assertEqual(set(draft['order']),set(draft['roles']))
 
+    def test_never_import_review_or_accept_stale_browser_bytes(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from formal_candidate import capture
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'report.html').write_text('new')
+            review = root/'editorial-self-review.json'
+            review.write_text('old')
+            with self.assertRaisesRegex(ValueError,'REVIEW_ALREADY_EXISTS'):
+                capture(root)
+            self.assertEqual(review.read_text(),'old')
+            review.unlink()
+            evidence = root/'visual-qa/chromium'
+            evidence.mkdir(parents=True)
+            (evidence/'browser.json').write_text(json.dumps({'sha256':'old'}))
+            with patch('subprocess.run'), self.assertRaisesRegex(ValueError,'RECEIPT_DRIFT'):
+                capture(root)
+            self.assertFalse(review.exists())
+
     def test_missing_prior(self):
         self.ledger['facts'].pop('cash_capex_prior')
         self.assertNotIn('reinvestment',[x['id'] for x in supporting_tests(self.ledger,self.brief)])
