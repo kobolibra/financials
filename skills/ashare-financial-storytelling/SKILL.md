@@ -247,3 +247,9 @@ CI 会对目录中声明 `source_publication` 的公司自动干净重建并跑�
 ### 正式出版复核
 
 扣非归母沿用归母行确认的本期与比较期列时，只允许同表紧邻的金额行。先拼接跨行标签，出现新表、分季度标题或新的归母行就重新验证。核对全年数与季度列，禁止跨表沿用列号。营运资本图负向金额与分类文字相碰时使用独立行布局，重新实测。正式目录版须按最终 HTML 再验浏览器和严格编辑审查，离线收据不得代用。
+
+### 单原件进入正式出版器
+
+使用 `python skills/ashare-financial-storytelling/tools/start_report.py 原件.pdf --url 官方原件链接 --work-root work/全新目录 --deliver --formal`。只从本次内存中的账本、研究判断与已复算的离线数据生成正式候选，不导入作者文件。外层保留离线验收证据，内层 `formal/代码/期间/` 保留 V2 出版器的账本、结构化判断、图表数据和 HTML。命令报错时外层交付不能代表内层成功。
+
+以命令输出的内层目录作为 B，执行 `python research/shared/autonomous_editorial_audit.py --dossier "$B" --html "$B/report.html" --strict --out work/formal-audit.json`。禁止对外层离线稿应用正式稿的图表字段检查后将字段缺失统计为研究缺失。正式候选的源格、图表和研究覆盖仍须逐项验收。两份方法参照、原生截图、逐图审查与目录最终字节验证不能从外层继承。候选生成不代表通过出版门禁。

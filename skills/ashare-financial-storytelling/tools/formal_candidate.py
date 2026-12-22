@@ -1,0 +1,215 @@
+"""Compile the just-verified single-PDF analysis into the shared V2 publisher."""
+from copy import deepcopy
+from types import SimpleNamespace
+import os
+import re
+
+from delivery import write
+
+
+def supporting_tests(ledger, brief):
+    """Only matched, nonzero contrasts can support a direction test."""
+    from analysis_workbook import Book, calc_keys, yoy_calc
+    from decimal import Decimal
+    book = Book(ledger)
+    period = ledger['issuer']['fiscal_period']
+    next_period = str(int(period[:4])+1)+period[4:]
+    candidates = [
+        ('quality','归母增量有多少来自扣非之外？','parent_net','adjusted_parent',
+         '非经常损益净影响','归母与扣非之差只衡量净影响，不能直接归因于某一项税前损益。',
+         '经常利润也可能主导归母变化，应先比较两者的增量。'),
+        ('conversion','现金兑现与利润增长同步吗？','cfo','net_profit',
+         '经营现金减合并净利润的差额','经营净额与合并净利相减，观察现金兑现相对盈利的变化。',
+         '折旧和减值也会拉开两者，不能直接归因于客户回款。'),
+        ('reinvestment','购建后资金空间是扩大还是收缩？','cfo','cash_capex',
+         '经营现金扣购建余量','从经营净流量中扣除购建付现，检验内部资金余量。',
+         '购建付款时点可能变化，余量增加也不能直接认定经营改善。'),
+        ('gross','新增收入能否覆盖成本变化？','rev','cogs',
+         '营业毛利','收入变动扣除营业成本变动，衡量毛利额而非毛利率。',
+         '收入规模扩大也可能掩盖毛利率下降，需对照两期单位盈利。')]
+    for name, question, a, b, metric, mechanism, rival in candidates:
+        if not book.pair(a) or not book.pair(b):
+            continue
+        contrast = yoy_calc(name, [(a,1),(b,-1)], book)
+        amount = Decimal(contrast['expected_yuan'])
+        if not amount:
+            continue
+        up = amount > 0
+        calculations = [contrast, yoy_calc(a, [(a,1)], book), yoy_calc(b, [(b,1)], book)]
+        keys = calc_keys(calculations)
+        yield dict(id=name, question=question, mechanism=mechanism,
+                   conclusion=metric+('同比扩大。' if up else '同比下降。'),
+                   strongest_alternative=rival, evidence_status='ACCOUNTING_ATTRIBUTION',
+                   source_fact_keys=keys, calculations=calculations, argument=dict(driver=a,rival=b),
+                   discriminating_evidence=dict(status='SOURCE_FACTS',source_fact_keys=[b,b+'_prior']),
+                   next_disclosure_test=dict(period=next_period,metric=metric+'同比变化',
+                       baseline_calc=name, baseline_yuan=str(amount),threshold_yuan='0',
+                       operator='LE' if up else 'GE',period_alignment='次年同长度累计对上年同期',
+                       falsifies_when='次年同一累计区间若'+metric+('不再增加' if up else '不再减少')+'，则方向延续的判断失效。'))
+
+
+def compile_article(ledger, brief, story):
+    import v2_builder as vb
+    brief = deepcopy(brief)
+    lead = story['lead']
+    tests = [t for t in supporting_tests(ledger, brief) if t['id'] != lead['mode']]
+    brief['theses'].extend(tests)
+    issuer = ledger['issuer']
+    if story['sha256'] != ledger['source']['original_bytes_sha256'] or story['peers']:
+        raise ValueError('FORMAL_SOURCE_SCOPE')
+    draft = vb.offline_draft(ledger, vb.rc.assess(ledger))
+    claims = {}
+    def token(m):
+        key = m[1]
+        value = story['values'][key]
+        den = value['denominator']
+        claims[key] = dict(expression=value['terms'], denominator=den,
+                           scale=1 if den else 100000000, multiplier=100 if den else 1,
+                           decimals=2 if den else 4)
+        return '{{'+key+'}}'+('%' if den else '亿元')
+
+    def render(s):
+        return re.sub(r'\{(\w+)\}', token, s)
+
+    sections = [[render(t) for t in section] for section in story['sections']]
+    answers = [render(q['answer']) for q in brief['question_review'].values()]
+    pairs = []
+    for field in ('driver','challenger'):
+        label, terms = lead['rows'][lead[field]]
+        pairs.append([label, [[k+'_prior', sign] for k,sign in terms], terms])
+        calc = brief['theses'][0]['calculations'][lead[field]]
+        claims[field] = dict(expression=calc['terms'], scale=100000000, decimals=4, signed=True)
+    focus = dict(id='effects', family='comparison', nav='驱动对照', question=lead['question'],
+                 eyebrow='两期同口径 · 按对结果的贡献方向列示', pairs=pairs, common_scale=True,
+                 periods=[issuer['comparative_period'], story['period']], takeaway=lead['answer'],
+                 analysis=pairs[0][0]+'同比贡献 {{driver}} 亿元，'+pairs[1][0]+'同比贡献 {{challenger}} 亿元。',
+                 counter=lead['rival'], trend=lead['limit'])
+    brief['editorial_selection']['lead_exhibit'].update(
+        alternative='只列本期构成',tradeoff='两期共轴显示两项水平，旁列有符号差额，区分高基数和当期贡献。')
+    for q in brief['question_review'].values():
+        q['answer'] = render(q['answer'])
+    panels = {p['kind']:p for p in story['panels']}
+    choices = [('profit-formation',2,'cost'),('disclosed-business-economics',0,'split'),
+               ('margin-transmission',1,'margin'),('gross-profit-change',2,'split'),
+               ('profit-quality',3,'quality'),('cash-formation',4,'realization'),
+               ('operating-cash-direct',4,'working'),('working-capital',4,'working'),
+               ('cash-reinvestment',5,'cover'),('balance-structure',6,'debt'),('cash-close',6,'cash')]
+    candidates = {f['id']:f for f in draft['figure_candidates']}
+    takeaways = {
+        'profit-formation': '合并收入{rev}，经成本、费用与税项后归母净利润{parent_net}。',
+        'margin-transmission': '毛利率 [r:gm]%，较上期 [p:gm] 个百分点。',
+        'gross-profit-change': '收入变动{d_rev}，成本变动{d_cogs}，毛利净变动{d_gp}。',
+        'profit-quality': '归母和扣非本期相差{exception}，扣非同比变动{d_adjusted_parent}。',
+        'cash-formation': '合并净利{net_profit}，经营现金{cfo}。',
+        'operating-cash-direct': '销售收现{sales_cash}，购货及接受劳务付现{purchase_cash}。',
+        'working-capital': '应收账款余额变动{d_ar}，存货余额变动{d_inventory}。',
+        'cash-reinvestment': '购建付现{cash_capex}，经营现金扣购建后为{surplus}。',
+        'balance-structure': '负债占资产{debt_pct}，负债合计{liabilities}。',
+        'cash-close': '现金及等价物从{cash_open}变为{cash_close}。',
+    }
+    figures = []
+    roles = {'effects':'secondary'}
+    for key, i, kind in choices:
+        if key not in candidates:
+            continue
+        spec = candidates[key]
+        panel = panels.get(kind)
+        parts = answers[i].split('。')
+        caption = takeaways.get(key, parts[0]+'。')
+        if key not in takeaways or not set(re.findall(r'\{(\w+)\}',caption)) <= story['values'].keys():
+            caption = parts[0]+'。'
+        else:
+            caption = render(caption)
+        fig = dict(id=key, from_candidate=key, question=spec['question'],
+                   takeaway=caption,analysis='。'.join(parts[1:]) or answers[i],
+                   counter=panel['rival'] if panel else lead['limit'],
+                   trend=panel['test'] if panel else answers[7])
+        if spec['family']=='signed_bridge':
+            fig.update(adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1')
+        if spec['family']=='stock_delta':
+            fig.update(adaptive_layout='STOCK_SEPARATE_LANES_V1')
+        roles[key] = ('primary' if key=='profit-formation' else 'secondary' if key in
+                      ('disclosed-business-economics','margin-transmission','cash-formation',
+                       'balance-structure','cash-reinvestment') else 'reference')
+        figures.append(fig)
+    figures.insert(1, focus)
+    draft.update(order=[f['id'] for f in figures], new_figures=figures, roles=roles,
+                 glance=[s[1].split('。')[0]+'。' for s in sections])
+    essays = [dict(id='section-'+str(i),eyebrow='合并报表',title=s[0],paragraphs=s[1:])
+              for i,s in enumerate(sections)]
+    essays.append(dict(id='challenge',eyebrow='下一期验证',title='替代解释与下一期检验',
+                       paragraphs=['替代解释。'+lead['rival'],answers[7]]))
+    for t in tests:
+        calc = t['calculations'][0]
+        name = 'test_'+t['id']
+        claims[name] = dict(expression=calc['terms'], scale=100000000, decimals=4, signed=True)
+        test = t['next_disclosure_test']
+        essays.append(dict(id='test-'+t['id'], eyebrow='可比口径', title=t['question'],
+            paragraphs=[test['metric']+' {{'+name+'}} 亿元。'+t['strongest_alternative'],
+                        test['falsifies_when']]))
+    notes = [dict(theme=p['question'],pages=p['pages'],finding=p['rival'],boundary=p['test'])
+             for p in panels.values()]
+    draft['article'].update(title=lead['question'], deck=lead['answer'],
+        thesis=dict(title=lead['name'],body=focus['analysis']+lead['limit']),
+        quantified_claims=claims, essays=essays, notes=notes,
+        metrics=[dict(label=ledger['facts'][k]['label'],value='[y:'+k+'] 亿元',
+                      context='上期 [y:'+k+'_prior] 亿元') for k in ('rev','parent_net','cfo')],
+        accounting_identities=[dict(name='资产负债表',left='assets',right=[['liabilities',1],['equity',1]]),
+                               dict(name='税后利润',left='net_profit',right=[['pretax',1],['income_tax',-1]])])
+    return brief,draft
+
+
+def stage(base, ledger, brief, story):
+    import v2_builder as vb
+    from source_publication import publish
+    code, period = story['issuer'],story['period']
+    root = base/'formal'
+    out = root/code/period
+    out.mkdir(parents=True,exist_ok=False)
+    revised,draft = compile_article(ledger,brief,story)
+    for name,data in [('source-ledger',ledger),('research-brief',revised),
+                      ('publication',{}),('v2-draft',draft)]:
+        write(out/(name+'.json'),data)
+    old = os.environ.get('FINANCIALS_DOSSIER_ROOT')
+    try:
+        os.environ['FINANCIALS_DOSSIER_ROOT'] = str(root.resolve())
+        vb.cmd_apply(SimpleNamespace(code=code,period=period))
+        publish(out,out/'report.html')
+    finally:
+        if old is None:
+            os.environ.pop('FINANCIALS_DOSSIER_ROOT',None)
+        else:
+            os.environ['FINANCIALS_DOSSIER_ROOT'] = old
+    capture(out)
+    print('FORMAL_CANDIDATE_PENDING_REVIEW',out)
+
+
+def capture(out):
+    """Attach browser observations only. Never mark editorial review complete."""
+    import hashlib
+    import json
+    import subprocess
+    import sys
+    import fin_intake as fi
+    html = out/'report.html'
+    digest = hashlib.sha256(html.read_bytes()).hexdigest()
+    evidence = {'current_html_sha256': digest}
+    views = []
+    review = out/'editorial-self-review.json'
+    if review.exists():
+        raise ValueError('FORMAL_REVIEW_ALREADY_EXISTS')
+    for engine, widths in [('chromium',[1440,768,390]),('webkit',[375])]:
+        directory = out/'visual-qa'/engine
+        subprocess.run([sys.executable, str(fi.ROOT/'scripts/qa_offline_candidate.py'),
+                        str(html), '--engine', engine, '--out', str(directory)], check=True)
+        path = directory/'browser.json'
+        receipt = json.loads(path.read_text())
+        if (receipt['sha256'] != digest or receipt['browser'] != engine or
+                sorted(v['width'] for v in receipt['viewports']) != sorted(widths)):
+            raise ValueError('FORMAL_BROWSER_RECEIPT_DRIFT')
+        evidence[engine+'_receipt'] = str(path.resolve().relative_to(fi.ROOT.resolve()))
+        views.extend(dict(browser=engine,width=w) for w in widths)
+    if hashlib.sha256(html.read_bytes()).hexdigest() != digest:
+        raise ValueError('FORMAL_HTML_CHANGED_DURING_CAPTURE')
+    write(review, dict(status='NOT_CHECKED', independent_human_review='NOT_CHECKED',
+                       browser_evidence=evidence, required_viewports=views))
