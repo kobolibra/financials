@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "release_class": "source_limited_preview",
+  "status_label": "来源限定研究 · 独立二审未完成",
+  "sector_adapter": "manufacturing",
+  "accounting_basis": "manufacturing_cash_reconciliation_from_consolidated_financials",
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/source/603589_2025FY_complete_original.pdf",
+      "scope": "完整原件和财报身份、物理页、SHA 核验。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/qa.json",
+      "scope": "合并三表原件列重放，账本与物理源格逐项验证。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/qa.json",
+      "scope": "原件会计勾稽、账本及展示金额复验。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/publication.json",
+      "scope": "作者研究与最强替代解释已写入正文，并给出下一次披露的检验。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/figure-briefs.json",
+      "scope": "逐图使用对应的来源金额、期间和会计关系。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/editorial-self-review.json",
+      "scope": "执行者按实际1440/768/390 Chromium及375 WebKit整页与逐图做11项R/V自评，所有维度>=2、均分>=2.5且无P0；不代表独立人类研究/艺术二审。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/visual-qa/result.json",
+      "scope": "新版完整HTML已在真实Chromium 1440/768/390及WebKit375核验当前SHA、原始元金额、逐图SVG与浏览器读图；执行者视觉自评已完成，独立人类研究和审美二审仍为NOT_CHECKED。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/603589/qa.json",
+      "scope": "共享出版器从完整 PDF 对应的版本化证据重建。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核本稿引用的重大附注，完整附注独立审查待核。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "限定本文所列源格，完整附注勾稽待核。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核巨潮原件，未与交易所判断是否逐字节一致。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "本次报道依据指定完整原件，估值及完整历史同业对照待核。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "第二位独立人类研究和视觉审阅待核。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "待合并后按本次提交核对生产目录及报告原始字节。"
+    }
+  },
+  "code": "603589",
+  "company": "安徽口子酒业股份有限公司",
+  "period": "2025FY",
+  "report_route": "/603589.html",
+  "report_file": "public/603589.html",
+  "source_pdf": {
+    "path": "research/issuers/603589/source/603589_2025FY_complete_original.pdf",
+    "sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+    "bytes": 1310917,
+    "physical_pages": 218,
+    "official_original_byte_equivalence": "NOT_CHECKED"
+  },
+  "ledger_file": "research/issuers/603589/source-ledger.json",
+  "figure_briefs_file": "research/issuers/603589/figure-briefs.json",
+  "sankey": {
+    "decision": "USED_CONSERVED",
+    "proof": "research/issuers/603589/figure-briefs.json",
+    "scope": "高、中、低档白酒及其他业务闭合到合并收入成本；利润主图按损益表贯通归母。"
+  },
+  "published_html_sha256": "4d358ebce69371414132be5398ec5001222924e338bff72062964d15fb3a7fa2"
+}

@@ -69,6 +69,25 @@ class Formal(unittest.TestCase):
                 capture(root)
             self.assertFalse(review.exists())
 
+    def test_duplicate_graph_cannot_be_hidden_by_new_heading(self):
+        from formal_candidate import check_exhibit_value
+        graph = dict(id='first',family='comparison',takeaway='收入增加',
+                     pairs=[['收入',[['rev_prior',1]],[['rev',1]]]])
+        for text in ('收入增加。','销售规模扩大'):
+            with self.assertRaisesRegex(ValueError,'FORMAL_REDUNDANT_EXHIBIT'):
+                check_exhibit_value([graph,dict(graph,id='copy',takeaway=text)])
+
+    def test_share_columns_and_credit_reversal(self):
+        from start_report import dual_listing_codes
+        from statement_extract import CANON_RE, norm
+        page = 'A 股\nH 股\n股票代码\n002352\n6936\n股票上市证券交易所'
+        self.assertEqual(dual_listing_codes(page),{'002352'})
+        self.assertFalse(dual_listing_codes(page.replace('A 股','B 股')))
+        for label, key in [('信用减值(损失)/转回','credit_impairment'),
+                           ('归属于母公司股东的净利润不适用不适用','parent_net'),
+                           ('少数股东损益不适用不适用','nci')]:
+            self.assertIn(key,[k for k,st,rx,_ in CANON_RE if st=='is' and rx.fullmatch(norm(label))])
+
     def test_missing_prior(self):
         self.ledger['facts'].pop('cash_capex_prior')
         self.assertNotIn('reinvestment',[x['id'] for x in supporting_tests(self.ledger,self.brief)])

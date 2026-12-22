@@ -22,6 +22,17 @@ COMPANY = re.compile(
 )
 
 
+def dual_listing_codes(page):
+    # Squashing a whole page concatenates the six- and four-digit cells.
+    rows = [intake.squash(line) for line in page.splitlines() if line.strip()]
+    return {rows[i+1] for i, label in enumerate(rows[:-3])
+            if label == '股票代码' and ['A股','H股'] in
+            [rows[j:j+2] for j in range(max(0,i-8),i-1)]
+            and re.fullmatch(A_SHARE, rows[i+1])
+            and re.fullmatch(r'\d{4,5}', rows[i+2])
+            and rows[i+3] == '股票上市证券交易所'}
+
+
 def identity(pdf, supplied_code=None, supplied_name=None):
     with intake.pymupdf().open(pdf) as doc:
         text = [page.get_text() for page in list(doc)[:12]]
@@ -29,6 +40,8 @@ def identity(pdf, supplied_code=None, supplied_name=None):
         codes = set(IDENTITY.findall(intake.squash(text[0])))
         if not codes:
             codes = {code for page in text for code in IDENTITY.findall(intake.squash(page))}
+        if not codes:
+            codes = {code for page in text for code in dual_listing_codes(page)}
         if not codes:
             codes = set(FALLBACK_CODE.findall(' '.join(text)))
         if not supplied_code and len(codes) != 1:

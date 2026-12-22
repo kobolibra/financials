@@ -101,7 +101,7 @@ CANON = [
     ('fx_gain', 'is', r'^汇兑(净)?(收益|损益)$', None),
     ('hedge_gain', 'is', r'^净敞口套期(收益|损益)$', None),
     ('fair_value', 'is', r'^公允价值变动(收益|损益)$', None),
-    ('credit_impairment', 'is', r'^信用减值(损失|利得)$', None),  # 信用减值利得(损失): same sign convention
+    ('credit_impairment', 'is', r'^信用减值(损失(?:/转回)?|利得)$', None),  # 信用减值利得(损失): same sign convention
     ('asset_impairment', 'is', r'^(资产减值(损失|利得)|其他资产减值损失)$', None),
     ('asset_disposal', 'is', r'^资产处置(收益|损益|损失)$', None),
     ('operating_profit', 'is', r'^营业利润$', None),
@@ -111,8 +111,8 @@ CANON = [
     ('income_tax', 'is', r'^所得税费用$', None),
     ('net_profit', 'is', r'^净利润$', None),
     ('continuing_profit', 'is', r'^持续经营净利润$', None),
-    ('parent_net', 'is', r'^(归属于)?(母公司|本行|本公司)(股东|所有者)(的)?净利润$', None),
-    ('nci', 'is', r'^(少数股东损益|少数股东的净利润)$', None),
+    ('parent_net', 'is', r'^(归属于)?(母公司|本行|本公司)(股东|所有者)(的)?净利润(?:不适用不适用)?$', None),
+    ('nci', 'is', r'^(少数股东损益|少数股东的净利润)(?:不适用不适用)?$', None),
     ('oci_net', 'is', r'^其他综合收益的税后净额$', None),
     ('comprehensive', 'is', r'^综合收益总额$', None),
     # 金融企业格式（银行 / 证券 / 保险）
