@@ -1,0 +1,38 @@
+[
+  {
+    "code": "000895",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-03-25/1225028113.PDF",
+    "period": "2025FY",
+    "physical_page": 7,
+    "scale": 1,
+    "answers": {
+      "parent_net": [
+        "5104609986.02",
+        "4989048074.60"
+      ],
+      "cfo": [
+        "7352441262.38",
+        "8415760882.42"
+      ]
+    },
+    "sha256": "40a9b71d6b56a5e1c69236833f135e3f574b92b77a262d87055c25bba04e7ff4"
+  },
+  {
+    "code": "002352",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225528421.PDF",
+    "period": "2026H1",
+    "physical_page": 13,
+    "scale": 1000,
+    "answers": {
+      "parent_net": [
+        "5501905",
+        "5737699"
+      ],
+      "adjusted_parent": [
+        "4974949",
+        "4550987"
+      ]
+    },
+    "sha256": "8f7b0cd6d0dc2d8f2d10d14e7eedd0fdf64e697fbdd675c588c087782be014f0"
+  }
+]
