@@ -45,6 +45,35 @@ class Notes(unittest.TestCase):
                     if k in led['facts']:
                         self.assertEqual(D(nf[k]['yuan']), D(led['facts'][k]['yuan']), k)
 
+    def test_year_anchor_cannot_leak_into_quarterly_table(self):
+        class Page:
+            def get_text(self):
+                return '单位：元 归属于上市公司股东的净利润 扣除非经常性损益'
+        def row(label, *numbers):
+            return dict(label=label, y=0, numbers=[
+                dict(printed=str(n)+'.00', bbox=[i, 0, i+1, 1])
+                for i, n in enumerate(numbers)])
+        parent = '归属于上市公司股东的净利润'
+        adjusted = '扣除非经常性损益的净利润'
+        annual = [row(parent, 120, 100), row('归属于上市'), row('公司股东扣除'),
+                  row('', 110, 90), row('非经常性损益'), row('的净利润')]
+        quarter = [row('分季度主要财务数据'), row(parent, 30, 40), row(adjusted, 25, 35)]
+        def extract(rows):
+            for page in rows:
+                for i, r in enumerate(page):
+                    r['y'] = i * 12
+            pages = [Page() for _ in rows]
+            facts = dict(parent_net=dict(yuan='120', period='2025FY'),
+                         parent_net_prior=dict(yuan='100', period='2024FY'))
+            return ne.key_figures(pages, lambda p: rows[pages.index(p)], fi.squash,
+                                  se.unit_of, facts, se.norm)
+        self.assertEqual(extract([annual[:1], quarter]), {})
+        self.assertEqual(extract([annual[:1], [quarter[0], quarter[-1]]]), {})
+        result = extract([annual, quarter])
+        self.assertEqual(result['adjusted_parent']['page'], 1)
+        self.assertEqual(D(result['adjusted_parent']['yuan']), 110)
+        self.assertEqual(D(result['adjusted_parent_prior']['yuan']), 90)
+
     def test_adjusted_parent_uses_columns_proven_by_the_parent_row(self):
         for code in ('300570', '600690', '688220'):
             led, doc, facts, (nf, segs, part, rep) = self.r[code]

@@ -38,6 +38,23 @@ class Exhibits(unittest.TestCase):
     def grammar(self, name):
         return [s for s in self.svgs if f'data-editorial-grammar="{name}"' in s]
 
+    def test_stock_classification_has_its_own_desktop_lane(self):
+        from decimal import Decimal
+        from exhibits import render_stock_delta
+        from xml.etree import ElementTree
+        row = dict(label='应收账款', side='asset', value=Decimal('1456923236.95'),
+                   prior=Decimal('1706766736.44'), value_ref='ar', prior_ref='ar_prior')
+        def draw(mobile, layout=None):
+            return render_stock_delta([row], '余额变化', dates=['年初','年末'],
+                                      issuer='123456', period='2025FY', pdf_sha256='a'*64,
+                                      mobile=mobile, layout=layout)
+        layout = 'STOCK_SEPARATE_LANES_V1'
+        self.assertEqual(draw(True), draw(True, layout))
+        positions = {n.text: float(n.get('y')) for n in ElementTree.fromstring(
+            draw(False, layout)).iter() if n.tag.endswith('text')}
+        amount = next(y for text,y in positions.items() if '-2.50' in text)
+        self.assertGreaterEqual(amount - positions['资产'], 20)
+
     def test_every_family_is_published_in_both_editions_and_passes(self):
         families = {re.search(r'data-editorial-grammar="([A-Z0-9_]+)"', s).group(1) for s in self.svgs}
         self.assertEqual(families, set(EXHIBIT_GRAMMARS))

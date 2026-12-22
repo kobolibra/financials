@@ -47,6 +47,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Install original PDF reader for source-bound audits
+        run: python -m pip install pymupdf==1.26.6
       - name: Test source-backed editorial depth, per-figure calibration and negative examples
         run: |
           python - <<'PY'

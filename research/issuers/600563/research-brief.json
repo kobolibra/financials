@@ -1,0 +1,455 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "RESEARCH_DRAFT",
+  "issuer": "600563",
+  "fiscal_period": "2025FY",
+  "source_pdf_sha256": "9c70b0deb814d4c8b9c7dfba8e5135358c2970c607ad9223a9b49a8109cac120",
+  "sector_route": "industrial",
+  "theses": [
+    {
+      "id": "test",
+      "question": "利润增长，现金为何几乎原地踏步？",
+      "conclusion": "经营性应收少占现金，却没有抵过应付支持的收缩。利润增加后，经营现金才勉强高于上年。",
+      "mechanism": "营业成本增速超过收入，毛利率下降。新增收入仍足以覆盖新增成本，毛利额上升，规模和单位盈利指向不同。",
+      "strongest_alternative": "若客户回款单独主导了现金变化，销售收现的增量应大部分留下。实际采购付现也大幅增加，直接法同样显示抵消。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "operating_ar_change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "operating_ar_change",
+              "1"
+            ],
+            [
+              "operating_ar_change_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "531217609.88"
+        },
+        {
+          "id": "operating_ap_change",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "operating_ap_change",
+              "1"
+            ],
+            [
+              "operating_ap_change_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "-563738326.91"
+        }
+      ],
+      "argument": {
+        "driver": "operating_ar_change",
+        "rival": "operating_ap_change"
+      },
+      "source_fact_keys": [
+        "adjusted_parent",
+        "ar",
+        "assets",
+        "cash_capex",
+        "cash_close",
+        "cash_open",
+        "cfo",
+        "cogs",
+        "fair_value",
+        "inventory",
+        "liabilities",
+        "net_profit",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "parent_net",
+        "part2_cost",
+        "part2_rev",
+        "purchase_cash",
+        "receivable_financing",
+        "receivable_financing_prior",
+        "region1_cost",
+        "region1_rev",
+        "region2_cost",
+        "region2_rev",
+        "rev",
+        "sales_cash"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "operating_ap_change",
+          "operating_ap_change_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "合并同长度累计同比变动之差，按原表符号",
+        "falsifies_when": "下个全年若应付调节的降幅小于本年，应收占用不再收窄而经营现金加速增长，就须转查利润和存货。",
+        "baseline_calc": "operating_ar_change",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    },
+    {
+      "id": "rev",
+      "question": "毛利是否仍靠规模增长？",
+      "conclusion": "营业成本增速超过收入，毛利率下降",
+      "mechanism": "营业成本增速超过收入，毛利率下降。新增收入仍足以覆盖新增成本，毛利额上升，规模和单位盈利指向不同。",
+      "strongest_alternative": "若全年成本增速降至收入增速以下，则毛利率承压的判断不再成立。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "rev",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "rev",
+              "1"
+            ],
+            [
+              "rev_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "555204803.83"
+        },
+        {
+          "id": "cogs",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cogs",
+              "1"
+            ],
+            [
+              "cogs_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "436775825.96"
+        }
+      ],
+      "argument": {
+        "driver": "rev",
+        "rival": "cogs"
+      },
+      "source_fact_keys": [
+        "cogs",
+        "cogs_prior",
+        "rev",
+        "rev_prior"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cogs",
+          "cogs_prior",
+          "rev",
+          "rev_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "毛利是否仍靠规模增长？",
+        "falsifies_when": "若全年成本增速降至收入增速以下，则毛利率承压的判断不再成立。",
+        "baseline_calc": "rev",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    },
+    {
+      "id": "adjusted_parent",
+      "question": "归母增量主要来自经常利润吗？",
+      "conclusion": "扣非与归母同向增长，扣非增量超过归母增量的一半",
+      "mechanism": "扣非与归母同向增长，扣非增量超过归母增量的一半。公允价值变动由负转正，但税前变动不能直接代替税后非经常损益。",
+      "strongest_alternative": "若下个全年归母继续增长而扣非增量不足归母增量一半，重估非经常项目。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "adjusted_parent",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "adjusted_parent",
+              "1"
+            ],
+            [
+              "adjusted_parent_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "104495490.07"
+        },
+        {
+          "id": "parent_net",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "parent_net",
+              "1"
+            ],
+            [
+              "parent_net_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "152984240.12"
+        }
+      ],
+      "argument": {
+        "driver": "adjusted_parent",
+        "rival": "parent_net"
+      },
+      "source_fact_keys": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "fair_value",
+        "parent_net",
+        "parent_net_prior"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "adjusted_parent",
+          "adjusted_parent_prior",
+          "parent_net",
+          "parent_net_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "归母增量主要来自经常利润吗？",
+        "falsifies_when": "若下个全年归母继续增长而扣非增量不足归母增量一半，重估非经常项目。",
+        "baseline_calc": "adjusted_parent",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    },
+    {
+      "id": "cash_capex",
+      "question": "购建后余量能否维持？",
+      "conclusion": "购建支出的增加超过经营现金增量，内部资金仍能覆盖购建，覆盖后的余量却减少",
+      "mechanism": "购建支出的增加超过经营现金增量，内部资金仍能覆盖购建，覆盖后的余量却减少。购建包含不同资产，不能全算新增产能。",
+      "strongest_alternative": "若下个全年经营现金增量超过购建增量，则余量收缩逆转。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "cash_capex",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cash_capex",
+              "1"
+            ],
+            [
+              "cash_capex_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "154063982.98"
+        },
+        {
+          "id": "cfo",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "cfo",
+              "1"
+            ],
+            [
+              "cfo_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "14304331.50"
+        }
+      ],
+      "argument": {
+        "driver": "cash_capex",
+        "rival": "cfo"
+      },
+      "source_fact_keys": [
+        "cash_capex",
+        "cash_capex_prior",
+        "cfo",
+        "cfo_prior"
+      ],
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "cash_capex",
+          "cash_capex_prior",
+          "cfo",
+          "cfo_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "2026FY",
+        "metric": "购建后余量能否维持？",
+        "falsifies_when": "若下个全年经营现金增量超过购建增量，则余量收缩逆转。",
+        "baseline_calc": "cash_capex",
+        "operator": "LT",
+        "period_alignment": "次年同一累计区间"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "test",
+    "candidates": [
+      {
+        "question": "利润增长，现金为何几乎原地踏步？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "operating_ap_change",
+          "operating_ap_change_prior",
+          "operating_ar_change",
+          "operating_ar_change_prior"
+        ],
+        "rationale": "经营性应收少占现金，却没有抵过应付支持的收缩。利润增加后，经营现金才勉强高于上年。"
+      },
+      {
+        "question": "再投资会改变下一期资金压力吗？",
+        "decision": "support",
+        "source_fact_keys": [
+          "cash_capex",
+          "cfo"
+        ],
+        "rationale": "购建支出的增加超过经营现金增量，内部资金仍能覆盖购建，覆盖后的余量却减少。购建包含不同资产，不能全算新增产能。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "contrast",
+      "answer": "经营性应收少占现金，却没有抵过应付支持的收缩。利润增加后，经营现金才勉强高于上年。",
+      "alternative": "归母利润变动桥",
+      "tradeoff": "单列两组同口径金额，区分变动与水平，避免将未披露的业务原因塞入归母桥。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "pages_checked": [
+        9
+      ],
+      "source_fact_keys": [
+        "part2_rev",
+        "part2_cost",
+        "region1_rev",
+        "region1_cost",
+        "region2_rev",
+        "region2_cost"
+      ],
+      "answer": "境内是毛利的主要来源，但境外每元销售留下的毛利更多。地区只覆盖主营，其他业务另列，不能拿本年结构解释同比。",
+      "thesis_id": "test"
+    },
+    "Q2": {
+      "decision": "B",
+      "pages_checked": [
+        49
+      ],
+      "source_fact_keys": [
+        "sales_cash",
+        "purchase_cash"
+      ],
+      "answer": "销售收现增量大于采购付现增量，差额远小于销售收现增量。前者含税和跨期结算，两项之差也未扣人工与税费。",
+      "thesis_id": "test"
+    },
+    "Q3": {
+      "decision": "B",
+      "pages_checked": [
+        45
+      ],
+      "source_fact_keys": [
+        "rev",
+        "cogs"
+      ],
+      "answer": "营业成本增速超过收入，毛利率下降。新增收入仍足以覆盖新增成本，毛利额上升，规模和单位盈利指向不同。",
+      "thesis_id": "test"
+    },
+    "Q4": {
+      "decision": "B",
+      "pages_checked": [
+        5
+      ],
+      "source_fact_keys": [
+        "adjusted_parent",
+        "parent_net",
+        "fair_value"
+      ],
+      "answer": "扣非与归母同向增长，扣非增量超过归母增量的一半。公允价值变动由负转正，但税前变动不能直接代替税后非经常损益。",
+      "thesis_id": "test"
+    },
+    "Q5": {
+      "decision": "B",
+      "pages_checked": [
+        110
+      ],
+      "source_fact_keys": [
+        "operating_ar_change",
+        "operating_ap_change",
+        "cfo",
+        "net_profit"
+      ],
+      "answer": "应收调节仍为负，只是占用收窄。应付项仍提供现金，但同比少提供的金额更大。经营性往来范围比客户货款更广。",
+      "thesis_id": "test"
+    },
+    "Q6": {
+      "decision": "B",
+      "pages_checked": [
+        49
+      ],
+      "source_fact_keys": [
+        "cash_capex",
+        "cfo"
+      ],
+      "answer": "购建支出的增加超过经营现金增量，内部资金仍能覆盖购建，覆盖后的余量却减少。购建包含不同资产，不能全算新增产能。",
+      "thesis_id": "test"
+    },
+    "Q7": {
+      "decision": "B",
+      "pages_checked": [
+        40
+      ],
+      "source_fact_keys": [
+        "cash_close",
+        "cash_open",
+        "liabilities",
+        "assets",
+        "inventory",
+        "ar",
+        "receivable_financing",
+        "receivable_financing_prior"
+      ],
+      "answer": "资产增速高于负债，杠杆略降；期末现金及等价物却低于期初。应收款项融资的增加超过应收账款降幅，存货也在增加，单一余额不能还原收付款。",
+      "thesis_id": "test"
+    },
+    "Q8": {
+      "decision": "B",
+      "source_fact_keys": [
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior"
+      ],
+      "thesis_id": "test",
+      "answer": "下个全年若应付调节的降幅小于本年，应收占用不再收窄而经营现金加速增长，就须转查利润和存货。"
+    }
+  },
+  "workbook_review": {
+    "working-capital": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "资产增速高于负债，杠杆略降；期末现金及等价物却低于期初。应收款项融资的增加超过应收账款降幅，存货也在增加，单一余额不能还原收付款。"
+    },
+    "segment-economics": {
+      "decision": "support",
+      "thesis_id": "test",
+      "reason": "境内是毛利的主要来源，但境外每元销售留下的毛利更多。地区只覆盖主营，其他业务另列，不能拿本年结构解释同比。"
+    }
+  }
+}

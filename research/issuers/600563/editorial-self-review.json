@@ -1,0 +1,206 @@
+{
+  "status": "PASS_EXECUTOR_SELF_REVIEW_ONLY",
+  "reviewed_html_sha256": "9b001087854a9a406fd3933f45b2ba85d3dde22970c238f2293b92d42b016f00",
+  "reviewed_source_pdf_sha256": "9c70b0deb814d4c8b9c7dfba8e5135358c2970c607ad9223a9b49a8109cac120",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "600206",
+        "html_sha256": "b30f2da5906c4be45a6b075fba2bf56d7fb3bde306cd6c5ab4eaf1d0c088795f",
+        "research_delta": "有研用薄膜材料毛利与负经营现金对读。法拉现金仍为正，改用应收占用减少和应付支持减弱的抵消解释微增。",
+        "visual_delta": "有研首页把毛利增量与经营现金并置。法拉用第二幅共轴横条展示两年经营往来，首屏的增量强调仍较弱。"
+      },
+      {
+        "code": "002415",
+        "html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+        "research_delta": "海康半年报以存货构成解释现金兑现偏低。法拉全年看应收和应付两端，再用实际购销付现检验。仅作方法参照。",
+        "visual_delta": "海康用现金与利润比率引入调节桥。法拉把同口径两年调节额前置，保留直接收付桥供读者交叉验证。"
+      }
+    ]
+  },
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "营业成本是收入到归母利润最大的扣减项。",
+      "source_and_grammar": "利润表分流保留税项与归属，非现金收支。",
+      "visual_hierarchy": "成本宽带与利润主干分色，小额费用较密。",
+      "mobile_readability": "窄屏纵向延展，分支付出较多滚动距离。",
+      "alternative_and_why_this_graph": "单一净利柱会丢失费用去向，保留分流。",
+      "peer_design_delta": "有研和海康都贯通归母，本图小额损益较集中。",
+      "revision_decision": "补充公允价值和投资收益的方向，明确权责口径。"
+    },
+    "contrast": {
+      "five_second_answer": "经营性应收少占资金仍抵不过应付支持减弱。",
+      "source_and_grammar": "补充资料两期调节额共用零点和尺度。",
+      "visual_hierarchy": "左负右正，先读方向再比较同一行两条长度。",
+      "mobile_readability": "分行列示年份与数值，负号仍紧邻金额。",
+      "alternative_and_why_this_graph": "单期调节桥看不到两期贡献相抵的幅度。",
+      "peer_design_delta": "有研突出负现金，海康突出存货，本图突出往来抵消。",
+      "revision_decision": "补写两项有符号的差值，防止读成应收释放现金。"
+    },
+    "margin-transmission": {
+      "five_second_answer": "毛利率下行，归母与扣非净利率方向分化。",
+      "source_and_grammar": "同口径合并收入作分母，空实点连接两期。",
+      "visual_hierarchy": "毛利率降幅较醒目，扣非变化要读右侧直标。",
+      "mobile_readability": "小幅变化的点很近，靠旁列读数消除歧义。",
+      "alternative_and_why_this_graph": "折线会暗示连续趋势，两期只保留端点。",
+      "peer_design_delta": "两篇参照都用比率比较，此处强调归母与扣非分叉。",
+      "revision_decision": "把扣非比较移回年报主要数据列，排除季度误读。"
+    },
+    "working-capital": {
+      "five_second_answer": "应收账款减少与库存增加的资金方向相反。",
+      "source_and_grammar": "两期资产负债表相减，资产和负债含义相反。",
+      "visual_hierarchy": "分类文字与负向差额分层，颜色表示资金占用。",
+      "mobile_readability": "短标签与金额同排，横条下一行保留零线。",
+      "alternative_and_why_this_graph": "余额饼图无法解释增减方向，也掩盖小项。",
+      "peer_design_delta": "相比有研和海康的存货重点，补看应收款项融资。",
+      "revision_decision": "拆开资产分类与负数，正文补充未入图的融资余额。"
+    },
+    "disclosed-business-economics": {
+      "five_second_answer": "境内主导收入，境外每元收入留下更多毛利。",
+      "source_and_grammar": "地区与其他业务合计到收入成本，独立于产品轴。",
+      "visual_hierarchy": "左侧境内宽带为主，右侧拆成本与毛利。",
+      "mobile_readability": "缩短连线，保留其他业务的小额入口与金额。",
+      "alternative_and_why_this_graph": "产品轴无法同时解释两个市场利润率的分化。",
+      "peer_design_delta": "有研也有地区专题，海康另拆分部变化，此处只画本年。",
+      "revision_decision": "将地区差异写在图旁，不把宽带当作同比贡献。"
+    },
+    "gross-profit-change": {
+      "five_second_answer": "新增收入覆盖新增成本，毛利额仍有增长。",
+      "source_and_grammar": "营业收入差额减营业成本差额得到毛利变化。",
+      "visual_hierarchy": "首尾深色为水平，中间红绿条为有符号差额。",
+      "mobile_readability": "金额与步骤各自成行，可沿起点向下读到终点。",
+      "alternative_and_why_this_graph": "单看毛利率下降会忽略规模带来的毛利额增长。",
+      "peer_design_delta": "沿用两篇毛利桥，补充薄膜电容收入的绝对规模。",
+      "revision_decision": "按金额核回电容器产品行，排除相邻变压器行。"
+    },
+    "profit-quality": {
+      "five_second_answer": "归母高于扣非，增长仍主要来自扣非增量。",
+      "source_and_grammar": "全年归母减扣非，桥中仅呈本年净影响。",
+      "visual_hierarchy": "首尾近似等长，中间短绿条直标净影响。",
+      "mobile_readability": "短条不放内嵌字，金额保留在步骤外侧。",
+      "alternative_and_why_this_graph": "两个孤立数值难辨差额，保留净影响一步。",
+      "peer_design_delta": "相对两份利润质量图，额外提示本期与增量之别。",
+      "revision_decision": "增加两期利润差额对读，避免本期金额冒充变化。"
+    },
+    "cash-formation": {
+      "five_second_answer": "应付调节抵消部分存货和经营性应收占用。",
+      "source_and_grammar": "合并净利润经非现金和经营性往来到经营现金。",
+      "visual_hierarchy": "负向调节用红，正向调节用绿，首尾单列。",
+      "mobile_readability": "长项按步骤排列，窄屏保留末端经营现金。",
+      "alternative_and_why_this_graph": "直接法看不到利润如何通过非现金项目调节。",
+      "peer_design_delta": "有研现金转负，海康存货突出，本图更重正负抵消。",
+      "revision_decision": "说明折旧加回不会产生额外客户收现。"
+    },
+    "operating-cash-direct": {
+      "five_second_answer": "购货付现吸收了销售收现增量的大部分。",
+      "source_and_grammar": "现金表收付按流入流出符号逐项至经营净额。",
+      "visual_hierarchy": "采购是最大红条，小额退税通过数字保留。",
+      "mobile_readability": "长收付款名与金额分区，细条仍有独立数字。",
+      "alternative_and_why_this_graph": "只看净额会丢掉购销双向扩张的规模。",
+      "peer_design_delta": "两份参照重间接法，此处独立展示购销收付。",
+      "revision_decision": "另列同比收付差额，区分含税收款和营业收入。"
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "经营现金足够覆盖购建，所剩金额较上年收缩。",
+      "source_and_grammar": "从经营净额扣实际购建付现，不使用固定资产变动。",
+      "visual_hierarchy": "单一扣减与首尾深条突出剩余空间。",
+      "mobile_readability": "购建金额与余量相邻，负向支出保留负号。",
+      "alternative_and_why_this_graph": "全现金桥会混入金融投资，单列购建可隔离用途。",
+      "peer_design_delta": "有研资金缺口和海康现金兑现问题在此转为余量收缩。",
+      "revision_decision": "明确购建后余量仍面临筹资和其他投资用途。"
+    },
+    "balance-structure": {
+      "five_second_answer": "权益支撑大部分资产，负债率略有回落。",
+      "source_and_grammar": "资产与负债权益分别加总，同日金额按宽度编码。",
+      "visual_hierarchy": "资产整条对照负债权益分段，日期分上下两组。",
+      "mobile_readability": "短屏保留双日期及分段标识，避免横向滚动。",
+      "alternative_and_why_this_graph": "仅列杠杆率会丢失资产扩张的规模信息。",
+      "peer_design_delta": "两篇参照的资本结构在此结合现金余额下降阅读。",
+      "revision_decision": "加注负债包含经营性应付，防止视作全部付息。"
+    },
+    "cash-close": {
+      "five_second_answer": "投资与筹资合计净流出超过经营现金净流入。",
+      "source_and_grammar": "期初现金经三类活动及汇率影响到期末余额。",
+      "visual_hierarchy": "经营绿条与投资筹资红条相抵，汇率另列。",
+      "mobile_readability": "按活动顺序自上而下读，起止余额可以对读。",
+      "alternative_and_why_this_graph": "购建余量无法回答期末现金为何反而下降。",
+      "peer_design_delta": "沿两稿现金闭合结构，突出购建之外的投资收支。",
+      "revision_decision": "分开归集股利利润及利息合计，避免解作股东分红。"
+    }
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "warning": "This is an incomplete author task list. It must not be inserted as PASS, and no screenshot is certified by these placeholders.",
+  "issuer": "600563",
+  "fiscal_period": "2025FY",
+  "reviewed_figures": 12,
+  "p0_findings": [],
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "browser_evidence": {
+    "current_html_sha256": "9b001087854a9a406fd3933f45b2ba85d3dde22970c238f2293b92d42b016f00",
+    "chromium_receipt": "research/issuers/600563/visual-qa/result.json",
+    "webkit_receipt": "research/issuers/600563/visual-qa/webkit.json"
+  },
+  "scores": {
+    "R1": {
+      "score": 3,
+      "evidence": "应收少占与应付支持收缩比较，下一全年重新检验。"
+    },
+    "R2": {
+      "score": 3,
+      "evidence": "直接法与间接法分别列出同比金额和当期桥。"
+    },
+    "R3": {
+      "score": 3,
+      "evidence": "第49页收付表与110页调节表检验回款解释。"
+    },
+    "R4": {
+      "score": 3,
+      "evidence": "扣非、营运资金、购建与最终余额交叉核对。"
+    },
+    "R5": {
+      "score": 2,
+      "evidence": "未建立同业与估值结论，完整附注复审未做。"
+    },
+    "V1": {
+      "score": 2,
+      "evidence": "桥图需结合读数区分当期与增量。"
+    },
+    "V2": {
+      "score": 3,
+      "evidence": "两种现金桥分别回答收付构成与利润兑现。"
+    },
+    "V3": {
+      "score": 2,
+      "evidence": "主图费用分支较密，金额仍可直读。"
+    },
+    "V4": {
+      "score": 2,
+      "evidence": "主判断紧接主图，参考桥较多。"
+    },
+    "V5": {
+      "score": 3,
+      "evidence": "四组原生视口重测，分离资产标签与负变动。"
+    },
+    "V6": {
+      "score": 3,
+      "evidence": "地区流向、利润转化、比率与存量变化各有独立问题。"
+    }
+  }
+}

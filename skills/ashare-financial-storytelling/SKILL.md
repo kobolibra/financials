@@ -243,3 +243,7 @@ CI 会对目录中声明 `source_publication` 的公司自动干净重建并跑�
 任务结束前：更新 `project-status.json` 与 `PROJECT_STATE.md` 顶部（只写事实与证据链接）、发行人 `release-gates.json`、PR 与 Actions 链接；运行 `python scripts/check_handoff.py`。每次用户纠错或发现的缺陷：改源头 → 加可执行回归（`quality-regressions.json` 或单测）→ 改本技能对应条目 → 记录交接。**本文件只收录可复用规则；公司个案写进该公司的 README 或 release-gates，不写进本文件。**
 
 历史边界保持公开：300308 原 p139 的 1 元列冲突、688220 镜像与交易所原件逐字节等价 NOT_CHECKED、保险管理层保费 ≠ CAS25 服务收入、七家历史出版器的旧状态记录（`HERO_SANKEY_UNIFIED_OTHER_FIGURES_LEGACY` 仅指 2026-11-08 快照，当前以全图收据为准）。
+
+### 正式出版复核
+
+扣非归母沿用归母行确认的本期与比较期列时，只允许同表紧邻的金额行。先拼接跨行标签，出现新表、分季度标题或新的归母行就重新验证。核对全年数与季度列，禁止跨表沿用列号。营运资本图负向金额与分类文字相碰时使用独立行布局，重新实测。正式目录版须按最终 HTML 再验浏览器和严格编辑审查，离线收据不得代用。
