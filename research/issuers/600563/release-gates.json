@@ -37,7 +37,7 @@
     },
     "BROWSER_LOCAL": {
       "status": "PASS",
-      "proof": "research/issuers/600563/visual-qa/chromium/browser.json",
+      "proof": "research/issuers/600563/visual-qa/result.json",
       "scope": "新版完整HTML已在真实Chromium 1440/768/390及WebKit375核验当前SHA、原始元金额、逐图SVG与浏览器读图；执行者视觉自评已完成，独立人类研究和审美二审仍为NOT_CHECKED。"
     },
     "OFFLINE_REBUILD": {

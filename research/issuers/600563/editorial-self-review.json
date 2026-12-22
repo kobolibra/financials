@@ -154,8 +154,8 @@
   ],
   "browser_evidence": {
     "current_html_sha256": "9b001087854a9a406fd3933f45b2ba85d3dde22970c238f2293b92d42b016f00",
-    "chromium_receipt": "research/issuers/600563/visual-qa/chromium/browser.json",
-    "webkit_receipt": "research/issuers/600563/visual-qa/webkit/browser.json"
+    "chromium_receipt": "research/issuers/600563/visual-qa/result.json",
+    "webkit_receipt": "research/issuers/600563/visual-qa/webkit.json"
   },
   "scores": {
     "R1": {
