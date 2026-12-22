@@ -52,8 +52,11 @@ def main(argv=None, *, require_source_coverage=True):
     parser.add_argument('--short')
     parser.add_argument('--url')
     parser.add_argument('--work-root', default='work/dossiers')
+    parser.add_argument('--formal', action='store_true', help='Also compile a V2 candidate for strict review')
     parser.add_argument('--deliver', action='store_true', help='Build and verify an offline article in an empty work root')
     args = parser.parse_args(argv)
+    if args.formal and not args.deliver:
+        parser.error('--formal requires --deliver')
     if args.deliver:
         from delivery import clean_root
         clean_root(args.work_root, args)
@@ -90,7 +93,7 @@ def main(argv=None, *, require_source_coverage=True):
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
     if args.deliver:
         from delivery import deliver
-        return deliver(base, ledger, opportunities)
+        return deliver(base, ledger, opportunities, formal=args.formal)
     book = workbook.write(base, ledger, opportunities)
     print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
           'high', len(workbook.material_ids(book)))

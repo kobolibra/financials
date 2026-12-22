@@ -1,0 +1,83 @@
+{
+  "scope": "Known regression set, first V2 build before caption revision. No new blind tests or release approvals.",
+  "command": "python skills/ashare-financial-storytelling/tools/start_report.py FILE.pdf --url URL --work-root work/UNUSED --deliver --formal",
+  "runs": [
+    {
+      "code": "600009",
+      "period": "2026H1",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-20/1225482768.PDF",
+      "pdf_sha256": "2c837a7ca90e1b1c65867d5b5b56897e95c1123b3f8b781bcc28c4f207b68ee3",
+      "facts": 230,
+      "figures": 11,
+      "theses": 4,
+      "first_candidate_sha256": "8309806126620cc79299a72f7a83ba40f075a28b9e6fde545d5993d9bed1f451",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "600563",
+      "period": "2025FY",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225040778.PDF",
+      "pdf_sha256": "9c70b0deb814d4c8b9c7dfba8e5135358c2970c607ad9223a9b49a8109cac120",
+      "facts": 238,
+      "figures": 12,
+      "theses": 4,
+      "first_candidate_sha256": "911ad324cc3b065210c96b810db316bc4e820555dcd1009dec981a6f12450682",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "600660",
+      "period": "2025FY",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-18/1225014577.PDF",
+      "pdf_sha256": "c4e8428c7af7f16cc81f8980ae5562baf7ab9cc44b91165203eaa88ae0c05b25",
+      "facts": 245,
+      "figures": 12,
+      "theses": 4,
+      "first_candidate_sha256": "1479a9662048be2a079eb7f3e62400ddb7f07fef61e770d3279e24851f07d471",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "600989",
+      "period": "2025FY",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-13/1225006969.PDF",
+      "pdf_sha256": "de1c54271e1e69ef4b131ea62ea6f879a36113e374a73400af794e18b76dc3af",
+      "facts": 234,
+      "figures": 11,
+      "theses": 4,
+      "first_candidate_sha256": "fb3db517b31eb2791075f57d60605f0d9fdbb32294efdd61e1f3530dda0e5bec",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "603589",
+      "period": "2025FY",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-23/1225145285.PDF",
+      "pdf_sha256": "9b1d7688b2467ea3b890cee8385f1dadf3a3a8b13d7d45644b297bf51d10d407",
+      "facts": 225,
+      "figures": 12,
+      "theses": 4,
+      "first_candidate_sha256": "ca6d9551ba114c4fd0d1da3762dca2a6e05e6e6b25a54389305a3edbfb3043ae",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "603605",
+      "period": "2026H1",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225496527.PDF",
+      "pdf_sha256": "8bfc12f6416039cd8062f32246641c1c569800b858904deb8638aedc58a2211c",
+      "facts": 238,
+      "figures": 12,
+      "theses": 4,
+      "first_candidate_sha256": "abb5cb6cc582290a2ab1d95c83111af26db34a232686c4516b2be03562096f37",
+      "publication_review": "NOT_CHECKED"
+    },
+    {
+      "code": "603899",
+      "period": "2026H1",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225530466.PDF",
+      "pdf_sha256": "0588e0188ba1ea86bdd0acce6b90e5714172ed4a129c1b21e84d587e78a951a2",
+      "facts": 227,
+      "figures": 11,
+      "theses": 4,
+      "first_candidate_sha256": "f47dea9d17c53f3752841ecbe0b45c790601f4882b6ee08458af78b6bba50339",
+      "publication_review": "NOT_CHECKED"
+    }
+  ]
+}

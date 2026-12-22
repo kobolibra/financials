@@ -1976,5 +1976,10 @@
     "evidence": "research/issuers/600563/release-gates.json",
     "independent_human_review": "NOT_CHECKED",
     "production": "NOT_CHECKED"
+  },
+  "formal_candidate_compiler": {
+    "evidence": "research/quality/formal-candidates-20261222.json",
+    "scope": "KNOWN_REGRESSIONS_ONLY",
+    "independent_human_review": "NOT_CHECKED"
   }
 }

@@ -25,7 +25,7 @@ def clean_root(root, args):
         raise ValueError('DELIVERY_REQUIRES_ASSERTIONS')
 
 
-def deliver(base, ledger, opportunities):
+def deliver(base, ledger, opportunities, *, formal=False):
     shared = fi.ROOT / 'research/shared'
     sys.path.insert(0, str(shared))
     from material_notes import extract, comparable
@@ -81,3 +81,6 @@ def deliver(base, ledger, opportunities):
     write(base / 'acceptance.json', receipt)
     (base / 'candidate.html').replace(base / 'report.html')
     print('OFFLINE_DELIVERED', base / 'report.html', receipt['html_sha256'])
+    if formal:
+        from formal_candidate import stage
+        stage(base, ledger, brief, story)
