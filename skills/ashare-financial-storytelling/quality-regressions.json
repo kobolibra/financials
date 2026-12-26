@@ -1772,6 +1772,16 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-161",
+      "root_cause": "目录内嵌阅读器要求路径与原链接逐字相同，托管端去掉 .html 后未初始化。",
+      "correction": "核验同源且路径相同或只少 .html 后缀。浏览器模拟最终地址并检查初始化标记和原链接。",
+      "proof_file": "site/qa_portal.py",
+      "assertion_marker": "dataset.readingEdition",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

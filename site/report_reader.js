@@ -163,7 +163,10 @@
     original.href=href;
     page.onload=()=>{
       const doc=page.contentDocument;
-      if(doc && doc.location.pathname===href)enhance(doc);
+      // Pages redirects an HTML file to the same path without its suffix.
+      if(!doc || doc.location.origin!==location.origin)return;
+      const path=doc.location.pathname;
+      if(path===href || path+'.html'===href)enhance(doc);
     };
     dialog.querySelector('.pages').replaceChildren(page);
     dialog.showModal();
