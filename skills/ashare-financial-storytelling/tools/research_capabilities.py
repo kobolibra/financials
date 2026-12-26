@@ -93,7 +93,9 @@ def text_sector_signals(page_texts):
     sales of commercial housing on many pages. One property subsidiary in an industrial
     group (an inventory note without a sales narrative) does not trigger it.
     """
-    inventory = sorted(n for n, t in page_texts.items() if all(w in t for w in DEVELOPER_INVENTORY))
+    inventory = sorted(n for n, t in page_texts.items()
+                       if all(w in t for w in DEVELOPER_INVENTORY)
+                       or ('在建开发产品' in t and ('已完工开发产品' in t or '拟开发产品' in t)))
     sales = sorted(n for n, t in page_texts.items() if DEVELOPER_SALES.search(t))
     return {'real_estate': {'inventory_note_pages': inventory[:8], 'sales_pages': sales[:8],
                             'sales_page_count': len(sales)}} if inventory and len(sales) >= 5 else {}

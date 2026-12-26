@@ -103,11 +103,20 @@ def detect_identity(doc, code: str) -> dict:
     if not match:  # covers without a year ("中信证券半年度报告"): the running header of the next pages carries it
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
         match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
-    if not match:
+    identity_period = (match[1], REPORT_KIND[match[2]]) if match else None
+    if not identity_period:
+        # A bilingual annual cover may have only a traditional short title.
+        # Require an isolated year/title line and a matching repeated running header.
+        title = re.search(r'(?m)^\s*(20[0-9]{2})\s*年報\s*$', doc[0].get_text())
+        if title and '摘要' not in cover and '年報摘要' not in cover:
+            year_cn = title[1].translate(str.maketrans('0123456789', '零一二三四五六七八九'))
+            if cover.count(year_cn + '年年报') >= 2:
+                identity_period = (title[1], 'FY')
+    if not identity_period:
         sys.exit("COVER_REPORT_TYPE_NOT_FOUND: inspect page 1; abstracts (摘要) and English versions are not accepted")
     if "摘要" in cover[: cover.find("报告") + 6]:
         sys.exit("REPORT_ABSTRACT_NOT_ACCEPTED: use the complete report, not 摘要")
-    year, kind = match.group(1), REPORT_KIND[match.group(2)]
+    year, kind = identity_period
     identity_page = next((i + 1 for i in range(min(len(doc), 12)) if code in doc[i].get_text()), None)
     if identity_page is None:
         sys.exit("ISSUER_CODE_NOT_FOUND_IN_FIRST_12_PAGES")

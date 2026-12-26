@@ -1,127 +1,518 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#102e34"><meta name="description" content="Financials in Visuals 统一 A 股财务研究库：天孚通信、中际旭创、新易盛、招商银行、金山办公、贵州茅台、美的集团、翱捷科技-U、长江电力、恒瑞医药、中国人寿、海尔智家、长芯博创、太辰光、有研新材、源杰科技、海康威视、法拉电子、口子窖共19家独立多报告期财报研究，以及光互连产业链专题。"><title>Financials in Visuals · 19家公司，一个财务研究库</title><link rel="canonical" href="https://financials-in-visuals.pages.dev/"><style>
-:root{--ink:#12373b;--muted:#5c7271;--paper:#fffefa;--bg:#f5f6f0;--dark:#102e34;--sage:#c6e5d8;--green:#0b775f;--copper:#b57859;--line:#d7e0d8;--serif:Georgia,'Noto Serif CJK SC','Songti SC',serif;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC',sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.72 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}a{color:inherit}button,input{font:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #16a384;outline-offset:3px}.frame{width:min(1220px,calc(100% - 76px));margin:auto}.skip{position:absolute;left:8px;top:-60px;z-index:100;background:white;padding:9px}.skip:focus{top:8px}.mast{background:var(--dark);color:#f5f9f5}.topbar{border-bottom:1px solid #345458;min-height:79px;display:flex;justify-content:space-between;align-items:center;gap:22px}.logo{display:flex;flex-direction:column;text-decoration:none;font-size:16px;font-weight:850;letter-spacing:.105em;line-height:1}.logo small{font-size:9px;letter-spacing:.32em;font-weight:650;color:#a4cabf;margin-top:8px}.nav{display:flex;gap:26px;align-items:center;font-size:12px;color:#bad2ca}.nav a{text-decoration:none}.nav a:hover{color:#fff}.hero{padding:77px 0 78px;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(260px,.58fr);gap:7%;align-items:end}.eyebrow{font-size:10px;letter-spacing:.25em;text-transform:uppercase;font-weight:800;color:#9bd5bd}.hero h1{font:500 clamp(42px,5.5vw,72px)/1.2 var(--serif);letter-spacing:-.058em;margin:24px 0 23px;max-width:800px}.hero h1 em{font-style:normal;color:#a0dfc4}.hero p{font-size:17px;line-height:1.87;color:#c5dcd5;max-width:705px}.hero-aside{border-left:1px solid #4c6f6d;padding:8px 0 6px 28px}.hero-aside b{font:500 clamp(67px,9vw,113px)/1 var(--serif);letter-spacing:-.07em;display:block;color:#a6e5ca}.hero-aside small{font-size:11px;letter-spacing:.12em;color:#b1d1c5}.flowwords{display:grid;gap:13px;margin-top:24px;color:#d2e3da;font-size:13px}.flowwords span{display:flex;gap:12px;align-items:center}.flowwords span:before{content:'';width:21px;height:2px;background:#8cd6b9}.hero-foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:28px}.hero-foot a{display:inline-flex;align-items:center;gap:12px;background:#a4dec5;color:#12392f;padding:11px 20px;text-decoration:none;font-weight:760;font-size:13px}.hero-foot small{font-size:11px;color:#a7c5ba}main{padding:55px 0 100px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:30px}.section-num{color:var(--green);letter-spacing:.17em;text-transform:uppercase;font-size:11px;font-weight:850}.section-head h2{font:550 clamp(29px,3.4vw,45px)/1.2 var(--serif);letter-spacing:-.045em;margin:9px 0 0}.section-head p{color:var(--muted);font-size:13px;max-width:450px}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;border-top:1px solid var(--line);padding:20px 0 25px}.filter{border:1px solid #cbdbd1;background:transparent;color:#526d66;padding:8px 15px;border-radius:2px;font-size:12px;cursor:pointer}.filter[aria-pressed=true]{background:#15594e;color:#f7fffb;border-color:#15594e}.filter:hover{border-color:var(--green)}.query{margin-left:auto;border:1px solid var(--line);background:var(--paper);padding:9px 13px;width:210px;color:var(--ink);font-size:12px}.count{font-size:11px;color:var(--muted);letter-spacing:.08em;margin:0 0 13px}.cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}.company{grid-column:span 4}.company:nth-child(n+4){grid-column:span 3}.company{display:flex;flex-direction:column;text-decoration:none;position:relative;min-width:0;border:1px solid var(--line);background:var(--paper);padding:27px 29px 24px;min-height:376px;transition:border-color .18s,transform .18s,box-shadow .18s}.company:hover{border-color:#84baab;transform:translateY(-3px);box-shadow:0 16px 38px #193f3510}.company[hidden]{display:none}.card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:11px;color:var(--muted)}.ticker{font:650 13px/1.4 var(--serif);letter-spacing:.05em;color:#36655a}.card-cat{font-size:11px;color:#76958a}.name{font:560 clamp(27px,3vw,38px)/1.3 var(--serif);letter-spacing:-.035em;margin:25px 0 11px}.company h3{font:600 18px/1.5 var(--sans);letter-spacing:-.02em;margin:0 0 12px}.deck{font-size:13px;color:#617572;line-height:1.82;margin:0;flex:1}.card-viz{margin:24px 0 13px;border-top:1px solid #dce5de;padding-top:17px;min-height:68px}.card-viz .figure-k{font-size:10px;color:var(--muted);letter-spacing:.04em}.card-viz .major{font:500 29px/1.32 var(--serif);letter-spacing:-.04em;color:#126650;margin-top:2px}.card-viz .track{height:8px;display:flex;overflow:hidden;gap:1px;margin-top:10px;background:#e9eee7}.card-viz .track i{height:100%;display:block;background:#0d876b}.card-viz .track i+ i{background:#b9c6bf}.card-viz .legend{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#738983;margin-top:5px}.card-foot{border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#477268;font-size:11px}.card-foot span:last-child{font-size:21px;font-weight:600}.card-note{font-size:10px;color:#87938b;margin:0 0 12px}.empty{padding:42px 0;color:var(--muted)}.feature-section{margin-top:100px}.feature{background:var(--dark);color:#fff;display:grid;grid-template-columns:1.26fr .74fr;min-height:320px;text-decoration:none;border:1px solid #183a40}.feature .words{padding:45px}.feature .words h3{font:500 clamp(29px,3.4vw,43px)/1.33 var(--serif);letter-spacing:-.04em;margin:18px 0 17px;max-width:650px}.feature p{font-size:14px;color:#c0d9d1;max-width:650px}.feature .side{display:flex;flex-direction:column;justify-content:space-between;border-left:1px solid #355257;padding:35px 34px;background:#193e43}.feature .side b{font:500 85px/1 var(--serif);color:#a3d9c4}.feature .side span{font-size:13px;color:#b5d4ca}.method{margin-top:90px;padding:36px 0 0;border-top:1px solid #cbdcd2}.method .inner{display:grid;grid-template-columns:1.1fr .9fr;gap:58px}.method h2{font:550 clamp(27px,3vw,41px)/1.35 var(--serif);letter-spacing:-.035em;max-width:520px}.method p{font-size:14px;color:#617571}.pipeline{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#cfdbd1}.pipeline div{background:var(--bg);padding:20px}.pipeline b{font-size:12px}.pipeline p{font-size:12px;line-height:1.8}.archive{margin-top:65px;border-top:1px solid var(--line);padding-top:20px;color:#657b74;font-size:12px}.archive summary{cursor:pointer}.archive a{color:#0c785e;margin-right:16px;white-space:nowrap}.footer{background:var(--dark);color:#bcd4c9;padding:25px 0;font-size:11px}.footer .frame{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}.footer b{font-size:12px;color:white;letter-spacing:.11em}@media(max-width:1080px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.company,.company:nth-child(n+4){grid-column:auto}.company:last-child{grid-column:span 2}.hero{grid-template-columns:1fr 220px}.feature{grid-template-columns:1fr 220px}.feature .side b{font-size:65px}}@media(max-width:660px){.frame{width:calc(100% - 32px)}.topbar{min-height:67px}.nav{gap:13px;font-size:11px}.logo{font-size:12px}.logo small{font-size:7px}.hero{display:block;padding:50px 0 57px}.hero h1{font-size:clamp(39px,10vw,54px)}.hero p{font-size:15px}.hero-aside{display:none}main{padding:37px 0 75px}.section-head{display:block}.section-head p{margin:14px 0}.controls{gap:7px}.filter{padding:8px 10px}.query{width:100%;margin:3px 0 0}.cards{grid-template-columns:1fr;gap:13px}.company:last-child{grid-column:auto}.company{min-height:0;padding:24px}.name{font-size:29px;margin-top:18px}.card-viz{margin-top:20px}.feature{display:block}.feature .words{padding:28px}.feature .side{padding:22px;border-left:0;border-top:1px solid #355257}.feature .side b{font-size:45px}.method{margin-top:60px}.method .inner{display:block}.method .pipeline{margin-top:28px}.footer .frame{display:block}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.company{transition:none}}
-.update-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.update-card{display:grid;gap:8px;text-decoration:none;border:1px solid var(--line);border-left:3px solid var(--green);background:var(--paper);padding:22px 26px;position:relative;transition:border-color .18s,box-shadow .18s}.update-card:hover{border-color:#84baab;box-shadow:0 14px 34px #193f3510}.update-card b{font:560 clamp(20px,2.2vw,25px)/1.4 var(--serif)}.update-deck{font-size:14px;color:var(--muted);line-height:1.8}.update-meta{font-size:12px;color:#36655a}.update-meta em{font-style:normal;font-weight:700;color:var(--green)}.update-card>span[aria-hidden]{position:absolute;right:22px;top:20px;color:var(--green)}@media(min-width:1081px){.company,.company:nth-child(n+4){grid-column:span 3}}</style></head><body>
-<a class="skip" href="#companies">跳到公司研究</a><div class="mast"><div class="frame"><header class="topbar"><a class="logo" href="/" aria-label="Financials in Visuals 首页">FINANCIALS<small>IN VISUALS</small></a><nav class="nav" aria-label="全站主导航"><a href="#companies">公司研究</a><a href="#topics">专题研究</a><a href="#method">研究方法</a></nav></header>
-<section class="hero"><div><div class="eyebrow">Financial statements, explained / A-share research</div><h1>不止看数字。<br><em>看清企业如何赚钱，<br>现金又去了哪里。</em></h1><p>一家上市公司，一个真实商业模型。19篇独立研究从原始财报出发，将业务结构、利润形成、资产负债、现金转换和最强反面解释串成一条可追溯的证据链。</p><div class="hero-foot"><a href="#companies">浏览全部19家公司 <span aria-hidden="true">↘</span></a><small>多报告期 · 公司研究 · 非投资建议</small></div></div><aside class="hero-aside"><small>ONE RESEARCH LIBRARY</small><b>19</b><small>公司 · 12类经济模型</small><div class="flowwords"><span>Business economics / 商业机制</span><span>Income &amp; margin / 利润流向</span><span>Balance &amp; cash / 资本与现金</span><span>Counterview / 反证与风险</span></div></aside></section></div></div>
-<main class="frame"><section id="companies" aria-labelledby="companies-title"><div class="section-head"><div><div class="section-num">01 / Company research / 多报告期</div><h2 id="companies-title">全部公司研究</h2></div><p>19家公司统一列示。按经济模型浏览，直接进入各自完整报告；图表形式和分析口径由行业实际决定，不是19份相同模板。</p></div>
-<div class="controls" role="group" aria-label="按行业筛选"><button class="filter" type="button" data-filter="all" aria-pressed="true">全部 19</button><button class="filter" type="button" data-filter="光通信" aria-pressed="false">光通信 6</button><button class="filter" type="button" data-filter="银行" aria-pressed="false">银行</button><button class="filter" type="button" data-filter="软件" aria-pressed="false">软件</button><button class="filter" type="button" data-filter="消费" aria-pressed="false">消费 2</button><button class="filter" type="button" data-filter="制造" aria-pressed="false">制造 2</button><button class="filter" type="button" data-filter="保险" aria-pressed="false">保险</button><button class="filter" type="button" data-filter="公用事业" aria-pressed="false">公用事业</button><button class="filter" type="button" data-filter="医药" aria-pressed="false">医药</button><button class="filter" type="button" data-filter="半导体" aria-pressed="false">半导体</button><button class="filter" type="button" data-filter="新材料" aria-pressed="false">新材料</button><button class="filter" type="button" data-filter="智能物联" aria-pressed="false">智能物联</button><button class="filter" type="button" data-filter="电子元件" aria-pressed="false">电子元件</button><input class="query" type="search" aria-label="搜索公司名称或股票代码" placeholder="搜索公司 / 股票代码"></div><p class="count" id="live-count" role="status" aria-live="polite">显示 19 / 19 家公司</p><div class="cards" id="company-cards"><a class="company" href="/300394.html" data-industry="光通信" data-search="天孚通信 300394 光通信 光器件与光连接" aria-label="阅读天孚通信2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">300394.SZ</span><span class="card-cat">光器件与光连接</span></div>
-  <h2 class="name">天孚通信</h2><h3>收入增长正在加速，现金与资本约束不能被忽略。</h3><p class="deck">无源光器件是毛利增长的关键来源。继续沿着应收、原材料库存与资本投入追问：增长能否真正转成现金？</p>
-  <div class="card-viz"><div class="figure-k">2026H1 综合毛利率</div><div class="major">60.9%</div><div class="track" role="img" aria-label="毛利 60.9%、成本 39.1%"><i style="width:60.9%"></i><i style="width:39.1%"></i></div><div class="legend"><span>毛利 60.9%</span><span>成本 39.1%</span></div></div>
-  <div class="card-note">2026H1 · 原始研究 · 后续独立复核</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/300308.html" data-industry="光通信" data-search="中际旭创 300308 光通信 光模块与高速互联" aria-label="阅读中际旭创2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">300308.SZ</span><span class="card-cat">光模块与高速互联</span></div>
-  <h2 class="name">中际旭创</h2><h3>利润增速显著高于收入，经营现金流却下降。</h3><p class="deck">高速增长下的利润质量不能只看毛利。与应收、库存、现金资本开支一起读，才知道现金为何出现背离。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 综合毛利率</div><div class="major">46.3%</div><div class="track" role="img" aria-label="毛利 46.3%、成本 53.7%"><i style="width:46.3%"></i><i style="width:53.7%"></i></div><div class="legend"><span>毛利 46.3%</span><span>成本 53.7%</span></div></div>
-  <div class="card-note">2026H1 · 待完成独立来源语义复核</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/300502.html" data-industry="光通信" data-search="新易盛 300502 光通信 高速光模块" aria-label="阅读新易盛2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">300502.SZ</span><span class="card-cat">高速光模块</span></div>
-  <h2 class="name">新易盛</h2><h3>销售额翻倍，但高端化能否带来持续的现金回报？</h3><p class="deck">收入增速与出货量增速不是同一个指标。研究平均实现收入、产品结构、库存、应收与现金转换之间的关系。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 综合毛利率</div><div class="major">48.4%</div><div class="track" role="img" aria-label="毛利 48.4%、成本 51.6%"><i style="width:48.4%"></i><i style="width:51.6%"></i></div><div class="legend"><span>毛利 48.4%</span><span>成本 51.6%</span></div></div>
-  <div class="card-note">2026H1 · 原始研究 · 后续独立复核</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/research/2026-h1-v10/600036.html" data-industry="银行" data-search="招商银行 600036 银行 商业银行" aria-label="阅读招商银行2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">600036.SH</span><span class="card-cat">商业银行</span></div>
-  <h2 class="name">招商银行</h2><h3>净息差承压，净利息收入为何还能增长？</h3><p class="deck">从净利息收入、手续费和其他净收入，进入银行成本、信用减值、监管资本与资金结构，不硬套工业企业利润表。</p>
-  <div class="card-viz"><div class="figure-k">净利息收入占营业收入</div><div class="major">62.9%</div><div class="track" role="img" aria-label="净利息 62.9%、其他净收入 37.1%"><i style="width:62.9%"></i><i style="width:37.1%"></i></div><div class="legend"><span>净利息 62.9%</span><span>其他净收入 37.1%</span></div></div>
-  <div class="card-note">2026H1 · 银行专属会计逻辑</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/research/2026-h1-v10/688111.html" data-industry="软件" data-search="金山办公 688111 软件 订阅与办公软件" aria-label="阅读金山办公2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">688111.SH</span><span class="card-cat">订阅与办公软件</span></div>
-  <h2 class="name">金山办公</h2><h3>利润暴增，软件经营本身增长了多少？</h3><p class="deck">拆分个人、企业与软件产品收入，检验毛利与投资收益的影响，并将净利润逐项调节为经营现金流。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 合并净利润</div><div class="major">25.18 亿</div></div>
-  <div class="card-note">2026H1 · 非经常收益与现金调节</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/research/2026-h1-v10/600519.html" data-industry="消费" data-search="贵州茅台 600519 消费 白酒与财务公司" aria-label="阅读贵州茅台2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">600519.SH</span><span class="card-cat">白酒与财务公司</span></div>
-  <h2 class="name">贵州茅台</h2><h3>现金流大幅增长，真的是白酒卖得更好吗？</h3><p class="deck">酒类产品与渠道的毛利结构是一回事，财务公司的成员存款与同业资金流又是另一回事。二者必须分开。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 经营现金流</div><div class="major">706.91 亿</div></div>
-  <div class="card-note">2026H1 · 财务公司现金流专属口径</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/research/2026-h1-v10/000333.html" data-industry="制造" data-search="美的集团 000333 制造 综合制造与金融子公司" aria-label="阅读美的集团2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">000333.SZ</span><span class="card-cat">综合制造与金融子公司</span></div>
-  <h2 class="name">美的集团</h2><h3>归母利润变化不大，扣非表现为何明显分化？</h3><p class="deck">先厘清业务分部父子层级与地区口径，再分析毛利、利润调整、金融子公司与营运资本的真实方向。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 合并营业总收入</div><div class="major">2,610.52 亿</div></div>
-  <div class="card-note">2026H1 · 分部层级及金融业务口径</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/688220.html" data-industry="半导体" data-search="翱捷科技-U 688220 半导体 通信基带芯片与 ASIC 定制" aria-label="阅读翱捷科技-U2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">688220.SH</span><span class="card-cat">通信基带芯片与 ASIC 定制</span></div>
-  <h2 class="name">翱捷科技-U</h2><h3>会计利润转正，经营现金流为何仍在流出？</h3><p class="deck">芯片销售与定制设计的毛利增长，如何经非经常性损益、库存与应收形成相反的现金结果？深究收入验收、合同负债及减值，并标注未勾稽的附注口径。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 经营现金流净额</div><div class="major">−3.77 亿</div></div>
-  <div class="card-note">2026H1 · 九项独立财务图形 · 完整披露副本来源证据 · 应收附注比率口径存在未解差异</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/600900.html" data-industry="公用事业" data-search="长江电力 600900 公用事业 六座梯级水电站与国际业务" aria-label="阅读长江电力2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">600900.SH</span><span class="card-cat">六座梯级水电站与国际业务</span></div>
-  <h2 class="name">长江电力</h2><h3>利润增长13%，为什么经营现金只增长0.57%？</h3><p class="deck">从1327.44亿千瓦时物理发电量，进入收入确认、成本、融资、财务投资与受限现金；2025H1比较数已按同控合并追溯调整。</p>
-  <div class="card-viz"><div class="figure-k">2026H1经营现金流净额</div><div class="major">241.28亿</div></div>
-  <div class="card-note">2026H1 · 水电原报告214页 · 完整三表与全间接法CFO核算 · 不以发电量冒充售电量</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/600276.html" data-industry="医药" data-search="恒瑞医药 600276 医药 创新药销售、许可交易与研发" aria-label="阅读恒瑞医药2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">600276.SH</span><span class="card-cat">创新药销售、许可交易与研发</span></div>
-  <h2 class="name">恒瑞医药</h2><h3>法定利润持平，为什么经营现金流下降54%？</h3><p class="deck">商品销售、授权许可与创新药销售子集不能重复加总；辨析公允价值、研发资本化、现金回款与非现金背书票据的差异。</p>
-  <div class="card-viz"><div class="figure-k">2026H1经营现金流净额</div><div class="major">19.87亿</div></div>
-  <div class="card-note">2026H1 · 医药原报告182页 · 许可与药品分源真实桑基 · 全间接法CFO与票据非现金结算</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/601628.html" data-industry="保险" data-search="中国人寿 601628 保险 寿险 · 资产负债联动与合同服务边际" aria-label="阅读中国人寿2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">601628.SH</span><span class="card-cat">寿险 · 资产负债联动与合同服务边际</span></div>
-  <h2 class="name">中国人寿</h2><h3>保费只增2.2%，归母利润为何增长228.6%？</h3><p class="deck">保险旧口径保费、CAS已赚服务收入、资产市场公允价值与承保财务损益、监管资本覆盖、CSM未赚服务存量，以及按原表直接法现金收支。逐项重建损益而不编造保费→营业收入的资金流。</p>
-  <div class="card-viz"><div class="figure-k">2026H1 经营现金流净额（同比−5.8%）</div><div class="major">2,828.79亿</div></div>
-  <div class="card-note">2026H1 · 104页官方原件 · 33行列源格 · 10组原创图 · 安永华明有限保证审阅（非审计）· 无独立第二人类研究审稿</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/600690.html" data-industry="制造" data-search="海尔智家 600690 制造 全球家电与智慧家庭" aria-label="阅读海尔智家2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">600690.SH</span><span class="card-cat">全球家电与智慧家庭</span></div>
-  <h2 class="name">海尔智家</h2><h3>毛利率改善，利润与现金为何仍承压？</h3><p class="deck">暖通增长与成本改善，能否覆盖费用、汇率及应收占用？用原始中报拆解业务毛利、扣非盈利与现金。</p>
-  <div class="card-viz"><div class="figure-k">2026H1归母净利润同比</div><div class="major">−14.27%</div><div class="track" role="img" aria-label="毛利 414.1990221531%、成本 1106.9514802232%"><i style="width:414.1990221531%"></i><i style="width:1106.9514802232%"></i></div><div class="legend"><span>毛利 414.1990221531%</span><span>成本 1106.9514802232%</span></div></div>
-  <div class="card-note">2026H1 · 原件与计算核验 · 人类二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/300548.html" data-industry="光通信" data-search="长芯博创 300548 光通信 光电芯片、器件与互联产品" aria-label="阅读长芯博创2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">300548.SZ</span><span class="card-cat">光电芯片、器件与互联产品</span></div>
-  <h2 class="name">长芯博创</h2><h3>利润接近翻倍，现金为何慢了一拍？</h3><p class="deck">长芯博创 2026H1：数通、消费及工业互联带来毛利增长，但少数权益、备货和应收决定了增长最终落到谁、何时成为现金。</p>
-  <div class="card-viz"><div class="figure-k">2026H1归母净利润同比</div><div class="major">+91.08%</div><div class="track" role="img" aria-label="毛利 8.2526602584%、成本 8.6317975503%"><i style="width:8.2526602584%"></i><i style="width:8.6317975503%"></i></div><div class="legend"><span>毛利 8.2526602584%</span><span>成本 8.6317975503%</span></div></div>
-  <div class="card-note">2026H1 · 原件与计算核验 · 人类二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/300570.html" data-industry="光通信" data-search="太辰光 300570 光通信 无源光互联、器件与传感" aria-label="阅读太辰光2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">300570.SZ</span><span class="card-cat">无源光互联、器件与传感</span></div>
-  <h2 class="name">太辰光</h2><h3>收入增长之后，利润与现金为何掉队？</h3><p class="deck">太辰光2026H1：光器件带来收入增长，但毛利率、汇兑与营运资金形成三重约束。把产业景气、会计盈利和现金兑现分开验证。</p>
-  <div class="card-viz"><div class="figure-k">2026H1扣非归母同比</div><div class="major">−2.55%</div><div class="track" role="img" aria-label="毛利 3.4840459401%、成本 6.5250694228%"><i style="width:3.4840459401%"></i><i style="width:6.5250694228%"></i></div><div class="legend"><span>毛利 3.4840459401%</span><span>成本 6.5250694228%</span></div></div>
-  <div class="card-note">2026H1 · 原件与计算核验 · 人类二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/600206.html" data-industry="新材料" data-search="有研新材 600206 新材料 薄膜材料、稀土与经营现金" aria-label="阅读有研新材2025FY完整独立财务研究">
-  <div class="card-head"><span class="ticker">600206.SH</span><span class="card-cat">薄膜材料、稀土与经营现金</span></div>
-  <h2 class="name">有研新材</h2><h3>薄膜材料撑起毛利，现金仍被占用</h3><p class="deck">铂族收入高于薄膜材料，留下的毛利却更少。回到集团账上，存货和经营性应收吸收资金，全年经营现金净额仍为负。</p>
-  <div class="card-viz"><div class="figure-k">全年经营现金净额</div><div class="major">−0.79亿元</div></div>
-  <div class="card-note">2025FY · 原件与计算核验 · 独立二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/688498.html" data-industry="光通信" data-search="源杰科技 688498 光通信 激光芯片、数据中心与现金资本开支" aria-label="阅读源杰科技20269M完整独立财务研究">
-  <div class="card-head"><span class="ticker">688498.SH</span><span class="card-cat">激光芯片、数据中心与现金资本开支</span></div>
-  <h2 class="name">源杰科技</h2><h3>高毛利能为扩产买单吗？</h3><p class="deck">从同份三季报拆出前六月与第三季度营收，追踪累计利润与收现，再检验经营现金能否覆盖长期资产购建支出。</p>
-  <div class="card-viz"><div class="figure-k">2026年前三季度集团毛利率</div><div class="major">81.70%</div></div>
-  <div class="card-note">20269M · 原件与计算核验 · 独立二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/002415.html" data-industry="智能物联" data-search="海康威视 002415 智能物联 主业毛利、存货储备与经营现金" aria-label="阅读海康威视2026H1完整独立财务研究">
-  <div class="card-head"><span class="ticker">002415.SZ</span><span class="card-cat">主业毛利、存货储备与经营现金</span></div>
-  <h2 class="name">海康威视</h2><h3>毛利率接近五成，现金为何只有利润的三成？</h3><p class="deck">存货较年初增加约九十亿元，原材料与产成品各占约一半；主业成本下降撑起一半毛利增量，汇兑与一只合营产业基金从相反方向改写了利润增速。</p>
-  <div class="card-viz"><div class="figure-k">2026年上半年经营现金/净利润</div><div class="major">35.42%</div></div>
-  <div class="card-note">2026H1 · 原件与计算核验 · 独立二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/600563.html" data-industry="电子元件" data-search="法拉电子 600563 电子元件 薄膜电容、购销结算与再投资" aria-label="阅读法拉电子2025FY完整独立财务研究">
-  <div class="card-head"><span class="ticker">600563.SH</span><span class="card-cat">薄膜电容、购销结算与再投资</span></div>
-  <h2 class="name">法拉电子</h2><h3>利润增长，现金为何几乎原地踏步？</h3><p class="deck">经营性应收少占用5.31亿元，应付却少提供5.64亿元。购建支出增加，经营现金扣除购建后的余量收缩。</p>
-  <div class="card-viz"><div class="figure-k">经营现金净额同比</div><div class="major">1.14%</div></div>
-  <div class="card-note">2025FY · 原件与计算核验 · 独立二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a>
-<a class="company" href="/603589.html" data-industry="消费" data-search="口子窖 603589 消费 白酒档次、区域销售与经营现金" aria-label="阅读口子窖2025FY完整独立财务研究">
-  <div class="card-head"><span class="ticker">603589.SH</span><span class="card-cat">白酒档次、区域销售与经营现金</span></div>
-  <h2 class="name">口子窖</h2><h3>经销商净增，口子窖收入为何少了三分之一？</h3><p class="deck">省内外销量与每千升收入都在下降。高档酒毛利率收缩，经营现金从净流入转为净流出。</p>
-  <div class="card-viz"><div class="figure-k">经营现金净额</div><div class="major">−2.16亿元</div></div>
-  <div class="card-note">2025FY · 原件与计算核验 · 独立二审未完成</div><div class="card-foot"><span>进入独立研究全文 · 原始证据与反证</span><span aria-hidden="true">↗</span></div>
- </a></div><p class="empty" id="empty-state" hidden>没有符合条件的公司，请清除搜索或选择“全部”。</p></section>
-<section id="updates" aria-labelledby="updates-title"><div class="section-head"><div><div class="section-num">最新报告期 / Latest filings</div><h2 id="updates-title">已有公司的新报告期</h2></div><p>同一家公司后续披露的季报或年报，独立成篇，沿用该公司的研究主线并检验上一期的判断。</p></div><div class="update-list"><a class="update-card" href="/300394-2026q3.html" aria-label="阅读天孚通信2026年三季报研究"><span class="ticker">300394.SZ · 2026年三季报</span><b>收入增21%、归母利润增42%，毛利率跃升能持续吗？</b><span class="update-deck">前三季度营业成本不增反降，毛利率升至六成；同时存货与应收各增约8亿元，经营现金占净利润的比例下降。</span><span class="update-meta">2026Q3单季归母净利润同比 <em>+55.30%</em> · 三季报 · 原件与计算核验 · 人类二审未完成</span><span aria-hidden="true">↗</span></a><a class="update-card" href="/300394-2026q1.html" aria-label="阅读天孚通信2026年一季报研究"><span class="ticker">300394.SZ · 2026年一季报</span><b>收入增41%、利润增46%，经营现金为何下降38%？</b><span class="update-deck">一季度收入与利润高增长，销售收现只增20%，应收款项融资、预付款和应付票据同时放大；把“赚到”和“收到”分开验证。</span><span class="update-meta">2026Q1经营现金净额同比 <em>−37.92%</em> · 一季报 · 原件与计算核验 · 人类二审未完成</span><span aria-hidden="true">↗</span></a><a class="update-card" href="/600036-2026q1.html" aria-label="阅读招商银行2026年一季报研究"><span class="ticker">600036.SH · 2026年一季报</span><b>收益率下滑，招行净利息收入为何增长？</b><span class="update-deck">贷款收息减少，客户存款付息降得更多。拆开存贷两端，再看信用减值怎样限制利息增量转成归母利润。</span><span class="update-meta">净利息收入同比增加 <em>+26.46亿元</em> · 原件与计算核验 · 独立二审未完成</span><span aria-hidden="true">↗</span></a></div></section>
-<section id="topics" class="feature-section" aria-labelledby="topics-title"><div class="section-head"><div><div class="section-num">02 / Cross-company perspectives</div><h2 id="topics-title">专题研究</h2></div><p>行业专题和单公司研究分开呈现。比较之前，必须先确认价值链角色、财务分母与报告期可比。</p></div><a class="feature" href="/optical-2026h1.html"><div class="words"><div class="eyebrow">Optical interconnect / 2026 H1</div><h3>同处 AI 光互连产业链，三家公司的利润与现金为什么走向不同？</h3><p>天孚通信、中际旭创和新易盛：上游器件与光模块不是同一经济模型。比较增长、毛利、经营现金流与再投资压力，而不是机械排名。</p><p style="color:#a8dbc5;font-weight:700;margin-top:26px">阅读完整产业链专题 ↗</p></div><div class="side"><div><small>INDEPENDENT CROSS-ISSUER RESEARCH</small><br><b>03</b></div><span>跨公司比较 · 不混用会计口径</span></div></a></section>
-<section id="method" class="method"><div class="section-num">03 / Research discipline</div><div class="inner"><div><h2>让图表承担财务含义，<br>而不是替数字做装饰。</h2><p>基于已建立的 Skill：以真实 PDF、报告期和会计合并口径为边界，按经济关系选择桑基图、利润桥、两期比较或现金调节图。无法勾稽的结论不强行画成连续资金流；图表只是财务研究的可读表达，不是研究本身。</p></div><div class="pipeline"><div><b>01 / 原始披露</b><p>原始文件 SHA、页码、单位、报告版本、合并范围。</p></div><div><b>02 / 专业核查</b><p>财务恒等式、重要附注、行业机制、竞争性解释。</p></div><div><b>03 / 可视化叙事</b><p>真实比例流带、符号与零基准、可复核数据表。</p></div><div><b>04 / 发布验收</b><p>桌面与移动端、真实导航、原始来源及未完成事项。</p></div></div></div></section>
-<details class="archive"><summary>历史出版版本与工程实验（不属于正式公司研究目录）</summary><p><a href="/research/2026-h1-v10/index.html">历史四公司合集</a><a href="/research/2026-h1-v9/index.html">早期重建版本</a><a href="/research-lab/2026-h1/index.html">单图工程实验</a></p></details></main>
-<footer class="footer"><div class="frame"><b>FINANCIALS IN VISUALS</b><span>多报告期 · 19 家公司 · 独立来源限定研究 · 不构成投资建议</span></div></footer>
-<script>(()=>{const buttons=[...document.querySelectorAll('.filter')],items=[...document.querySelectorAll('.company')],input=document.querySelector('.query'),status=document.querySelector('#live-count'),empty=document.querySelector('#empty-state');let current='all';function refresh(){const q=input.value.trim().toLowerCase();let count=0;for(const item of items){const visible=(current==='all'||item.dataset.industry===current)&&item.dataset.search.toLowerCase().includes(q);item.hidden=!visible;if(visible)count++;}status.textContent='显示 '+count+' / 19 家公司';empty.hidden=count!==0;}buttons.forEach(b=>b.addEventListener('click',()=>{current=b.dataset.filter;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refresh();}));input.addEventListener('input',refresh);refresh();})();</script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财报图解 · Financials in Visuals</title>
+<meta name="description" content="从上市公司原始披露出发，拆解利润、现金与再投资。按行业和报告期查找 A 股财报研究。">
+<style>:root{--ink:#19333c;--slate:#526971;--sea:#116651;--green:#239878;--line:#d4dad5;--paper:#f8f7f2;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;font-size:14px;color:inherit;background:none;border:0;padding:0;min-width:0}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid #b47d28;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.35;text-wrap:balance}
+.frame{width:min(1180px,90%);margin:auto}
+.skip{position:absolute;top:-80px;background:white;padding:10px}
+.skip:focus{top:0}
+header,.toolbar,.section-title,.controls,.filters,footer,.counts,.legend,#tabs,nav,.brand{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between;border-bottom:2px solid var(--ink);height:87px}
+.brand{font:700 29px/1 Georgia,serif;letter-spacing:-1.15px;gap:6px}
+.brand svg{margin-right:5px}
+.brand i{font-weight:400;color:var(--sea)}
+nav{gap:30px;font-size:14px;font-weight:600}
+nav a:hover,.inspect:hover,summary:hover,footer a:hover{color:var(--green)}
+.toolbar{padding:22px 0;border-bottom:1px solid var(--line)}
+.toolbar strong{font-size:20px;letter-spacing:.06em}
+.eyebrow{color:var(--sea);font:700 11px/1.5 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+select,input{border:1px solid #b7c4bf;background:#fffefa;border-radius:5px;height:42px;padding:0 12px}
+#choose{margin-left:auto;max-width:65%;font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0, .89fr) minmax(0,1.11fr);align-items:start;gap:6%;padding:40px 0 48px}
+.lead{padding:24px 0}
+#meta{font-size:15px;font-weight:700;color:var(--sea)}
+h1{font-size:clamp(32px,3.24vw,47px);margin:16px 0 21px;letter-spacing:-.02em;line-height:1.36}
+h1:focus{outline:none}
+#dek{color:var(--slate);line-height:1.95;max-width:30em}
+.read,.feature span{font-weight:600;display:inline-flex;align-items:center;gap:22px;color:white;background:var(--ink);padding:10px 18px;border-radius:4px;margin-top:30px;font-size:14px}
+.read:hover,.filter:hover,.feature:hover span{background:#1c635a;color:white}
+.paper{background:#fffefa;border:1px solid var(--line);border-radius:9px;box-shadow:0 5px 12px #19333c06;padding:17px 28px 12px;min-width:0}
+#tabs{gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#tabs>*{font-size:14px;line-height:36px;border-bottom:2px solid transparent;color:var(--slate)}
+#tabs [aria-pressed=true],#tabs strong{color:var(--sea);border-color:var(--green);font-weight:700}
+.paper h2{line-height:1.45;font-family:inherit;font-size:21px;margin:18px 0 12px}
+.legend,small,.counts,footer,.archive{font-size:13px;color:var(--slate)}
+.legend{gap:14px;font-size:12px}
+.legend span:last-child{margin-left:auto}
+.legend .prior:before,.legend .current:before{content:"";display:inline-block;width:15px;height:8px;margin-right:6px;background:#9cabb2}
+.legend .current:before{background:#263f47}
+.measure{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;font-size:14px;margin-top:12px}
+.stacks>div{display:grid;align-items:center;grid-template-columns:1fr 6em;text-align:right;font:600 14px/1.5 Arial,sans-serif}
+.stacks .prior{font-weight:400;color:var(--slate)}
+.rail{height:100%;position:relative;border-bottom:1px solid #eef0ed}
+.rail:after{content:"";position:absolute;top:0;bottom:0;left:var(--zero);width:1px;background:#6e8284}
+.rail i{height:52%;position:absolute;top:24%;background:#263f47}
+.prior .rail i{background:#9cabb2}
+.rail i.negative{background:#b65352}
+.prior .rail i.negative{background:#e2a29b}
+.finding{background:#eaf3ee;color:#184d43;margin:17px 0 4px;padding:12px 15px;font-size:14px}
+.finding>span{display:block;font-size:13px;margin-top:3px}
+summary{font-size:14px;cursor:pointer;color:var(--sea);font-weight:600;padding:10px 0}
+#audit{border-top:1px solid var(--line);padding:14px 0;color:var(--slate);font-size:14px;overflow-wrap:anywhere}
+#audit b,.formula{color:var(--ink)}
+#audit p{margin:8px 0}
+.scenarios{margin-top:14px}
+#companies{border-top:2px solid;padding-top:24px}
+.section-title,.counts,footer{justify-content:space-between}
+.section-title h2,#topics h2{font-size:32px;margin-top:6px}
+.section-title p{color:var(--slate);font-size:14px}
+.controls{margin:22px 0 12px;gap:10px}
+.query{flex:1}
+#period{min-width:156px}
+#reset,#clear{color:var(--sea);font-weight:700;padding:7px}
+.filters{flex-wrap:wrap;gap:4px}
+.filter,.inspect{font-size:14px;padding:6px 12px;border-radius:4px}
+.filter[aria-pressed=true]{background:var(--ink);color:white}
+.counts{margin:18px 0 8px}
+article{display:grid;grid-template-columns:1fr auto;align-items:center;border-top:1px solid var(--line);padding:0 10px;gap:18px}
+article:hover{background:#eeefe9}
+article a{display:grid;align-items:center;grid-template-columns:18% 1fr 22% 20px;gap:18px;padding:22px 0}
+.issuer b,.signal b{display:block;font:700 21px/1.45 var(--serif)}
+.signal{text-align:right}
+.signal b{font-family:Georgia,var(--serif);font-size:22px}
+.story h3{font-size:17px;font-weight:600;margin-top:4px}
+article a:hover h3{color:var(--sea);text-decoration:underline;text-underline-offset:4px}
+.arrow{font-size:21px}
+.inspect{border:1px solid #a9bfb8;color:var(--sea);font-weight:600}
+#empty-state{padding:3em 0;text-align:center}
+.feature{display:block;padding:40px 5%;background:#19333c;color:white;margin:32px 0 48px;border-radius:6px}
+.feature .eyebrow,.feature p{color:#afe1cf}
+.feature h2{margin:14px 0}
+.feature span{background:#eaf3ee;color:var(--sea)}
+#method{display:grid;grid-template-columns:.7fr repeat(3,1fr);gap:5%;margin-bottom:34px}
+#method p{font-size:14px;margin-top:8px;color:var(--slate)}
+#method h3{font-size:16px}
+footer{border-top:1px solid var(--line);padding:24px 0}
+.archive{padding-bottom:16px}
+@media(max-width:980px){
+.hero{gap:3%;grid-template-columns:40% 1fr}
+.paper{padding:14px 18px 8px}
+.measure{grid-template-columns:7.4em 1fr;font-size:13px}
+article a{gap:10px}
+article{gap:8px}
+.issuer b,.signal b{font-size:18px}
+#method{grid-template-columns:1fr 1fr;gap:20px}
+}
+@media(max-width:820px){
+.hero{display:block;padding:0 0 30px}
+.lead{padding:26px 0}
+#dek{max-width:none}
+.read{margin-top:18px}
+.brand{font-size:23px}
+nav{gap:15px}
+}
+@media(max-width:680px){
+header{height:62px}
+.brand{font-size:20px;gap:4px;letter-spacing:-.6px}
+.brand svg{width:24px;margin-right:2px}
+nav a:not(:first-child),.toolbar .eyebrow,.arrow{display:none}
+.toolbar{padding:12px 0;gap:6px}
+.toolbar strong{font-size:16px}
+#choose{font-size:13px;padding:0 5px;max-width:70%}
+h1{font-size:29px;margin:10px 0 13px}
+#meta,#dek{font-size:14px}
+.lead{padding:18px 0}
+#tabs{gap:14px}
+#tabs>*{font-size:13px}
+.paper{padding:10px 14px 5px}
+.paper h2{font-size:18px;margin-top:13px}
+.measure{grid-template-columns:1fr;margin-top:9px;gap:3px}
+.stacks>div{line-height:1.35}
+.legend{gap:9px;font-size:11px}
+.finding{padding:10px;font-size:13px}
+.section-title{display:block}
+.section-title h2,#topics h2{font-size:25px}
+.section-title p{margin-top:5px;font-size:13px}
+.controls{flex-wrap:wrap}
+.query{flex-basis:100%;font-size:16px}
+#period{flex:1}
+.filter{padding:6px 9px;font-size:13px}
+article{padding:18px 0;position:relative;display:block}
+article a{display:block;padding:0}
+.issuer b{font-size:19px}
+.story{margin:9px 0}
+.story h3{font-size:16px}
+.signal{text-align:left;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.signal b{font-size:19px}
+.inspect{position:absolute;right:0;top:18px}
+#method{display:block}
+#method div{margin-top:18px}
+footer,.counts{font-size:12px}
+.feature{padding:26px 18px}
+}
+.negative-key{color:#963f40}
+.breakdown{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font-size:13px}
+.breakdown>div{display:grid;grid-template-columns:minmax(90px,1.7fr) 1fr 1fr;gap:6px;text-align:right;padding:4px 0}
+.breakdown span:first-child{text-align:left}
+.breakdown p{color:var(--slate);margin:5px 0}
+.finding span span{display:inline-block}
+@media (max-width:420px){.legend{flex-wrap:wrap;row-gap:0}.legend .negative-key{order:5;width:100%}}
+</style></head>
+<body><a class="skip" href="#companies">跳到公司研究</a>
+<header class="frame"><a class="brand" href="/"><svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32"><path fill="#239878" d="M0 3H35L28 10H0Z"/><path fill="#426972" d="M0 13H25L18 20H0Z"/><path fill="#19333c" d="M0 23H15L8 30H0Z"/></svg>Financials <i>in</i> Visuals</a>
+<nav><a href="#companies">公司研究</a><a href="#topics">行业专题</a><a href="#method">研究方法</a></nav></header>
+<main class="frame"><section id="reader" aria-label="财报图解">
+<div class="toolbar"><strong>财报图解</strong><span class="eyebrow">Financial breakdown</span>
+<select id="choose" aria-label="切换图解公司与报告期"><option value="/300394-2026q3.html">天孚通信 · 2026年前三季度</option><option value="/300394.html">天孚通信 · 2026年上半年</option><option value="/300394-2026q1.html">天孚通信 · 2026年一季度</option><option value="/300308.html">中际旭创 · 2026年上半年</option><option value="/300502.html">新易盛 · 2026年上半年</option><option value="/research/2026-h1-v10/600036.html">招商银行 · 2026年上半年</option><option value="/600036-2026q1.html">招商银行 · 2026年一季度</option><option value="/research/2026-h1-v10/688111.html">金山办公 · 2026年上半年</option><option value="/research/2026-h1-v10/600519.html">贵州茅台 · 2026年上半年</option><option value="/research/2026-h1-v10/000333.html">美的集团 · 2026年上半年</option><option value="/688220.html">翱捷科技-U · 2026年上半年</option><option value="/600900.html">长江电力 · 2026年上半年</option><option value="/600276.html">恒瑞医药 · 2026年上半年</option><option value="/601628.html">中国人寿 · 2026年上半年</option><option value="/600690.html">海尔智家 · 2026年上半年</option><option value="/300548.html">长芯博创 · 2026年上半年</option><option value="/300570.html">太辰光 · 2026年上半年</option><option value="/600206.html">有研新材 · 2025年全年</option><option value="/688498.html">源杰科技 · 2026年前三季度</option><option value="/002415.html">海康威视 · 2026年上半年</option><option value="/600563.html">法拉电子 · 2025年全年</option><option value="/603589.html">口子窖 · 2025年全年</option></select></div>
+<div class="hero"><div class="lead"><div id="meta">中际旭创</div><h1 tabindex="-1">利润增长逾两倍，经营现金为何下降？</h1><p id="dek">应收和存货占用了多少现金？把利润表与现金流量表放在一起，再看经营现金能否覆盖扩产支出。</p>
+<a class="read" id="read" href="/300308.html">阅读全文 <span>↗</span></a></div>
+<div class="paper"><div id="tabs" role="group" aria-label="分析问题"></div>
+<h2 id="question"></h2><div id="chart" aria-live="polite"></div>
+<details id="proof"><summary>计算与原始页码</summary><div id="audit"></div></details></div></div></section>
+<section id="companies"><div class="section-title"><div><div class="eyebrow">Research library</div><h2>公司研究</h2></div>
+<p>19 家公司　·　12 个行业　·　22 篇报告</p></div>
+<div class="controls"><input class="query" type="search" aria-label="搜索公司、代码或研究问题" placeholder="搜索公司、代码、关键词，空格组合">
+<select id="period" aria-label="按报告期筛选"><option value="">全部报告期</option><option value="20269M">2026年前三季度</option><option value="2026H1">2026年上半年</option><option value="2026Q1">2026年一季度</option><option value="2025FY">2025年全年</option></select><button id="reset">重置</button></div>
+<div class="filters" role="group" aria-label="按行业筛选"><button class="filter" type="button" data-filter="all" aria-pressed="true">全部 19</button><button class="filter" type="button" data-filter="光通信" aria-pressed="false">光通信</button><button class="filter" type="button" data-filter="银行" aria-pressed="false">银行</button><button class="filter" type="button" data-filter="软件" aria-pressed="false">软件</button><button class="filter" type="button" data-filter="消费" aria-pressed="false">消费</button><button class="filter" type="button" data-filter="制造" aria-pressed="false">制造</button><button class="filter" type="button" data-filter="半导体" aria-pressed="false">半导体</button><button class="filter" type="button" data-filter="公用事业" aria-pressed="false">公用事业</button><button class="filter" type="button" data-filter="医药" aria-pressed="false">医药</button><button class="filter" type="button" data-filter="保险" aria-pressed="false">保险</button><button class="filter" type="button" data-filter="新材料" aria-pressed="false">新材料</button><button class="filter" type="button" data-filter="智能物联" aria-pressed="false">智能物联</button><button class="filter" type="button" data-filter="电子元件" aria-pressed="false">电子元件</button></div>
+<div class="counts"><span id="live-count" role="status">显示 19 / 19 家公司</span><span>点击标题阅读全文</span></div>
+<div id="company-cards"><article data-sector="光通信" data-code="300394" data-period="20269M" data-search="天孚通信 300394 光通信 光器件与光连接 · 前三季度累计 收入增21%、归母利润增42%，毛利率跃升能持续吗？ 前三季度营业成本不增反降，毛利率升至六成；同时存货与应收各增约8亿元，经营现金占净利润的比例下降。 2026Q3单季归母净利润同比 20269M 2026年前三季度 300394.SZ 2026Q3 三季报 三季度累计 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="update-card" href="/300394-2026q3.html" data-industry="光通信">
+<div class="issuer"><b>天孚通信</b><small>300394.SZ　光通信</small></div>
+<div class="story"><small>2026年前三季度 · 光器件与光连接 · 前三季度累计</small><h3>收入增21%、归母利润增42%，毛利率跃升能持续吗？</h3></div>
+<div class="signal"><b>+55.30%</b><small>2026Q3单季归母净利润同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300394-2026q3.html" aria-label="拆解天孚通信2026年前三季度">图解</button></article>
+<article data-sector="光通信" data-code="300394" data-period="2026H1" data-search="天孚通信 300394 光通信 光器件与光连接 收入增长正在加速，现金与资本约束不能被忽略。 无源光器件是毛利增长的关键来源。继续沿着应收、原材料库存与资本投入追问：增长能否真正转成现金？ 2026H1 综合毛利率 2026H1 2026年上半年 300394.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/300394.html" data-industry="光通信">
+<div class="issuer"><b>天孚通信</b><small>300394.SZ　光通信</small></div>
+<div class="story"><small>2026年上半年 · 光器件与光连接</small><h3>收入增长正在加速，现金与资本约束不能被忽略。</h3></div>
+<div class="signal"><b>60.9%</b><small>综合毛利率</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300394.html" aria-label="拆解天孚通信2026年上半年">图解</button></article>
+<article data-sector="光通信" data-code="300394" data-period="2026Q1" data-search="天孚通信 300394 光通信 光器件与光连接 · 一季度 收入增41%、利润增46%，经营现金为何下降38%？ 一季度收入与利润高增长，销售收现只增20%，应收款项融资、预付款和应付票据同时放大；把“赚到”和“收到”分开验证。 2026Q1经营现金净额同比 2026Q1 2026年一季度 300394.SZ 一季报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="update-card" href="/300394-2026q1.html" data-industry="光通信">
+<div class="issuer"><b>天孚通信</b><small>300394.SZ　光通信</small></div>
+<div class="story"><small>2026年一季度 · 光器件与光连接 · 一季度</small><h3>收入增41%、利润增46%，经营现金为何下降38%？</h3></div>
+<div class="signal"><b>−37.92%</b><small>经营现金净额同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300394-2026q1.html" aria-label="拆解天孚通信2026年一季度">图解</button></article>
+<article data-sector="光通信" data-code="300308" data-period="2026H1" data-search="中际旭创 300308 光通信 光模块与高速互联 利润增长逾两倍，经营现金为何下降？ 应收和存货占用了多少现金？把利润表与现金流量表放在一起，再看经营现金能否覆盖扩产支出。 2026H1 综合毛利率 2026H1 2026年上半年 300308.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/300308.html" data-industry="光通信">
+<div class="issuer"><b>中际旭创</b><small>300308.SZ　光通信</small></div>
+<div class="story"><small>2026年上半年 · 光模块与高速互联</small><h3>利润增长逾两倍，经营现金为何下降？</h3></div>
+<div class="signal"><b>46.3%</b><small>综合毛利率</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300308.html" aria-label="拆解中际旭创2026年上半年">图解</button></article>
+<article data-sector="光通信" data-code="300502" data-period="2026H1" data-search="新易盛 300502 光通信 高速光模块 销售额翻倍，但高端化能否带来持续的现金回报？ 收入增速与出货量增速不是同一个指标。研究平均实现收入、产品结构、库存、应收与现金转换之间的关系。 2026H1 综合毛利率 2026H1 2026年上半年 300502.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/300502.html" data-industry="光通信">
+<div class="issuer"><b>新易盛</b><small>300502.SZ　光通信</small></div>
+<div class="story"><small>2026年上半年 · 高速光模块</small><h3>销售额翻倍，但高端化能否带来持续的现金回报？</h3></div>
+<div class="signal"><b>48.4%</b><small>综合毛利率</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300502.html" aria-label="拆解新易盛2026年上半年">图解</button></article>
+<article data-sector="银行" data-code="600036" data-period="2026H1" data-search="招商银行 600036 银行 商业银行 净息差承压，净利息收入为何还能增长？ 从净利息收入、手续费和其他净收入，进入银行成本、信用减值、监管资本与资金结构，不硬套工业企业利润表。 净利息收入占营业收入 2026H1 2026年上半年 600036.SH 半年报 中报 收息与付息，哪一端改变了净收入？ 利息收入 利息支出 净利息收入">
+<a class="company" href="/research/2026-h1-v10/600036.html" data-industry="银行">
+<div class="issuer"><b>招商银行</b><small>600036.SH　银行</small></div>
+<div class="story"><small>2026年上半年 · 商业银行</small><h3>净息差承压，净利息收入为何还能增长？</h3></div>
+<div class="signal"><b>62.9%</b><small>净利息收入占营业收入</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/research/2026-h1-v10/600036.html" aria-label="拆解招商银行2026年上半年">图解</button></article>
+<article data-sector="银行" data-code="600036" data-period="2026Q1" data-search="招商银行 600036 银行 利息收支与信用减值 收益率下滑，招行净利息收入为何增长？ 贷款收息减少，客户存款付息降得更多。拆开存贷两端，再看信用减值怎样限制利息增量转成归母利润。 净利息收入同比增加 2026Q1 2026年一季度 600036.SH 一季报 收息与付息，哪一端改变了净收入？ 利息收入 利息支出 净利息收入">
+<a class="update-card" href="/600036-2026q1.html" data-industry="银行">
+<div class="issuer"><b>招商银行</b><small>600036.SH　银行</small></div>
+<div class="story"><small>2026年一季度 · 利息收支与信用减值</small><h3>收益率下滑，招行净利息收入为何增长？</h3></div>
+<div class="signal"><b>+26.46亿元</b><small>净利息收入同比增加</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600036-2026q1.html" aria-label="拆解招商银行2026年一季度">图解</button></article>
+<article data-sector="软件" data-code="688111" data-period="2026H1" data-search="金山办公 688111 软件 订阅与办公软件 利润暴增，软件经营本身增长了多少？ 拆分个人、企业与软件产品收入，检验毛利与投资收益的影响，并将净利润逐项调节为经营现金流。 2026H1 合并净利润 2026H1 2026年上半年 688111.SH 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/research/2026-h1-v10/688111.html" data-industry="软件">
+<div class="issuer"><b>金山办公</b><small>688111.SH　软件</small></div>
+<div class="story"><small>2026年上半年 · 订阅与办公软件</small><h3>利润暴增，软件经营本身增长了多少？</h3></div>
+<div class="signal"><b>25.18 亿</b><small>合并净利润</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/research/2026-h1-v10/688111.html" aria-label="拆解金山办公2026年上半年">图解</button></article>
+<article data-sector="消费" data-code="600519" data-period="2026H1" data-search="贵州茅台 600519 消费 白酒与财务公司 现金流大幅增长，真的是白酒卖得更好吗？ 酒类产品与渠道的毛利结构是一回事，财务公司的成员存款与同业资金流又是另一回事。二者必须分开。 2026H1 经营现金流 2026H1 2026年上半年 600519.SH 半年报 中报 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/research/2026-h1-v10/600519.html" data-industry="消费">
+<div class="issuer"><b>贵州茅台</b><small>600519.SH　消费</small></div>
+<div class="story"><small>2026年上半年 · 白酒与财务公司</small><h3>现金流大幅增长，真的是白酒卖得更好吗？</h3></div>
+<div class="signal"><b>706.91 亿</b><small>经营现金流</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/research/2026-h1-v10/600519.html" aria-label="拆解贵州茅台2026年上半年">图解</button></article>
+<article data-sector="制造" data-code="000333" data-period="2026H1" data-search="美的集团 000333 制造 综合制造与金融子公司 归母利润变化不大，扣非表现为何明显分化？ 先厘清业务分部父子层级与地区口径，再分析毛利、利润调整、金融子公司与营运资本的真实方向。 2026H1 合并营业总收入 2026H1 2026年上半年 000333.SZ 半年报 中报 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/research/2026-h1-v10/000333.html" data-industry="制造">
+<div class="issuer"><b>美的集团</b><small>000333.SZ　制造</small></div>
+<div class="story"><small>2026年上半年 · 综合制造与金融子公司</small><h3>归母利润变化不大，扣非表现为何明显分化？</h3></div>
+<div class="signal"><b>2,610.52 亿</b><small>合并营业总收入</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/research/2026-h1-v10/000333.html" aria-label="拆解美的集团2026年上半年">图解</button></article>
+<article data-sector="半导体" data-code="688220" data-period="2026H1" data-search="翱捷科技-U 688220 半导体 通信基带芯片与 ASIC 定制 会计利润转正，经营现金流为何仍在流出？ 芯片销售与定制设计的毛利增长，如何经非经常性损益、库存与应收形成相反的现金结果？深究收入验收、合同负债及减值，并标注未勾稽的附注口径。 2026H1 经营现金流净额 2026H1 2026年上半年 688220.SH 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/688220.html" data-industry="半导体">
+<div class="issuer"><b>翱捷科技-U</b><small>688220.SH　半导体</small></div>
+<div class="story"><small>2026年上半年 · 通信基带芯片与 ASIC 定制</small><h3>会计利润转正，经营现金流为何仍在流出？</h3></div>
+<div class="signal"><b>−3.77 亿</b><small>经营现金流净额</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/688220.html" aria-label="拆解翱捷科技-U2026年上半年">图解</button></article>
+<article data-sector="公用事业" data-code="600900" data-period="2026H1" data-search="长江电力 600900 公用事业 六座梯级水电站与国际业务 利润增长13%，为什么经营现金只增长0.57%？ 从1327.44亿千瓦时物理发电量，进入收入确认、成本、融资、财务投资与受限现金；2025H1比较数已按同控合并追溯调整。 2026H1经营现金流净额 2026H1 2026年上半年 600900.SH 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/600900.html" data-industry="公用事业">
+<div class="issuer"><b>长江电力</b><small>600900.SH　公用事业</small></div>
+<div class="story"><small>2026年上半年 · 六座梯级水电站与国际业务</small><h3>利润增长13%，为什么经营现金只增长0.57%？</h3></div>
+<div class="signal"><b>241.28亿</b><small>经营现金流净额</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600900.html" aria-label="拆解长江电力2026年上半年">图解</button></article>
+<article data-sector="医药" data-code="600276" data-period="2026H1" data-search="恒瑞医药 600276 医药 创新药销售、许可交易与研发 法定利润持平，为什么经营现金流下降54%？ 商品销售、授权许可与创新药销售子集不能重复加总；辨析公允价值、研发资本化、现金回款与非现金背书票据的差异。 2026H1经营现金流净额 2026H1 2026年上半年 600276.SH 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/600276.html" data-industry="医药">
+<div class="issuer"><b>恒瑞医药</b><small>600276.SH　医药</small></div>
+<div class="story"><small>2026年上半年 · 创新药销售、许可交易与研发</small><h3>法定利润持平，为什么经营现金流下降54%？</h3></div>
+<div class="signal"><b>19.87亿</b><small>经营现金流净额</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600276.html" aria-label="拆解恒瑞医药2026年上半年">图解</button></article>
+<article data-sector="保险" data-code="601628" data-period="2026H1" data-search="中国人寿 601628 保险 寿险 · 资产负债联动与合同服务边际 保费只增2.2%，归母利润为何增长228.6%？ 保险旧口径保费、CAS已赚服务收入、资产市场公允价值与承保财务损益、监管资本覆盖、CSM未赚服务存量，以及按原表直接法现金收支。逐项重建损益而不编造保费→营业收入的资金流。 2026H1 经营现金流净额（同比−5.8%） 2026H1 2026年上半年 601628.SH 半年报 中报 保险服务收入扣除服务费用后剩多少？ 保险服务收入 保险服务费用 分保前服务差额">
+<a class="company" href="/601628.html" data-industry="保险">
+<div class="issuer"><b>中国人寿</b><small>601628.SH　保险</small></div>
+<div class="story"><small>2026年上半年 · 寿险 · 资产负债联动与合同服务边际</small><h3>保费只增2.2%，归母利润为何增长228.6%？</h3></div>
+<div class="signal"><b>2,828.79亿</b><small>经营现金流净额（同比−5.8%）</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/601628.html" aria-label="拆解中国人寿2026年上半年">图解</button></article>
+<article data-sector="制造" data-code="600690" data-period="2026H1" data-search="海尔智家 600690 制造 全球家电与智慧家庭 毛利率改善，利润与现金为何仍承压？ 暖通增长与成本改善，能否覆盖费用、汇率及应收占用？用原始中报拆解业务毛利、扣非盈利与现金。 2026H1归母净利润同比 2026H1 2026年上半年 600690.SH 半年报 中报 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/600690.html" data-industry="制造">
+<div class="issuer"><b>海尔智家</b><small>600690.SH　制造</small></div>
+<div class="story"><small>2026年上半年 · 全球家电与智慧家庭</small><h3>毛利率改善，利润与现金为何仍承压？</h3></div>
+<div class="signal"><b>−14.27%</b><small>归母净利润同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600690.html" aria-label="拆解海尔智家2026年上半年">图解</button></article>
+<article data-sector="光通信" data-code="300548" data-period="2026H1" data-search="长芯博创 300548 光通信 光电芯片、器件与互联产品 利润接近翻倍，现金为何慢了一拍？ 长芯博创 2026H1：数通、消费及工业互联带来毛利增长，但少数权益、备货和应收决定了增长最终落到谁、何时成为现金。 2026H1归母净利润同比 2026H1 2026年上半年 300548.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/300548.html" data-industry="光通信">
+<div class="issuer"><b>长芯博创</b><small>300548.SZ　光通信</small></div>
+<div class="story"><small>2026年上半年 · 光电芯片、器件与互联产品</small><h3>利润接近翻倍，现金为何慢了一拍？</h3></div>
+<div class="signal"><b>+91.08%</b><small>归母净利润同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300548.html" aria-label="拆解长芯博创2026年上半年">图解</button></article>
+<article data-sector="光通信" data-code="300570" data-period="2026H1" data-search="太辰光 300570 光通信 无源光互联、器件与传感 收入增长之后，利润与现金为何掉队？ 太辰光2026H1：光器件带来收入增长，但毛利率、汇兑与营运资金形成三重约束。把产业景气、会计盈利和现金兑现分开验证。 2026H1扣非归母同比 2026H1 2026年上半年 300570.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/300570.html" data-industry="光通信">
+<div class="issuer"><b>太辰光</b><small>300570.SZ　光通信</small></div>
+<div class="story"><small>2026年上半年 · 无源光互联、器件与传感</small><h3>收入增长之后，利润与现金为何掉队？</h3></div>
+<div class="signal"><b>−2.55%</b><small>扣非归母同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/300570.html" aria-label="拆解太辰光2026年上半年">图解</button></article>
+<article data-sector="新材料" data-code="600206" data-period="2025FY" data-search="有研新材 600206 新材料 薄膜材料、稀土与经营现金 薄膜材料撑起毛利，现金仍被占用 铂族收入高于薄膜材料，留下的毛利却更少。回到集团账上，存货和经营性应收吸收资金，全年经营现金净额仍为负。 全年经营现金净额 2025FY 2025年全年 600206.SH 年报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/600206.html" data-industry="新材料">
+<div class="issuer"><b>有研新材</b><small>600206.SH　新材料</small></div>
+<div class="story"><small>2025年全年 · 薄膜材料、稀土与经营现金</small><h3>薄膜材料撑起毛利，现金仍被占用</h3></div>
+<div class="signal"><b>−0.79亿元</b><small>全年经营现金净额</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600206.html" aria-label="拆解有研新材2025年全年">图解</button></article>
+<article data-sector="光通信" data-code="688498" data-period="20269M" data-search="源杰科技 688498 光通信 激光芯片、数据中心与现金资本开支 高毛利能为扩产买单吗？ 从同份三季报拆出前六月与第三季度营收，追踪累计利润与收现，再检验经营现金能否覆盖长期资产购建支出。 2026年前三季度集团毛利率 20269M 2026年前三季度 688498.SH 2026Q3 三季报 三季度累计 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/688498.html" data-industry="光通信">
+<div class="issuer"><b>源杰科技</b><small>688498.SH　光通信</small></div>
+<div class="story"><small>2026年前三季度 · 激光芯片、数据中心与现金资本开支</small><h3>高毛利能为扩产买单吗？</h3></div>
+<div class="signal"><b>81.70%</b><small>集团毛利率</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/688498.html" aria-label="拆解源杰科技2026年前三季度">图解</button></article>
+<article data-sector="智能物联" data-code="002415" data-period="2026H1" data-search="海康威视 002415 智能物联 主业毛利、存货储备与经营现金 毛利率接近五成，现金为何只有利润的三成？ 存货较年初增加约九十亿元，原材料与产成品各占约一半；主业成本下降撑起一半毛利增量，汇兑与一只合营产业基金从相反方向改写了利润增速。 2026年上半年经营现金/净利润 2026H1 2026年上半年 002415.SZ 半年报 中报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/002415.html" data-industry="智能物联">
+<div class="issuer"><b>海康威视</b><small>002415.SZ　智能物联</small></div>
+<div class="story"><small>2026年上半年 · 主业毛利、存货储备与经营现金</small><h3>毛利率接近五成，现金为何只有利润的三成？</h3></div>
+<div class="signal"><b>35.42%</b><small>经营现金/净利润</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/002415.html" aria-label="拆解海康威视2026年上半年">图解</button></article>
+<article data-sector="电子元件" data-code="600563" data-period="2025FY" data-search="法拉电子 600563 电子元件 薄膜电容、购销结算与再投资 利润增长，现金为何几乎原地踏步？ 经营性应收少占用5.31亿元，应付却少提供5.64亿元。购建支出增加，经营现金扣除购建后的余量收缩。 经营现金净额同比 2025FY 2025年全年 600563.SH 年报 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利">
+<a class="company" href="/600563.html" data-industry="电子元件">
+<div class="issuer"><b>法拉电子</b><small>600563.SH　电子元件</small></div>
+<div class="story"><small>2025年全年 · 薄膜电容、购销结算与再投资</small><h3>利润增长，现金为何几乎原地踏步？</h3></div>
+<div class="signal"><b>1.14%</b><small>经营现金净额同比</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/600563.html" aria-label="拆解法拉电子2025年全年">图解</button></article>
+<article data-sector="消费" data-code="603589" data-period="2025FY" data-search="口子窖 603589 消费 白酒档次、区域销售与经营现金 经销商净增，口子窖收入为何少了三分之一？ 省内外销量与每千升收入都在下降。高档酒毛利率收缩，经营现金从净流入转为净流出。 经营现金净额 2025FY 2025年全年 603589.SH 年报 收入扣去营业成本后留下多少？ 营业收入 营业成本 毛利 合并净利润与经营现金相差多少？ 合并净利润 经营现金净额 利润与现金之差 经营现金能覆盖长期资产购建吗？ 经营现金净额 购建长期资产付现 购建后现金余量 扣除非经常损益后，利润差多少？ 归母净利润 扣非归母净利润 非经常损益净影响">
+<a class="company" href="/603589.html" data-industry="消费">
+<div class="issuer"><b>口子窖</b><small>603589.SH　消费</small></div>
+<div class="story"><small>2025年全年 · 白酒档次、区域销售与经营现金</small><h3>经销商净增，口子窖收入为何少了三分之一？</h3></div>
+<div class="signal"><b>−2.16亿元</b><small>经营现金净额</small></div>
+<span class="arrow" aria-hidden="true">↗</span></a>
+<button type="button" class="inspect" data-route="/603589.html" aria-label="拆解口子窖2025年全年">图解</button></article></div>
+<div id="empty-state" hidden>没有匹配的报告。<button id="clear">清空筛选</button></div></section>
+<section id="topics"><a class="feature" href="/optical-2026h1.html"><div class="eyebrow">行业专题　 /　 2026 年上半年</div>
+<h2>光互连产业链，谁把利润变成了现金？</h2><p>天孚通信　/　中际旭创　/　新易盛</p><span>阅读对比研究 ↗</span></a></section>
+<section id="method"><h2>研究方法</h2><div><h3>原始披露</h3><p>图解沿用每篇报告的合并账本。展开计算可核对原件物理页和元值。历史账本的核查范围见各篇原文。</p></div>
+<div><h3>比较口径</h3><p>流量按同一累计期间比较。只有两期输入齐全才计算变化。固定一项的试算用于区分算术贡献，无法证明经营原因。</p></div>
+<div><h3>研究边界</h3><p>银行看收付息，保险区分保费与服务收入。含财务公司的集团须单独核查资金往来。独立人工二审尚未完成。</p></div></section>
+<details class="archive"><summary>历史版本</summary><a href="/research/2026-h1-v10/index.html">四公司合集</a>　<a href="/research/2026-h1-v9/index.html">早期研究</a>　<a href="/research-lab/2026-h1/index.html">图表实验</a></details>
+</main><footer class="frame">Financials in Visuals　·　仅供研究，不构成投资建议 <a href="#reader">回到图解 ↑</a></footer>
+<script type="application/json" id="source">{"/300394.html":{"name":"天孚通信","code":"300394","sector":"光通信","period":"2026年上半年","prior":"2025年上半年","story":"收入增长正在加速，现金与资本约束不能被忽略。","deck":"无源光器件是毛利增长的关键来源。继续沿着应收、原材料库存与资本投入追问：增长能否真正转成现金？","note":"原始研究 · 后续独立复核","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["1204413560.86","1000881668.42","203531892.44"],"pages":[62,65]},"prior":{"yuan":["899424956.59","608178009.04","291246947.55"],"pages":[62,65]},"change":"-87715055.11","effects":["304988604.27","-392703659.38"],"hold_left":"-101456711.83","hold_right":"596235551.82","source":{"net_profit":62,"cfo":65,"net_profit_prior":62,"cfo_prior":65}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1000881668.42","308342051.19","692539617.23"],"pages":[65,65]},"prior":{"yuan":["608178009.04","204814446.69","403363562.35"],"pages":[65,65]},"change":"289176054.88","effects":["392703659.38","-103527604.50"],"hold_left":"299835957.85","hold_right":"796067221.73","source":{"cfo":65,"capex_cash":65,"cfo_prior":65,"capex_cash_prior":65}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["2827938748.37","1106583801.94","1721354946.43"],"pages":[61,61]},"prior":{"yuan":["2455890299.50","1208582310.73","1247307988.77"],"pages":[61,61]},"change":"474046957.66","effects":["372048448.87","101998508.79"],"hold_left":"1349306497.56","hold_right":"1619356437.64","source":{"revenue":61,"cogs":61,"revenue_prior":61,"cogs_prior":61}}]},"/300308.html":{"name":"中际旭创","code":"300308","sector":"光通信","period":"2026年上半年","prior":"2025年上半年","story":"利润增长逾两倍，经营现金为何下降？","deck":"应收和存货占用了多少现金？把利润表与现金流量表放在一起，再看经营现金能否覆盖扩产支出。","note":"待完成独立来源语义复核","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["14733426763.13","1799674832.02","12933751931.11"],"pages":[57,60]},"prior":{"yuan":["4242457490.32","3218463287.30","1023994203.02"],"pages":[57,60]},"change":"11909757728.09","effects":["10490969272.81","1418788455.28"],"hold_left":"2442782658.30","hold_right":"11514963475.83","source":{"net_profit":57,"cfo":60,"net_profit_prior":57,"cfo_prior":60}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1799674832.02","4802161195.37","-3002486363.35"],"pages":[60,60]},"prior":{"yuan":["3218463287.30","953722044.05","2264741243.25"],"pages":[60,60]},"change":"-5267227606.60","effects":["-1418788455.28","-3848439151.32"],"hold_left":"-1583697908.07","hold_right":"845952787.97","source":{"cfo":60,"capex_cash":60,"cfo_prior":60,"capex_cash_prior":60}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["13651149693.27","13091597476.79","559552216.48"],"pages":[57,8]},"prior_blocked":["adjusted_parent"],"source":{"parent_profit":57,"parent_profit_adjusted":8,"parent_profit_prior":57}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["41777861795.03","22454688140.44","19323173654.59"],"pages":[56,56]},"prior":{"yuan":["14789074837.80","8972966839.76","5816107998.04"],"pages":[56,56]},"change":"13507065656.55","effects":["26988786957.23","-13481721300.68"],"hold_left":"-7665613302.64","hold_right":"32804894955.27","source":{"revenue":56,"cogs":56,"revenue_prior":56,"cogs_prior":56}}]},"/300502.html":{"name":"新易盛","code":"300502","sector":"光通信","period":"2026年上半年","prior":"2025年上半年","story":"销售额翻倍，但高端化能否带来持续的现金回报？","deck":"收入增速与出货量增速不是同一个指标。研究平均实现收入、产品结构、库存、应收与现金转换之间的关系。","note":"原始研究 · 后续独立复核","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["7566314696.14","1616408524.15","5949906171.99"],"pages":[41,44]},"prior":{"yuan":["3942294268.37","952686853.97","2989607414.40"],"pages":[41,44]},"change":"2960298757.59","effects":["3624020427.77","-663721670.18"],"hold_left":"2325885744.22","hold_right":"6613627842.17","source":{"net_profit":41,"cfo":44,"net_profit_prior":41,"cfo_prior":44}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1616408524.15","1263841519.77","352567004.38"],"pages":[44,44]},"prior":{"yuan":["952686853.97","544767766.96","407919087.01"],"pages":[44,44]},"change":"-55352082.63","effects":["663721670.18","-719073752.81"],"hold_left":"-311154665.80","hold_right":"1071640757.19","source":{"cfo":44,"capex_cash":44,"cfo_prior":44,"capex_cash_prior":44}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["20909746962.20","10781121465.77","10128625496.43"],"pages":[41,41]},"prior":{"yuan":["10437170265.50","5487204465.82","4949965799.68"],"pages":[41,41]},"change":"5178659696.75","effects":["10472576696.70","-5293916999.95"],"hold_left":"-343951200.27","hold_right":"15422542496.38","source":{"revenue":41,"cogs":41,"revenue_prior":41,"cogs_prior":41}}]},"/research/2026-h1-v10/600036.html":{"name":"招商银行","code":"600036","sector":"银行","period":"2026年上半年","prior":"2025年上半年","story":"净息差承压，净利息收入为何还能增长？","deck":"从净利息收入、手续费和其他净收入，进入银行成本、信用减值、监管资本与资金结构，不硬套工业企业利润表。","note":"银行专属会计逻辑","tests":[{"id":"interest","question":"收息与付息，哪一端改变了净收入？","labels":["利息收入","利息支出","净利息收入"],"keys":["fin_interest_income","fin_interest_expense","nii"],"sign":-1,"boundary":"收付息按损益表确认。净利息收入变动不能直接解释为净息差变化。","next_check":"分拆平均生息资产、收益率与计息负债成本。若净收入增加而净息差下降，检验规模扩张的影响。","current":{"yuan":["172733000000","60711000000","112022000000"],"pages":[89,89,89]},"prior":{"yuan":["177014000000","70929000000","106085000000"],"pages":[89,89,89]},"change":"5937000000","effects":["-4281000000","10218000000"],"hold_left":"116303000000","hold_right":"101804000000","source":{"interest_in":89,"interest_out":89,"nii":89,"interest_in_prior":89,"interest_out_prior":89,"nii_prior":89}}]},"/research/2026-h1-v10/688111.html":{"name":"金山办公","code":"688111","sector":"软件","period":"2026年上半年","prior":"2025年上半年","story":"利润暴增，软件经营本身增长了多少？","deck":"拆分个人、企业与软件产品收入，检验毛利与投资收益的影响，并将净利润逐项调节为经营现金流。","note":"非经常收益与现金调节","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["2517594330.93","642693273.51","1874901057.42"],"pages":[60,63]},"prior_blocked":["net_profit"],"source":{"net_consolidated":60,"cfo":63,"cfo_prior":63}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["642693273.51","44701541.82","597991731.69"],"pages":[63,63]},"prior_blocked":["cash_capex"],"source":{"cfo":63,"capex_cash":63,"cfo_prior":63}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["2517594330.93","2487375431.21","30218899.72"],"pages":[6,6]},"prior":{"yuan":["747204516.37","727320191.45","19884324.92"],"pages":[6,6]},"change":"10334574.80","effects":["1770389814.56","-1760055239.76"],"hold_left":"-1740170914.84","hold_right":"1790274139.48","source":{"parent_ni":6,"reg_ni":6,"parent_ni_prior":6,"reg_ni_prior":6}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["3313262599.20","500458107.69","2812804491.51"],"pages":[6,29]},"prior":{"yuan":["2657121733.79","397720074.56","2259401659.23"],"pages":[6,29]},"change":"553402832.28","effects":["656140865.41","-102738033.13"],"hold_left":"2156663626.10","hold_right":"2915542524.64","source":{"rev":6,"cogs":29,"rev_prior":6,"cogs_prior":29}}]},"/research/2026-h1-v10/600519.html":{"name":"贵州茅台","code":"600519","sector":"消费","period":"2026年上半年","prior":"2025年上半年","story":"现金流大幅增长，真的是白酒卖得更好吗？","deck":"酒类产品与渠道的毛利结构是一回事，财务公司的成员存款与同业资金流又是另一回事。二者必须分开。","note":"财务公司现金流专属口径","tests":[{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["44516880421.86","44464207646.01","52672775.85"],"pages":[5,5]},"prior_blocked":["adjusted_parent"],"source":{"parent_ni":5,"reg_ni":5,"parent_ni_prior":5}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["90703260964.48","9473762565.88","81229498398.60"],"pages":[5,73]},"prior":{"yuan":["89389354416.84","7777491083.93","81611863332.91"],"pages":[5,73]},"change":"-382364934.31","effects":["1313906547.64","-1696271481.95"],"hold_left":"79915591850.96","hold_right":"82925769880.55","source":{"rev":5,"cogs":73,"rev_prior":5,"cogs_prior":73}}]},"/research/2026-h1-v10/000333.html":{"name":"美的集团","code":"000333","sector":"制造","period":"2026年上半年","prior":"2025年上半年","story":"归母利润变化不大，扣非表现为何明显分化？","deck":"先厘清业务分部父子层级与地区口径，再分析毛利、利润调整、金融子公司与营运资本的真实方向。","note":"分部层级及金融业务口径","tests":[{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["26446037000","19595179000","6850858000"],"pages":[7,7]},"prior":{"yuan":["26013690000","26235399000","-221709000"],"pages":[7,7]},"change":"7072567000","effects":["432347000","6640220000"],"hold_left":"6418511000","hold_right":"210638000","source":{"parent_ni":7,"reg_ni":7,"parent_ni_prior":7,"reg_ni_prior":7}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["260042490000","194366771000","65675719000"],"pages":[7,50]},"prior":{"yuan":["251123714000","186786157000","64337557000"],"pages":[7,50]},"change":"1338162000","effects":["8918776000","-7580614000"],"hold_left":"56756943000","hold_right":"73256333000","source":{"rev":7,"cogs":50,"rev_prior":7,"cogs_prior":50}}]},"/688220.html":{"name":"翱捷科技-U","code":"688220","sector":"半导体","period":"2026年上半年","prior":"2025年上半年","story":"会计利润转正，经营现金流为何仍在流出？","deck":"芯片销售与定制设计的毛利增长，如何经非经常性损益、库存与应收形成相反的现金结果？深究收入验收、合同负债及减值，并标注未勾稽的附注口径。","note":"九项独立财务图形 · 完整披露副本来源证据 · 应收附注比率口径存在未解差异","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["84243768.67","-377185378.31","461429146.98"],"pages":[87,90]},"prior_blocked":["net_profit"],"source":{"consolidated_net_profit":87,"cash_cfo":90,"cash_cfo_prior":90}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["-377185378.31","58014682.68","-435200060.99"],"pages":[90,91]},"prior_blocked":["cash_capex"],"source":{"cash_cfo":90,"capex_cash":91,"cash_cfo_prior":90}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["2451275102.27","1729758992.99","721516109.28"],"pages":[86,86]},"prior":{"yuan":["1898066392.20","1428913940.77","469152451.43"],"pages":[86,86]},"change":"252363657.85","effects":["553208710.07","-300845052.22"],"hold_left":"168307399.21","hold_right":"1022361161.50","source":{"rev":86,"cogs":86,"rev_prior":86,"cogs_prior":86}}]},"/600900.html":{"name":"长江电力","code":"600900","sector":"公用事业","period":"2026年上半年","prior":"2025年上半年","story":"利润增长13%，为什么经营现金只增长0.57%？","deck":"从1327.44亿千瓦时物理发电量，进入收入确认、成本、融资、财务投资与受限现金；2025H1比较数已按同控合并追溯调整。","note":"水电原报告214页 · 完整三表与全间接法CFO核算 · 不以发电量冒充售电量","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["15033525962.40","24128313774.37","-9094787811.97"],"pages":[51,55]},"prior_blocked":["net_profit"],"source":{"net_profit":51,"cfo":55,"cfo_prior":55}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["24128313774.37","4434616153.91","19693697620.46"],"pages":[55,55]},"prior_blocked":["cash_capex"],"source":{"cfo":55,"cash_capex":55,"cfo_prior":55}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["37929268927.18","15971160694.54","21958108232.64"],"pages":[50,50]},"prior":{"yuan":["36697614066.72","16101982065.34","20595632001.38"],"pages":[50,50]},"change":"1362476231.26","effects":["1231654860.46","130821370.80"],"hold_left":"20726453372.18","hold_right":"21827286861.84","source":{"rev":50,"cogs":50,"rev_prior":50,"cogs_prior":50}}]},"/600276.html":{"name":"恒瑞医药","code":"600276","sector":"医药","period":"2026年上半年","prior":"2025年上半年","story":"法定利润持平，为什么经营现金流下降54%？","deck":"商品销售、授权许可与创新药销售子集不能重复加总；辨析公允价值、研发资本化、现金回款与非现金背书票据的差异。","note":"医药原报告182页 · 许可与药品分源真实桑基 · 全间接法CFO与票据非现金结算","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["4465282419.88","1987003872.34","2478278547.54"],"pages":[78,80]},"prior_blocked":["net_profit"],"source":{"net_profit":78,"cfo":80,"cfo_prior":80}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1987003872.34","1577505322.86","409498549.48"],"pages":[80,80]},"prior_blocked":["cash_capex"],"source":{"cfo":80,"cash_capex":80,"cfo_prior":80}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["15455583728.11","2113343029.35","13342240698.76"],"pages":[77,77]},"prior":{"yuan":["15761193628.90","2114962169.18","13646231459.72"],"pages":[77,77]},"change":"-303990760.96","effects":["-305609900.79","1619139.83"],"hold_left":"13647850599.55","hold_right":"13340621558.93","source":{"rev":77,"cogs":77,"rev_prior":77,"cogs_prior":77}}]},"/601628.html":{"name":"中国人寿","code":"601628","sector":"保险","period":"2026年上半年","prior":"2025年上半年","story":"保费只增2.2%，归母利润为何增长228.6%？","deck":"保险旧口径保费、CAS已赚服务收入、资产市场公允价值与承保财务损益、监管资本覆盖、CSM未赚服务存量，以及按原表直接法现金收支。逐项重建损益而不编造保费→营业收入的资金流。","note":"104页官方原件 · 33行列源格 · 10组原创图 · 安永华明有限保证审阅（非审计）· 无独立第二人类研究审稿","tests":[{"id":"service","question":"保险服务收入扣除服务费用后剩多少？","labels":["保险服务收入","保险服务费用","分保前服务差额"],"keys":["insurance_revenue","insurance_expense"],"sign":-1,"boundary":"仅计算签发合同的两项差额。管理层保费、分出再保险、承保财务损益与投资收益均未计入。","next_check":"查合同服务边际释放、赔付和亏损合同变动。若差额改善仅来自赔付回落，不能据此判定新业务价值提高。","current":{"yuan":["112525000000","70442000000","42083000000"],"pages":[47,47]},"prior":{"yuan":["106874000000","88202000000","18672000000"],"pages":[47,47]},"change":"23411000000","effects":["5651000000","17760000000"],"hold_left":"36432000000","hold_right":"24323000000","source":{"service_revenue":47,"service_cost":47,"service_revenue_prior":47,"service_cost_prior":47}}]},"/600690.html":{"name":"海尔智家","code":"600690","sector":"制造","period":"2026年上半年","prior":"2025年上半年","story":"毛利率改善，利润与现金为何仍承压？","deck":"暖通增长与成本改善，能否覆盖费用、汇率及应收占用？用原始中报拆解业务毛利、扣非盈利与现金。","note":"原件与计算核验 · 人类二审未完成","tests":[{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["10316254946.26","9298750602.78","1017504343.48"],"pages":[71,192]},"prior":{"yuan":["12032995820.27","11702408556.70","330587263.57"],"pages":[71,192]},"change":"686917079.91","effects":["-1716740874.01","2403657953.92"],"hold_left":"2734245217.49","hold_right":"-1386153610.44","source":{"parent_net":71,"adjusted_parent":192,"parent_net_prior":71,"adjusted_parent_prior":192}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["152115050237.63","110695148022.32","41419902215.31"],"pages":[70,70]},"prior":{"yuan":["156494034448.85","114437933108.76","42056101340.09"],"pages":[70,70]},"change":"-636199124.78","effects":["-4378984211.22","3742785086.44"],"hold_left":"45798886426.53","hold_right":"37677117128.87","source":{"rev":70,"cogs":70,"rev_prior":70,"cogs_prior":70},"segments":[{"label":"智慧生活电器","revenue":"88951897657.57","cost":"63943026716.46","gross":"25008870941.11","change":"-2744170687.36","pages":[151,151],"previous":{"revenue":"94670267253.81","cost":"66917225625.34","gross":"27753041628.47","pages":[151,151]}},{"label":"智慧暖通方案","revenue":"44753572533.34","cost":"32205831496.67","gross":"12547741036.67","change":"1063040502.70","pages":[151,151],"previous":{"revenue":"42341311688.72","cost":"30856611154.75","gross":"11484700533.97","pages":[151,151]}},{"label":"智慧家庭生态及其他","revenue":"17631878808.35","cost":"13958632591.72","gross":"3673246216.63","change":"1361248167.08","pages":[151,151],"previous":{"revenue":"18725844291.22","cost":"16413846241.67","gross":"2311998049.55","pages":[151,151]}},{"label":"其他业务","revenue":"777701238.37","cost":"587657217.47","gross":"190044020.90","change":"-316317107.20","pages":[151,151],"previous":{"revenue":"756611215.10","cost":"250250087.00","gross":"506361128.10","pages":[151,151]}}]}]},"/300548.html":{"name":"长芯博创","code":"300548","sector":"光通信","period":"2026年上半年","prior":"2025年上半年","story":"利润接近翻倍，现金为何慢了一拍？","deck":"长芯博创 2026H1：数通、消费及工业互联带来毛利增长，但少数权益、备货和应收决定了增长最终落到谁、何时成为现金。","note":"原件与计算核验 · 人类二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["528578682.47","310502086.56","218076595.91"],"pages":[51,53]},"prior":{"yuan":["284726356.66","296923165.65","-12196808.99"],"pages":[51,53]},"change":"230273404.90","effects":["243852325.81","-13578920.91"],"hold_left":"-25775729.90","hold_right":"231655516.82","source":{"net_profit":51,"cfo":53,"net_profit_prior":51,"cfo_prior":53}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["310502086.56","99745246.00","210756840.56"],"pages":[53,54]},"prior":{"yuan":["296923165.65","88669031.13","208254134.52"],"pages":[53,54]},"change":"2502706.04","effects":["13578920.91","-11076214.87"],"hold_left":"197177919.65","hold_right":"221833055.43","source":{"cfo":53,"cash_capex":54,"cfo_prior":53,"cash_capex_prior":54}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["321433658.94","314542947.34","6890711.60"],"pages":[51,8]},"prior":{"yuan":["168221541.28","161726172.11","6495369.17"],"pages":[51,8]},"change":"395342.43","effects":["153212117.66","-152816775.23"],"hold_left":"-146321406.06","hold_right":"159707486.83","source":{"parent_net":51,"adjusted_parent":8,"parent_net_prior":51,"adjusted_parent_prior":8}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["1688445780.87","863179755.03","825266025.84"],"pages":[50,50]},"prior":{"yuan":["1199860667.48","717579304.12","482281363.36"],"pages":[50,50]},"change":"342984662.48","effects":["488585113.39","-145600450.91"],"hold_left":"336680912.45","hold_right":"970866476.75","source":{"rev":50,"cogs":50,"rev_prior":50,"cogs_prior":50},"segments":[{"label":"电信市场","revenue":"202353849.03","cost":"162980482.18","gross":"39373366.85","change":null,"pages":[135,16]},{"label":"数通/消费/工业互联","revenue":"1480185038.44","cost":"697347164.01","gross":"782837874.43","change":null,"pages":[135,16]},{"label":"其他业务","revenue":"5906893.40","cost":"2852108.84","gross":"3054784.56","change":null,"pages":[107,107]}]}]},"/300570.html":{"name":"太辰光","code":"300570","sector":"光通信","period":"2026年上半年","prior":"2025年上半年","story":"收入增长之后，利润与现金为何掉队？","deck":"太辰光2026H1：光器件带来收入增长，但毛利率、汇兑与营运资金形成三重约束。把产业景气、会计盈利和现金兑现分开验证。","note":"原件与计算核验 · 人类二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["181885708.02","-72626209.38","254511917.40"],"pages":[41,44]},"prior":{"yuan":["176250399.73","127690462.79","48559936.94"],"pages":[41,44]},"change":"205951980.46","effects":["5635308.29","200316672.17"],"hold_left":"248876609.11","hold_right":"54195245.23","source":{"net_profit":41,"cfo":44,"net_profit_prior":41,"cfo_prior":44}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["-72626209.38","23369375.86","-95995585.24"],"pages":[44,44]},"prior":{"yuan":["127690462.79","8946330.29","118744132.50"],"pages":[44,44]},"change":"-214739717.74","effects":["-200316672.17","-14423045.57"],"hold_left":"104321086.93","hold_right":"-81572539.67","source":{"cfo":44,"cash_capex":44,"cfo_prior":44,"cash_capex_prior":44}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["176314614.13","164315291.14","11999322.99"],"pages":[41,7]},"prior":{"yuan":["173356895.65","168620844.97","4736050.68"],"pages":[41,7]},"change":"7263272.31","effects":["2957718.48","4305553.83"],"hold_left":"9041604.51","hold_right":"7693769.16","source":{"parent_net":41,"adjusted_parent":7,"parent_net_prior":41,"adjusted_parent_prior":7}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["1000911536.29","652506942.28","348404594.01"],"pages":[40,40]},"prior":{"yuan":["828479378.46","505868962.71","322610415.75"],"pages":[40,40]},"change":"25794178.26","effects":["172432157.83","-146637979.57"],"hold_left":"175972436.18","hold_right":"495042573.58","source":{"rev":40,"cogs":40,"rev_prior":40,"cogs_prior":40},"segments":[{"label":"光器件","revenue":"958899886.28","cost":"621039641.84","gross":"337860244.44","change":null,"pages":[15,15]},{"label":"光传感","revenue":"1613136.22","cost":"556912.21","gross":"1056224.01","change":null,"pages":[142,142]},{"label":"其他（产品分类）","revenue":"40398513.79","cost":"30910388.23","gross":"9488125.56","change":null,"pages":[142,142]}]}]},"/600206.html":{"name":"有研新材","code":"600206","sector":"新材料","period":"2025年全年","prior":"2024年全年","story":"薄膜材料撑起毛利，现金仍被占用","deck":"铂族收入高于薄膜材料，留下的毛利却更少。回到集团账上，存货和经营性应收吸收资金，全年经营现金净额仍为负。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["244208390.12","-78811719.57","323020109.69"],"pages":[91,94]},"prior":{"yuan":["-32603615.28","-54524403.42","21920788.14"],"pages":[91,94]},"change":"301099321.55","effects":["276812005.40","24287316.15"],"hold_left":"46208104.29","hold_right":"298732793.54","source":{"net_profit":91,"cfo":94,"net_profit_prior":91,"cfo_prior":94}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["-78811719.57","208967038.49","-287778758.06"],"pages":[94,94]},"prior":{"yuan":["-54524403.42","97053952.22","-151578355.64"],"pages":[94,94]},"change":"-136200402.42","effects":["-24287316.15","-111913086.27"],"hold_left":"-263491441.91","hold_right":"-175865671.79","source":{"cfo":94,"cash_capex":94,"cfo_prior":94,"cash_capex_prior":94}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["264789582.15","214582738.60","50206843.55"],"pages":[91,7]},"prior":{"yuan":["147689685.79","114000923.80","33688761.99"],"pages":[91,7]},"change":"16518081.56","effects":["117099896.36","-100581814.80"],"hold_left":"-66893052.81","hold_right":"150788658.35","source":{"parent_net":91,"adjusted_parent":7,"parent_net_prior":91,"adjusted_parent_prior":7}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["9542126753.98","8682707454.16","859419299.82"],"pages":[90,90]},"prior":{"yuan":["9145784810.29","8607825079.19","537959731.10"],"pages":[90,90]},"change":"321459568.72","effects":["396341943.69","-74882374.97"],"hold_left":"463077356.13","hold_right":"934301674.79","source":{"rev":90,"cogs":90,"rev_prior":90,"cogs_prior":90},"segments":[{"label":"境内","revenue":"8920846861.33","cost":"8175902391.74","gross":"744944469.59","change":null,"pages":[21,21]},{"label":"境外","revenue":"596420989.93","cost":"486020806.04","gross":"110400183.89","change":null,"pages":[22,22]},{"label":"其他业务","revenue":"24858902.72","cost":"20784256.38","gross":"4074646.34","change":null,"pages":[184,184]}]}]},"/688498.html":{"name":"源杰科技","code":"688498","sector":"光通信","period":"2026年前三季度","prior":"2025年前三季度","story":"高毛利能为扩产买单吗？","deck":"从同份三季报拆出前六月与第三季度营收，追踪累计利润与收现，再检验经营现金能否覆盖长期资产购建支出。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["862812924.83","1052767177.85","-189954253.02"],"pages":[12,13]},"prior":{"yuan":["66937387.04","213500393.73","-146563006.69"],"pages":[12,13]},"change":"-43391246.33","effects":["795875537.79","-839266784.12"],"hold_left":"-985829790.81","hold_right":"649312531.10","source":{"cfo":12,"cash_capex":13,"cfo_prior":12,"cash_capex_prior":13}},{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["1023853592.44","862812924.83","161040667.61"],"pages":[10,12]},"prior":{"yuan":["105892793.49","66937387.04","38955406.45"],"pages":[10,12]},"change":"122085261.16","effects":["917960798.95","-795875537.79"],"hold_left":"-756920131.34","hold_right":"956916205.40","source":{"net_profit":10,"cfo":12,"net_profit_prior":10,"cfo_prior":12}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["1023853592.44","923917641.34","99935951.10"],"pages":[11,1]},"prior_blocked":["adjusted_parent"],"source":{"parent_net":11,"adjusted_parent":1,"parent_net_prior":11}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["1609007250.59","294462930.70","1314544319.89"],"pages":[9,9]},"prior":{"yuan":["383249487.47","173372662.36","209876825.11"],"pages":[9,9]},"change":"1104667494.78","effects":["1225757763.12","-121090268.34"],"hold_left":"88786556.77","hold_right":"1435634588.23","source":{"rev":9,"cogs":9,"rev_prior":9,"cogs_prior":9}}]},"/002415.html":{"name":"海康威视","code":"002415","sector":"智能物联","period":"2026年上半年","prior":"2025年上半年","story":"毛利率接近五成，现金为何只有利润的三成？","deck":"存货较年初增加约九十亿元，原材料与产成品各占约一半；主业成本下降撑起一半毛利增量，汇兑与一只合营产业基金从相反方向改写了利润增速。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["9123000553.88","3231411324.58","5891589229.30"],"pages":[40,42]},"prior":{"yuan":["6281476630.83","5343019637.89","938456992.94"],"pages":[40,42]},"change":"4953132236.36","effects":["2841523923.05","2111608313.31"],"hold_left":"3050065306.25","hold_right":"3779980915.99","source":{"net_profit":40,"cfo":42,"net_profit_prior":40,"cfo_prior":42}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["3231411324.58","1494742430.13","1736668894.45"],"pages":[42,42]},"prior":{"yuan":["5343019637.89","1977761423.32","3365258214.57"],"pages":[42,42]},"change":"-1628589320.12","effects":["-2111608313.31","483018993.19"],"hold_left":"3848277207.76","hold_right":"1253649901.26","source":{"cfo":42,"cash_capex":42,"cfo_prior":42,"cash_capex_prior":42}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["7895705450.11","7711948685.90","183756764.21"],"pages":[40,7]},"prior":{"yuan":["5657349798.68","5489000328.37","168349470.31"],"pages":[40,7]},"change":"15407293.90","effects":["2238355651.43","-2222948357.53"],"hold_left":"-2054598887.22","hold_right":"2406705121.74","source":{"parent_net":40,"adjusted_parent":7,"parent_net_prior":40,"adjusted_parent_prior":7}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["46822537847.07","23426598006.35","23395939840.72"],"pages":[40,40]},"prior":{"yuan":["41818040088.44","22919499439.04","18898540649.40"],"pages":[40,40]},"change":"4497399191.32","effects":["5004497758.63","-507098567.31"],"hold_left":"18391442082.09","hold_right":"23903038408.03","source":{"rev":40,"cogs":40,"rev_prior":40,"cogs_prior":40},"segments":[{"label":"主业产品及服务","revenue":"30616341900.37","cost":"14112358132.52","gross":"16503983767.85","change":"2301996911.31","pages":[12,12],"previous":{"revenue":"29271794689.37","cost":"15069807832.83","gross":"14201986856.54","pages":[11,13]}},{"label":"主业建造工程","revenue":"1036484458.97","cost":"872049187.36","gross":"164435271.61","change":"-28651051.23","pages":[12,12],"previous":{"revenue":"780316256.46","cost":"587229933.62","gross":"193086322.84","pages":[11,13]}},{"label":"创新业务","revenue":"15169711487.73","cost":"8442190686.47","gross":"6727520801.26","change":"2224053331.24","pages":[12,12],"previous":{"revenue":"11765929142.61","cost":"7262461672.59","gross":"4503467470.02","pages":[11,13]}}]}]},"/600563.html":{"name":"法拉电子","code":"600563","sector":"电子元件","period":"2025年全年","prior":"2024年全年","story":"利润增长，现金为何几乎原地踏步？","deck":"经营性应收少占用5.31亿元，应付却少提供5.64亿元。购建支出增加，经营现金扣除购建后的余量收缩。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["1192822144.71","1272639418.01","-79817273.30"],"pages":[45,49]},"prior":{"yuan":["1042372782.10","1258335086.51","-215962304.41"],"pages":[45,49]},"change":"136145031.11","effects":["150449362.61","-14304331.50"],"hold_left":"-230266635.91","hold_right":"-65512941.80","source":{"net_profit":45,"cfo":49,"net_profit_prior":45,"cfo_prior":49}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1272639418.01","544569730.46","728069687.55"],"pages":[49,49]},"prior":{"yuan":["1258335086.51","390505747.48","867829339.03"],"pages":[49,49]},"change":"-139759651.48","effects":["14304331.50","-154063982.98"],"hold_left":"713765356.05","hold_right":"882133670.53","source":{"cfo":49,"cash_capex":49,"cfo_prior":49,"cash_capex_prior":49}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["1192180340.23","1128326066.75","63854273.48"],"pages":[46,5]},"prior":{"yuan":["1039196100.11","1023830576.68","15365523.43"],"pages":[46,5]},"change":"48488750.05","effects":["152984240.12","-104495490.07"],"hold_left":"-89129966.64","hold_right":"168349763.55","source":{"parent_net":46,"adjusted_parent":5,"parent_net_prior":46,"adjusted_parent_prior":5}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["5326956051.66","3615957939.37","1710998112.29"],"pages":[45,45]},"prior":{"yuan":["4771751247.83","3179182113.41","1592569134.42"],"pages":[45,45]},"change":"118428977.87","effects":["555204803.83","-436775825.96"],"hold_left":"1155793308.46","hold_right":"2147773938.25","source":{"rev":45,"cogs":45,"rev_prior":45,"cogs_prior":45},"segments":[{"label":"境内","revenue":"4138151162.61","cost":"2939014755.42","gross":"1199136407.19","change":null,"pages":[9,9]},{"label":"境外","revenue":"1035451343.04","cost":"655166755.40","gross":"380284587.64","change":null,"pages":[9,9]},{"label":"其他业务","revenue":"153353546.01","cost":"21776428.55","gross":"131577117.46","change":null,"pages":[103,103]}]}]},"/603589.html":{"name":"口子窖","code":"603589","sector":"消费","period":"2025年全年","prior":"2024年全年","story":"经销商净增，口子窖收入为何少了三分之一？","deck":"省内外销量与每千升收入都在下降。高档酒毛利率收缩，经营现金从净流入转为净流出。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["3990595921.88","1232838721.24","2757757200.64"],"pages":[77,77]},"prior":{"yuan":["6014705362.71","1528475245.65","4486230117.06"],"pages":[77,77]},"change":"-1728472916.42","effects":["-2024109440.83","295636524.41"],"hold_left":"4781866641.47","hold_right":"2462120676.23","source":{"rev":77,"cogs":77,"rev_prior":77,"cogs_prior":77},"segments":[{"label":"高档白酒","revenue":"3688093925.15","cost":"1052449501.26","gross":"2635644423.89","change":null,"pages":[23,23]},{"label":"中档白酒","revenue":"53978373.21","cost":"36262640.39","gross":"17715732.82","change":null,"pages":[23,23]},{"label":"低档白酒","revenue":"160577764.46","cost":"124772324.90","gross":"35805439.56","change":null,"pages":[23,23]},{"label":"其他业务","revenue":"87945859.06","cost":"19354254.69","gross":"68591604.37","change":null,"pages":[181,181]}]},{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["673327111.62","-216175036.25","889502147.87"],"pages":[78,81]},"prior":{"yuan":["1655274754.95","1459249272.06","196025482.89"],"pages":[78,81]},"change":"693476664.98","effects":["-981947643.33","1675424308.31"],"hold_left":"1871449791.20","hold_right":"-785922160.44","source":{"net_profit":78,"cfo":81,"net_profit_prior":78,"cfo_prior":81}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["-216175036.25","190327643.88","-406502680.13"],"pages":[81,81]},"prior":{"yuan":["1459249272.06","407346639.50","1051902632.56"],"pages":[81,81]},"change":"-1458405312.69","effects":["-1675424308.31","217018995.62"],"hold_left":"1268921628.18","hold_right":"-623521675.75","source":{"cfo":81,"cash_capex":81,"cfo_prior":81,"cash_capex_prior":81}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["673327111.62","655863872.24","17463239.38"],"pages":[78,6]},"prior":{"yuan":["1655274754.95","1610182325.61","45092429.34"],"pages":[78,6]},"change":"-27629189.96","effects":["-981947643.33","954318453.37"],"hold_left":"999410882.71","hold_right":"-936855213.99","source":{"parent_net":78,"adjusted_parent":6,"parent_net_prior":78,"adjusted_parent_prior":6}}]},"/300394-2026q3.html":{"name":"天孚通信","code":"300394","sector":"光通信","period":"2026年前三季度","prior":"2025年前三季度","story":"收入增21%、归母利润增42%，毛利率跃升能持续吗？","deck":"前三季度营业成本不增反降，毛利率升至六成；同时存货与应收各增约8亿元，经营现金占净利润的比例下降。","note":"三季报 · 原件与计算核验 · 人类二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["2083789070.49","1461851321.62","621937748.87"],"pages":[9,11]},"prior":{"yuan":["1465672659.77","1344182030.69","121490629.08"],"pages":[9,11]},"change":"500447119.79","effects":["618116410.72","-117669290.93"],"hold_left":"3821338.15","hold_right":"739607039.80","source":{"net_profit":9,"cfo":11,"net_profit_prior":9,"cfo_prior":11}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["1461851321.62","491017854.77","970833466.85"],"pages":[11,11]},"prior":{"yuan":["1344182030.69","308270111.26","1035911919.43"],"pages":[11,11]},"change":"-65078452.58","effects":["117669290.93","-182747743.51"],"hold_left":"853164175.92","hold_right":"1153581210.36","source":{"cfo":11,"capex_cash":11,"cfo_prior":11,"capex_cash_prior":11}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["4751099905.00","1778744166.29","2972355738.71"],"pages":[8,8]},"prior":{"yuan":["3918403111.99","1886028550.23","2032374561.76"],"pages":[8,8]},"change":"939981176.95","effects":["832696793.01","107284383.94"],"hold_left":"2139658945.70","hold_right":"2865071354.77","source":{"rev":8,"cogs":8,"rev_prior":8,"cogs_prior":8}}]},"/300394-2026q1.html":{"name":"天孚通信","code":"300394","sector":"光通信","period":"2026年一季度","prior":"2025年一季度","story":"收入增41%、利润增46%，经营现金为何下降38%？","deck":"一季度收入与利润高增长，销售收现只增20%，应收款项融资、预付款和应付票据同时放大；把“赚到”和“收到”分开验证。","note":"一季报 · 原件与计算核验 · 人类二审未完成","tests":[{"id":"cash","question":"合并净利润与经营现金相差多少？","labels":["合并净利润","经营现金净额","利润与现金之差"],"keys":["net_profit","cfo"],"sign":-1,"boundary":"正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。","next_check":"对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。","current":{"yuan":["492269821.58","182277065.44","309992756.14"],"pages":[9,10]},"prior":{"yuan":["337728982.68","293609336.55","44119646.13"],"pages":[9,10]},"change":"265873110.01","effects":["154540838.90","111332271.11"],"hold_left":"155451917.24","hold_right":"198660485.03","source":{"net_profit":9,"cfo":10,"net_profit_prior":9,"cfo_prior":10}},{"id":"investment","question":"经营现金能覆盖长期资产购建吗？","labels":["经营现金净额","购建长期资产付现","购建后现金余量"],"keys":["cfo","cash_capex"],"sign":-1,"boundary":"只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。","next_check":"若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。","current":{"yuan":["182277065.44","123151424.48","59125640.96"],"pages":[10,10]},"prior":{"yuan":["293609336.55","104074876.78","189534459.77"],"pages":[10,10]},"change":"-130408818.81","effects":["-111332271.11","-19076547.70"],"hold_left":"170457912.07","hold_right":"78202188.66","source":{"cfo":10,"capex_cash":10,"cfo_prior":10,"capex_cash_prior":10}},{"id":"quality","question":"扣除非经常损益后，利润差多少？","labels":["归母净利润","扣非归母净利润","非经常损益净影响"],"keys":["parent_net","adjusted_parent"],"sign":-1,"boundary":"两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。","next_check":"对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。","current":{"yuan":["492218878.05","493192417.72","-973539.67"],"pages":[9,1]},"prior":{"yuan":["337626696.86","332248525.50","5378171.36"],"pages":[9,1]},"change":"-6351711.03","effects":["154592181.19","-160943892.22"],"hold_left":"-155565720.86","hold_right":"159970352.55","source":{"parent_net":9,"adjusted_parent":1,"parent_net_prior":9,"adjusted_parent_prior":1}},{"id":"gross","question":"收入扣去营业成本后留下多少？","labels":["营业收入","营业成本","毛利"],"keys":["rev","cogs"],"sign":-1,"boundary":"按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。","next_check":"核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。","current":{"yuan":["1330270175.36","577284926.96","752985248.40"],"pages":[8,8]},"prior":{"yuan":["944631274.77","443551103.58","501080171.19"],"pages":[8,8]},"change":"251905077.21","effects":["385638900.59","-133733823.38"],"hold_left":"367346347.81","hold_right":"886719071.78","source":{"rev":8,"cogs":8,"rev_prior":8,"cogs_prior":8}}]},"/600036-2026q1.html":{"name":"招商银行","code":"600036","sector":"银行","period":"2026年一季度","prior":"2025年一季度","story":"收益率下滑，招行净利息收入为何增长？","deck":"贷款收息减少，客户存款付息降得更多。拆开存贷两端，再看信用减值怎样限制利息增量转成归母利润。","note":"原件与计算核验 · 独立二审未完成","tests":[{"id":"interest","question":"收息与付息，哪一端改变了净收入？","labels":["利息收入","利息支出","净利息收入"],"keys":["fin_interest_income","fin_interest_expense","nii"],"sign":-1,"boundary":"收付息按损益表确认。净利息收入变动不能直接解释为净息差变化。","next_check":"分拆平均生息资产、收益率与计息负债成本。若净收入增加而净息差下降，检验规模扩张的影响。","current":{"yuan":["86108000000","30466000000","55642000000"],"pages":[17,17,17]},"prior":{"yuan":["89070000000","36074000000","52996000000"],"pages":[17,17,17]},"change":"2646000000","effects":["-2962000000","5608000000"],"hold_left":"58604000000","hold_right":"50034000000","source":{"fin_interest_income":17,"fin_interest_expense":17,"nii":17,"fin_interest_income_prior":17,"fin_interest_expense_prior":17,"nii_prior":17}}]}}</script><script>(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const all = s => Array.from(document.querySelectorAll(s));
+  const reports = JSON.parse($('#source').textContent);
+  const picker = $('#choose'), query = $('.query'), period = $('#period');
+  const rows = all('article'), filters = all('.filter');
+  const topics = {cash:'利润与现金', investment:'再投资', quality:'扣非', gross:'毛利',
+                  interest:'利息收支', service:'保险服务', markets:'投资损益', delivery:'结转'};
+  const state = new URLSearchParams(location.search);
+  const initial = $('#read').getAttribute('href');
+  const put = (key, value) => value ? state.set(key, value) : state.delete(key);
+  function save(hash = location.hash) {
+    if (location.protocol === 'file:') return;
+    const params = state.toString();
+    history.replaceState(null, '', location.pathname + (params ? '?' + params : '') + hash);
+  }
+  // Amounts, deltas and scenarios are computed in exact yuan by the compiler.
+  // Only plotting coordinates and abbreviated labels use floating point.
+  function yi(raw) {
+    const value = Number(raw) / 1e8;
+    if (value && Math.abs(value) < .005) return value.toFixed(6).replace('-', '−');
+    return value.toLocaleString('zh-CN', {minimumFractionDigits:2,maximumFractionDigits:2}).replace('-', '−');
+  }
+  function signed(raw) {return (Number(raw) > 0 ? '+' : '') + yi(raw)}
+  function line(parent, tag, value, cls='') {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.textContent = value;
+    parent.append(el);
+    return el;
+  }
+  function draw(t, r) {
+    $('#question').textContent = t.question;
+    const chart = $('#chart'), audit = $('#audit');
+    chart.replaceChildren();
+    audit.replaceChildren();
+    $('#proof').open = false;
+    const series = t.prior ? ['prior','current'] : ['current'];
+    const info = line(chart, 'div', '', 'legend');
+    for (const key of series) line(info, 'span', key === 'prior' ? r.prior : r.period, key);
+    line(info,'span','亿元');
+    const nums = series.flatMap(key => t[key].yuan.map(Number));
+    const low = Math.min(0, ...nums), span = Math.max(0, ...nums) - low || 1;
+    if (low<0) line(info,'span','红色为负值','negative-key');
+    const zero = -low / span * 100;
+    t.labels.forEach((label,i) => {
+      const group = line(chart, 'div', '', 'measure');
+      line(group,'strong',label);
+      const stacks = line(group,'div','','stacks');
+      for (const key of series) {
+        const amount = t[key].yuan[i], v = Number(amount);
+        const bar = line(stacks,'div','',key);
+        const rail = line(bar,'div','','rail');
+        rail.style.setProperty('--zero',zero+'%');
+        const rect = line(rail,'i','',v < 0 ? 'negative' : '');
+        rect.style.left = (Math.min(v,0)-low)/span*100+'%';
+        rect.style.width = Math.abs(v)/span*100+'%';
+        const num = line(bar,'span',yi(amount));
+        num.setAttribute('aria-label',(key==='prior'?r.prior:r.period)+' '+amount+' 元');
+      }
+    });
+    const [left,right,total] = t.labels;
+    const op = t.sign < 0 ? ' − ' : ' + ';
+    line(audit,'b',total+' = '+left+op+right);
+    for (const key of series) {
+      const s = t[key];
+      line(audit,'p',(key==='prior'?r.prior:r.period)+' · 原件第 '+Array.from(new Set(s.pages)).join('、')+' 页');
+      line(audit,'div',s.yuan[0]+op+'('+s.yuan[1]+') = '+s.yuan[2]+' 元','formula');
+    }
+    if (t.id==='service') line(audit,'p','费用按支出正数列示，原件如以负数列示则反向后扣减。');
+    if (t.prior) {
+      const [a,b] = t.effects;
+      const summary = line(chart,'div','','finding');
+      line(summary,'b',total+'同比变动 '+signed(t.change)+' 亿元');
+      const parts=line(summary,'span','');
+      line(parts,'span',left+'贡献 '+signed(a)+' 亿，');
+      line(parts,'span',right+'贡献 '+signed(b)+' 亿。');
+      line(audit,'p','同比变动（元）');
+      line(audit,'div',a+' + ('+b+') = '+t.change,'formula');
+      const box = line(audit,'div','','scenarios');
+      line(box,'b','若只把一项固定在上年同期水平');
+      line(box,'p','固定'+left+'，'+total+'为 '+yi(t.hold_left)+' 亿元。固定'+right+'，则为 '+yi(t.hold_right)+' 亿元。两个情景分别计算，不可叠加。');
+    } else {
+      line(chart,'div','只列本期。比较期缺少可核对的同口径输入。','finding');
+    }
+    if (t.segments) {
+      const table = line(chart,'div','','breakdown');
+      const paired = t.segments.every(s=>s.change!==null);
+      const cols = paired ? ['毛利','毛利同比增减'] : ['收入','毛利'];
+      const header = line(table,'div','');
+      for (const value of ['本期分项 · 亿',...cols]) line(header,'span',value);
+      line(audit,'b','分项收入与成本（元）');
+      for (const s of t.segments) {
+        const row=line(table,'div','');
+        for (const value of [s.label,...(paired?[yi(s.gross),signed(s.change)]:[yi(s.revenue),yi(s.gross)])])
+          line(row,'span',value);
+        line(audit,'p',s.label+' · 第 '+Array.from(new Set(s.pages)).join('、')+' 页');
+        line(audit,'div',s.revenue+' − '+s.cost+' = '+s.gross,'formula');
+        if (paired) line(audit,'div','上年同期（第 '+Array.from(new Set(s.previous.pages)).join('、')+' 页） '+
+          s.previous.revenue+' − '+s.previous.cost+' = '+s.previous.gross,'formula');
+      }
+      line(table,'p',paired?'两期分项收入和成本均与集团合计核对。':'只看本期构成。两期分项未完整核对，不推算增量。');
+    }
+    line(audit,'p',t.boundary);
+    line(audit,'b','下一期如何验证');
+    line(audit,'p',t.next_check);
+    line(audit,'small',r.note);
+  }
+  function show(path, topic, focus=false) {
+    const r = reports[path];
+    picker.value = path;
+    $('#meta').textContent = r.name+'　 /　 '+r.code+'　·　'+r.sector;
+    const title = $('h1');
+    title.replaceChildren();
+    const split = r.story.indexOf('，') + 1;
+    if (split >= 5 && split <= 11 && r.story.length - split <= 11) {
+      title.append(r.story.slice(0,split),document.createElement('br'),r.story.slice(split));
+    } else title.textContent = r.story;
+    $('#dek').textContent = r.deck;
+    $('#read').setAttribute('href',path);
+    $('#read').setAttribute('aria-label','阅读全文 '+r.name+r.period);
+    $('#tabs').replaceChildren();
+    const chosen = r.tests.find(t=>t.id===topic) || r.tests[0];
+    put('report',path===initial?'':path);
+    put('view',chosen===r.tests[0]?'':chosen.id);
+    for (const t of r.tests) {
+      if (r.tests.length===1) {
+        line($('#tabs'),'strong',topics[t.id]);
+        break;
+      }
+      const b = line($('#tabs'),'button',topics[t.id]);
+      b.setAttribute('aria-pressed',String(t===chosen));
+      b.onclick = () => {
+        all('#tabs button').forEach(x => x.setAttribute('aria-pressed',String(x===b)));
+        put('view',t===r.tests[0]?'':t.id);
+        draw(t,r);
+        save('#reader');
+      };
+    }
+    draw(chosen,r);
+    if (focus) {
+      $('h1').focus({preventScroll:true});
+      $('#reader').scrollIntoView();
+    }
+  }
+  function select(path,focus) {show(path,null,focus); save('#reader')}
+  picker.onchange = () => select(picker.value,false);
+  all('.inspect').forEach(b => b.onclick = () => select(b.dataset.route,true));
+  const normalize = s => s.normalize('NFKC').toLowerCase();
+  let sector = filters.some(b=>b.dataset.filter===state.get('industry'))?state.get('industry'):'all';
+  function refresh() {
+    const words = normalize(query.value).trim().split(/\s+/);
+    const found = new Set();
+    let n=0;
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(sector===b.dataset.filter)));
+    for (const row of rows) {
+      const d = row.dataset;
+      row.hidden = (sector!=='all' && sector!==d.sector) || (period.value && period.value!==d.period)
+                   || !words.every(w=>normalize(d.search).includes(w));
+      if (!row.hidden) {found.add(d.code);n++}
+    }
+    $('#live-count').textContent='显示 '+found.size+' / '+all('a.company').length+' 家公司 · '+n+' 篇报告';
+    $('#empty-state').hidden = n!==0;
+    put('q',query.value.trim());
+    put('industry',sector==='all'?'':sector);
+    put('period',period.value);
+  }
+  function filter() {refresh(); save('#companies')}
+  query.oninput=period.onchange=filter;
+  filters.forEach(b=>b.onclick=()=>{sector=b.dataset.filter; filter()});
+  $('#reset').onclick=$('#clear').onclick=()=>{query.value=period.value='';sector='all';filter();query.focus()};
+  query.value=state.get('q')||'';
+  period.value=state.get('period')||'';
+  if (period.selectedIndex<0) period.selectedIndex=0;
+  show(Object.hasOwn(reports,state.get('report'))?state.get('report'):initial,state.get('view'));
+  refresh();
+  if (location.hash==='#updates') $('#companies').scrollIntoView();
+})();
+</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财报图解 · Financials in Visuals</title>
+<meta name="description" content="从上市公司原始披露出发，拆解利润、现金与再投资。按行业和报告期查找 A 股财报研究。">
+<style>$css</style></head>
+<body><a class="skip" href="#companies">跳到公司研究</a>
+<header class="frame"><a class="brand" href="/"><svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32"><path fill="#239878" d="M0 3H35L28 10H0Z"/><path fill="#426972" d="M0 13H25L18 20H0Z"/><path fill="#19333c" d="M0 23H15L8 30H0Z"/></svg>Financials <i>in</i> Visuals</a>
+<nav><a href="#companies">公司研究</a><a href="#topics">行业专题</a><a href="#method">研究方法</a></nav></header>
+<main class="frame"><section id="reader" aria-label="财报图解">
+<div class="toolbar"><strong>财报图解</strong><span class="eyebrow">Financial breakdown</span>
+<select id="choose" aria-label="切换图解公司与报告期">$select</select></div>
+<div class="hero"><div class="lead"><div id="meta">$name</div><h1 tabindex="-1">$headline</h1><p id="dek">$deck</p>
+<a class="read" id="read" href="$feature">阅读全文 <span>↗</span></a></div>
+<div class="paper"><div id="tabs" role="group" aria-label="分析问题"></div>
+<h2 id="question"></h2><div id="chart" aria-live="polite"></div>
+<details id="proof"><summary>计算与原始页码</summary><div id="audit"></div></details></div></div></section>
+<section id="companies"><div class="section-title"><div><div class="eyebrow">Research library</div><h2>公司研究</h2></div>
+<p>$count 家公司　·　$sectors 个行业　·　$reports 篇报告</p></div>
+<div class="controls"><input class="query" type="search" aria-label="搜索公司、代码或研究问题" placeholder="搜索公司、代码、关键词，空格组合">
+<select id="period" aria-label="按报告期筛选"><option value="">全部报告期</option>$options</select><button id="reset">重置</button></div>
+<div class="filters" role="group" aria-label="按行业筛选"><button class="filter" type="button" data-filter="all" aria-pressed="true">全部 $count</button>$filters</div>
+<div class="counts"><span id="live-count" role="status">显示 $count / $count 家公司</span><span>点击标题阅读全文</span></div>
+<div id="company-cards">$cards</div>
+<div id="empty-state" hidden>没有匹配的报告。<button id="clear">清空筛选</button></div></section>
+<section id="topics"><a class="feature" href="/optical-2026h1.html"><div class="eyebrow">行业专题　 /　 2026 年上半年</div>
+<h2>光互连产业链，谁把利润变成了现金？</h2><p>天孚通信　/　中际旭创　/　新易盛</p><span>阅读对比研究 ↗</span></a></section>
+<section id="method"><h2>研究方法</h2><div><h3>原始披露</h3><p>图解沿用每篇报告的合并账本。展开计算可核对原件物理页和元值。历史账本的核查范围见各篇原文。</p></div>
+<div><h3>比较口径</h3><p>流量按同一累计期间比较。只有两期输入齐全才计算变化。固定一项的试算用于区分算术贡献，无法证明经营原因。</p></div>
+<div><h3>研究边界</h3><p>银行看收付息，保险区分保费与服务收入。含财务公司的集团须单独核查资金往来。独立人工二审尚未完成。</p></div></section>
+<details class="archive"><summary>历史版本</summary><a href="/research/2026-h1-v10/index.html">四公司合集</a>　<a href="/research/2026-h1-v9/index.html">早期研究</a>　<a href="/research-lab/2026-h1/index.html">图表实验</a></details>
+</main><footer class="frame">Financials in Visuals　·　仅供研究，不构成投资建议 <a href="#reader">回到图解 ↑</a></footer>
+<script type="application/json" id="source">$data</script><script>$js</script></body></html>
