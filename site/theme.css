@@ -1,0 +1,70 @@
+/* FIN-6 design tokens v3. One source for page + SVG charts.
+   Charts reference var(--*) via CSS classes instead of hard-coded fill="#...". */
+:root{
+  color-scheme: light;
+  /* surface */
+  --paper:#F8F7F2; --surface:#FFFEFA; --sunken:#EFF0EA; --rule:#D9DED9; --rule-strong:#19333C;
+  /* text */
+  --ink:#19333C; --ink-2:#526971; --ink-3:#7C8C90; --accent:#116651; --focus:#B47D28;
+  /* data semantics (meaning, not decoration) */
+  --d-source:#9CABB2;      /* revenue source / prior period */
+  --d-trunk:#263F47;       /* subtotal node / current period */
+  --d-cost:#CD7271;        /* cost, expense, negative effect on profit */
+  --d-cost-node:#B65352;
+  --d-cost-soft:#EFC4C1;   /* cost ribbon */
+  --d-profit:#239878;      /* profit, positive effect on profit */
+  --d-profit-node:#1B7A60;
+  --d-profit-soft:#BFE3D5; /* profit ribbon */
+  --d-gain:#B07D12;        /* non-operating inflow joining a node */
+  --d-prior:#AEB5BC; --d-current:#3F4650;
+  --d-derived-stroke:#526971; /* computed (not disclosed) value: outline + hatch */
+  --d-grid:#E6E8E3; --d-zero:#7C8C90;
+  /* type */
+  --serif:"Noto Serif CJK SC","Songti SC","Source Han Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;
+  --num: tabular-nums lining-nums;
+  /* scale (px) */
+  --t-display:40px; --t-h2:24px; --t-h3:17px; --t-body:16px; --t-small:13px; --t-chart:13px; --t-chart-min:12px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+  --measure:38em; --frame:1120px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    color-scheme: dark;
+    --paper:#0F1A1D; --surface:#142327; --sunken:#1A2B30; --rule:#2B3D42; --rule-strong:#C9D6D6;
+    --ink:#E4EBE9; --ink-2:#A7B7B7; --ink-3:#7F9294; --accent:#5CC6A2; --focus:#E0A94A;
+    --d-source:#6E858E; --d-trunk:#C9D6D9;
+    --d-cost:#E0928F; --d-cost-node:#E58784; --d-cost-soft:#5A3533;
+    --d-profit:#45B892; --d-profit-node:#5CC6A2; --d-profit-soft:#1F4A3E;
+    --d-gain:#D8AA45; --d-prior:#5C6B73; --d-current:#D3DCDD;
+    --d-derived-stroke:#A7B7B7; --d-grid:#22343A; --d-zero:#7F9294;
+  }
+}
+:root{--slate:var(--ink-2);--line:var(--rule);--sea:var(--accent);--green:var(--d-profit)}
+body{font-family:var(--sans);font-variant-numeric:var(--num)}
+.signal{display:block;margin-top:6px;text-align:left}
+.signal strong{color:var(--sea);font-weight:600}
+.series{border-top:1px solid var(--line)}
+.series article{border:0}
+.series article.continuation{border-top:1px dashed var(--line)}
+.continuation .issuer{opacity:0}
+#reader{margin:48px auto;border-top:2px solid var(--ink)}
+select,input,.paper,.skip{background:var(--surface)}
+article:hover,.finding{background:var(--sunken)}
+.finding{color:var(--accent)}
+.read,.filter[aria-pressed=true],.view-switch button[aria-pressed=true]{color:var(--paper)}
+.rail i,.legend .current:before{background:var(--d-trunk)}
+.prior .rail i,.legend .prior:before{background:var(--d-source)}
+.rail i.negative{background:var(--d-cost-node)}
+.negative-key{color:var(--d-cost-node)}
+@media(max-width:720px){
+.continuation .issuer{opacity:1}
+.issuer{padding-right:60px}
+}
+#open-edition,.edition-bar button{padding:10px 16px;color:var(--accent);border:1px solid var(--accent);border-radius:4px}
+#edition{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;color:var(--ink);background:var(--paper)}
+.edition-bar{height:52px;padding:0 4%;display:flex;align-items:center;gap:18px;font-size:14px}
+.edition-bar a{margin-left:auto}
+.pages{height:calc(100% - 52px)}
+.pages object{display:block;width:100%;height:100%;border:none}
+body:has(#edition[open]){overflow:hidden}

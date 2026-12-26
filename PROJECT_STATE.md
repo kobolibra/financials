@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 2026-12-27 · FIN-6 候选
+
+[复验范围与边界](docs/FIN6_READER.md) · [两份已知样本和图轴回执](research/quality/fin6-axes.json)。目录 19 家、22 篇，原报告 URL 与正文保持。独立财经、视觉和候选上线核验均为 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 2026-12-26 · FIN-6 通用化（比较期、财务公司、行业路由）
 
 [30 份原件新回执](research/quality/sector-workbooks-20261226-fin6.json)（基线 7fccb71，旧回执保留）。出版阻断 13 → 6：财务公司经营现金行闭合后剔除，解除 5 份；摘要表比较期列（含“调整后”列、6/4 格行）可逐元核验，解除 4 份；三一 2 份两项同时解除，共 7 份；剩余证券、保险、地产只出研究底稿与未披露清单。新账本事实需带 8 个证据字段，旧账本照常读取。已上线页面与目录未改。留出盲测未运行，独立人工二审 NOT_CHECKED。

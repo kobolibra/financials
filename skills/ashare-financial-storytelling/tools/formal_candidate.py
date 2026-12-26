@@ -178,13 +178,18 @@ def compile_article(ledger, brief, story):
 
 
 def stage(base, ledger, brief, story):
+    if (story['issuer'], story['period']) != (ledger['issuer']['code'],ledger['issuer']['fiscal_period']):
+        raise ValueError('FORMAL_ISSUER_PERIOD_MISMATCH')
+    return stage_draft(base, ledger, *compile_article(ledger,brief,story))
+
+
+def stage_draft(base, ledger, revised, draft):
     import v2_builder as vb
     from source_publication import publish
-    code, period = story['issuer'],story['period']
+    code, period = ledger['issuer']['code'],ledger['issuer']['fiscal_period']
     root = base/'formal'
     out = root/code/period
     out.mkdir(parents=True,exist_ok=False)
-    revised,draft = compile_article(ledger,brief,story)
     for name,data in [('source-ledger',ledger),('research-brief',revised),
                       ('publication',{}),('v2-draft',draft)]:
         write(out/(name+'.json'),data)
@@ -203,6 +208,7 @@ def stage(base, ledger, brief, story):
             os.environ['FINANCIALS_DOSSIER_ROOT'] = old
     capture(out)
     print('FORMAL_CANDIDATE_PENDING_REVIEW',out)
+    return out
 
 
 def capture(out):

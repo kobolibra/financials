@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-26",
+  "updated_date": "2026-12-27",
+  "fin6_reader_candidate": {
+    "evidence": "research/quality/fin6-axes.json",
+    "scope": "docs/FIN6_READER.md",
+    "independent_human_review": "NOT_CHECKED",
+    "production_candidate": "NOT_CHECKED"
+  },
   "evidence_spread_20261226": {
     "scope": "SHARED_SKILL_AND_CATALOG_READER",
     "base": "5bc9a4b894639e302878c443163ea9384b6d1f43",

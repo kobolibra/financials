@@ -463,7 +463,7 @@ def cash(book):
                              'prior_cfo_to_net_profit_pct': pct(cfo[1], np_[1]) if np_[1] > 0 else None,
                              'note': '净利润≤0 时不定义现金含量。'}
     capex = book.pair('cash_capex')
-    if cfo and capex:
+    if cfo and capex and min(capex) >= 0:
         out['reinvestment'] = {'capex_yi': yi(capex[0]), 'capex_prior_yi': yi(capex[1]),
                                'cfo_minus_capex_yi': yi(cfo[0] - capex[0]),
                                'prior_cfo_minus_capex_yi': yi(cfo[1] - capex[1]),
@@ -856,6 +856,14 @@ def build(ledger, opportunities=None):
         # The statutory format is general. Suppress industrial analysis pending review.
         sector = wb['sector_route'] = 'real_estate'
         wb['sector_confirmation'] = rc.real_estate_signals(ledger)
+    if 'FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT' in plan['blockers']:
+        sector = wb['sector_route'] = rc.financial_business_sector(ledger)
+    if sector == 'bank':
+        from sector_analysis import bank_revenue
+        wb['bank_revenue'] = bank_revenue(book)
+    if sector == 'industrial' and not rc.financial_subsidiary_present(ledger):
+        from sector_analysis import funding_cover
+        wb['funding_cover'] = funding_cover(book)
     wb['sector_tests'] = analyse(ledger, plan['blockers'])
     if plan.get('research_route'):
         # Securities, insurance and property: research checks and an undisclosed list only.
@@ -1067,6 +1075,17 @@ def markdown(wb):
     if wb.get('route_blockers'):
         out += [f"**出版路由被阻断：{', '.join(wb['route_blockers'])}。** 下列线索仅供研究，"
                 '不得据此套用工业模板出版（Playbook 10 §2）。', '']
+    funding = wb.get('funding_cover', {})
+    if funding.get('status') == 'EXACT':
+        out.extend(['', '### 本期经营现金能覆盖购建和分配付息吗？',
+                    '经营净额减购建付现绝对额 = '+funding['after_capex_yuan']+' 元。',
+                    '再减分配股利、利润或偿付利息付现绝对额 = '+funding['after_distribution_and_interest_yuan']+' 元。',
+                    '合并行含利息，不能当作纯分红。未计入其他投资收支或融资来源，不推定现金余额变化。',
+                    '下期复核购建付款节奏与利息、股利分项；若支出错期，应撤回长期资金缺口判断。'])
+        for key, cell in funding['evidence'].items():
+            out.append(f"- p.{cell['page']} {cell['row']} {cell['yuan']} 元（{key}）")
+    elif funding:
+        out.append('本期现金覆盖未核实：'+funding['status']+' / '+funding['key'])
     for test in wb.get('sector_tests', []):
         out += ['## ' + test['question'], '']
         left, right, name = test['labels']
@@ -1205,7 +1224,7 @@ def write(base, ledger, opportunities=None):
     now = issuer['fiscal_period']
     before = str(int(now[:4])-1) + now[4:]
     from comparison_basis import period_label
-    charts = folio(wb.get('sector_tests', []), issuer.get('name') or issuer['code'], period_label(now), period_label(before))
+    charts = folio(wb.get('sector_tests', []), issuer.get('name') or issuer['code'], period_label(now), period_label(before), wb.get('bank_revenue'))
     dest = base / 'research-exhibits.html'
     if charts:
         dest.write_text(charts, encoding='utf-8')

@@ -125,8 +125,67 @@ def analyse(ledger, blockers):
         return D(str(f['yuan'])), f['page']
 
     models = MODELS.get(sector, ())
-    if 'INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED' in blockers:
+    if 'FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT' in blockers:
+        from research_capabilities import financial_business_sector
+        models = MODELS.get(financial_business_sector(ledger), ())
+    elif 'INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED' in blockers:
         models = (QUALITY, GROSS)
     elif separated:
         models = (CASH_EX_FIN, INVEST_EX_FIN, QUALITY, GROSS)
     return [evaluate(model, read) for model in models]
+
+
+def bank_revenue(book):
+    """Only independently disclosed components can close the two revenue levels."""
+    lines = [('nii', '净利息收入'), ('fee_net', '手续费及佣金净收入'),
+             ('investment_income', '投资收益'), ('fair_value', '公允价值变动损益'),
+             ('fx_gain', '汇兑损益'), ('other_business_rev', '其他业务收入'),
+             ('asset_disposal', '资产处置收益'), ('other_income', '其他收益')]
+    facts = book.facts
+    required = ['rev', 'nii', 'fee_net', 'fin_interest_income', 'fin_interest_expense']
+    present = [k for k, _ in lines if k in facts or k + '_prior' in facts]
+    pairs = {k: book.pair(k) for k in dict.fromkeys(required + present)}
+    missing = [k for k, pair in pairs.items() if not pair or any(
+        facts[n].get('classification') != 'DISCLOSED' or not facts[n].get('page')
+        for n in (k, k + '_prior'))]
+    if missing:
+        return dict(status='INPUT_MISSING', keys=missing)
+    for i in (0, 1):
+        if pairs['fin_interest_income'][i] - pairs['fin_interest_expense'][i] != pairs['nii'][i]:
+            return dict(status='IDENTITY_MISMATCH', key='nii', column=i)
+        if sum(pairs[k][i] for k in present) != pairs['rev'][i]:
+            return dict(status='IDENTITY_MISMATCH', key='rev', column=i)
+    rows = []
+    for key, label in lines + [('rev', '营业收入')]:
+        if key in pairs:
+            now, old = pairs[key]
+            rows.append(dict(key=key, label=label, current=str(now), prior=str(old),
+                             change=str(now-old), pages=[facts[n]['page'] for n in (key, key+'_prior')]))
+    return dict(status='EXACT', rows=rows)
+
+
+def funding_cover(book):
+    """A current-column constraint. No restatement approval or YoY inference."""
+    groups = (('op_inflow', 'op_outflow', 'cfo', None),
+              ('invest_inflow', 'invest_outflow', 'cfi', 'cash_capex'),
+              ('fin_inflow', 'fin_outflow', 'cff', 'dividend_interest'))
+    evidence, cash = {}, {}
+    for incoming, outgoing, net, component in groups:
+        keys = [incoming, outgoing, net] + ([component] if component else [])
+        for k in keys:
+            f = book.facts.get(k, {})
+            value = book.flow(k)
+            if (value is None or f.get('classification') != 'DISCLOSED' or
+                    f.get('measure_basis') != 'cf:'+k or not f.get('page') or
+                    not f.get('source_row_label') or not f.get('source_sha256') or
+                    f.get('source_sha256') != book.ledger['issuer'].get('filing_sha256')):
+                return dict(status='MISSING_SOURCE', key=k)
+            evidence[k] = dict(page=f['page'], row=f['source_row_label'], yuan=str(value))
+            cash[k] = value
+        if cash[incoming] - abs(cash[outgoing]) != cash[net]:
+            return dict(status='IDENTITY_MISMATCH', key=net)
+        if component and (cash[component]*cash[outgoing]<0 or abs(cash[component])>abs(cash[outgoing])):
+            return dict(status='SIGN_OR_SUBTOTAL_CONFLICT', key=component)
+    space = cash['cfo'] - abs(cash['cash_capex'])
+    return dict(status='EXACT', evidence=evidence, after_capex_yuan=str(space),
+                after_distribution_and_interest_yuan=str(space-abs(cash['dividend_interest'])))

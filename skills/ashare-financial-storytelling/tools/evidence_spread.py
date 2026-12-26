@@ -94,6 +94,11 @@ STYLE = """
 .rproof summary{cursor:pointer;color:#185d51;font-size:13px;font-weight:650}.rproof details p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 .rproof .eperiods{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap;margin:7px 0}.rproof .eperiods b{font:600 19px/1.25 Georgia,serif}
 @media(max-width:540px){.rproof{padding:15px}.rproof .rrow{grid-template-columns:minmax(72px,1.1fr) minmax(50px,.85fr) minmax(56px,.85fr);font-size:12px}.rproof .rrow b{font-size:13px}.rproof h3{font-size:21px}}
+@media(prefers-color-scheme:dark){
+.rproof{--rp-ink:#e4ebe9;--rp-muted:#a7b7b7;--rp-line:#40575b;--rp-cost:#e58784;--rp-profit:#5cc6a2;background:#142327}
+.rproof .rk,.rproof summary{color:#5cc6a2}.rproof .rcall{background:#1a2b30}
+.rproof .rfill{background:var(--rp-profit)}.rproof .rfill.neg{background:var(--rp-cost)}
+}
 """
 
 
@@ -124,7 +129,7 @@ def waterfall(labels, changes):
         amt=end-start
         x,y=float(100*(min(start,end)-lo)/span),float(100*abs(amt)/span)
         zero=float(-100*lo/span)
-        color='#263f47' if j==len(labels)-1 else '#ae5852' if amt<0 else '#217962'
+        color='var(--rp-ink)' if j==len(labels)-1 else 'var(--rp-cost,#ae5852)' if amt<0 else 'var(--rp-profit,#217962)'
         out.append(f'<div class="rrow{" rtotal" if j==len(labels)-1 else ""}"><span>{esc(label)}</span>'
                    f'<span class="rtrack" aria-hidden="true" style="background:none;border-bottom:1px dotted #e0e8e3">'
                    f'<i style="position:absolute;left:{zero:.7f}%;height:100%;border-left:1px solid #99aaa7"></i>'
@@ -160,8 +165,8 @@ def exhibit(t, now, before):
         head='两项变动同向'+('抬高' if change>0 else '压低')+total+'。'
         cap='这是两项对差额的有符号影响，不是对企业经营好坏的评分。'
     out=[f'<div class="rproof"><span class="rk">变动归因 · {esc(before)} → {esc(now)}</span><h3>{head}</h3>',
-         f'<p class="cap">单位：亿元。正号抬高「{total}」，负号压低它；同一零轴、同一比例。</p>',
-         bars([*t['labels'][:2],'净变动'],[*e,change]),f'<p class="rsummary">{cap}</p>']
+         f'<p class="cap">单位：亿元。正号抬高「{total}」，负号压低它；从零累计，合计单列。</p>',
+         waterfall([*t['labels'][:2],'净变动'],e),f'<p class="rsummary">{cap}</p>']
     if x['normalized']:
         r0,r1,vol,eff=x['normalized']
         name,vl,ef,limit=NORMALIZE[t['id']]
@@ -213,13 +218,40 @@ def chain_exhibit(tests, now, before):
             '<p>余量变动＝合并净利润变动＋（经营现金净额−合并净利润）的变动−购建长期资产付现变动。仅在两个问题使用同一笔合并经营现金时计算。</p></details></div>')
 
 
-def folio(tests, name, now, before):
+def revenue_exhibit(proof):
+    if not proof:
+        return ''
+    if proof['status'] != 'EXACT':
+        return '<p>营业收入分项缺少两期可比证据或未逐元闭合，省略收入变动桥。</p>'
+    *rows, total = proof['rows']
+    for field in ('current', 'prior'):
+        if sum(rational(r[field]) for r in rows) != rational(total[field]):
+            raise ValueError('BANK_LEVEL_DRIFT')
+    for r in rows+[total]:
+        if rational(r['current']) - rational(r['prior']) != rational(r['change']):
+            raise ValueError('BANK_CHANGE_DRIFT')
+    effects = [rational(r['change']) for r in rows]
+    net = rational(total['change'])
+    ex = net - effects[0]
+    text = ('剔除净利息增量后，收入变动方向相反。' if net*ex < 0 else
+            '净利息与其他项目须分开检验，不能由营收推断息差。')
+    evidence = ''.join(f"<p>{esc(r['label'])}　上期 {esc(r['prior'])}（p.{r['pages'][1]}） → 本期 {esc(r['current'])}（p.{r['pages'][0]}）</p>" for r in rows+[total])
+    return ('<section class="rproof"><h3>净利息能解释营业收入的变化吗？</h3>'
+            f"<p>营业收入从 {amount(rational(total['prior']))} 变为 {amount(rational(total['current']))} 亿元。{text}</p>"
+            '<p class="cap">合并口径 · 同比变动额（亿元） · 从零累计</p>'+
+            waterfall([r['label'] for r in rows]+['营业收入变动'], effects)+
+            f'<p class="rcall">固定净利息收入，其余分项合计变动 {amount(ex)} 亿元。下期若净利息继续增加而营收转降，核查投资处置、估值和手续费能否解释缺口。</p>'
+            '<details><summary>披露原值（元）与推导</summary>'+evidence+
+            '<p>两期分项各自加总至营业收入。各行贡献为本期减上期。净利息收入已扣利息支出。</p></details></section>')
+
+
+def folio(tests, name, now, before, revenue=None):
     cells=[exhibit(t,now,before) for t in tests]
     if not any(cells):return ''
     return ('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>'+esc(name)+' · 证据图册</title><style>'+STYLE+
-            'body{max-width:890px;margin:2em auto;background:#f7f7f1;padding:0 1em}h1{color:#19333c}section{margin:2em 0}</style>'
+            'body{max-width:890px;margin:2em auto;background:#f7f7f1;padding:0 1em}h1{color:#19333c}section{margin:2em 0}@media(prefers-color-scheme:dark){body{background:#0f1a1d;color:#e4ebe9}h1{color:inherit}}</style>'
             '<h1>'+esc(name)+' · 两期变动的证据图册</h1><p>'+esc(now)+' 对 '+esc(before)+'。分析底稿，不代替完整研究或授予正式出版资格。</p>'+
             ''.join('<section><h2>'+esc(t['question'])+'</h2>'+c+'</section>' for t,c in zip(tests,cells) if c)+
-            chain_exhibit(tests,now,before)+'</html>')
+            revenue_exhibit(revenue)+chain_exhibit(tests,now,before)+'</html>')
 

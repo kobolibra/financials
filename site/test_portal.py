@@ -107,4 +107,22 @@ class Tests(unittest.TestCase):
    subprocess.run([sys.executable,str(HERE/'portal_builder.py'),'--out',tmp],check=True,capture_output=True)
    for file in ('index.html','catalog.json'):
     self.assertEqual((Path(tmp)/file).read_bytes(),(ROOT/file).read_bytes())
+
+
+class DirectoryOrder(unittest.TestCase):
+ def test_series_are_grouped_and_signals_require_a_basis(self):
+  from portal_builder import entry
+  data=json.loads((HERE/'research_catalog.json').read_text())
+  html=build(data)
+  self.assertLess(html.index('<section id="companies"'),html.index('<section id="reader"'))
+  self.assertNotIn('回到图解',html)
+  self.assertEqual(html.count('class="series"'),len(data['issuers']))
+  for issuer in data['issuers']:
+   group=html.split('data-issuer="'+issuer['code']+'"',1)[1].split('</article></div>',1)[0]
+   for r in [issuer]+[t for t in data['period_reports'] if t['code']==issuer['code']]:
+    self.assertIn('href="'+r['href']+'"',group)
+  sample=dict(data['issuers'][0],topics=[],period='2026H1',signal_label='2026H1')
+  self.assertNotIn('class="signal"',entry(sample,False))
+
+
 if __name__=='__main__':unittest.main()

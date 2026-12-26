@@ -704,7 +704,17 @@ def chart(ledger,figure,mobile):
         from income_flow_v3 import render
         return render(build_profit_chain(ledger), mobile=mobile).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
-    if family=='signed_bridge':return render_bridge([(l,v(e),role,reference(e)) for l,e,role in presentation_rows(figure)],title,period=figure.get('period',period),**({'layout':figure['adaptive_layout']} if figure.get('adaptive_layout') else {}),**kw)
+    if family=='signed_bridge':
+        rows = presentation_rows(figure)
+        old, now = rows[0][1], rows[-1][1]
+        if (figure.get('_change_axis') and isinstance(old,str) and old == str(now)+'_prior'
+                and all(row[2]=='step' for row in rows[1:-1])):
+            # Keep source levels in the caption. Bind plotted checkpoints to
+            # signed expressions so the exact-money audit can replay the axis.
+            rows = [['同比起点', [[old,1],[old,-1]], 'start'], *rows[1:-1],
+                    ['合计变动', [[now,1],[old,-1]], 'total']]
+        return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
+                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),**kw)
     if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
@@ -822,6 +832,8 @@ def publish(folder,out=None,*,catalog_report=False):
         alias,name=k.split(':',1);other=lx['_external'][alias];fx=other['facts'][name]
         return '<tr><th>'+H(fx['label'])+'</th><td>'+H(fx['period'])+'</td><td class="number">'+H(fx['yuan'])+'</td><td>另一期原件披露</td><td><a href="'+other['source']['official_announcement']+'#page='+str(fx['page'])+'">'+H(other['issuer']['fiscal_period'])+' 原件 p.'+str(fx['page'])+'</a></td></tr>'
     for i,f in enumerate(story['figures']):
+        if offline and not catalog_report and story.get('evidence_spread')=='SOURCE_BOUND_V1':
+            f=dict(f,_change_axis=True)
         if f['family']=='period_columns':f=dict(f,_external_specs=story.get('external_ledgers',{}))
         allkeys=cited(f);keys=[k for k in allkeys if ':' not in k];external_rows=''.join(source_row(k) for k in dict.fromkeys(allkeys) if ':' in k)
         pages=sorted({ledger['facts'][k]['page'] for k in keys})
@@ -936,10 +948,19 @@ def publish(folder,out=None,*,catalog_report=False):
                   all(cells.get(k+s,{}).get('source_cells') and cells[k+s]['source_cells'][0].get('bbox')
                       for k in t['keys'] for s in ('','_prior'))]
             if pool:
-                now,old=issuer['fiscal_period'],issuer['comparative_period']
+                from comparison_basis import period_label
+                now,old=map(period_label,(issuer['fiscal_period'],issuer['comparative_period']))
                 appendix='<section id="economic-tests"><h2>变动归因与反向检验</h2>'+chain_exhibit(pool,now,old)+''.join(
                     '<details><summary>'+H(t['question'])+'</summary>'+exhibit(t,now,old)+'</details>' for t in pool)+'</section>'
+                if issuer.get('statement_format') == 'bank':
+                    from evidence_spread import revenue_exhibit
+                    from sector_analysis import bank_revenue
+                    from analysis_workbook import Book
+                    appendix += revenue_exhibit(bank_revenue(Book(ledger)))
                 html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
+            if not catalog_report:
+                reader = (ROOT/'site/report_reader.js').read_text(encoding='utf-8')
+                html = html.replace('</body>', '<script>'+reader+'</script></body>', 1)
         if not catalog_report:
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')
             html = html.replace('<a href="/#companies">返回同一公司研究目录</a>', '')

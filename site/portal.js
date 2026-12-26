@@ -189,6 +189,11 @@
                    || !words.every(w=>normalize(d.search).includes(w));
       if (!row.hidden) {found.add(d.code);n++}
     }
+    for (const group of all('.series')) {
+      const visible = Array.from(group.querySelectorAll('article:not([hidden])'));
+      group.hidden = !visible.length;
+      visible.forEach((row,i)=>row.classList.toggle('continuation',i>0));
+    }
     $('#live-count').textContent='显示 '+found.size+' / '+all('a.company').length+' 家公司 · '+n+' 篇报告';
     $('#empty-state').hidden = n!==0;
     put('q',query.value.trim());

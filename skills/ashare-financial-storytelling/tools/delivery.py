@@ -106,6 +106,22 @@ def deliver(base, ledger, opportunities, *, formal=False):
     wb = analysis_workbook.write(base, ledger, opportunities)  # research workbook is written for every route
     plan = json.loads((base / 'capabilities.json').read_text(encoding='utf-8'))
     support = plan.get('automatic_delivery', {})
+    if formal and support.get('formal_candidate') == 'BANK_SOURCE_REPLAY_REQUIRED':
+        from bank_candidate import compile_bank
+        from formal_candidate import stage_draft
+        from start_report import identity
+        issuer = ledger['issuer']
+        if identity(source) != (issuer['code'], issuer['name'], issuer['fiscal_period']):
+            raise ValueError('BANK_SOURCE_IDENTITY')
+        with fi.pymupdf().open(source) as doc:
+            brief, draft = compile_bank(ledger, wb, doc)
+        write(base/'research-brief.json', brief)
+        write(base/'unmapped-priority.json', triage(ledger['unmapped_review']['items']))
+        out = stage_draft(base, ledger, brief, draft)
+        write(base/'acceptance.json', dict(status='FORMAL_CANDIDATE_PENDING_REVIEW', dossier=str(out),
+              pdf_sha256=issuer['filing_sha256'], html_sha256=json.loads((out/'qa.json').read_text())['html_sha256'],
+              independent_financial_review='NOT_CHECKED', independent_visual_review='NOT_CHECKED'))
+        return
     if support.get('status') == 'BLOCKED':
         raise ValueError(str(support['blockers']))
     if support.get('status') != 'SUPPORTED':

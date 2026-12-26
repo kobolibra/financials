@@ -402,6 +402,16 @@ def research_route(ledger, sector):
             row.update(status='NOT_EXTRACTED', evidence_needed=rule[1], disclosure=NOT_DISCLOSED)
         else:
             num, num_terms = total(rule[1])
+            if ident == 'credit_interest' and 'nii' in facts:
+                disclosed, evidence = total((('nii', 1),))
+                if disclosed is not None and facts['nii'].get('classification') == 'DISCLOSED':
+                    if num is not None and num != disclosed:
+                        row.update(status='IDENTITY_MISMATCH', disclosure='净利息与收付息未闭合，须回读合并利润表。')
+                        checks.append(row)
+                        undisclosed.append(question)
+                        continue
+                    num, num_terms = disclosed, evidence
+                    row['question'] = '合并利息净收入（两融利息占比须查附注）'
             den, den_terms = total(rule[2]) if rule[0] == 'ratio' else (D(1), [])
             if num is None or den is None or rule[0] == 'ratio' and den <= 0:
                 missing = (num_terms if num is None else []) + (den_terms if den is None else [])
@@ -567,7 +577,7 @@ def assess(ledger):
     if sector == 'industrial' and business_model is None and real_estate_signals(ledger):
         # Never author a developer as a manufacturer because its income statement has 营业成本.
         needs.append('REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION')
-    financial_core = sector == 'industrial' and financial_business_sector(ledger)
+    financial_core = (sector == 'industrial' or (fmt == 'general' and sector == 'unknown')) and financial_business_sector(ledger)
     if financial_core:
         # 营业总收入 mostly from 利息/手续费/保费 lines: the financial business is the issuer, not a subsidiary
         needs.append('FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT')
@@ -663,6 +673,9 @@ def assess(ledger):
             'complete_footnote_materiality_review': 'NOT_CHECKED',
             'production_source_byte_and_browser_acceptance': 'NOT_CHECKED'}
     plan['automatic_delivery'] = automatic_delivery(plan, issuer)
+    if bank and fmt == 'bank' and not needs and issuer.get('research_contract') == 'SOURCE_BOUND_V1':
+        plan['automatic_delivery'] = dict(status='FORMAL_ONLY', formal_candidate='BANK_SOURCE_REPLAY_REQUIRED',
+                                          reason='BANK_REQUIRES_FORMAL_SOURCE_AND_BROWSER_AUDIT')
     if mixed_subsidiary:
         plan['financial_subsidiary_adjustment'] = financial_subsidiary_cash(ledger)
     research_sector = ('real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs
