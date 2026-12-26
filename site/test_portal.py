@@ -102,6 +102,15 @@ class Tests(unittest.TestCase):
   moved=deepcopy(self.data);moved['issuers'][0]['href']='/research/moved.html'
   for cat in (dropped,moved):
    with self.assertRaises(ValueError):build(cat,lambda row: [])
+ def test_catalog_required(self):
+  from portal_builder import published_routes
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/'catalog.json'
+   with self.assertRaises(ValueError):published_routes(path)
+   path.write_text('{"issuers":[],"published_issuer_count":0}')
+   with self.assertRaises(ValueError):published_routes(path)
+  with self.assertRaises(ValueError):build(self.data,released=set())
+  self.assertEqual(len([x for x in self.p.links if x and x.endswith('/index.html')]),3)
  def test_clean_generator_matches_html(self):
   with tempfile.TemporaryDirectory() as tmp:
    subprocess.run([sys.executable,str(HERE/'portal_builder.py'),'--out',tmp],check=True,capture_output=True)

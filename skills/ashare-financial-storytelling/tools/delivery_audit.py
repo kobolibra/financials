@@ -223,7 +223,21 @@ def cash_row_terms(story):
     return terms
 
 
-def accounting(v, story):
+def conversion_legs(v, rows, ledger):
+    captions = {'net_profit':'合并净利润', 'inventory_release':'存货调节',
+                'operating_ar_change':'经营性应收调节', 'operating_ap_change':'经营性应付调节'}
+    keys = ['net_profit', *ledger['cash_reconciliation_keys']]
+    need(len(keys) == len(set(keys)) and set(captions) <= set(keys), 'ADJUSTMENT_SET')
+    need(all(sum(v[k+suffix] for k in keys)==v['cfo'+suffix] for suffix in ('','_prior')), 'ADJUSTMENT_CLOSURE')
+    need(len(rows)==len(keys) and {r[1][0][0] for r in rows}==set(keys), 'ADJUSTMENT_ROWS')
+    for label, terms in rows:
+        k = terms[0][0]
+        need(terms==[[k,1]] and label == (captions[k] if k in captions else ledger['facts'][k]['label']),
+             'ADJUSTMENT_CAPTION')
+    return [v[k]-v[k+'_prior'] for k in keys]
+
+
+def accounting(v, story, ledger=None):
     def eq(key, expected):
         need(v[key] == expected, 'SUBTOTAL ' + key)
 
@@ -273,15 +287,8 @@ def accounting(v, story):
 
     mode = story['lead']['mode']
     if mode == 'conversion':
-        legs = {
-            k: delta(k)
-            for k in ['net_profit', 'inventory_release', 'operating_ar_change', 'operating_ap_change']
-        }
         total = delta('cfo')
-        rest = total - sum(legs.values())
-        expected = list(legs.values())
-        if rest or len(story['lead']['rows']) > 4:
-            expected.append(rest)
+        expected = conversion_legs(v,story['lead']['rows'],ledger)
     elif mode == 'gross':
         expected = [delta('rev'), -delta('cogs')]
         total = sum(expected)
@@ -341,7 +348,7 @@ def accounting(v, story):
     ranked = sorted(range(len(impacts)), key=lambda i: -abs(impacts[i]))
     driver = next((i for i in ranked if impacts[i] * total > 0), None)
     need(driver is not None and story['lead']['driver'] == driver, 'WRONG_DRIVER')
-    need(story['lead']['challenger'] == next(i for i in ranked if i != driver), 'WRONG_RIVAL')
+    need(story['lead']['challenger'] == next((i for i in ranked if impacts[i]*total < 0), next(i for i in ranked if i != driver)), 'WRONG_RIVAL')
     return result
 
 
@@ -554,7 +561,26 @@ def filing_cover(doc, code, name, period):
     }[period[4:]] + '报告'
     front = squash(doc[0].get_text())
     if '香港聯合交易所' not in front or '股份代號' not in front:
-        return verify_identity(doc, code, name) and name in front and title in front
+        from start_report import listing_codes, COMPANY, legal_names
+        pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
+        joined = ''.join(map(squash, pages))
+        titles = set(re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告', joined))
+        if not titles or any(x not in (title, title.replace('年','',1)) for x in titles):
+            return False
+        if re.search(r'报告(?:全文)?摘要', joined):
+            return False
+        names = legal_names(pages)
+        for line in map(squash, '\n'.join(pages).splitlines()):
+            head = re.split(r'20[0-9]{2}年?', line)[0]
+            if COMPANY.fullmatch(head):
+                names.add(head)
+        codes = listing_codes(pages)
+        if names - {name} or codes - {code}:
+            return False
+        if verify_identity(doc, code, name) and name in front:
+            return True
+        return (names == {name} and codes == {code} and name in joined
+                and (name in front or code in front or title in front))
     # H-share announcement enclosing an A-share original. Require the same
     # legal name, period and a unique A-share cover, preserving physical pages.
     traditional = str.maketrans('團報證碼稱', '团报证码称')
@@ -605,7 +631,7 @@ def inspect(folder, source, path):
         need(filing_cover(doc, story['issuer'], story['name'], story['period']), 'COVER')
         values = reread(doc, l, keys)
         summary = verify_summary(doc, l, story)
-        amounts = accounting(values, story)
+        amounts = accounting(values, story, l)
         from material_review import check_notes, verify_captions
 
         verify_captions(doc, l)

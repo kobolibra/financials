@@ -21,3 +21,13 @@
 8c0a894 的预览站将 /600036-2026q1.html 以 308 转到 /600036-2026q1，原阅读器只接受带后缀的路径。浏览器收到 200，沉浸版却未初始化。work/fin6v3/v4-debug.log 留有原始失败记录。现只接受同源原路径或省略末尾 .html 的同一路径，原文链接不变。site/qa_portal.py 在本地模拟最终路径并断言初始化，四视口均通过。原 176 项目录观察与 8 次导出对应修复前首页，回执单列新旧首页 SHA。
 
 共享脚本也内嵌于候选稿。work/fin6v3/v4 下两份重建稿重新执行浏览器验收，64 张 PNG 与原稿逐字节一致，v4-axes.jsonl 与 axes-final.jsonl 一致。按相同图证复用作者评语后，v4-strict-600926.json 和 v4-strict-002410.json 分别通过 3/3 和 6/6 主题核验，独立复核仍未执行。回退路径修复可回到 8c0a894。
+
+## v5 候选与验收边界
+
+[回执](../research/quality/fin6-v5.json)记录两份已知原件的内层产物。外层 --deliver --formal 生成候选后返回 4，publication_authorized 为 false。读取 delivery-receipt.json 的 dossier 定位内层。两份均严格阻断，无新报告。旧失败样本不能恢复盲测资格。
+
+运行 autonomous_editorial_audit.py 时以 --dossier 和 --html 指向内层，--review-template 指向新文件。模板保留浏览器回执，逐图列出四视口截图。真实作者完成两份可比参照、逐图评价后保存为内层 editorial-self-review.json。若缺可比资料则保留缺口。独立复核人收到本次 review_binding 与作者文件后，分别审查财经和视觉。独立回执 JSON 的 binding 对应原样 review_binding，author_review_sha256 对应完整作者文件，finance 与 visual 分别含 reviewer、decision（PASS 或 FAIL）及 figures（图 ID 到具体意见的映射）。用 --strict --independent-receipt 和 --trusted-receipt-sha256 传入独立交付的文件及由统筹另行确认的摘要。程序只核对字节和意见覆盖，不认证人员身份或签发出版许可。
+
+银行合计异名按合并利润表上下文映射，收入与支出逐期核分项。杭州银行第 68 页其他业务支出两期 726、2,601 千元进入核对。第 16 页日均计息负债上升而存款平均利率从 1.80% 降至 1.40%，第 22 页不良余额上升而比率持平。广联达图 08 并列购建后法定变动 +2.4566 亿元和剔除后 +0.8033 亿元，差额 +1.6533 亿元来自金融业务行。现金流补充表拆开调节行，按方向选择主要反向项。相邻封面交叉核对代码、期间及全称。匿名失败样式仅有机制回归，未经原盲样复验。
+
+目录普通点击标题默认进入同源阅读版，关闭或浏览器返回可回目录，保留原版链接。原文未更改。scripts/qa_reader_targets.py 对四个目标逐一比较原版和阅读版，检查实际下载。work/fin6v5/compare.html 为本机同图证据，含四视口和两种主题。阅读版只在同源网页工作。回退 v5 可恢复至 8fecfd68，原 v4 仍不可合并。

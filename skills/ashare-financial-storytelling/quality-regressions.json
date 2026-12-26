@@ -1782,6 +1782,66 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "BROWSER_LOCAL",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-162",
+      "root_cause": "候选生成退出码与审稿资格混淆，审稿未绑定全部产物",
+      "correction": "正式候选退出 4，严格审稿逐图核对源账本、截图与外部回执",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_review_version_and_missing_artifact",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "HANDOFF_SOURCE_OF_TRUTH",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-163",
+      "root_cause": "银行收入、支出异名及其他业务支出漏映射",
+      "correction": "按银行路由识别合计，逐期核分项",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_two_period_bank_totals",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-164",
+      "root_cause": "封面代码、主体及期间分居相邻页",
+      "correction": "交叉核对相邻页并拒绝主体、代码或期间冲突",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_adjoining_cover",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-165",
+      "root_cause": "现金调节残差误冠折旧",
+      "correction": "源行逐项复算，单列最大反向贡献",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_conversion_reports_actual_rival",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-166",
+      "root_cause": "阅读版单一收入重复且过早用利润色，手机标题夹带万元",
+      "correction": "逐图对照可见标签和下载矢量，保留共同量尺",
+      "proof_file": "scripts/qa_reader_targets.py",
+      "assertion_marker": "data-chain-node=\"revenue\"",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-167",
+      "root_cause": "发布目录缺失时旧链接保护失效",
+      "correction": "目录不存在或为空即阻断生成",
+      "proof_file": "site/test_portal.py",
+      "assertion_marker": "test_catalog_required",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

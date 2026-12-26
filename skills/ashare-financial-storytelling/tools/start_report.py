@@ -103,6 +103,8 @@ def identity(pdf, supplied_code=None, supplied_name=None):
     with intake.pymupdf().open(pdf) as doc:
         text = [page.get_text() for page in list(doc)[:12]]
         # An explicit issuer code on the cover outranks affiliates listed in the glossary.
+        if not supplied_code and len(listing_codes(text[:2])) > 1:
+            raise SystemExit('ISSUER_CONFLICTING_COVER_CODES')
         codes = listing_codes(text[:1])
         if not codes:
             codes = listing_codes(text)
@@ -126,6 +128,11 @@ def identity(pdf, supplied_code=None, supplied_name=None):
         names = [line for line in cover_lines if COMPANY.fullmatch(line)]
         if not names:
             names = [name for line in cover_lines for name in COMPANY.findall(line)]
+        if not names and len(text)>1:
+            names = [line for line in map(intake.squash,text[1].splitlines())
+                     if COMPANY.fullmatch(line)]
+            if not names:
+                names = [m[1] for m in re.finditer('('+COMPANY.pattern+r')(?=20[0-9]{2}年)', intake.squash(text[1]))]
         if not supplied_name and not names:
             labels = legal_names(text)
             if not labels:
@@ -134,6 +141,8 @@ def identity(pdf, supplied_code=None, supplied_name=None):
                 names = list(labels)
         if not supplied_name and not names:
             raise SystemExit('ISSUER_IDENTITY_REQUIRES_FULL_LEGAL_NAME: inspect the original cover and pass --name')
+        if not supplied_name and len(set(names)) != 1:
+            raise SystemExit('ISSUER_CONFLICTING_LEGAL_NAMES')
         return code, supplied_name or names[0], ident['fiscal_period']
 
 
@@ -154,8 +163,8 @@ def main(argv=None, *, require_source_coverage=True):
         from delivery import clean_root, guarded
         clean_root(args.work_root, args)
         os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
-        # every delivery leaves a receipt: delivered (0), blocked by a gate (2) or crashed (3)
-        status = guarded(args.work_root, lambda: prepare(args, require_source_coverage))
+        # every delivery leaves a receipt: delivered (0), blocked by a gate (2) crashed (3), or pending formal review (4)
+        status = guarded(args.work_root, lambda: prepare(args, require_source_coverage), formal=args.formal)
         if status:
             raise SystemExit(status)
         return None

@@ -87,7 +87,7 @@ FIN_COST = ('finance', 'interest_expense')
 CANON = [
     # income statement — 一般企业
     ('total_rev', 'is', r'^营业总收入$', None),
-    ('rev', 'is', r'^营业收入(合计)?$', None),
+    ('rev', 'is', r'^营业收入(?:合计|总计|总额)?$', None),
     ('total_cost', 'is', r'^营业总成本$', None),
     ('cogs', 'is', r'^营业成本$', None),
     ('tax_surcharge', 'is', r'^税金及附加$', None),
@@ -131,8 +131,8 @@ CANON = [
     ('reserve_net', 'is', r'^提取保险(责任)?(合同)?准备金净额$', None),
     ('policy_dividend', 'is', r'^保单红利支出$', None),
     ('reinsurance_cost', 'is', r'^分保费用$', None),
-    ('other_business_cost', 'is', r'^其他业务成本$', None),
-    ('opex_total', 'is', r'^营业支出(合计)?$', None),
+    ('other_business_cost', 'is', r'^其他业务(成本|支出)$', None),
+    ('opex_total', 'is', r'^营业(?:总支出|支出(?:合计|总计|总额)?)$', None),
     ('admin_fin', 'is', r'^业务及管理费$', None),
     ('earned_premium', 'is', r'^已赚保费$', None),
     ('insurance_revenue', 'is', r'^保险服务收入$', None),
@@ -597,6 +597,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
     titles = segs.pop('_titles', {})
     doc_unit = next(iter(units.values()), None)
     facts, unmapped, notes, aliases = {}, [], [], []
+    financial_totals = {}
     unit_missing, unit_source = [], {}
     pages = {st: sorted(ps) for st, ps in segs.items()}
     for st in ('is', 'bs', 'cf'):
@@ -656,13 +657,18 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 lab = norm(r['label'])
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
                     continue
-                if legacy_bank_labels and lab in ('归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
+                if legacy_bank_labels and lab in ('其他业务支出', '归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
                 for k, s_, rx, cond in CANON_RE:
                     if s_ == st and k not in used and rx.match(lab) and (cond is None or last in cond):
                         key = k
                         break
+                if st == 'is' and lab in ('收入合计','收入总计','支出合计','支出总计'):
+                    # These names can also belong to other models. Resolve only after routing.
+                    target = 'rev' if lab.startswith('收入') else 'opex_total'
+                    financial_totals.setdefault(target, []).append(dict(statement=st, page=p, label=lab,
+                        raw_label=r['label'], scale=scale, current=cells[0], prior=cells[1], table=titles.get(st)))
                 if key is None:
                     unmapped.append({'statement': st, 'page': p, 'label': lab, 'y': r['y'], 'after': last,
                                      'current': cells[0]['printed'] if cells[0] else None,
@@ -681,6 +687,14 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 break
     # Sign convention: CAS general format prints expenses as positive numbers; some (IFRS-style)
     # financial statements print them negative. Decided from the large cost lines, never per item.
+    if fmt == 'bank' and 'nii' in facts and not legacy_bank_labels:
+        for key, candidates in financial_totals.items():
+            if key not in facts and len(candidates)==1 and not (key=='rev' and 'total_rev' in facts):
+                candidate = candidates[0]
+                if candidate['current'] and candidate['prior']:
+                    facts[key] = candidate
+                    unmapped = [r for r in unmapped if not (r['statement']=='is' and r['page']==candidate['page']
+                                                           and r['label']==candidate['label'])]
     aliases.extend(alias_total_revenue(fmt, facts, unmapped))
     probe = [value(facts[k]['current']['printed']) for k in ('cogs', 'opex_total', 'total_cost', 'admin_fin', 'income_tax') if k in facts and facts[k]['current']]
     convention = 'expenses_negative' if probe and all(v < 0 for v in probe) else 'expenses_positive'
@@ -696,6 +710,9 @@ def alias_total_revenue(fmt, facts, unmapped):
     created. Refused when an unmapped income-statement row sits directly under the total (an
     unrecognised 其中 line) or when any financial-format income line exists.
     """
+    if fmt == 'bank' and 'total_rev' in facts and 'rev' not in facts:
+        facts['rev'] = dict(facts['total_rev'], alias_of='total_rev')
+        return ['rev=total_rev 银行合并营业总收入']
     if (fmt != 'general' or 'rev' in facts or 'total_rev' not in facts
             or any(k in facts for k in ('fin_interest_income', 'fee_income', 'earned_premium'))
             or any(u['statement'] == 'is' and u['after'] == 'total_rev' for u in unmapped)):

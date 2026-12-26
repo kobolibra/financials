@@ -25,9 +25,9 @@ def verify_cells(doc, ledger, keys):
         if '及' in row['table'] and not re.search('本?集团.*?本(?:银行|行)', prefix):
             raise ValueError('BANK_GROUP_COLUMN '+key)
         scales = set(re.findall(r'(?:单位[：:]?(?:人民币)?|人民币)(百万元|万元|千元|元)',prefix))
-        if scales != {row['source_unit']} or D(cell['unit_scale']) != units[row['source_unit']]:
+        if scales != {row['source_unit']} or D(cell.get('unit_scale','1')) != units[row['source_unit']]:
             raise ValueError('BANK_SCALE '+key)
-        amount = read_cell(page, cell) * D(cell['unit_scale'])
+        amount = read_cell(page, cell) * D(cell.get('unit_scale','1'))
         if cell.get('sign_flipped'):
             if key.removesuffix('_prior') not in EXPENSE_KEYS or amount > 0:
                 raise ValueError('BANK_SIGN '+key)
@@ -50,6 +50,15 @@ def quality_quote(doc):
         if match:
             return dict(page=page, text=match.group())
     return None
+
+
+def check_expenses(facts):
+    for suffix in ('', '_prior'):
+        components = [('tax_surcharge',1), ('admin_fin',1), ('credit_impairment',-1),
+                      ('asset_impairment',-1), ('other_business_cost',1)]
+        total = sum(D(facts[k+suffix]['yuan'])*sign for k,sign in components if k+suffix in facts)
+        if total != D(facts['opex_total'+suffix]['yuan']):
+            raise ValueError('BANK_EXPENSE_COMPONENT_MISMATCH '+suffix)
 
 
 def compile_bank(ledger, wb, doc):
@@ -83,7 +92,9 @@ def compile_bank(ledger, wb, doc):
             or v['net_profit']-v.get('nci',0)!=v['parent_net']):
             raise ValueError('BANK_PROFIT_OR_BALANCE_IDENTITY')
     support = sorted(keys | {k+'_prior' for k in keys})
-    verify_cells(doc, ledger, support)
+    check_expenses(book.facts)
+    verify_cells(doc, ledger, support + [k for k in book.facts if k.removesuffix('_prior') in
+                 ('tax_surcharge','asset_impairment','other_business_cost')])
     sides = [('利息收入','fin_interest_income',1),('利息支出','fin_interest_expense',-1)]
     def delta(k):
         a,b=values[k]
@@ -173,4 +184,43 @@ def compile_bank(ledger, wb, doc):
         draft['article']['essays'][0]['paragraphs'].append(
             '公司对资产质量的说明为[quote:quality]。这是期末时点比率。信用减值损益覆盖整个期间及贷款以外资产，'
             '还需核查不良生成、核销与拨备转回，不能将减值变化全部归给贷款质量。')
+    attach_funding_evidence(doc, draft, issuer)
     return brief,draft
+
+
+def attach_funding_evidence(doc, draft, issuer):
+    article = draft['article']
+    quotes = article.setdefault('source_quotes', {})
+    year = issuer['fiscal_period'][:4]
+    prior = issuer['comparative_period'][:4]
+    for page, source in enumerate(doc,1):
+        text = ' '.join(source.get_text().split())
+        if ('计息负债' in text and '平均余额' in text and '日均余额' in text
+                and '单位：人民币千元' in text and issuer['fiscal_period'].endswith('H1')
+                and re.search(year+r' 年1-6 月 '+prior+r' 年1-6 月 平均余额 平均利率 平均余额 平均利率',text)):
+
+            section = text.split('计息负债 ',1)[-1].split('净利息收入',1)[0]
+            row = r' ([\d,]+) ([\d.]+)% ([\d,]+) ([\d.]+)%'
+            deposits = re.search('吸收存款'+row, section)
+            total = re.search('合计'+row, section)
+            if deposits and total and all(D(m[1].replace(',',''))>D(m[3].replace(',','')) and
+                    D(m[2])<D(m[4]) for m in (deposits,total)):
+                for k,m in [('deposit_cost',deposits),('funding_cost',total)]:
+                    quotes[k] = dict(page=page,text=m.group())
+                article['essays'][1]['paragraphs'].append(
+                    '管理账户日均余额与平均利率按本期、上年同期依次列示，金额单位为千元。存款行[quote:deposit_cost]，'
+                    '计息负债[quote:funding_cost]。日均规模扩大本会抬高付息，存款和整体负债成本率下降抵消了这一压力。'
+                    '披露利率已舍入，不用其倒算精确付息。下期若存款重定价放缓而日均负债继续扩张，少付利息的贡献可能收窄。')
+                for figure in draft['new_figures']:
+                    if figure['id']=='nii-change':
+                        figure['counter'] = ('计息负债日均规模上升与付息下降方向相反。存款平均利率下降支持重定价解释，'
+                                             '仍须区分产品结构变化与同类存款降价。详见资产负债分析。')
+                break
+    for page, source in enumerate(doc,1):
+        text = ' '.join(source.get_text().split())
+        match = re.search(r'截至报告期末，公司不良贷款余额[\d.]+ 亿元，较上年末增加[\d.]+ 亿元；不良贷款率[\d.]+%，\s*与上年末持平',text)
+        if match:
+            quotes['bad_balance'] = dict(page=page,text=match.group())
+            article['essays'][0]['paragraphs'].append(
+                '余额提供相反证据。[quote:bad_balance]。不良率持平仍可伴随问题贷款增加。下期应并看新增不良、核销和拨备覆盖，判断减值压力是否延后。')
+            break

@@ -132,12 +132,35 @@
           svg.replaceWith(note);continue;
         }
       }
+      // A single source identical to its checkpoint is one disclosed amount.
+      const revenue=svg.querySelector('[data-chain-node="revenue"]');
+      if(revenue){
+        for(const n of svg.querySelectorAll('[data-chain-node="revenue"],[data-chain-source="revenue"][data-chain-target^="pool-"]'))
+          n.setAttribute('fill','#426972');
+        const sources=svg.querySelectorAll('[data-chain-role="source"]');
+        if(sources.length===1 && sources[0].dataset.chainTerms===revenue.dataset.chainTerms &&
+           sources[0].dataset.chainNodeYuan===revenue.dataset.chainNodeYuan){
+          const labels=[...svg.querySelectorAll('text')];
+          const a=labels[2], b=labels[4];
+          if(a && b && a.textContent.replace(/^01 +/,'')===b.textContent &&
+             labels[3].textContent===labels[5]?.textContent){
+            a.remove();labels[3].remove();
+            labels[5].setAttribute('fill','#426972');
+          }
+        }
+      }
       // Normalize printed monetary labels only. Original tables, title values,
       // rates, per-share measures and physical units stay untouched.
       const hasYi=[...svg.querySelectorAll('text')].some(t=>/亿/.test(t.textContent));
       for(const t of svg.querySelectorAll('text')){
         if(t.childElementCount || !hasYi)continue;
-        t.textContent=t.textContent.replace(/([\d,]+(?:\.\d+)?)\s*(万元|万|元)(?=$|[（()）\s，；、])/g,
+        // A clipped caption can repeat the value already printed on the adjacent bar.
+        const clipped=t.textContent.match(/([\d,.]+)万…$/);
+        const amount=t.nextElementSibling?.nextElementSibling?.dataset.exactYuan;
+        if(clipped && amount && Number(clipped[1].replaceAll(',',''))*10000===Math.abs(Number(amount))){
+          t.textContent=t.textContent.replace(/[-+−]?[\d,.]+万…$/,'');
+        }
+        t.textContent=t.textContent.replace(/([\d,]+(?:\.\d+)?)\s*(万元|万|元)(?=$|[…（()）\s，；、])/g,
           (raw,n,u)=>{
             const value=Number(n.replaceAll(',',''))/(u==='元'?1e8:1e4);
             if(!Number.isFinite(value))return raw;
@@ -155,8 +178,8 @@
     enhance(document);
     return;
   }
-  open.onclick=()=>{
-    const href=document.querySelector('#read').getAttribute('href');
+  function read(href){
+    if(!dialog.open && location.protocol!=='file:')history.pushState({edition:href},'',location.href);
     const page=document.createElement('object');
     page.type='text/html';page.data=href;page.setAttribute('aria-label','完整财报研究');
     const original=dialog.querySelector('a');
@@ -171,6 +194,18 @@
     dialog.querySelector('.pages').replaceChildren(page);
     dialog.showModal();
   };
+  open.onclick=()=>read(document.querySelector('#read').getAttribute('href'));
+  document.querySelectorAll('#company-cards article a').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(location.protocol==='file:' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      read(link.getAttribute('href'));
+    });
+  });
+  window.addEventListener('popstate',()=>{if(dialog.open)dialog.close()});
   dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.onclose=()=>dialog.querySelector('.pages').replaceChildren();
+  dialog.onclose=()=>{
+    dialog.querySelector('.pages').replaceChildren();
+    if(history.state?.edition)history.back();
+  };
 })();

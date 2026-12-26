@@ -47,16 +47,28 @@ def classify(error):
     return 'BLOCKED', codes
 
 
-def guarded(root, run):
+def guarded(root, run, *, formal=False):
     """Run one delivery and always leave ``<root>/delivery-receipt.json``.
 
-    Exit 0 = delivered, 2 = a gate blocked it with reason codes (correct refusal), 3 = crash.
+    Exit 0 = delivered, 2 = a gate blocked it with reason codes (correct refusal), 3 = crash, 4 = formal candidate pending review.
     """
     root = fi.ROOT / root
     receipt = {'schema': 'financials.delivery_receipt.v1'}
     try:
         base = run()
-        receipt.update(status='DELIVERED', exit_code=EXIT_DELIVERED, dossier=str(base) if base else None)
+        receipt.update(status='DELIVERED', exit_code=EXIT_DELIVERED, dossier=str(base) if base else None,
+                       publication_authorized=False)
+        if formal:
+            if not isinstance(base,Path) or len(list((base/'formal').glob('*/*/report.html'))) != 1:
+                raise ValueError('FORMAL_ARTIFACT_REQUIRED')
+            from autonomous_editorial_audit import audit_dossier
+            candidate, = (base/'formal').glob('*/*')
+            html = candidate/'report.html'
+            audit = audit_dossier(fi.ROOT, candidate.resolve(), html.resolve(), strict=True)
+            write(candidate/'initial-strict.json', audit)
+            receipt.update(status='FORMAL_CANDIDATE_PENDING_REVIEW', exit_code=4,
+                           dossier=str(candidate), generated=True, strict_issues=audit['issues'],
+                           binding=audit['review_binding'], independent_review='NOT_CHECKED')
     except (SystemExit, Exception) as error:
         if isinstance(error, SystemExit) and not isinstance(error.code, str):
             raise  # argparse usage errors keep their own exit code
@@ -95,6 +107,9 @@ def deliver(base, ledger, opportunities, *, formal=False):
 
     source = fi.ROOT / ledger['source']['source_path']
     with fi.pymupdf().open(source) as doc:
+        issuer = ledger['issuer']
+        if formal:
+            issuer['identity_contract'] = 'ADJACENT_COVER_V1'
         bind(ledger, doc)
         notes = extract(doc, ledger)
         from economic_tables import read_tables
@@ -114,6 +129,9 @@ def deliver(base, ledger, opportunities, *, formal=False):
         if identity(source) != (issuer['code'], issuer['name'], issuer['fiscal_period']):
             raise ValueError('BANK_SOURCE_IDENTITY')
         with fi.pymupdf().open(source) as doc:
+            from delivery_audit import filing_cover
+            if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
+                raise ValueError('BANK_SOURCE_COVER')
             brief, draft = compile_bank(ledger, wb, doc)
         write(base/'research-brief.json', brief)
         write(base/'unmapped-priority.json', triage(ledger['unmapped_review']['items']))

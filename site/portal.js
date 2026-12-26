@@ -148,7 +148,7 @@
     } else title.textContent = r.story;
     $('#dek').textContent = r.deck;
     $('#read').setAttribute('href',path);
-    $('#read').setAttribute('aria-label','阅读全文 '+r.name+r.period);
+    $('#read').setAttribute('aria-label','原版全文 '+r.name+r.period);
     $('#tabs').replaceChildren();
     const chosen = r.tests.find(t=>t.id===topic) || r.tests[0];
     put('report',path===initial?'':path);

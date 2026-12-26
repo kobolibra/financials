@@ -18,8 +18,10 @@ PUBLISHED = ROOT.parent / 'public' / 'catalog.json'
 def published_routes(path=PUBLISHED):
     """Issuer routes of the catalog already released; a rebuild may add routes, never drop or move one."""
     if not path.is_file():
-        return set()
+        raise ValueError('PUBLISHED_CATALOG_MISSING')
     data = json.loads(path.read_text())
+    if not data.get('issuers') or len(data['issuers']) != data.get('published_issuer_count'):
+        raise ValueError('PUBLISHED_CATALOG_EMPTY_OR_INCOMPLETE')
     return {(r['code'], r['href']) for r in data['issuers'] + data.get('period_reports', [])}
 
 
@@ -52,7 +54,7 @@ def build(catalog, analyse=compile_row, released=None):
     count = len(issuers)
     codes = {c['code']: c for c in issuers}
     released = published_routes() if released is None else released
-    if (count != len(codes) or not released <= {(c['code'], c['href']) for c in issuers + catalog.get('period_reports', [])}
+    if (not released or count != len(codes) or not released <= {(c['code'], c['href']) for c in issuers + catalog.get('period_reports', [])}
             or catalog['published_issuer_count'] != count
             or catalog.get('unified_directory') is not True):
         raise ValueError('Issuer list drift')

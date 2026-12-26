@@ -391,7 +391,7 @@ body:has(#edition[open]){overflow:hidden}
 <div class="toolbar"><strong>财报图解</strong><span class="eyebrow">Financial breakdown</span>
 <select id="choose" aria-label="切换图解公司与报告期"><option value="/300394-2026q3.html">天孚通信 · 2026年前三季度</option><option value="/300394.html">天孚通信 · 2026年上半年</option><option value="/300394-2026q1.html">天孚通信 · 2026年一季度</option><option value="/300308.html">中际旭创 · 2026年上半年</option><option value="/300502.html">新易盛 · 2026年上半年</option><option value="/research/2026-h1-v10/600036.html">招商银行 · 2026年上半年</option><option value="/600036-2026q1.html">招商银行 · 2026年一季度</option><option value="/research/2026-h1-v10/688111.html">金山办公 · 2026年上半年</option><option value="/research/2026-h1-v10/600519.html">贵州茅台 · 2026年上半年</option><option value="/research/2026-h1-v10/000333.html">美的集团 · 2026年上半年</option><option value="/688220.html">翱捷科技-U · 2026年上半年</option><option value="/600900.html">长江电力 · 2026年上半年</option><option value="/600276.html">恒瑞医药 · 2026年上半年</option><option value="/601628.html">中国人寿 · 2026年上半年</option><option value="/600690.html">海尔智家 · 2026年上半年</option><option value="/300548.html">长芯博创 · 2026年上半年</option><option value="/300570.html">太辰光 · 2026年上半年</option><option value="/600206.html">有研新材 · 2025年全年</option><option value="/688498.html">源杰科技 · 2026年前三季度</option><option value="/002415.html">海康威视 · 2026年上半年</option><option value="/600563.html">法拉电子 · 2025年全年</option><option value="/603589.html">口子窖 · 2025年全年</option></select></div>
 <div class="hero"><div class="lead"><div id="meta">中际旭创</div><h1 tabindex="-1">利润增长逾两倍，经营现金为何下降？</h1><p id="dek">应收和存货占用了多少现金？把利润表与现金流量表放在一起，再看经营现金能否覆盖扩产支出。</p>
-<a class="read" id="read" href="/300308.html">阅读全文 <span>↗</span></a> <button id="open-edition">沉浸阅读</button></div>
+<a class="read" id="read" href="/300308.html">原版全文 <span>↗</span></a> <button id="open-edition">沉浸阅读</button></div>
 <div class="paper"><div id="tabs" role="group" aria-label="分析问题"></div>
 <h2 id="question"></h2><div class="view-switch" id="views" role="group" aria-label="阅读视角"></div>
 <div id="chart" aria-live="polite"></div><div id="interpretation" hidden aria-live="polite"></div>
@@ -554,7 +554,7 @@ body:has(#edition[open]){overflow:hidden}
     } else title.textContent = r.story;
     $('#dek').textContent = r.deck;
     $('#read').setAttribute('href',path);
-    $('#read').setAttribute('aria-label','阅读全文 '+r.name+r.period);
+    $('#read').setAttribute('aria-label','原版全文 '+r.name+r.period);
     $('#tabs').replaceChildren();
     const chosen = r.tests.find(t=>t.id===topic) || r.tests[0];
     put('report',path===initial?'':path);
@@ -751,12 +751,35 @@ body:has(#edition[open]){overflow:hidden}
           svg.replaceWith(note);continue;
         }
       }
+      // A single source identical to its checkpoint is one disclosed amount.
+      const revenue=svg.querySelector('[data-chain-node="revenue"]');
+      if(revenue){
+        for(const n of svg.querySelectorAll('[data-chain-node="revenue"],[data-chain-source="revenue"][data-chain-target^="pool-"]'))
+          n.setAttribute('fill','#426972');
+        const sources=svg.querySelectorAll('[data-chain-role="source"]');
+        if(sources.length===1 && sources[0].dataset.chainTerms===revenue.dataset.chainTerms &&
+           sources[0].dataset.chainNodeYuan===revenue.dataset.chainNodeYuan){
+          const labels=[...svg.querySelectorAll('text')];
+          const a=labels[2], b=labels[4];
+          if(a && b && a.textContent.replace(/^01 +/,'')===b.textContent &&
+             labels[3].textContent===labels[5]?.textContent){
+            a.remove();labels[3].remove();
+            labels[5].setAttribute('fill','#426972');
+          }
+        }
+      }
       // Normalize printed monetary labels only. Original tables, title values,
       // rates, per-share measures and physical units stay untouched.
       const hasYi=[...svg.querySelectorAll('text')].some(t=>/亿/.test(t.textContent));
       for(const t of svg.querySelectorAll('text')){
         if(t.childElementCount || !hasYi)continue;
-        t.textContent=t.textContent.replace(/([\d,]+(?:\.\d+)?)\s*(万元|万|元)(?=$|[（()）\s，；、])/g,
+        // A clipped caption can repeat the value already printed on the adjacent bar.
+        const clipped=t.textContent.match(/([\d,.]+)万…$/);
+        const amount=t.nextElementSibling?.nextElementSibling?.dataset.exactYuan;
+        if(clipped && amount && Number(clipped[1].replaceAll(',',''))*10000===Math.abs(Number(amount))){
+          t.textContent=t.textContent.replace(/[-+−]?[\d,.]+万…$/,'');
+        }
+        t.textContent=t.textContent.replace(/([\d,]+(?:\.\d+)?)\s*(万元|万|元)(?=$|[…（()）\s，；、])/g,
           (raw,n,u)=>{
             const value=Number(n.replaceAll(',',''))/(u==='元'?1e8:1e4);
             if(!Number.isFinite(value))return raw;
@@ -774,8 +797,8 @@ body:has(#edition[open]){overflow:hidden}
     enhance(document);
     return;
   }
-  open.onclick=()=>{
-    const href=document.querySelector('#read').getAttribute('href');
+  function read(href){
+    if(!dialog.open && location.protocol!=='file:')history.pushState({edition:href},'',location.href);
     const page=document.createElement('object');
     page.type='text/html';page.data=href;page.setAttribute('aria-label','完整财报研究');
     const original=dialog.querySelector('a');
@@ -790,7 +813,19 @@ body:has(#edition[open]){overflow:hidden}
     dialog.querySelector('.pages').replaceChildren(page);
     dialog.showModal();
   };
+  open.onclick=()=>read(document.querySelector('#read').getAttribute('href'));
+  document.querySelectorAll('#company-cards article a').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(location.protocol==='file:' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      read(link.getAttribute('href'));
+    });
+  });
+  window.addEventListener('popstate',()=>{if(dialog.open)dialog.close()});
   dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.onclose=()=>dialog.querySelector('.pages').replaceChildren();
+  dialog.onclose=()=>{
+    dialog.querySelector('.pages').replaceChildren();
+    if(history.state?.edition)history.back();
+  };
 })();
 </script></body></html>

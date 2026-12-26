@@ -54,13 +54,15 @@ def run(url, output):
                         body = (ROOT/'public'/report.lstrip('/')).read_text()
                         body += f"<script>history.replaceState(null, '', {json.dumps(clean)})</script>"
                         page.route('**' + report, lambda r: r.fulfill(body=body, content_type='text/html; charset=utf-8'))
-                    page.click('#open-edition')
+                    page.click('article:visible h3')
                     page.wait_for_function('''() => document.querySelector('#edition object')
                         ?.contentDocument?.body?.dataset.readingEdition === 'v3' ''')
                     if url.startswith(('http://127.0.0.1:', 'http://localhost:')):
                         assert page.locator('#edition object').evaluate('o=>o.contentDocument.location.pathname') == clean
                     assert page.locator('#edition a').get_attribute('href') == report
-                    page.click('#edition button')
+                    page.go_back()
+                    page.wait_for_selector('#edition', state='hidden')
+                    assert page.locator('article:visible').count() == 1
                 page.fill('.query','不存在的代码')
                 assert page.locator('#empty-state').is_visible()
                 page.click('#clear')

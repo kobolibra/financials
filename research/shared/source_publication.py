@@ -556,6 +556,10 @@ def validate(ledger,story,root=ROOT):
     if offline and issuer.get('research_contract'):
         import fin_intake as fi
         identity = fi.detect_identity(doc, issuer['code'])
+        if issuer.get('identity_contract') == 'ADJACENT_COVER_V1':
+            from delivery_audit import filing_cover
+            if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
+                raise ValueError('DOSSIER_ORIGINAL_PDF_IDENTITY')
         if identity['identity_page'] != identity_page or identity['fiscal_period'] != issuer['fiscal_period']:
             raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
         # An exchange announcement may precede the report cover.
@@ -569,7 +573,8 @@ def validate(ledger,story,root=ROOT):
     report=re.search(r'(20[0-9]{2})年(半年度|第一季度|第三季度|年度)报告',cover)
     expected_kind={'H1':'半年度','FY':'年度','Q1':'第一季度','9M':'第三季度'}
     period=issuer['fiscal_period']
-    if not report or report.group(1)!=period[:4] or expected_kind.get(period[4:])!=report.group(2):raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
+    if not (offline and issuer.get('research_contract') and issuer.get('identity_contract')=='ADJACENT_COVER_V1'):
+        if not report or report.group(1)!=period[:4] or expected_kind.get(period[4:])!=report.group(2):raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
     # Quarterly reports print extra flow columns (e.g. Q3 single quarter next to
     # nine-month YTD). Each extra column must be declared once, explicitly.
     extra_columns=issuer.get('flow_columns',{})

@@ -144,6 +144,21 @@ def compile_article(ledger, brief, story):
                    takeaway=caption,analysis='。'.join(parts[1:]) or answers[i],
                    counter=panel['rival'] if panel else lead['limit'],
                    trend=panel['test'] if panel else answers[7])
+        if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
+            from delivery_research import adjusted_cash_terms
+            terms = adjusted_cash_terms(ledger)
+            if not terms:
+                raise ValueError('CASH_BASIS_UNPROVEN')
+            for ident, operands in [('group_cash', [['cfo',1]]), ('core_cash', terms),
+                                    ('finance_gap', [[k,-s] for k,s in terms if k!='cfo'])]:
+                level = operands + ([] if ident=='finance_gap' else [['cash_capex',-1]])
+                previous = [[k+'_prior',s] for k,s in level]
+                for suffix, expr in [('_now',level),('_old',previous),('_change',level+[[k,-s] for k,s in previous])]:
+                    claims[ident+suffix] = dict(expression=expr,scale=100000000,decimals=4,signed=True)
+            fig['analysis'] = ('扣除购建付现后，法定合并口径由 {{group_cash_old}} 亿元变为 {{group_cash_now}} 亿元，'
+                               '变动 {{group_cash_change}} 亿元。剔除财务公司金融业务行后，由 {{core_cash_old}} 亿元变为 '
+                               '{{core_cash_now}} 亿元，变动 {{core_cash_change}} 亿元。两口径变动之差 {{finance_gap_change}} '
+                               '亿元来自金融业务现金收付，不计作主营回款改善。下期若少付购建的贡献消失，再看剔除后的经营收现能否补足缺口。')
         if spec['family']=='signed_bridge':
             fig.update(adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1')
         if spec['family']=='stock_delta':

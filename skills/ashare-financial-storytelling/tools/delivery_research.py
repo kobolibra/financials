@@ -153,7 +153,8 @@ def select(ledger, book, notes):
             rows = [line('net_profit'), *[line(k) for k in WC]]
             others = [[k, 1] for k in keys if k not in WC]
             if others:
-                rows.append(['折旧等其余调节', others])
+                # A mixed residual can have the opposite sign to depreciation.
+                rows.extend([[ledger['facts'][k]['label'], [[k, 1]]] for k, _ in others])
             limit = '应收调节含经营性往来，不能等同于客户回款。存货调节也不能直接证明销售变化。'
         elif pair('cash_capex'):
             mode, target = 'reinvestment', 'surplus'
@@ -189,7 +190,7 @@ def select(ledger, book, notes):
     if not net or not impact(rows[0]):
         raise ValueError('NO_MATERIAL_MOVEMENT')
     driver = next(r for r in rows if impact(r) * net > 0)
-    rival = next(r for r in rows if r != driver)
+    rival = next((r for r in rows if impact(r) * net < 0), next(r for r in rows if r != driver))
     name = {'gp': '营业毛利', 'after_investing': '经营与投资合计净额', 'surplus': '购建后现金余量'}.get(
         target, LABELS.get(target)
     )
