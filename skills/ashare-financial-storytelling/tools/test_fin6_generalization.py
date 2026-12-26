@@ -153,6 +153,18 @@ class BusinessSignals(unittest.TestCase):
 
 
 class ComparativeHeaders(unittest.TestCase):
+    def test_released_ledgers_replay_without_fin6_annotations(self):
+        import statement_extract as se
+        legacy = {'issuer': {}, 'facts': {'rev': {'page': 3, 'yuan': '1'}}}
+        current = {'issuer': {'fact_schema': 'EIGHT_FIELD_FACTS_V1'}, 'facts': dict(legacy['facts'])}
+        self.assertTrue(se.predates_key(legacy, 'fincf_deposits_in_prior'))
+        self.assertFalse(se.predates_key(current, 'fincf_deposits_in'))
+        self.assertFalse(se.predates_key(legacy, 'rev'))
+        replay = {'page': 3, 'yuan': '1', 'table': '合并利润表', 'table_title_basis': 'PRINTED_TITLE'}
+        self.assertTrue(se.replay_matches(legacy, replay, legacy['facts']['rev']))
+        self.assertFalse(se.replay_matches(current, replay, current['facts']['rev']))
+        self.assertFalse(se.replay_matches(legacy, dict(replay, yuan='2'), legacy['facts']['rev']))
+        self.assertFalse(se.replay_matches(legacy, replay, None))
     def test_unit_and_order_are_read_from_the_header(self):
         self.assertEqual(cb.summary_unit_scale('单位：元'), D(1))
         self.assertEqual(cb.summary_unit_scale('单位：人民币万元'), D(10000))

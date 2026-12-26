@@ -147,6 +147,8 @@ def main(argv=None, *, require_source_coverage=True):
     ledger = json.loads((base / 'source-ledger.json').read_text())
     # The pinned pre-coverage fixtures replay their original authored briefs.
     ledger['issuer']['analysis_workbook_version'] = workbook.VERSION if require_source_coverage else 1
+    if not require_source_coverage:
+        ledger['issuer'].pop('fact_schema', None)  # frozen pre-contract replays stay legacy ledgers
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     try:
         intake.cmd_auto(dossier)

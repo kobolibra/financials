@@ -474,6 +474,35 @@ def labelled_rows(rows, statement=None):
 # keeps the printed text and a `sign_flipped` flag, and the validator re-reads it with the flip.
 COST_PARTS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'fin_interest_expense', 'fee_expense',
               'surrender', 'claims_net', 'reserve_net', 'policy_dividend', 'reinsurance_cost')
+# Canonical keys added by FIN-6 (financial-business operating cash rows).  A ledger written before
+# them (no current fact schema) never carried these rows; replays skip them for that ledger only,
+# and every other replayed cell must still match exactly.
+ADDED_CANON_FIN6 = frozenset(k for k, *_ in CANON if k.startswith('fincf_'))
+
+
+def predates_key(ledger, key):
+    base = key[:-6] if key.endswith('_prior') else key
+    return (base in ADDED_CANON_FIN6 and key not in ledger.get('facts', {})
+            and ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1')
+
+
+
+ANNOTATION_FIELDS = ('table', 'table_title_basis')
+
+
+def replay_matches(ledger, fact, observed):
+    """Every field re-read from the PDF equals the ledger fact (extra ledger fields are allowed).
+
+    The FIN-6 table annotations are absent from ledgers written before the current fact schema;
+    only for those ledgers an absent annotation is not drift.
+    """
+    if not isinstance(observed, dict):
+        return False
+    legacy = ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1'
+    return all(observed.get(f) == v for f, v in fact.items()
+               if not (legacy and f in ANNOTATION_FIELDS and f not in observed))
+
+
 EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'interest_expense', 'nonop_expense', 'income_tax',
                 'opex_total', 'total_cost', 'fin_interest_expense', 'fee_expense', 'admin_fin', 'other_business_cost', 'surrender', 'claims_net',
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')

@@ -459,7 +459,16 @@ def build_fact(doc, ledger: dict, key: str, spec: dict) -> dict:
         fact["denominator_definition"] = spec["denominator_definition"]
     if scale != 1 or cell["printed"].startswith(("(", "（")):
         fact["source_cells"][0]["unit_scale"] = str(scale)
+    if spec.get("table"):
+        # The printed table title, as reviewed; required for a current-schema (eight-field) ledger.
+        fact.update(table=spec["table"], table_title_basis="REVIEWED_SPEC")
     return fact
+
+
+def annotate_if_current(ledger: dict) -> None:
+    import fact_fields
+    if ledger.get("issuer", {}).get("fact_schema") == fact_fields.SCHEMA:
+        fact_fields.annotate(ledger)
 
 
 def cmd_basis(a) -> None:
@@ -506,6 +515,7 @@ def cmd_basis(a) -> None:
         ledger.setdefault("comparison_basis", {})[key] = rule
         if status != "unconfirmed":
             require_pair(ledger, key, key + "_prior")
+    annotate_if_current(ledger)
     (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
 
 
@@ -523,6 +533,7 @@ def cmd_facts(a) -> None:
     if errors and not a.partial:
         sys.exit(2)
     ledger["facts"].update(built)
+    annotate_if_current(ledger)
     (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
     print(f"FACTS_WRITTEN {len(built)} (errors {len(errors)})")
 
@@ -630,9 +641,7 @@ def cmd_auto(a) -> None:
             adopt_comparatives(ledger, equal_comparatives(ledger, doc, rows_on_page))
         from research_capabilities import adopt_financial_subsidiary_cash
         adopt_financial_subsidiary_cash(ledger)
-        import fact_fields
-        if ledger["issuer"].get("fact_schema") == fact_fields.SCHEMA:
-            fact_fields.annotate(ledger)
+        annotate_if_current(ledger)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
