@@ -1,5 +1,7 @@
 # ACTIVE PROJECT STATE — 2026-12-27 · FIN-6 候选
 
+[七份已知原件源格回读](research/quality/fin6-archive-replay.json)覆盖 1,485 个披露格和两项推导。中国神华第 8 页三项调整前归档格已保留百万元倍率，原出版阻断保持。
+
 [复验范围与边界](docs/FIN6_READER.md) · [两份已知样本和图轴回执](research/quality/fin6-axes.json)。目录 19 家、22 篇，原报告 URL 与正文保持。独立财经、视觉和候选上线核验均为 NOT_CHECKED。
 
 # ACTIVE PROJECT STATE — 2026-12-26 · FIN-6 通用化（比较期、财务公司、行业路由）

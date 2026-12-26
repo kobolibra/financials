@@ -110,6 +110,17 @@ class RestatementHeaders(unittest.TestCase):
         self.assertEqual(ledger['facts']['rev_original']['yuan'], '338375000000')
         self.assertEqual(ledger['facts']['parent_net_original']['source_row_label'], '归属于本公司股东的净利润')
 
+        for key in ('rev', 'parent_net'):
+            archive = facts[key + '_original']
+            cell = archive['source_cells'][0]
+            self.assertEqual(fact_fields.source_unit(archive), '百万元')
+            self.assertEqual(D(cell['printed'].replace(',', '')) * D(cell['unit_scale']), D(archive['yuan']))
+            self.assertNotIn('unit_scale', rules[key]['source_cells'][2])
+            self.assertEqual(cb.require_pair(ledger, key, key + '_prior'), 'restated')
+            del cell['unit_scale']
+            with self.assertRaisesRegex(ValueError, 'COMPARISON_PROOF_DRIFT'):
+                cb.require_pair(ledger, key, key + '_prior')
+
 
 class SplitCells(unittest.TestCase):
     def test_wrapped_subtotal_with_cells_on_two_rows_is_one_item(self):

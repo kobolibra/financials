@@ -29,6 +29,14 @@ def period_label(period):
     return period[:4] + words if period[:4].isdigit() and words else period
 
 
+def archived_cell(rule):
+    """Keep the summary table scale on the archived cell without changing the PDF proof."""
+    cell = dict(rule['source_cells'][2])
+    if 'unit_scale' in rule:
+        cell['unit_scale'] = rule['unit_scale']
+    return cell
+
+
 def require_pair(ledger, current, previous):
     facts = ledger['facts']
     now, old = facts[current], facts[previous]
@@ -71,6 +79,7 @@ def require_pair(ledger, current, previous):
             if (rule.get('status') != ('restated' if restated else 'unchanged') or not rule.get('evidence_pages')
                     or rule.get('source_sha256') != ledger['source']['original_bytes_sha256']
                     or len(cells) != 3 or any('yuan' not in f for f in expected_cells)
+                    or (restated and expected_cells[2].get('source_cells') != [archived_cell(rule)])
                     or [Decimal(n['printed'].replace(',', '')) * scale for n in cells]
                     != [Decimal(f['yuan']) for f in expected_cells]):
                 raise ValueError('COMPARISON_PROOF_DRIFT ' + current)
@@ -293,7 +302,7 @@ def adopt_comparatives(ledger, rules):
         basis[key] = rule
         if rule.get('method') != AUTO_RESTATED_METHOD:
             continue
-        prior, cell = facts[key + '_prior'], rule['source_cells'][2]
+        prior, cell = facts[key + '_prior'], archived_cell(rule)
         scale = Decimal(rule.get('unit_scale', '1'))
         archive = {k: prior[k] for k in ('type', 'period', 'scope', 'currency', 'unit', 'denominator_definition',
                                           'reporting_basis', 'measure_basis', 'source_sha256') if k in prior}

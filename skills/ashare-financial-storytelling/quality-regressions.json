@@ -1762,6 +1762,16 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-160",
+      "root_cause": "重述前金额已折元，但归档格丢失摘要表倍率，独立复读把百万元当成元。",
+      "correction": "复制摘要表调整前源格并带上原表倍率，逐指标校验归档格与摘要表取证。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_repair1.py",
+      "assertion_marker": "test_restated_summary_row_with_restatement_words_is_verified",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }
