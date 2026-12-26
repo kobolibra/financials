@@ -93,6 +93,15 @@ class Tests(unittest.TestCase):
    cat=deepcopy(self.data)
    cat['period_reports'][0].update(change)
    with self.assertRaises(ValueError):build(cat,lambda row: [])
+ def test_released_route_cannot_be_dropped_or_moved(self):
+  from copy import deepcopy
+  from portal_builder import published_routes
+  released=published_routes()
+  self.assertEqual(len(released),len(self.data['issuers'])+len(self.data.get('period_reports',[])))
+  dropped=deepcopy(self.data);dropped['issuers']=dropped['issuers'][1:];dropped['published_issuer_count']-=1
+  moved=deepcopy(self.data);moved['issuers'][0]['href']='/research/moved.html'
+  for cat in (dropped,moved):
+   with self.assertRaises(ValueError):build(cat,lambda row: [])
  def test_clean_generator_matches_html(self):
   with tempfile.TemporaryDirectory() as tmp:
    subprocess.run([sys.executable,str(HERE/'portal_builder.py'),'--out',tmp],check=True,capture_output=True)

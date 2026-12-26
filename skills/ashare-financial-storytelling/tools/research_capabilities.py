@@ -61,6 +61,143 @@ FINANCIAL_SUBSIDIARY_FACTS = frozenset({
     'insurance_revenue', 'service_revenue', 'earned_premium',
     'brokerage_fee', 'brokerage_payable',
 })
+# Operating cash rows of a general-format statement: the trading business and the financial-business
+# rows that a finance company / insurance subsidiary adds to the same 经营活动 section.
+OPERATING_CASH_IN = ('sales_cash', 'tax_refund', 'other_op_in')
+OPERATING_CASH_OUT = ('purchase_cash', 'employee_cash', 'tax_paid', 'other_op_out')
+FINANCIAL_CASH_IN = (
+    'fincf_deposits_in', 'fincf_central_bank_borrow_in', 'fincf_other_fi_borrow_in', 'fincf_loans_decrease_in',
+    'fincf_placements_decrease_in', 'premium_cash', 'fincf_reinsurance_in', 'fincf_policyholder_in',
+    'fincf_interest_fee_in', 'fincf_borrowed_funds_in', 'fincf_repo_in', 'fincf_brokerage_in')
+FINANCIAL_CASH_OUT = (
+    'fincf_loans_out', 'fincf_deposits_out', 'fincf_placements_out', 'fincf_other_fi_borrow_out', 'claims_cash',
+    'fincf_lent_funds_out', 'fincf_interest_fee_out', 'fee_paid_cash', 'fincf_policy_dividend_out')
+ADJUSTED_CFO = 'cfo_ex_fin'
+
+
+def _scale(fact):
+    cells = fact.get('source_cells') or [{}]
+    return D(str(cells[0].get('unit_scale', '1')))
+
+
+def financial_subsidiary_cash(ledger):
+    """Separate the finance-company rows printed inside consolidated operating cash flow.
+
+    Every inflow and outflow row of the operating section must be recognised: the printed
+    subtotals 经营活动现金流入/流出小计 must equal the sum of the recognised rows, and CFO must equal
+    inflow less outflow, in each period used.  Only then is ``CFO - financial inflows + financial
+    outflows`` a statement-bound trading-business CFO.  Anything else returns NOT_SEPARABLE.
+    """
+    facts = ledger.get('facts', {})
+    result = {'status': 'NOT_SEPARABLE', 'removed_rows': [], 'periods': {}}
+    sides = [''] + (['_prior'] if 'cfo_prior' in facts else [])
+    for side in sides:
+        try:
+            cfo, total_in, total_out = (facts[k + side] for k in ('cfo', 'op_inflow', 'op_outflow'))
+            if any(f.get('type') != 'flow' or f.get('scope') != 'consolidated' or f.get('unit') != '元'
+                   or f.get('classification') != 'DISCLOSED' or f.get('period') != cfo.get('period')
+                   for f in (cfo, total_in, total_out)):
+                result['reason'] = 'OPERATING_CASH_SUBTOTALS_NOT_ON_SAME_BASIS' + side
+                return result
+            rows = {k: facts[k + side] for k in OPERATING_CASH_IN + OPERATING_CASH_OUT + FINANCIAL_CASH_IN
+                    + FINANCIAL_CASH_OUT if k + side in facts}
+            # The operating section may start on the page before its printed subtotals.
+            section = range(min(total_in['page'], total_out['page'], cfo['page']) - 1,
+                            max(total_in['page'], total_out['page'], cfo['page']) + 1)
+            if any(f.get('type') != 'flow' or f.get('period') != cfo['period'] or f.get('scope') != 'consolidated'
+                   or f.get('unit') != '元' or f.get('classification') != 'DISCLOSED' or f.get('page') not in section
+                   for f in rows.values()):
+                result['reason'] = 'FINANCIAL_CASH_ROW_OUTSIDE_OPERATING_SECTION' + side
+                return result
+            amount = {k: D(str(f['yuan'])) for k, f in rows.items()}
+            out_sign = -1 if D(str(total_out['yuan'])) < 0 else 1  # some statements print outflows in brackets
+            for k in OPERATING_CASH_OUT + FINANCIAL_CASH_OUT:
+                if k in amount:
+                    amount[k] *= out_sign
+            scale = max([_scale(f) for f in (cfo, total_in, total_out, *rows.values())])
+            tolerance = 0 if scale == 1 else 2 * scale  # 千元/百万元 statements round each printed row
+            inflow = sum((amount[k] for k in OPERATING_CASH_IN + FINANCIAL_CASH_IN if k in amount), D(0))
+            outflow = sum((amount[k] for k in OPERATING_CASH_OUT + FINANCIAL_CASH_OUT if k in amount), D(0))
+            printed_out = out_sign * D(str(total_out['yuan']))
+            closes = [abs(D(str(total_in['yuan'])) - inflow), abs(printed_out - outflow),
+                      abs(D(str(cfo['yuan'])) - (D(str(total_in['yuan'])) - printed_out))]
+        except (KeyError, InvalidOperation, TypeError):
+            result['reason'] = 'OPERATING_CASH_ROWS_MISSING' + side
+            return result
+        if any(gap > tolerance for gap in closes):
+            result['reason'] = 'OPERATING_CASH_ROWS_DO_NOT_CLOSE' + side
+            return result
+        fin_in = sum((amount[k] for k in FINANCIAL_CASH_IN if k in amount), D(0))
+        fin_out = sum((amount[k] for k in FINANCIAL_CASH_OUT if k in amount), D(0))
+        removed = [[k, -1] for k in FINANCIAL_CASH_IN if k in amount] + [[k, out_sign] for k in FINANCIAL_CASH_OUT if k in amount]
+        result['periods'][cfo['period']] = {
+            'cfo_yuan': str(cfo['yuan']), 'financial_inflow_yuan': str(fin_in), 'financial_outflow_yuan': str(fin_out),
+            'adjustment_yuan': str(fin_out - fin_in), 'adjusted_cfo_yuan': str(D(str(cfo['yuan'])) - fin_in + fin_out),
+            'terms': [['cfo' + side, 1]] + [[k + side, sign] for k, sign in removed],
+            'pages': sorted({f['page'] for f in (cfo, total_in, total_out, *rows.values())}),
+            'closure_tolerance_yuan': str(tolerance)}
+        result['removed_rows'] = sorted(set(result['removed_rows']) | {k for k, _ in removed})
+    result['status'] = 'SEPARATED'
+    result.pop('reason', None)
+    return result
+
+
+def adopt_financial_subsidiary_cash(ledger):
+    """Write the separated trading-business CFO as DERIVED facts with their row derivation."""
+    facts = ledger.get('facts', {})
+    for key in (ADJUSTED_CFO, ADJUSTED_CFO + '_prior'):
+        facts.pop(key, None)
+    ledger.pop('financial_subsidiary_cash', None)
+    if not (sector_of(ledger) == 'industrial' and financial_subsidiary_present(ledger)):
+        return None
+    plan = financial_subsidiary_cash(ledger)
+    ledger['financial_subsidiary_cash'] = plan
+    if plan['status'] != 'SEPARATED':
+        return plan
+    for side in ('', '_prior'):
+        cfo = facts.get('cfo' + side)
+        record = cfo and plan['periods'].get(cfo['period'])
+        if not record:
+            continue
+        derived = {k: cfo[k] for k in ('type', 'period', 'scope', 'currency', 'unit', 'reporting_basis',
+                                       'source_sha256', 'disclosure_version') if k in cfo}
+        if 'measure_basis' in cfo:
+            derived['measure_basis'] = 'cf:' + ADJUSTED_CFO
+        derived.update(yuan=record['adjusted_cfo_yuan'], page=cfo['page'], classification='DERIVED',
+                       label='经营活动现金流量净额（剔除财务公司存贷款等金融业务行）' + ('（比较期）' if side else ''),
+                       derivation={'operation': 'signed_sum', 'terms': record['terms']},
+                       extraction='FINANCIAL_SUBSIDIARY_CASH_SEPARATION_V1')
+        facts[ADJUSTED_CFO + side] = derived
+    rule = (ledger.get('comparison_basis') or {}).get('cfo')
+    if rule and ADJUSTED_CFO + '_prior' in facts:
+        if rule.get('status') == 'unchanged':
+            ledger['comparison_basis'][ADJUSTED_CFO] = {
+                'status': 'unchanged', 'evidence_pages': rule['evidence_pages'], 'derived_from': 'cfo',
+                'reason': '由经营活动现金流量净额（比较基础已核验）逐行减去同表同列的金融业务行得出。'}
+        else:
+            facts.pop(ADJUSTED_CFO + '_prior')  # a restated CFO total does not prove restated component rows
+    return plan
+
+
+def financial_subsidiary_present(ledger):
+    return bool(FINANCIAL_SUBSIDIARY_FACTS & ledger.get('facts', {}).keys())
+
+
+def financial_subsidiary_separated(ledger):
+    """True only when stored adjusted-CFO facts equal an independent recomputation from the rows."""
+    plan = financial_subsidiary_cash(ledger)
+    facts = ledger.get('facts', {})
+    if plan['status'] != 'SEPARATED' or ADJUSTED_CFO not in facts:
+        return False
+    for side in ('', '_prior'):
+        derived = facts.get(ADJUSTED_CFO + side)
+        if derived is None:
+            continue
+        record = plan['periods'].get(derived.get('period'))
+        if (not record or derived.get('classification') != 'DERIVED' or derived.get('yuan') != record['adjusted_cfo_yuan']
+                or (derived.get('derivation') or {}).get('terms') != record['terms']):
+            return False
+    return True
 
 
 def declared_business_model(issuer):
@@ -119,6 +256,142 @@ def real_estate_signals(ledger):
             found['balance_sheet'] = {'inventory_to_assets': str(inventory.quantize(D('0.001'))),
                                       'presales_to_assets': str(presales.quantize(D('0.001')))}
     return found
+
+
+SOFTWARE_TEXT = re.compile(r'(软件|SaaS|订阅|云服务|云计算|数字化平台)')
+# An operating-data row: a commodity or power volume printed with a physical unit, not a passing word.
+RESOURCE_TEXT = re.compile(r'(原煤|商品煤|煤炭|发电量|售电量|上网电量|矿产金|矿产铜|矿产锌|铜精矿|锌精矿|铁矿石|锂精矿|阴极铜)'
+                           r'[^。；]{0,24}?\d[\d,.]*(?:万吨|亿吨|吨|亿千瓦时|万千瓦时|千瓦时|盎司|千克|公斤)')
+
+
+def business_text_signals(page_texts):
+    """Business-model cues inside a general-format filing that change the lead question.
+
+    Software/platform: software or subscription language on many pages.  Resources/utilities: at
+    least two pages printing a commodity or power volume with its physical unit (万吨, 亿千瓦时 ...).  The cue
+    only re-routes questions; it never licenses a volume x price attribution by itself.
+    """
+    software = sorted(n for n, t in page_texts.items() if len(SOFTWARE_TEXT.findall(t)) >= 3)
+    resources = sorted(n for n, t in page_texts.items() if RESOURCE_TEXT.search(t))
+    out = {}
+    if len(software) >= 5:
+        out['software'] = {'pages': software[:8], 'page_count': len(software)}
+    if len(resources) >= 2:
+        out['resources'] = {'operating_data_pages': resources[:8], 'page_count': len(resources)}
+    return out
+
+
+def business_signals(ledger):
+    """Return {'software'|'resources': evidence} for an industrial ledger; empty when no cue holds."""
+    issuer, facts = ledger.get('issuer', {}), ledger.get('facts', {})
+    text = issuer.get('business_text_signals') or {}
+    out = {}
+
+    def amount(key):
+        try:
+            return D(str(facts[key]['yuan'])) if key in facts else None
+        except (InvalidOperation, KeyError, TypeError):
+            return None
+    rev, rd, cl = amount('rev'), amount('rd_expense'), amount('contract_liabilities')
+    if 'software' in text and rev and rev > 0 and rd is not None and rd / rev >= D('0.10'):
+        out['software'] = dict(text['software'], rd_to_revenue=str((rd / rev).quantize(D('0.001'))),
+                               contract_liabilities_to_revenue=str((cl / rev).quantize(D('0.001'))) if cl is not None else None)
+    if 'resources' in text:
+        out['resources'] = dict(text['resources'])
+    return out
+
+
+RESEARCH_ROUTES = {'securities': 'SECURITIES_RESEARCH_WORKBOOK_ONLY',
+                   'insurance': 'INSURANCE_RESEARCH_WORKBOOK_ONLY',
+                   'real_estate': 'REAL_ESTATE_RESEARCH_WORKBOOK_ONLY'}
+NOT_DISCLOSED = '未披露（本底稿未取得原件证据，回原件附注核实，不推算）'
+# Research framework §B.  ('sum', terms) is an exact signed sum of same-period facts; ('ratio', num, den)
+# divides one exact sum by another; ('note', text) names a disclosure the extractor does not read.
+RESEARCH_CHECKS = {
+    'securities': (
+        ('fee_net', '手续费及佣金净收入（经纪、投行、资管合计）', ('sum', (('fee_net', 1),))),
+        ('fee_mix', '手续费按经纪、投行、资管分类', ('note', '手续费及佣金净收入附注')),
+        ('credit_interest', '利息净收入（含两融利息）', ('sum', (('fin_interest_income', 1), ('fin_interest_expense', -1)))),
+        ('proprietary', '投资收益与公允价值变动合计（含联营收益，不等于自营利润）',
+         ('sum', (('investment_income', 1), ('fair_value', 1)))),
+        ('leverage', '经营杠杆 =（总资产 − 代理买卖证券款）/ 净资产',
+         ('ratio', (('assets', 1), ('brokerage_payable', -1)), (('equity', 1),))),
+        ('cfo_ex_brokerage', '经营现金剔除代理买卖证券款净流入', ('sum', (('cfo', 1), ('fincf_brokerage_in', -1)))),
+        ('net_capital', '净资本与风险覆盖率', ('note', '风险控制指标监管报表')),
+    ),
+    'insurance': (
+        ('service_result', '保险服务收入 − 保险服务费用（未计分出再保险）',
+         ('sum', (('insurance_revenue', 1), ('insurance_expense', -1)))),
+        ('reinsurance', '分出再保险：分出保费的分摊与摊回保险服务费用', ('sum', (('reinsurance_recovery', 1), ('reinsurance_allocation', -1)))),
+        ('investment', '投资收益与公允价值变动合计（未扣承保财务损失）', ('sum', (('investment_income', 1), ('fair_value', 1)))),
+        ('csm', '合同服务边际期初→新业务→释放→期末', ('note', '保险合同负债（CSM 变动）附注')),
+        ('solvency', '综合/核心偿付能力充足率', ('note', '偿付能力报告摘要')),
+        ('premium_guard', '保费收入不等于保险服务收入；NBV/EV 不与报表利润相加', ('note', '管理层口径与报表口径分开标注')),
+    ),
+    'real_estate': (
+        ('gross', '结转收入 − 结转成本（合并，含非开发业务）', ('sum', (('rev', 1), ('cogs', -1)))),
+        ('backlog_cover', '合同负债期末 / 本期营业收入（待结转覆盖，非预售现金）',
+         ('ratio', (('contract_liabilities', 1),), (('rev', 1),))),
+        ('minority_share', '少数股东损益 / 净利润', ('ratio', (('nci', 1),), (('net_profit', 1),))),
+        ('debt_vs_cash', '短期借款 + 一年内到期非流动负债 + 长期借款 + 应付债券 − 货币资金',
+         ('sum', (('short_debt', 1), ('current_debt', 1), ('long_debt', 1), ('bonds', 1), ('money_funds', -1)))),
+        ('inventory_split', '存货：开发成本 / 开发产品 / 跌价准备', ('note', '存货附注')),
+        ('debt_maturity', '有息负债到期结构', ('note', '借款与应付债券附注')),
+        ('restricted_cash', '受限资金', ('note', '所有权或使用权受限资产附注')),
+        ('project_delivery', '按项目结转收入与毛利', ('note', '经营情况讨论与分析')),
+    ),
+}
+
+
+def research_route(ledger, sector):
+    """Workbook-only research checks and an undisclosed list for a sector without a publication route.
+
+    Every computed check uses consolidated, current-period ``元`` facts with their physical pages;
+    a check with a missing input is listed as undisclosed instead of being estimated.
+    """
+    if sector not in RESEARCH_ROUTES:
+        return None
+    facts, p = ledger.get('facts', {}), periods(ledger.get('issuer', {}))
+    checks, undisclosed = [], []
+
+    def read(key):
+        f = facts.get(key)
+        if not p or not isinstance(f, dict):
+            return None
+        kind = f.get('type')
+        if (kind not in ('flow', 'stock') or not fact_ok(facts, key, kind, p[kind + '_current'])
+                or type(f.get('page')) is not int or f['page'] < 1):
+            return None
+        return D(str(f['yuan'])), f['page']
+
+    def total(terms):
+        cells = [(k, s, read(k)) for k, s in terms]
+        if any(c is None for _, _, c in cells):
+            return None, [k for k, _, c in cells if c is None]
+        return sum((s * c[0] for _, s, c in cells), D(0)), [[k, s, c[1]] for k, s, c in cells]
+
+    for ident, question, rule in RESEARCH_CHECKS[sector]:
+        row = {'id': ident, 'question': question}
+        if rule[0] == 'note':
+            row.update(status='NOT_EXTRACTED', evidence_needed=rule[1], disclosure=NOT_DISCLOSED)
+        else:
+            num, num_terms = total(rule[1])
+            den, den_terms = total(rule[2]) if rule[0] == 'ratio' else (D(1), [])
+            if num is None or den is None or rule[0] == 'ratio' and den <= 0:
+                missing = (num_terms if num is None else []) + (den_terms if den is None else [])
+                row.update(status='INPUT_MISSING', missing_fact_keys=missing or ['non_positive_denominator'],
+                           disclosure=NOT_DISCLOSED)
+            elif rule[0] == 'ratio':
+                row.update(status='COMPUTED', value=str((num / den).quantize(D('0.0001'))),
+                           numerator_terms=num_terms, denominator_terms=den_terms)
+            else:
+                row.update(status='COMPUTED', yuan=str(num), terms=num_terms)
+        if row['status'] != 'COMPUTED':
+            undisclosed.append(question)
+        checks.append(row)
+    return {'route': RESEARCH_ROUTES[sector], 'publication': 'BLOCKED_RESEARCH_WORKBOOK_ONLY',
+            'checks': checks, 'undisclosed': undisclosed,
+            'note': '只出研究底稿与未披露清单；不放行正式出版。'}
 
 
 def sector_of(ledger):
@@ -268,9 +541,9 @@ def assess(ledger):
     if sector == 'industrial' and business_model is None and real_estate_signals(ledger):
         # Never author a developer as a manufacturer because its income statement has 营业成本.
         needs.append('REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION')
-    mixed_subsidiary = sector == 'industrial' and bool(
-        FINANCIAL_SUBSIDIARY_FACTS & facts.keys())
-    if mixed_subsidiary:
+    mixed_subsidiary = sector == 'industrial' and financial_subsidiary_present(ledger)
+    # A finance company is acceptable once its operating-cash rows are proven separable and removed.
+    if mixed_subsidiary and not financial_subsidiary_separated(ledger):
         needs.append('INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED')
     required = [k for k in PROFIT_CHAIN if pair_ok(ledger, k)]
     chain = sector == 'industrial' and len(required) == len(PROFIT_CHAIN)
@@ -346,7 +619,7 @@ def assess(ledger):
         questions.append({'id': name, 'status': 'REQUIRES_ANALYST_REVIEW',
                           'available_fact_keys': matched, 'unavailable_fact_keys': [key for key in alternatives if key not in facts],
                           'source_caveat': warning})
-    return {'schema': 'financials.research_capabilities.v1',
+    plan = {'schema': 'financials.research_capabilities.v1',
             'issuer': issuer.get('code'), 'fiscal_period': issuer.get('fiscal_period'),
             'sector_route': sector, 'period_basis': p,
             'source_pdf_sha256': source_sha or None,
@@ -358,10 +631,25 @@ def assess(ledger):
             'independent_financial_and_visual_review': 'NOT_CHECKED',
             'complete_footnote_materiality_review': 'NOT_CHECKED',
             'production_source_byte_and_browser_acceptance': 'NOT_CHECKED'}
+    if mixed_subsidiary:
+        plan['financial_subsidiary_adjustment'] = financial_subsidiary_cash(ledger)
+    research_sector = 'real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs else sector
+    route = research_route(ledger, research_sector)
+    if route:
+        plan['research_route'] = route
+    signals = business_signals(ledger) if sector == 'industrial' else {}
+    if signals:
+        plan['business_signals'] = signals
+    return plan
 
 
 def require_editorial_v2(ledger):
     """Fail closed before writing EDITORIAL_V2 for an unsupported sector or invalid source basis."""
+    import fact_fields
+    try:
+        fact_fields.require(ledger)
+    except ValueError as error:
+        raise SystemExit('V2_LEDGER_FACT_FIELDS_INCOMPLETE ' + str(error)) from error
     plan = assess(ledger)
     if plan['publication_route'] not in AUTHORING_ROUTES.values():
         raise SystemExit('V2_SECTOR_OR_SOURCE_CAPABILITY_NOT_READY ' + json.dumps(

@@ -196,6 +196,8 @@ def cmd_init(a) -> None:
             issuer["flow_columns"] = ident["flow_columns"]
         if a.route:
             issuer["route"] = a.route
+        import fact_fields
+        issuer["fact_schema"] = fact_fields.SCHEMA  # new ledgers: every fact must carry the eight fields
         ledger = {"issuer": issuer,
                   "source": {"official_announcement": a.url, "original_bytes_sha256": sha,
                              "original_bytes_gate": "COMPLETE_ARCHIVED_PDF_SHA_PASS",
@@ -573,12 +575,19 @@ def cmd_auto(a) -> None:
         else:
             ledger.pop('revenue_partition', None)
         quarter = ne.quarterly_key_figures(doc, rows_on_page, squash, se.unit_of, facts)
+        for f in quarter.values():
+            f.setdefault('table', '主要会计数据和财务指标（本报告期列）')
+            f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
         note_facts = {**quarter, **note_facts}
         if quarter.get('q3_rev'):
             report_columns = ledger['issuer'].setdefault('flow_columns', {})
             report_columns['本报告期'] = quarter['q3_rev']['period']
     if result["format"] == 'bank' and ledger['issuer'].get('offline_candidate'):
-        note_facts.update(ne.bank_average_balances(doc, rows_on_page, squash, facts))
+        averages = ne.bank_average_balances(doc, rows_on_page, squash, facts)
+        for f in averages.values():
+            f.setdefault('table', '主要资产负债项目平均余额及利率表')
+            f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
+        note_facts.update(averages)
     collisions = note_key_collisions(facts, note_facts)
     if collisions:
         # A note row (e.g. 资产减值准备 in the cash reconciliation) must never be silently replaced by a
@@ -617,9 +626,13 @@ def cmd_auto(a) -> None:
             reviewed = {row["id"]: row for row in previous.get("items", [])} if previous.get("source_sha256") == sha else {}
             ledger["unmapped_review"] = {"source_sha256": sha, "items": [reviewed.get(row["id"], row) for row in items]}
         if ledger["issuer"].get("comparison_review_pages"):
-            from comparison_basis import equal_comparatives
-            for k, rule in equal_comparatives(ledger, doc, rows_on_page).items():
-                ledger.setdefault("comparison_basis", {}).setdefault(k, rule)
+            from comparison_basis import adopt_comparatives, equal_comparatives
+            adopt_comparatives(ledger, equal_comparatives(ledger, doc, rows_on_page))
+        from research_capabilities import adopt_financial_subsidiary_cash
+        adopt_financial_subsidiary_cash(ledger)
+        import fact_fields
+        if ledger["issuer"].get("fact_schema") == fact_fields.SCHEMA:
+            fact_fields.annotate(ledger)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")

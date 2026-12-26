@@ -596,7 +596,9 @@ def validate(ledger,story,root=ROOT):
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)
             if 'q3_rev' in quarter or 'q3_rev' in ledger['facts']:
                 observed = ledger['facts'].get('q3_rev')
-                if not observed or quarter.get('q3_rev') != observed:
+                # Every re-read field must match exactly; the eight evidence fields added at intake are extra.
+                if not observed or 'q3_rev' not in quarter or any(
+                        observed.get(field) != value for field, value in quarter['q3_rev'].items()):
                     raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
             extracted, _, _, notes = extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
             partition = notes.get('revenue_partition')

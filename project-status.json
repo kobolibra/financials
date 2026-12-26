@@ -11,6 +11,17 @@
     "independent_human_review": "NOT_CHECKED",
     "production_at_build": "NOT_CHECKED"
   },
+  "fin6_generalization_20261226": {
+    "scope": "SHARED_SKILL_INTAKE_AND_WORKBOOK",
+    "base": "7fccb717a51e6d948526d9c716b8afca35476837",
+    "evidence": "docs/RESEARCH_LENS.md",
+    "workbook_replay": "research/quality/sector-workbooks-20261226-fin6.json",
+    "original_workbooks": 30, "with_publication_blockers": 6,
+    "current_value_groups": 96, "comparable_groups": 68,
+    "additional_full_reports_released": 0,
+    "independent_human_review": "NOT_CHECKED",
+    "production_at_build": "NOT_CHECKED"
+  },
   "research_lens_20261226": {
     "scope": "CATALOG_AND_ANALYST_WORKBOOK",
     "evidence": "docs/RESEARCH_LENS.md",

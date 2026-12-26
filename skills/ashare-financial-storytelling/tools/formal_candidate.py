@@ -63,6 +63,8 @@ def check_exhibit_value(figures):
 
 
 def compile_article(ledger, brief, story):
+    import fact_fields
+    fact_fields.require(ledger)  # current-schema facts must carry all eight evidence fields
     import v2_builder as vb
     brief = deepcopy(brief)
     lead = story['lead']
