@@ -284,6 +284,29 @@ def page(ledger, story, compact=False):
         + pages(bundle['facts'])
         + ' 页。</small></details>',
     )
+    # These exhibits extend, never replace, the original article and its figures.
+    # Include only cells eligible for the same independent PDF reread.
+    from sector_analysis import analyse
+    from research_capabilities import assess
+    from evidence_spread import STYLE as SPREAD_STYLE, exhibit, chain_exhibit
+    tests = analyse(ledger, assess(ledger)['blockers'])
+    previous = str(int(period[:4])-1) + period[4:]
+    usable, exhibits = [], []
+    for t in tests:
+        if 'prior' not in t:
+            continue
+        keys = {key+s for key in t['keys'] for s in ('','_prior')}
+        if not all(f.get(k,{}).get('source_cells') and f[k]['source_cells'][0].get('bbox') for k in keys):
+            continue
+        fragment = exhibit(t,period,previous)
+        if fragment:
+            usable.append(t)
+            used.update(keys)
+            exhibits.append('<details><summary>'+h(t['question'])+'</summary>'+fragment+'</details>')
+    if exhibits:
+        body[0]=body[0].replace('</style>',SPREAD_STYLE+'</style>')
+        body.append('<section id="economic-tests"><h2>再检验：哪些变动被合计掩盖？</h2>'+
+                    chain_exhibit(usable,period,previous)+''.join(exhibits)+'</section>')
     rows = []
     for k in sorted(used, key=lambda k: (f[k]['page'], f[k]['source_cells'][0]['bbox'][1], k)):
         a = f[k]

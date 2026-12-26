@@ -22,6 +22,19 @@ def run(url, output):
                     assert response.status == 200 and response.body() == (ROOT/'public/index.html').read_bytes()
                 page.evaluate('document.fonts.ready')
                 page.screenshot(path=output / f'index-{width}.png')
+                # Capture the new reader surfaces, not just the unchanged first paint.
+                path=page.locator('template[data-lens="cash-chain"]').first.get_attribute('data-report')
+                page.select_option('#choose',path)
+                page.locator('#tabs button',has_text='利润与现金').click()
+                for mode in ('drivers','chain'):
+                    page.locator(f'#views [data-lens="{mode}"]').click()
+                    page.locator('#interpretation').screenshot(path=output/f'{mode}-{width}.png')
+                    if url.startswith('http'):
+                        page.wait_for_function("mode=>new URLSearchParams(location.search).get('lens')===mode",arg=mode)
+                        page.reload()
+                        assert page.locator(f'#views [data-lens="{mode}"]').get_attribute('aria-pressed')=='true'
+                        assert page.locator('#interpretation .rrow').count()>0
+                page.locator('#views [data-lens="level"]').click()
                 data = json.loads(page.locator('#source').text_content())
                 assert page.locator('article:visible').count() == len(data)
                 page.fill('.query', '天孚 2026Q3')
@@ -53,6 +66,17 @@ def run(url, output):
                           document.querySelector('#question').textContent!==t.question ||
                           document.querySelectorAll('.formula').length < (t.prior?3:1))
                         faults.push([path,t.id,'reading']);
+                      const lens=document.querySelector('#views [data-lens="drivers"]');
+                      if(Boolean(lens)!==Boolean(t.prior))faults.push([path,t.id,'evidence-gate']);
+                      if(lens){
+                        lens.click();
+                        const plot=document.querySelector('#interpretation');
+                        if(plot.hidden||!plot.querySelector('.rproof .rrow')||!plot.textContent.includes('下一份披露')||
+                           document.documentElement.scrollWidth>innerWidth+1)faults.push([path,t.id,'driver-view']);
+                        const chain=document.querySelector('#views [data-lens="chain"]');
+                        if(chain){chain.click();if(!plot.textContent.includes('末行不再加一次'))faults.push([path,t.id,'chain']);}
+                        document.querySelector('#views [data-lens="level"]').click();
+                      }
                       const nums=[...(t.prior?.yuan||[]),...t.current.yuan].map(Number);
                       const min=Math.min(0,...nums), span=Math.max(0,...nums)-min||1;
                       for (const key of t.prior?['current','prior']:['current']) {

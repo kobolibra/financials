@@ -1156,6 +1156,16 @@ def markdown(wb):
 
 def write(base, ledger, opportunities=None):
     wb = build(ledger, opportunities)
+    from evidence_spread import folio
+    issuer = ledger['issuer']
+    now = issuer['fiscal_period']
+    before = str(int(now[:4])-1) + now[4:]
+    charts = folio(wb.get('sector_tests', []), issuer.get('name') or issuer['code'], now, before)
+    dest = base / 'research-exhibits.html'
+    if charts:
+        dest.write_text(charts, encoding='utf-8')
+    elif dest.is_file():
+        dest.unlink()  # never carry a chart from an earlier comparable build
     (base / 'analysis-workbook.json').write_text(json.dumps(wb, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     (base / 'analysis-workbook.md').write_text(markdown(wb), encoding='utf-8')
     if wb.get('tensions') is not None and not (base / 'research-brief.json').exists():

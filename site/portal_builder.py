@@ -8,6 +8,7 @@ import re
 from string import Template
 
 from evidence import compile_row
+from evidence_spread import STYLE as SPREAD_STYLE, exhibit, chain_exhibit
 
 ROOT = Path(__file__).resolve().parent
 PERIODS = {'Q1': '一季度', 'H1': '上半年', '9M': '前三季度', 'FY': '全年'}
@@ -46,7 +47,7 @@ def build(catalog, analyse=compile_row):
             or catalog.get('unified_directory') is not True):
         raise ValueError('Issuer list drift')
     sectors = Counter(r['industry'] for r in issuers)
-    rows, data, unique = [], {}, set()
+    rows, data, unique, charts = [], {}, set(), []
     for raw in issuers + catalog.get('period_reports', []):
         row = {'period': catalog['edition'], **raw}
         code, period, href = (row[k] for k in ('code', 'period', 'href'))
@@ -65,6 +66,14 @@ def build(catalog, analyse=compile_row):
         data[href] = dict(name=row['name'], code=code, sector=row['industry'], period=period_label(period),
                           prior=period_label(str(int(period[:4])-1) + period[4:]),
                           story=row['story'], deck=row['deck'], note=row['note'], tests=tests)
+        rec = data[href]
+        for t in tests:
+            fragment = exhibit(t, rec['period'], rec['prior'])
+            if fragment:
+                charts.append(f'<template data-report="{escape(href)}" data-lens="{escape(t["id"])}">{fragment}</template>')
+        chain = chain_exhibit(tests, rec['period'], rec['prior'])
+        if chain:
+            charts.append(f'<template data-report="{escape(href)}" data-lens="cash-chain">{chain}</template>')
     filters = ''.join(f'<button class="filter" type="button" data-filter="{escape(s)}" aria-pressed="false">{escape(s)}</button>'
                       for s in sectors)
     options = ''.join(f'<option value="{p}">{period_label(p)}</option>'
@@ -75,7 +84,7 @@ def build(catalog, analyse=compile_row):
     main = catalog.get('featured_report', issuers[0]['href'])
     lead = data[main]
     return Template((ROOT / 'portal.html').read_text()).substitute(
-        css=(ROOT / 'portal.css').read_text(), js=(ROOT / 'portal.js').read_text(),
+        css=(ROOT / 'portal.css').read_text() + SPREAD_STYLE, exhibits=''.join(charts), js=(ROOT / 'portal.js').read_text(),
         count=count, reports=len(rows), sectors=len(sectors), options=options, filters=filters, select=select,
         feature=main, headline=escape(lead['story']), deck=escape(lead['deck']), name=escape(lead['name']),
         cards='\n'.join(entry(*r) for r in order),

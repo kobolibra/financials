@@ -152,3 +152,7 @@ footer,.counts{font-size:12px}
 .breakdown p{color:var(--slate);margin:5px 0}
 .finding span span{display:inline-block}
 @media (max-width:420px){.legend{flex-wrap:wrap;row-gap:0}.legend .negative-key{order:5;width:100%}}
+
+.view-switch{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 14px}.view-switch button{padding:4px 10px;border:1px solid #b8c8c1;border-radius:3px;font-size:13px}
+.view-switch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+#interpretation .rproof{border:0;padding:0 0 8px}
