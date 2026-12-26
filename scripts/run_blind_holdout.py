@@ -100,6 +100,8 @@ def run_sample(sample, out, *, python, min_free_mb, keep, timeout, fetch=downloa
         plan = json.loads(caps[0].read_text(encoding='utf-8'))
         base = caps[0].parent
         receipt.update(identified_issuer=plan.get('issuer'), fiscal_period=plan.get('fiscal_period'),
+                       fiscal_period_label=plan.get('fiscal_period_label'),
+                       automatic_delivery=(plan.get('automatic_delivery') or {}).get('status'),
                        sector_route=plan.get('sector_route'), publication_route=plan.get('publication_route'),
                        blockers=plan.get('blockers', []),
                        research_route=(plan.get('research_route') or {}).get('route'),
@@ -107,6 +109,12 @@ def run_sample(sample, out, *, python, min_free_mb, keep, timeout, fetch=downloa
                                     if p.is_file() and 'extracted' not in p.parts and 'source' not in p.parts))
     else:
         receipt['dossiers_found'] = len(caps)
+    delivery = run / 'delivery-receipt.json'
+    if delivery.is_file():
+        # the pipeline's own verdict: DELIVERED / BLOCKED (gate codes) / CRASHED (program error)
+        outcome = json.loads(delivery.read_text(encoding='utf-8'))
+        receipt['delivery'] = {k: outcome.get(k) for k in ('status', 'exit_code', 'blockers', 'stage', 'error_type', 'message', 'detail')
+                               if outcome.get(k) not in (None, [], '')}
     receipt['status'] = 'RAN'  # PASS / FAIL / BLOCKED is decided by the independent recomputation
     receipt['free_mb_after'] = free_mb(folder)
     if not keep:
@@ -137,7 +145,8 @@ def main(argv=None):
         target = out / sample['id'] / 'receipt.json'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        rows.append({k: receipt.get(k) for k in ('id', 'status', 'reason', 'exit_code', 'sector_route', 'blockers')})
+        rows.append({k: receipt.get(k) for k in ('id', 'status', 'reason', 'exit_code', 'sector_route', 'blockers')}
+                    | {'delivery': (receipt.get('delivery') or {}).get('status')})
         print(json.dumps(rows[-1], ensure_ascii=False))
     (out / 'summary.json').write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return 0

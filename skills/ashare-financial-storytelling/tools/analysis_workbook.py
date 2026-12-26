@@ -1204,7 +1204,8 @@ def write(base, ledger, opportunities=None):
     issuer = ledger['issuer']
     now = issuer['fiscal_period']
     before = str(int(now[:4])-1) + now[4:]
-    charts = folio(wb.get('sector_tests', []), issuer.get('name') or issuer['code'], now, before)
+    from comparison_basis import period_label
+    charts = folio(wb.get('sector_tests', []), issuer.get('name') or issuer['code'], period_label(now), period_label(before))
     dest = base / 'research-exhibits.html'
     if charts:
         dest.write_text(charts, encoding='utf-8')

@@ -539,6 +539,10 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                 out = {'adjusted_parent': _fact(amts[ci], unit, '扣非归母净利润', p, fy, False, r['label'])}
                 if pj is not None and cp:
                     out['adjusted_parent_prior'] = _fact(amts[pj], unit, '扣非归母净利润', p, cp, True, r['label'])
+                # the row as printed (the amount line itself may carry no label when the caption wraps)
+                printed = max((l for l, _ in labs if ADJ_RX.fullmatch(l)), key=len)
+                for f in out.values():
+                    f['printed_row'] = printed
                 return out
         carried, last_p = pn, p
     return {}

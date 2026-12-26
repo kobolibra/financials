@@ -644,6 +644,13 @@ def validate(ledger,story,root=ROOT):
         if type(f['page']) is not int or not 1<=f['page']<=len(fact_doc):raise ValueError('DOSSIER_PHYSICAL_PAGE '+k)
         if f['classification']=='DERIVED':
             d=f['derivation'];terms=d['terms']
+            if d['operation']=='signed_sum':
+                # FIN-6 adjusted CFO: printed CFO with proven financial-business rows taken out, each operand an original cell
+                if (len(terms)<2 or any(len(t)!=2 or t[1] not in (1,-1) for t in terms)
+                        or any(ledger['facts'][t]['classification']!='DISCLOSED' or ledger['facts'][t]['period']!=f['period'] for t,_ in terms)):
+                    raise ValueError('DOSSIER_DERIVATION_REQUIRES_ORIGINAL_OPERANDS')
+                if sum((D(ledger['facts'][t]['yuan'])*s for t,s in terms),D(0))!=D(f['yuan']):raise ValueError('DOSSIER_DERIVED_VALUE_FALSE '+k)
+                continue
             if d['operation']!='subtract' or len(terms)!=2 or any(ledger['facts'][t]['classification']!='DISCLOSED' or ledger['facts'][t]['period']!=f['period'] for t in terms):raise ValueError('DOSSIER_DERIVATION_REQUIRES_ORIGINAL_OPERANDS')
             if amount(ledger,terms[0])-amount(ledger,terms[1])!=D(f['yuan']):raise ValueError('DOSSIER_DERIVED_VALUE_FALSE '+k)
         elif f['classification']=='DISCLOSED':

@@ -117,9 +117,10 @@ def detect_identity(doc, code: str) -> dict:
     if "摘要" in cover[: cover.find("报告") + 6]:
         sys.exit("REPORT_ABSTRACT_NOT_ACCEPTED: use the complete report, not 摘要")
     year, kind = identity_period
-    identity_page = next((i + 1 for i in range(min(len(doc), 12)) if code in doc[i].get_text()), None)
+    # same front-matter window as start_report.PROFILE_WINDOW (long A+H+GDR annual reports)
+    identity_page = next((i + 1 for i in range(min(len(doc), 40)) if code in doc[i].get_text()), None)
     if identity_page is None:
-        sys.exit("ISSUER_CODE_NOT_FOUND_IN_FIRST_12_PAGES")
+        sys.exit("ISSUER_CODE_NOT_FOUND_IN_FRONT_MATTER")
     audited = "NOT_DETERMINED"
     # Short quarterly reports state the audit status on the last page.
     text = squash("".join(doc[i].get_text() for i in (range(len(doc)) if len(doc) <= 40 else range(8))))
@@ -182,7 +183,8 @@ def cmd_init(a) -> None:
                 issuer["filing_sha256"] = sha
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
                 issuer["editorial_selection_version"] = version
-            text = squash("".join(page.get_text() for page in list(doc)[:30]))
+            from comparison_basis import basis_text
+            text = basis_text(squash("".join(page.get_text() for page in list(doc)[:30])))
             issuer["restatement_review_required"] = (
                 "调整前" in text and "调整后" in text
                 and any(word in text for word in ("追溯调整", "重述")))
@@ -277,6 +279,25 @@ def join_accounting_parentheses(words):
     return result
 
 
+def drop_margin_tabs(words):
+    """Remove a vertical section tab printed in the page margin (经 营 绩 … 公 司 治 理 stacked).
+
+    Its single characters sit right of every amount, at one x position, one under another; on a
+    statement row they would glue onto the label (“税金及附加其”).  Only a run of at least three
+    single CJK characters at the same x, beyond the right edge of all numbers, is removed.
+    """
+    numbers = [w[2] for w in words if NUMBER.match(w[4].strip())]
+    if not numbers:
+        return words
+    edge = max(numbers)
+    single = [w for w in words if w[0] > edge and re.fullmatch(r"[\u3400-\u9fff]", w[4].strip())]
+    columns = {}
+    for w in single:
+        columns.setdefault(round(w[0]), []).append(w)
+    tabs = {id(w) for ws in columns.values() if len(ws) >= 3 for w in ws}
+    return [w for w in words if id(w) not in tabs] if tabs else words
+
+
 def rows_on_page(page) -> list[dict]:
     """Group words into visual rows; numeric tokens become indexed columns.
 
@@ -284,7 +305,7 @@ def rows_on_page(page) -> list[dict]:
     table; they are never numbers. Labels that a narrow column wrapped across
     several lines are attached to the nearest row that contains wrapped cells.
     """
-    words = merge_wrapped(sorted(page.get_text("words"), key=lambda w: (round(w[1], 0), w[0])))
+    words = merge_wrapped(sorted(drop_margin_tabs(page.get_text("words")), key=lambda w: (round(w[1], 0), w[0])))
     words.sort(key=lambda w: ((w[1] + w[3]) / 2, w[0]))
     rows: list[list] = []
     for w in words:
@@ -576,6 +597,7 @@ def cmd_auto(a) -> None:
     if 'analysis_workbook_version' not in ledger['issuer']:
         ledger['issuer']['statement_layout_version'] = 2
     result = se.extract(doc, rows_on_page, squash)
+    unit_check = se.summary_unit_check(doc, result, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])
     import notes_extract as ne
@@ -610,8 +632,13 @@ def cmd_auto(a) -> None:
               "mapped_keys": len(result["facts"]), "facts": len(facts), "identities_passed": len(ok), "identities_failed": bad,
               "unmapped_rows": [f"{u['statement']} p{u['page']} {u['label']} = {u['current']}" for u in result["unmapped"]],
               "conflicts_with_existing_ledger": conflicts, "notes": result["notes"], "aliases": result.get("aliases", []),
-              "source_anomalies": result.get("source_anomalies", []), "notes_tables": notes_report}
+              "source_anomalies": result.get("source_anomalies", []), "notes_tables": notes_report,
+              "statement_units": {"source": result.get("unit_source", {}), **unit_check}}
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if unit_check["conflicts"] or unit_check["unproven"]:
+        # A unit that is not printed, or that disagrees with the summary table, multiplies every amount.
+        sys.exit("AUTO_STATEMENT_UNIT_UNPROVEN " + json.dumps(
+            {"conflicts": unit_check["conflicts"], "unproven": unit_check["unproven"]}, ensure_ascii=False))
     if bad:
         print("AUTO_IDENTITY_RESIDUAL: a residual means a line item was missed or mis-signed; inspect the unmapped rows of that "
               "statement and add a synonym to statement_extract.CANON (with a regression test), never a company-specific patch", file=sys.stderr)

@@ -24,6 +24,33 @@ OPERATING_ADJUSTMENTS = (
 )
 
 
+# 营业总收入 / 营业总成本 lines of a finance company or insurer consolidated into a general-format
+# group.  A net line (利息净收入) replaces its gross pair; its expense leg is then not a separate cost.
+FINANCIAL_ADJUSTMENTS = (
+    ("利息收入", "fin_interest_income", 1),
+    ("利息净收入", "nii", 1),
+    ("手续费及佣金收入", "fee_income", 1),
+    ("手续费及佣金净收入", "fee_net", 1),
+    ("已赚保费", "earned_premium", 1),
+    ("利息支出", "fin_interest_expense", -1),
+    ("手续费及佣金支出", "fee_expense", -1),
+    ("退保金", "surrender", -1),
+    ("赔付支出净额", "claims_net", -1),
+    ("提取保险责任准备金净额", "reserve_net", -1),
+    ("保单红利支出", "policy_dividend", -1),
+    ("分保费用", "reinsurance_cost", -1),
+)
+
+
+def financial_adjustments(facts):
+    netted = set()
+    if "nii" in facts:
+        netted |= {"fin_interest_income", "fin_interest_expense"}
+    if "fee_net" in facts:
+        netted |= {"fee_income", "fee_expense"}
+    return tuple(row for row in FINANCIAL_ADJUSTMENTS if row[1] not in netted)
+
+
 def statement_stages(facts):
     def stages_row(key, label, terms, adjustments=()):
         return {
@@ -35,7 +62,8 @@ def statement_stages(facts):
     return [
         stages_row("revenue", "营业收入", [["rev", 1]]),
         stages_row("gross", "营业毛利", [["rev", 1], ["cogs", -1]], [("营业成本", "cogs", -1)]),
-        stages_row("operating", "营业利润", [["operating_profit", 1]], OPERATING_ADJUSTMENTS),
+        stages_row("operating", "营业利润", [["operating_profit", 1]],
+                   financial_adjustments(facts) + OPERATING_ADJUSTMENTS),
         stages_row("pretax", "税前利润", [["pretax", 1]],
                    [("营业外收入", "nonop_income", 1), ("营业外支出", "nonop_expense", -1)]),
         stages_row("net", "合并净利润", [["net_profit", 1]], [("所得税费用", "income_tax", -1)]),

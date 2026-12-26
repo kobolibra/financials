@@ -49,6 +49,21 @@ def listing_codes(pages):
     return codes
 
 
+PROFILE_WINDOW = 40
+
+
+def profile_pages(doc):
+    """Company-profile pages (公司简介 / 公司信息 / 公司基本情况 with a mainland exchange) in the front matter."""
+    out = []
+    for i in range(min(PROFILE_WINDOW, len(doc))):
+        page = doc[i].get_text()
+        flat = intake.squash(page)
+        if (re.search(r'公司简介|公司信息|公司基本情况', flat)
+                and re.search(r'上海证券交易所|深圳证券交易所|北京证券交易所', flat)):
+            out.append(page)
+    return out
+
+
 def profile_codes(pages):
     """Only the issuer's stock profile, with a mainland exchange and adjacent A-share cells."""
     codes = set()
@@ -95,6 +110,10 @@ def identity(pdf, supplied_code=None, supplied_name=None):
             codes = {code for page in text for code in dual_listing_codes(page)}
         if not codes:
             codes = set(FALLBACK_CODE.findall(' '.join(text)))
+        if not codes:
+            # A long A+H(+GDR) annual report can open with image-only covers and a long chairman's
+            # letter; its 公司简介 page ("A 股代码：601601") then sits beyond the first 12 pages.
+            codes = listing_codes(profile_pages(doc))
         if not supplied_code and len(codes) != 1:
             profile = profile_codes(page.get_text() for page in doc)
             if len(profile) == 1 and (not codes or profile <= codes):
@@ -132,9 +151,19 @@ def main(argv=None, *, require_source_coverage=True):
     if args.formal and not args.deliver:
         parser.error('--formal requires --deliver')
     if args.deliver:
-        from delivery import clean_root
+        from delivery import clean_root, guarded
         clean_root(args.work_root, args)
+        os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
+        # every delivery leaves a receipt: delivered (0), blocked by a gate (2) or crashed (3)
+        status = guarded(args.work_root, lambda: prepare(args, require_source_coverage))
+        if status:
+            raise SystemExit(status)
+        return None
     os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
+    return prepare(args, require_source_coverage)
+
+
+def prepare(args, require_source_coverage):
     code, name, period = identity(args.pdf, args.code, args.name)
     dossier = Namespace(code=code, period=period, name=name, short=args.short or name,
                         pdf=args.pdf, url=args.url, candidate=True, route=None, force=False,
@@ -176,7 +205,8 @@ def main(argv=None, *, require_source_coverage=True):
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
     if args.deliver:
         from delivery import deliver
-        return deliver(base, ledger, opportunities, formal=args.formal)
+        deliver(base, ledger, opportunities, formal=args.formal)
+        return base
     book = workbook.write(base, ledger, opportunities)
     print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
           'high', len(workbook.material_ids(book)))

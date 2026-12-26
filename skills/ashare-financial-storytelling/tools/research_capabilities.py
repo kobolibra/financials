@@ -12,7 +12,7 @@ import json
 import re
 from decimal import Decimal as D, InvalidOperation
 
-from comparison_basis import require_pair
+from comparison_basis import period_label, require_pair
 
 
 STOCK_KEYS = frozenset({
@@ -177,6 +177,32 @@ def adopt_financial_subsidiary_cash(ledger):
         else:
             facts.pop(ADJUSTED_CFO + '_prior')  # a restated CFO total does not prove restated component rows
     return plan
+
+
+def financial_business_sector(ledger):
+    """In a general-format statement, the financial sector whose lines make up most of 营业总收入, or None.
+
+    营业总收入 = 营业收入 + 利息(净)收入 + 手续费及佣金(净)收入 + 已赚保费.  When the financial lines
+    exceed half of the total, the consolidated business is financial; brokerage client funds point to
+    securities, customer deposits to a bank, earned premiums to insurance.
+    """
+    import statement_extract as se
+    facts = ledger.get('facts', {})
+    period = ledger.get('issuer', {}).get('fiscal_period')
+    keys = [k for k in se.revenue_parts(facts.keys()) if facts[k].get('period') == period]
+    if 'rev' not in keys:
+        return None
+    total = sum((D(str(facts[k]['yuan'])) for k in keys), D(0))
+    financial = total - D(str(facts['rev']['yuan']))
+    if total <= 0 or financial * 2 <= total:
+        return None
+    if {'brokerage_payable', 'fincf_brokerage_in'} & facts.keys():
+        return 'securities'
+    if 'earned_premium' in keys:
+        return 'insurance'
+    if 'deposits' in facts:
+        return 'bank'
+    return 'unknown'
 
 
 def financial_subsidiary_present(ledger):
@@ -541,6 +567,10 @@ def assess(ledger):
     if sector == 'industrial' and business_model is None and real_estate_signals(ledger):
         # Never author a developer as a manufacturer because its income statement has 营业成本.
         needs.append('REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION')
+    financial_core = sector == 'industrial' and financial_business_sector(ledger)
+    if financial_core:
+        # 营业总收入 mostly from 利息/手续费/保费 lines: the financial business is the issuer, not a subsidiary
+        needs.append('FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT')
     mixed_subsidiary = sector == 'industrial' and financial_subsidiary_present(ledger)
     # A finance company is acceptable once its operating-cash rows are proven separable and removed.
     if mixed_subsidiary and not financial_subsidiary_separated(ledger):
@@ -621,6 +651,7 @@ def assess(ledger):
                           'source_caveat': warning})
     plan = {'schema': 'financials.research_capabilities.v1',
             'issuer': issuer.get('code'), 'fiscal_period': issuer.get('fiscal_period'),
+            'fiscal_period_label': period_label(issuer.get('fiscal_period') or ''),
             'sector_route': sector, 'period_basis': p,
             'source_pdf_sha256': source_sha or None,
             'source_gate': 'HASH_RECORDED_BYTES_NOT_REVERIFIED' if source_metadata else 'MISSING_SHA',
@@ -631,9 +662,11 @@ def assess(ledger):
             'independent_financial_and_visual_review': 'NOT_CHECKED',
             'complete_footnote_materiality_review': 'NOT_CHECKED',
             'production_source_byte_and_browser_acceptance': 'NOT_CHECKED'}
+    plan['automatic_delivery'] = automatic_delivery(plan, issuer)
     if mixed_subsidiary:
         plan['financial_subsidiary_adjustment'] = financial_subsidiary_cash(ledger)
-    research_sector = 'real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs else sector
+    research_sector = ('real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs
+                       else financial_core or sector)
     route = research_route(ledger, research_sector)
     if route:
         plan['research_route'] = route
@@ -641,6 +674,23 @@ def assess(ledger):
     if signals:
         plan['business_signals'] = signals
     return plan
+
+
+# The single-PDF delivery (tools/delivery.py) builds its article only from the general-format
+# industrial chain.  A bank's V2 route is a manually authored candidate (v2_builder + shared
+# publisher); the automatic path does not claim it.
+AUTOMATIC_DELIVERY_SECTORS = ('industrial',)
+
+
+def automatic_delivery(plan, issuer):
+    fmt = str(issuer.get('statement_format') or '').lower()
+    if plan['sector_route'] not in AUTOMATIC_DELIVERY_SECTORS or fmt != 'general':
+        return {'status': 'NOT_SUPPORTED', 'reason': 'AUTOMATIC_DELIVERY_SECTOR_NOT_SUPPORTED',
+                'sector_route': plan['sector_route'], 'statement_format': fmt or None,
+                'note': '本行业只支持人工撰稿候选或研究底稿；单 PDF 自动出版不覆盖。'}
+    if plan['publication_route'] not in AUTHORING_ROUTES.values():
+        return {'status': 'BLOCKED', 'reason': 'PUBLICATION_ROUTE_BLOCKED', 'blockers': plan['blockers']}
+    return {'status': 'SUPPORTED'}
 
 
 def require_editorial_v2(ledger):

@@ -59,11 +59,34 @@ def direction(n):
     return '增加' if n > 0 else '减少' if n < 0 else '持平'
 
 
+ADJUSTED_CASH_LABEL = '经营现金净额（剔除财务公司金融业务行）'
+
+
+def adjusted_cash_terms(ledger):
+    """The proven operand rows of cfo_ex_fin (printed CFO minus financial-business rows), or None.
+
+    A group with a finance company must argue about operating cash on the adjusted basis that the
+    capability gate approved, and the same terms must hold for both periods.
+    """
+    import research_capabilities as rc
+    facts = ledger['facts']
+    now, old = facts.get(rc.ADJUSTED_CFO), facts.get(rc.ADJUSTED_CFO + '_prior')
+    if not now or not old or not rc.financial_subsidiary_separated(ledger):
+        return None
+    terms = [[k, int(s)] for k, s in now['derivation']['terms']]
+    if [[k + '_prior', s] for k, s in terms] != [[k, int(s)] for k, s in old['derivation']['terms']]:
+        return None
+    return terms
+
+
 def select(ledger, book, notes):
     """Each row is a signed sum of comparative changes. No unconstrained remainder."""
     pair = book.pair
 
     def delta(k):
+        if not pair(k):
+            # e.g. a restated comparative that the summary table does not prove for this line
+            raise ValueError('DELIVERY_COMPARATIVE_PAIR_NOT_VERIFIED ' + k)
         now, old = pair(k)
         return now - old
 
@@ -74,7 +97,8 @@ def select(ledger, book, notes):
         return [LABELS[k], [[k, sign]]]
 
     rows = []
-    if ledger.get('adjustment_table'):
+    cash_row = line('cfo')
+    if ledger.get('adjustment_table') and (pair('adjusted_parent') or pair('pretax')):
         if pair('adjusted_parent'):
             mode, target = 'quality', 'parent_net'
             question = '归母利润的变化，扣非后还成立吗？'
@@ -120,7 +144,7 @@ def select(ledger, book, notes):
         keys = ledger.get('cash_reconciliation_keys', [])
         can_split = (
             all(k in keys for k in WC)
-            and all(pair(k) for k in keys)
+            and all(pair(k) for k in ['net_profit', *keys])
             and all(sum(pair(k)[i] for k in ['net_profit', *keys]) == pair('cfo')[i] for i in (0, 1))
         )
         if can_split and max(abs(delta(k)) for k in WC) >= abs(delta('net_profit')):
@@ -138,7 +162,9 @@ def select(ledger, book, notes):
                 if delta('cash_capex') < 0
                 else '经营现金能覆盖新增购建支出吗？'
             )
-            rows = [line('cfo'), ['购建付现影响', [['cash_capex', -1]]]]
+            adjusted = adjusted_cash_terms(ledger)
+            cash_row = [ADJUSTED_CASH_LABEL, adjusted] if adjusted else line('cfo')
+            rows = [cash_row, ['购建付现影响', [['cash_capex', -1]]]]
             limit = (
                 '购建付现受付款进度影响。扣除购建后的余额没有计入收购、租赁与分红，不代表可自由分配的现金。'
             )
@@ -151,7 +177,7 @@ def select(ledger, book, notes):
     rows.sort(key=lambda r: -abs(impact(r)))
     net = sum(map(impact, rows))
     if target == 'surplus':
-        expected = delta('cfo') - delta('cash_capex')
+        expected = impact(cash_row) - delta('cash_capex')
     elif target == 'gp':
         expected = delta('rev') - delta('cogs')
     elif target == 'after_investing':
@@ -255,7 +281,10 @@ def build(ledger, wb, notes):
         return all(k in values for k in keys)
 
     gross = value('gp', [['rev', 1], ['cogs', -1]])
-    balance = value('surplus', [['cfo', 1], ['cash_capex', -1]])
+    # the reinvestment lead argues on its own cash row (adjusted CFO for a group with a finance company)
+    cash_terms = (next(t for _, t in lead['rows'] if t != [['cash_capex', -1]])
+                  if lead['mode'] == 'reinvestment' else [['cfo', 1]])
+    balance = value('surplus', [*cash_terms, ['cash_capex', -1]])
     value('debt_pct', [['liabilities', 1]], denominator='assets')
     if not gross or not has(
         'pretax', 'net_profit', 'income_tax', 'cash_close', 'cff', 'sales_cash', 'purchase_cash'

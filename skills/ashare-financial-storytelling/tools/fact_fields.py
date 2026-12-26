@@ -83,7 +83,7 @@ def annotate(ledger):
         if fact.get('classification') == 'DERIVED':
             fact.setdefault('table', '计算值（' + str((fact.get('derivation') or {}).get('operation', '')) + '）')
             fact.setdefault('table_title_basis', 'DERIVED_FROM_LEDGER_FACTS')
-        row = fact.get('source_row_label') or fact.get('label')
+        row = fact.get('printed_row') or fact.get('source_row_label') or fact.get('label')
         if row:
             fact.setdefault('row', row)
         fact.setdefault('column', column(key, fact))

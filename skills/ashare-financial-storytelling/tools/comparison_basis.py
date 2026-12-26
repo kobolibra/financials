@@ -18,6 +18,17 @@ def interval(period):
     return year + '-' + STARTS.get(suffix, '01-01'), year + '-' + ENDS[suffix], mode
 
 
+PERIOD_WORDS = {'FY': '年度', 'H1': '年上半年', '9M': '年前三季度', 'Q1': '年第一季度', 'Q2': '年第二季度',
+                'Q3': '年第三季度', 'Q4': '年第四季度'}
+
+
+def period_label(period):
+    """Reader-facing period name for workbooks and receipts: 20269M → 2026年前三季度."""
+    period = str(period)
+    words = PERIOD_WORDS.get(period[4:])
+    return period[:4] + words if period[:4].isdigit() and words else period
+
+
 def require_pair(ledger, current, previous):
     facts = ledger['facts']
     now, old = facts[current], facts[previous]
@@ -86,8 +97,24 @@ def require_growth_base(value, key):
         raise ValueError('COMPARISON_GROWTH_BASE_TOO_SMALL ' + key)
 
 
+BASIS_SYNONYMS = ((re.compile(r'重述前'), '调整前'),
+                  (re.compile(r'重述后|[（(](?:已|经)重述[）)]'), '调整后'))
+
+
+def basis_text(text):
+    """Map the printed restatement header variants onto 调整前 / 调整后.
+
+    Reports print the before/after pair as 调整前/调整后, 重述前/重述后, or mark the restated column
+    “(已重述)” / “(经重述)”.  Only header words are mapped; 追溯重述 in prose stays as printed.
+    """
+    for rx, word in BASIS_SYNONYMS:
+        text = rx.sub(word, text)
+    return text
+
+
 def review_pages(pages):
     """A comparative restatement may be disclosed only below the cash flow statement."""
+    pages = {p: basis_text(text) for p, text in pages.items()}
     return [p for p, text in pages.items() if (
         ('调整前' in text and '调整后' in text and ('上年同期' in text or '主要会计数据' in text))
         or re.search(r'(?:比较期间|比较期|上年同期|上期|以前年度).{0,22}?(?:进行|予以|已作|已做|已)[了相应]*'
@@ -123,6 +150,9 @@ def comparative_order(tokens, ytd):
     return tuple(pair) if sorted(pair) == ['调整前', '调整后'] else None
 HEADLINES = {'rev': '营业收入', 'parent_net': '归属于上市公司股东的净利润',
              'cfo': '经营活动产生的现金流量净额'}
+# Printed variants of the same summary rows (A+H issuers print 归属于本公司股东的净利润).
+HEADLINE_RX = {'rev': '营业收入', 'parent_net': '归属于(?:上市公司|本公司|母公司)股东的净利润',
+               'cfo': '经营活动产生的现金流量净额'}
 
 
 def equal_comparatives(ledger, doc, rows_on_page):
@@ -141,7 +171,7 @@ def equal_comparatives(ledger, doc, rows_on_page):
     for index in range(min(30, len(doc))):
         page = doc[index]
         raw = page.get_text()
-        text = re.sub(r'\s+', '', raw)
+        text = basis_text(re.sub(r'\s+', '', raw))
         continued, previous = previous, None
         if not all(s in text for s in ('调整前', '调整后')):
             continue
@@ -158,7 +188,7 @@ def equal_comparatives(ledger, doc, rows_on_page):
         if period.endswith('9M') and '年初至报告期末' not in text:
             continue
         rows = rows_on_page(page)
-        for key, label in HEADLINES.items():
+        for key in HEADLINES:
             now, old = facts.get(key, {}), facts.get(key + '_prior', {})
             if not all(f.get('classification') == 'DISCLOSED' and f.get('scope') == 'consolidated'
                        and f.get('unit') == '元' and f.get('currency') == 'CNY'
@@ -170,7 +200,8 @@ def equal_comparatives(ledger, doc, rows_on_page):
             if not current or not prior or current == prior:
                 continue
             # Do not join the first number to an unrelated label or a unit qualifier.
-            marker = re.search(re.escape(label) + r'(?:[（(]元[）)])?(?=[\d-]|不适用)', text)
+            marker = re.search('(' + HEADLINE_RX[key] + r')(?:[（(]元[）)])?(?=[\d-]|不适用)', text)
+            label = marker.group(1) if marker else HEADLINES[key]
             # Some quarterly tables split the cash-flow caption itself over the page break.
             if not marker and key == 'cfo' and period.endswith('9M') and index + 1 < len(doc):
                 prefix = '经营活动产生的现'
@@ -247,6 +278,12 @@ def verify_comparatives(ledger, doc, rows_on_page, squash):
                 raise ValueError('COMPARISON_PROOF_DRIFT ' + key)
 
 
+def printed_headline(key, rule):
+    """The summary row label as printed (the rule reason starts with it), else the canonical label."""
+    found = re.match(HEADLINE_RX[key], str(rule.get('reason', '')))
+    return found.group(0) if found else HEADLINES[key]
+
+
 def adopt_comparatives(ledger, rules):
     """Record automatic comparison rules; archive each 调整前 cell as an original-before-restatement fact."""
     facts, basis = ledger['facts'], ledger.setdefault('comparison_basis', {})
@@ -262,7 +299,7 @@ def adopt_comparatives(ledger, rules):
                                           'reporting_basis', 'measure_basis', 'source_sha256') if k in prior}
         archive.update(yuan=str(Decimal(cell['printed'].replace(',', '')) * scale), label=str(prior.get('label', key)).replace('（比较期）', '') + '（调整前）',
                        page=rule['evidence_pages'][0], classification='DISCLOSED', source_cells=[cell],
-                       source_row_label=HEADLINES[key], source_column='上年同期/调整前',
+                       source_row_label=printed_headline(key, rule), source_column='上年同期/调整前',
                        table='主要会计数据和财务指标', table_title_basis='EXTRACTOR_TABLE_FAMILY',
                        disclosure_version='original_before_restatement')
         facts[rule['original_fact']] = archive
