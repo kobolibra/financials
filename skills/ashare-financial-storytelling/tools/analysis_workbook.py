@@ -825,6 +825,10 @@ def build(ledger, opportunities=None):
         wb['status'] = 'PERIOD_BASIS_NOT_VERIFIED'
         return wb
     from sector_analysis import analyse
+    if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in plan['blockers']:
+        # The statutory format is general. Suppress industrial analysis pending review.
+        sector = wb['sector_route'] = 'real_estate'
+        wb['sector_confirmation'] = rc.real_estate_signals(ledger)
     wb['sector_tests'] = analyse(ledger, plan['blockers'])
     if sector not in ('industrial', 'bank'):
         wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'

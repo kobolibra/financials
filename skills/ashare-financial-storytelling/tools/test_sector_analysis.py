@@ -83,3 +83,46 @@ class SectorTests(unittest.TestCase):
         part = segments(Book(ledger))
         self.assertTrue(part['current_reconciled'])
         self.assertFalse(any('gp_delta_yuan' in r for r in part['rows']))
+
+
+class ProfileRegression(unittest.TestCase):
+    def test_dev_inventory_wording_blocks_industrial_delivery(self):
+        import research_capabilities as rc
+        texts = {19: '存货拟开发产品在建开发产品已完工开发产品',
+                 **{p:'房地产开发销售' for p in range(1,7)}}
+        ledger = example('general', rev=(120,110), cogs=(114,97))
+        ledger['issuer']['sector_text_signals'] = rc.text_sector_signals(texts)
+        wb = build(ledger)
+        self.assertEqual(wb['sector_route'], 'real_estate')
+        self.assertIn('REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION', wb['route_blockers'])
+        self.assertEqual([t['id'] for t in wb['sector_tests']], ['delivery'])
+        self.assertNotIn('diagnostics', wb)
+
+    def test_cross_listing_boundaries(self):
+        from start_report import listing_codes, profile_codes
+        self.assertEqual(listing_codes(['A股：上交所；股票代码：600001\nH股：香港；股票代码：01234\n1.2.3']), {'600001'})
+        self.assertFalse(listing_codes(['股票代码\n01234\n1.2.3']))
+        self.assertEqual(listing_codes(['股票代码\n000123（A股）、0123（H\n股）']), {'000123'})
+        profile = '公司股票简况\n股票种类\n股票上市交易所\n股票简称\n股票代码\nA股\n上交所\n示例\n600001.SH'
+        self.assertEqual(profile_codes([profile]), {'600001'})
+        for a,b in [('公司股票简况','对外投资'),('A股','H股'),('.SH','.SZ')]:
+            self.assertFalse(profile_codes([profile.replace(a,b)]))
+
+    def test_legal_name_requires_explicit_field(self):
+        from start_report import legal_names
+        self.assertEqual(legal_names(['释义\n其他集团股份有限公司\n公司的中文名称\n示例股份有限公司（简称“示例”）']),
+                         {'示例股份有限公司'})
+        self.assertFalse(legal_names(['子公司名称\n示例股份有限公司']))
+
+    def test_short_annual_cover_requires_matching_headers(self):
+        from fin_intake import detect_identity
+        from types import SimpleNamespace
+        def pages(*strings):
+            return [SimpleNamespace(get_text=lambda s=s:s) for s in strings]
+        annual = '示例公司 600001\n2025\n年報'
+        header = '二零二五年年报'
+        self.assertEqual(detect_identity(pages(annual, header, header),'600001')['fiscal_period'],'2025FY')
+        for doc in (pages(annual,header),pages(annual+'\n摘要',header,header),
+                    pages(annual,'二零二四年年报','二零二四年年报')):
+            with self.assertRaises(SystemExit):
+                detect_identity(doc,'600001')

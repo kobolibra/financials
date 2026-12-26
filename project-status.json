@@ -5,6 +5,8 @@
     "scope": "CATALOG_AND_ANALYST_WORKBOOK",
     "evidence": "docs/RESEARCH_LENS.md",
     "base": "bb11b873bc13a7a55c255763276f795a7363702c",
+    "workbook_replay": "research/quality/sector-workbooks-20261226.json",
+    "original_workbooks": 30, "with_publication_blockers": 13,
     "reports": 22, "analyses": 67, "comparable_pairs": 56,
     "portal_browser_local": "PASS",
     "independent_human_review": "NOT_CHECKED",

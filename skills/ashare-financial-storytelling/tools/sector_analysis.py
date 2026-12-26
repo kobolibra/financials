@@ -6,7 +6,7 @@ scenario is available only when EVERY input passes the comparison contract.
 from dataclasses import dataclass
 from decimal import Decimal as D
 
-from research_capabilities import fact_ok, pair_ok, periods, sector_of, real_estate_signals
+from research_capabilities import fact_ok, pair_ok, periods, sector_of
 
 
 @dataclass(frozen=True)
@@ -100,8 +100,8 @@ def analyse(ledger, blockers):
             'UNRECOGNIZED_SOURCE_STATEMENT_FORMAT',
             'FINANCIAL_ISSUER_WITH_GENERAL_STATEMENT_FORMAT_NEEDS_REVIEW')):
         return []
-    if sector == 'industrial' and real_estate_signals(ledger):
-        return []  # resolve the issuer model before diagnosing working capital
+    if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in blockers:
+        sector = 'real_estate'
 
     def read(key, prior):
         if prior and not pair_ok(ledger, key):

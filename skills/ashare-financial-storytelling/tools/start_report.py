@@ -33,17 +33,72 @@ def dual_listing_codes(page):
             and rows[i+3] == '股票上市证券交易所'}
 
 
+def listing_codes(pages):
+    """Never append a section number to a five-digit H share code."""
+    codes = set()
+    for page in pages:
+        lines = [intake.squash(line) for line in page.splitlines() if line.strip()]
+        for i, line in enumerate(lines):
+            if re.match(r'^H股[:：]', line):
+                continue
+            codes.update(IDENTITY.findall(line))
+            if i+1 < len(lines) and re.search(r'(?:公司|股票|证券|A股)代码[:：]?$', line):
+                cell = re.fullmatch('(' + A_SHARE + r')(?:[（(]A股[）)](?:[、,，].*)?)?', lines[i+1])
+                if cell:
+                    codes.add(cell[1])
+    return codes
+
+
+def profile_codes(pages):
+    """Only the issuer's stock profile, with a mainland exchange and adjacent A-share cells."""
+    codes = set()
+    exchanges = {'上海证券交易所': 'SH', '上交所': 'SH', '深圳证券交易所': 'SZ', '深交所': 'SZ',
+                 '北京证券交易所': 'BJ', '北交所': 'BJ'}
+    for page in pages:
+        rows = [intake.squash(line) for line in page.splitlines() if line.strip()]
+        for i, row in enumerate(rows[:-3]):
+            header = rows[max(0, i-6):i]
+            if row != 'A股' or '公司股票简况' not in header or '股票代码' not in header:
+                continue
+            exchange = exchanges.get(rows[i+1])
+            m = re.fullmatch('(' + A_SHARE + r')(?:\.(SH|SZ|BJ))?', rows[i+3])
+            if m and exchange and m[2] in (None, exchange):
+                codes.add(m[1])
+    return codes
+
+
+def legal_names(pages):
+    """Use only a labelled company identity field, not a glossary or list of subsidiaries."""
+    field = re.compile(r'^(?:[0-9.、]+)?(?:公司(?:的)?)?(?:法定)?中文(?:名称|全称)[:：]?(.*)$')
+    names = set()
+    for page in pages:
+        lines = [intake.squash(x) for x in page.splitlines() if x.strip()]
+        for i, line in enumerate(lines):
+            match = field.fullmatch(line)
+            if not match:
+                continue
+            value = match[1] or (lines[i+1] if i+1 < len(lines) else '')
+            value = re.split(r'[（(](?:以下)?简称', value)[0]
+            if COMPANY.fullmatch(value):
+                names.add(value)
+    return names
+
+
 def identity(pdf, supplied_code=None, supplied_name=None):
     with intake.pymupdf().open(pdf) as doc:
         text = [page.get_text() for page in list(doc)[:12]]
         # An explicit issuer code on the cover outranks affiliates listed in the glossary.
-        codes = set(IDENTITY.findall(intake.squash(text[0])))
+        codes = listing_codes(text[:1])
         if not codes:
-            codes = {code for page in text for code in IDENTITY.findall(intake.squash(page))}
+            codes = listing_codes(text)
         if not codes:
             codes = {code for page in text for code in dual_listing_codes(page)}
         if not codes:
             codes = set(FALLBACK_CODE.findall(' '.join(text)))
+        if not supplied_code and len(codes) != 1:
+            profile = profile_codes(page.get_text() for page in doc)
+            if len(profile) == 1 and (not codes or profile <= codes):
+                codes = profile
         if not supplied_code and len(codes) != 1:
             raise SystemExit('ISSUER_IDENTITY_REQUIRES_CODE: inspect the original cover and pass --code')
         code = supplied_code or next(iter(codes))
@@ -52,6 +107,12 @@ def identity(pdf, supplied_code=None, supplied_name=None):
         names = [line for line in cover_lines if COMPANY.fullmatch(line)]
         if not names:
             names = [name for line in cover_lines for name in COMPANY.findall(line)]
+        if not supplied_name and not names:
+            labels = legal_names(text)
+            if not labels:
+                labels = legal_names(doc[i].get_text() for i in range(len(text),len(doc)))
+            if len(labels) == 1:
+                names = list(labels)
         if not supplied_name and not names:
             raise SystemExit('ISSUER_IDENTITY_REQUIRES_FULL_LEGAL_NAME: inspect the original cover and pass --name')
         return code, supplied_name or names[0], ident['fiscal_period']
