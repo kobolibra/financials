@@ -10,10 +10,16 @@
   const state = new URLSearchParams(location.search);
   const initial = $('#read').getAttribute('href');
   const put = (key, value) => value ? state.set(key, value) : state.delete(key);
+  let lastHistory=-1000, pendingHistory;
   function save(hash = location.hash) {
     if (location.protocol === 'file:') return;
     const params = state.toString();
-    history.replaceState(null, '', location.pathname + (params ? '?' + params : '') + hash);
+    const dest=location.pathname+(params?'?'+params:'')+hash;
+    clearTimeout(pendingHistory);
+    if(location.pathname+location.search+location.hash===dest)return;
+    const commit=()=>{history.replaceState(null,'',dest);lastHistory=performance.now()};
+    const delay=160-(performance.now()-lastHistory);
+    if(delay<=0)commit();else pendingHistory=setTimeout(commit,delay);
   }
   // Amounts, deltas and scenarios are computed in exact yuan by the compiler.
   // Only plotting coordinates and abbreviated labels use floating point.
@@ -30,7 +36,30 @@
     parent.append(el);
     return el;
   }
+  const lenses = new Map(all('template[data-report]').map(n => [n.dataset.report+'|'+n.dataset.lens,n]));
+  function switchView(t,r) {
+    const path = picker.value, buttons=$('#views'), target=$('#interpretation');
+    const q=lenses.get(path+'|'+t.id), chain=['cash','investment'].includes(t.id) && lenses.get(path+'|cash-chain');
+    buttons.replaceChildren();
+    const options=[['原始两期','level',null]];
+    if(q) options.push(['变动归因','drivers',q]);
+    if(chain) options.push(['利润到现金','chain',chain]);
+    function activate(id, node) {
+      for(const b of buttons.children) b.setAttribute('aria-pressed',String(b.dataset.lens===id));
+      target.replaceChildren(); if(node) target.append(node.content.cloneNode(true));
+      target.hidden=!node; $('#chart').hidden=!!node; $('#proof').hidden=!!node;
+    }
+    if(options.length>1) for(const [title,id,node] of options) {
+      const b=line(buttons,'button',title); b.type='button'; b.dataset.lens=id;
+      b.onclick=()=>{activate(id,node);put('lens',id==='level'?'':id);save('#reader')};
+    }
+    buttons.hidden=options.length===1;
+    const selected=options.find(o=>o[1]===state.get('lens')) || options[0];
+    activate(selected[1],selected[2]);
+    if(selected[1]==='level')put('lens','');
+  }
   function draw(t, r) {
+    switchView(t,r);
     $('#question').textContent = t.question;
     const chart = $('#chart'), audit = $('#audit');
     chart.replaceChildren();
@@ -133,7 +162,7 @@
       b.setAttribute('aria-pressed',String(t===chosen));
       b.onclick = () => {
         all('#tabs button').forEach(x => x.setAttribute('aria-pressed',String(x===b)));
-        put('view',t===r.tests[0]?'':t.id);
+        put('view',t===r.tests[0]?'':t.id);put('lens','');
         draw(t,r);
         save('#reader');
       };
@@ -144,7 +173,7 @@
       $('#reader').scrollIntoView();
     }
   }
-  function select(path,focus) {show(path,null,focus); save('#reader')}
+  function select(path,focus) {put('lens','');show(path,null,focus); save('#reader')}
   picker.onchange = () => select(picker.value,false);
   all('.inspect').forEach(b => b.onclick = () => select(b.dataset.route,true));
   const normalize = s => s.normalize('NFKC').toLowerCase();

@@ -80,6 +80,8 @@ def compile_article(ledger, brief, story):
         claims[key] = dict(expression=value['terms'], denominator=den,
                            scale=1 if den else 100000000, multiplier=100 if den else 1,
                            decimals=2 if den else 4)
+        if key=='first_half':
+            claims[key]['within_filing']='REVENUE_9M_LESS_DISCLOSED_Q3'
         return '{{'+key+'}}'+('%' if den else '亿元')
 
     def render(s):
@@ -163,7 +165,7 @@ def compile_article(ledger, brief, story):
                         test['falsifies_when']]))
     notes = [dict(theme=p['question'],pages=p['pages'],finding=p['rival'],boundary=p['test'])
              for p in panels.values()]
-    draft['article'].update(title=lead['question'], deck=lead['answer'],
+    draft['article'].update(evidence_spread='SOURCE_BOUND_V1',title=lead['question'], deck=lead['answer'],
         thesis=dict(title=lead['name'],body=focus['analysis']+lead['limit']),
         quantified_claims=claims, essays=essays, notes=notes,
         metrics=[dict(label=ledger['facts'][k]['label'],value='[y:'+k+'] 亿元',

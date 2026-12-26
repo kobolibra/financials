@@ -287,6 +287,26 @@ def volume_rate_rows(ledger, figure):
             ('本期' + facts[flow]['label'], now, 'total', flow)]
 
 
+def within_filing_revenue_partition(ledger,claim):
+    """An H1 residual is a period partition, not a YoY comparison.
+    Support exactly one independently reread, single-quarter disclosure. A
+    missing/incorrect source column, denominator or alternate sign is rejected.
+    """
+    f=ledger['facts']; nine=ledger['issuer']['fiscal_period']
+    cur,q=f.get('rev',{}),f.get('q3_rev',{})
+    if (not re.fullmatch(r'20[0-9]{2}9M',nine)
+            or claim.get('expression')!=[['rev',1],['q3_rev',-1]]
+            or any(claim.get(k) for k in ('denominator','times','basis','cross_period'))
+            or cur.get('period')!=nine or q.get('period')!=nine[:4]+'Q3'
+            or q.get('source_column')!='本报告期' or q.get('source_row_label')!='营业收入'
+            or q.get('extraction')!='NOTES_EXTRACT_V1' or cur.get('measure_basis')!='is:rev'
+            or any(x.get('scope')!='consolidated' or x.get('type')!='flow'
+                   or x.get('currency')!='CNY' or x.get('unit')!='元'
+                   or x.get('classification')!='DISCLOSED' or not x.get('source_cells')
+                   or x.get('disclosure_version')=='original_before_restatement' for x in (cur,q))):
+        raise ValueError('OFFLINE_INVALID_WITHIN_FILING_REVENUE_PARTITION')
+
+
 def validate_offline_comparisons(ledger, story):
     """Enforce the same comparison contract for the figures, prose and evidence rows."""
     tools = ROOT / 'skills' / 'ashare-financial-storytelling' / 'tools'
@@ -316,7 +336,11 @@ def validate_offline_comparisons(ledger, story):
     for name, claim in story.get('quantified_claims', {}).items():
         keys = dependencies(claim['expression'])
         archival = claim.get('basis') == 'original_before_restatement'
-        expression(keys, archival=archival)
+        if claim.get('within_filing') == 'REVENUE_9M_LESS_DISCLOSED_Q3':
+            within_filing_revenue_partition(ledger,claim)
+            check_dependencies(ledger,keys)
+        else:
+            expression(keys, archival=archival)
         den = claim.get('denominator')
         if den is not None:
             den_keys = dependencies(den)
@@ -893,6 +917,19 @@ def publish(folder,out=None,*,catalog_report=False):
                 openReference();
                 window.addEventListener('hashchange', openReference);
             </script></body>""")
+        if story.get('evidence_spread')=='SOURCE_BOUND_V1':
+            from sector_analysis import analyse
+            from research_capabilities import assess
+            from evidence_spread import STYLE,exhibit,chain_exhibit
+            cells=ledger['facts']
+            pool=[t for t in analyse(ledger,assess(ledger)['blockers']) if 'prior' in t and
+                  all(cells.get(k+s,{}).get('source_cells') and cells[k+s]['source_cells'][0].get('bbox')
+                      for k in t['keys'] for s in ('','_prior'))]
+            if pool:
+                now,old=issuer['fiscal_period'],issuer['comparative_period']
+                appendix='<section id="economic-tests"><h2>变动归因与反向检验</h2>'+chain_exhibit(pool,now,old)+''.join(
+                    '<details><summary>'+H(t['question'])+'</summary>'+exhibit(t,now,old)+'</details>' for t in pool)+'</section>'
+                html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
         if not catalog_report:
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')
             html = html.replace('<a href="/#companies">返回同一公司研究目录</a>', '')

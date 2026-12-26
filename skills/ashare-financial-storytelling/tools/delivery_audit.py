@@ -46,6 +46,25 @@ def read_cell(page, cell):
     return money(token)
 
 
+# Standalone headings, never a prose mention. The closest statement (including a
+# parent-only / joint table) must still be the requested consolidated statement.
+SCOPE_LINE=re.compile(r'^(?:(?:[一二三四五六七八九十0-9]+[、.．]|[（(][一二三四五六七八九十0-9]+[）)]))*'
+                      r'(?:(?:截至)?[0-9年/月日止半季度期间个末至-]{1,26}|未经审计)?'
+                      r'(合并及母公司|合并及公司|合并及银行|合并|母公司|公司|本行|银行)'
+                      r'(?:年初到报告期末|本报告期)?(资产负债表|利润表|现金流量表|所有者权益变动表|股东权益变动表)'
+                      r'(?:[（(]续[）)]|[-－—]续)?$')
+
+
+def statement_header(lines, title):
+    found=None
+    for i,line in enumerate(lines):
+        m=SCOPE_LINE.fullmatch(squash(line))
+        if m: found=(i,m[1],m[2])
+    if found and found[1:] == ('合并',title):
+        return found[0]
+    return None
+
+
 def reread(doc, ledger, keys):
     f = ledger['facts']
     values = {}
@@ -61,11 +80,12 @@ def reread(doc, ledger, keys):
         if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1':
             group = a['measure_basis'].split(':')[0]
             title = {'is': '利润表', 'cf': '现金流量表', 'bs': '资产负债表'}[group]
-            before = ''.join(squash(doc[i].get_text()) for i in range(max(0, a['page'] - 5), a['page'] - 1))
-            before += squash(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])))
-            start = before.rfind('合并' + title)
-            need(start >= 0 and before.rfind('母公司' + title) < start, 'ORIGINAL_SCOPE ' + key)
-            need(not re.search('单位[：:]?(?:千元|万元|百万元)', before[start:]), 'ORIGINAL_UNITS ' + key)
+            before = [line for i in range(max(0, a['page']-5), a['page']-1)
+                      for line in doc[i].get_text().splitlines()]
+            before.extend(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])).splitlines())
+            start = statement_header(before,title)
+            need(start is not None, 'ORIGINAL_SCOPE ' + key)
+            need(not re.search('单位[：:]?(?:千元|万元|百万元)', squash(''.join(before[start:]))), 'ORIGINAL_UNITS ' + key)
         need(
             a['scope'] == 'consolidated' and a['currency'] == 'CNY' and a['unit'] == '元',
             'SCOPE_OR_UNIT ' + key,

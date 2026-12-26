@@ -182,7 +182,7 @@ def next_steps(base, code, period, root, plan):
     ready = plan['publication_route'] in builder.rc.AUTHORING_ROUTES.values()
     lines = [f'# {code} {period} · 下一步', '',
              f'路由：`{plan["publication_route"]}`' + ('' if ready else f'，阻断：{", ".join(plan["blockers"])}'), '',
-             '1. 读 `analysis-workbook.md`（按重大性排序的研究张力）与 `editorial-opportunities.json` 指向的原页。',
+             '1. 有可比输入时先读 `research-exhibits.html` 的变动归因、量率竞争解释与跨表检验；再读 `analysis-workbook.md`（按重大性排序的研究张力）与 `editorial-opportunities.json` 指向的原页。',
              '2. 复核未映射行：', f'   `{env} python skills/ashare-financial-storytelling/tools/fin_intake.py coverage --code {code} --period {period}`',
              '3. 把 `research-brief.draft.json` 改写为 `research-brief.json`：删除全部 TODO，逐条处理 `workbook_review` 中的 HIGH 线索，并在 `question_review` 逐题填写图证 A、论点 B 或有原页边界的 C（见 Playbook 10）。',
              f'   `{env} python skills/ashare-financial-storytelling/tools/research_evidence.py --code {code} --period {period}`',

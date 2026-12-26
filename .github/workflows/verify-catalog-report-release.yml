@@ -14,6 +14,8 @@ on:
       - 'public/600036-2026q1.html'
       - 'public/600206.html'
       - 'public/index.html'
+      - 'site/qa_portal.py'
+      - 'skills/ashare-financial-storytelling/tools/evidence_spread.py'
       - 'research/shared/source_publication.py'
       - 'scripts/qa_offline_candidate.py'
       - 'scripts/test_qa_offline_candidate.py'
@@ -33,6 +35,8 @@ on:
       - 'public/600036-2026q1.html'
       - 'public/600206.html'
       - 'public/index.html'
+      - 'site/qa_portal.py'
+      - 'skills/ashare-financial-storytelling/tools/evidence_spread.py'
       - 'scripts/qa_offline_candidate.py'
       - 'scripts/test_qa_offline_candidate.py'
       - '.github/workflows/verify-catalog-report-release.yml'
@@ -74,6 +78,18 @@ jobs:
           else
             origin=https://financials-in-visuals.pages.dev
           fi
+          # Check the actual catalog and all its source-gated reading modes, not
+          # just links to unaffected archive pages. During propagation only
+          # wait for byte equality: never retry away a browser/finance failure.
+          ORIGIN="$origin/" python - <<'PYREADY'
+          import os, pathlib, sys
+          sys.path.insert(0, 'scripts')
+          from qa_offline_candidate import verify_remote_bytes
+          row=verify_remote_bytes(os.environ['ORIGIN'], pathlib.Path('public/index.html').read_bytes(),
+                                  retries=20, interval_seconds=4)
+          print('CURRENT_PORTAL_BYTES',row['actual_sha256'])
+          PYREADY
+          python site/qa_portal.py --url "$origin/" --out work/catalog-qa/reader
           for report in 600036-2026q1 600206 002415 600563 603589; do
             for engine in chromium webkit; do
               python scripts/qa_offline_candidate.py "public/$report.html" --origin "$origin" --engine "$engine" --out "work/catalog-qa/$report/$engine"

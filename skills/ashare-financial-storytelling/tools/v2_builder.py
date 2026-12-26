@@ -700,6 +700,8 @@ def cmd_apply(a):
         article = draft['article']
         story = {'figures': [], 'composition': 'OFFLINE_RESEARCH_CANDIDATE_V1',
                  'quantified_claims': article.get('quantified_claims', {})}
+        if article.get('evidence_spread')=='SOURCE_BOUND_V1':
+            story['evidence_spread']='SOURCE_BOUND_V1'
     C = Claims(story, ledger['facts'], ledger if offline else None)
     quotes = source_quotes(a.code, a.period, article.get('source_quotes', {})) if offline else {}
 

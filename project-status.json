@@ -1,6 +1,16 @@
 {
   "schema_version": 1,
   "updated_date": "2026-12-26",
+  "evidence_spread_20261226": {
+    "scope": "SHARED_SKILL_AND_CATALOG_READER",
+    "base": "5bc9a4b894639e302878c443163ea9384b6d1f43",
+    "evidence": "docs/RESEARCH_DRIVER_SPREAD.md",
+    "reports": 22, "source_questions": 67, "paired_attributions": 56,
+    "normalized_attributions_subset": 22, "cash_cross_statement_walks": 12,
+    "additional_full_reports_released": 0,
+    "independent_human_review": "NOT_CHECKED",
+    "production_at_build": "NOT_CHECKED"
+  },
   "research_lens_20261226": {
     "scope": "CATALOG_AND_ANALYST_WORKBOOK",
     "evidence": "docs/RESEARCH_LENS.md",
