@@ -325,6 +325,11 @@ def accounting(v, story):
         and result['surplus'] == sum(v[k] * s for k, s in cash_row_terms(story)) - v['cash_capex'],
         'DERIVED_AMOUNTS',
     )
+    if 'd_surplus' in result:
+        expected = sum(delta(k)*s for k,s in cash_row_terms(story)) - delta('cash_capex')
+        need(result['d_surplus'] == expected, 'REINVESTMENT_COMPARATIVE_SCOPE')
+    if 'group_surplus' in result:
+        need(result['group_surplus'] == v['cfo']-v['cash_capex'], 'GROUP_REINVESTMENT_SCOPE')
     for i, (_, terms) in enumerate(story['lead']['rows']):
         need(terms and all(sign in (-1, 1) for _, sign in terms), 'INVALID_LEG')
         expected_terms = [(key, sign) for k, s in terms for key, sign in ((k, s), (k + '_prior', -s))]

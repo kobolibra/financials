@@ -407,17 +407,22 @@ def build(ledger, wb, notes):
                 if num('inventory_release') < 0 < num('inventory_release') - num('d_inventory_release')
                 else '应联查产成品结构与跌价准备。'
             )
-    invest = '经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，' + (
+    if len(cash_terms)>1:
+        value('group_surplus', [['cfo',1],['cash_capex',-1]])
+    scope = ADJUSTED_CASH_LABEL if len(cash_terms)>1 else '经营现金'
+    invest = scope+'扣除长期资产购建付现{cash_capex}后，余额为{surplus}，' + (
         '足以覆盖这项支出。' if balance >= 0 else '存在资金缺口。'
     )
     if has('d_cash_capex'):
         change = value(
-            'd_surplus', [['cfo', 1], ['cfo_prior', -1], ['cash_capex', -1], ['cash_capex_prior', 1]]
+            'd_surplus', [[name, sign] for key, weight in [*cash_terms, ['cash_capex', -1]]
+                          for name, sign in ((key, weight), (key+'_prior', -weight))]
         )
         invest += '购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。'
-        if change > 0 and num('d_cfo') <= 0:
+        cash_change = change + num('d_cash_capex')
+        if change > 0 and cash_change <= 0:
             invest += '余量扩大靠购建少付，经营现金并未改善。付款时点与项目完工进度可能不同。'
-        elif change < 0 and num('d_cfo') > 0:
+        elif change < 0 and cash_change > 0:
             invest += '新增购建超过经营现金增量，留给其他支出的空间反而缩小。'
     capital = '期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。'
     if has('d_borrow_cash'):

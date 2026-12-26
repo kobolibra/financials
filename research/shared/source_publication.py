@@ -707,12 +707,15 @@ def chart(ledger,figure,mobile):
     if family=='signed_bridge':
         rows = presentation_rows(figure)
         old, now = rows[0][1], rows[-1][1]
-        if (figure.get('_change_axis') and isinstance(old,str) and old == str(now)+'_prior'
+        prior = [[old,1]] if isinstance(old,str) else old
+        current = [[now,1]] if isinstance(now,str) else now
+        if (figure.get('_change_axis') and prior == [[k+'_prior',s] for k,s in current]
                 and all(row[2]=='step' for row in rows[1:-1])):
             # Keep source levels in the caption. Bind plotted checkpoints to
             # signed expressions so the exact-money audit can replay the axis.
-            rows = [['同比起点', [[old,1],[old,-1]], 'start'], *rows[1:-1],
-                    ['合计变动', [[now,1],[old,-1]], 'total']]
+            reverse = [[k,-s] for k,s in prior]
+            rows = [['同比起点', prior+reverse, 'start'], *rows[1:-1],
+                    ['合计变动', current+reverse, 'total']]
         return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
                              period=figure.get('period',period),layout=figure.get('adaptive_layout'),**kw)
     if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)

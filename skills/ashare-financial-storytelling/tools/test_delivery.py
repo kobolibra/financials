@@ -109,6 +109,12 @@ class FailClosed(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, 'WRONG_DRIVER'):
             accounting(v, dict(story, lead=dict(story['lead'], driver=0)))
+        # A correct level cannot legitimize a change using different cash rows.
+        v.update(cfo_prior=1,cash_capex_prior=1)
+        story['values']['d_surplus']=dict(result='0',terms=[('cfo',1),('cfo',-1)],denominator=None)
+        with self.assertRaisesRegex(ValueError,'REINVESTMENT_COMPARATIVE_SCOPE'):
+            accounting(v, story)
+        del story['values']['d_surplus']
         # Opposite invented legs leave both printed changes and net identical.
         story['values']['line_0']['terms'].extend([('assets', 1), ('assets', -1)])
         with self.assertRaisesRegex(ValueError, 'ROW_FORMULA'):

@@ -705,7 +705,8 @@ def edit(story, notes, ledger):
         )
     if 'cash' in groups:
         gap = num('cash_close') - num('cash_open')
-        ops = num('surplus')
+        cash_key = 'group_surplus' if 'group_surplus' in v else 'surplus'
+        ops = num(cash_key)
         text = '经营现金扣购建后为' + amount(ops) + '，实际现金余额' + move(gap) + '。'
         if 'dividend_interest' in ledger['facts']:
             raw = ledger['facts']['dividend_interest']['yuan']
@@ -716,6 +717,6 @@ def edit(story, notes, ledger):
             '从经营余量走到期末现金',
             text + '把购建之外的投资收支和筹资放回去，才能看清现金为何变化。',
             groups['cash']['test'],
-            ['surplus', 'cash_open', 'cash_close']
+            [cash_key, 'cash_open', 'cash_close']
             + (['dividend_interest'] if 'dividend_interest' in v else []),
         )

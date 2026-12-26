@@ -125,6 +125,8 @@ def compile_article(ledger, brief, story):
         'balance-structure': '负债占资产{debt_pct}，负债合计{liabilities}。',
         'cash-close': '现金及等价物从{cash_open}变为{cash_close}。',
     }
+    if 'group_surplus' in story['values']:
+        takeaways['cash-reinvestment'] = '合并经营现金扣购建为{group_surplus}，剔除财务公司金融业务行后为{surplus}。'
     figures = []
     roles = {'effects':'secondary'}
     for key, i, kind in choices:

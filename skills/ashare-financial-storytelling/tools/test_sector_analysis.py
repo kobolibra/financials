@@ -202,3 +202,22 @@ class SectorBridgeTests(unittest.TestCase):
             self.assertIn('同比起点',markup)
             check_editorial_svg(markup,issuer='000000',pdf_sha256='a'*64)
             check_vector_source(markup,ledger)
+
+    def test_composite_change_axis_and_abs_cash_axis(self):
+        from pathlib import Path
+        import sys
+        import xml.etree.ElementTree as ET
+        sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'research/shared'))
+        from source_publication import chart
+        from source_publication_audit import check_vector_source
+        ledger=example('industrial',rev=(105,100),cogs=(53,50),cash_open=(40,32),cash_close=(42,40))
+        ledger['source']={'original_bytes_sha256':'a'*64}
+        for start,end,first,last in [([['rev_prior',1],['cogs_prior',-1]],[['rev',1],['cogs',-1]],0,2),
+                                     ('cash_open','cash_close',40,42)]:
+            fig=dict(family='signed_bridge',question='变动？',_change_axis=True,
+                     rows=[['起点',start,'start'],['变动',[['rev',1],['rev_prior',-1],['cogs_prior',1],['cogs',-1]],'step'],
+                           ['终点',end,'total']])
+            svg=chart(ledger,fig,True)
+            check_vector_source(svg,ledger)
+            amounts=[D(x.get('data-signed-yuan')) for x in ET.fromstring(svg).iter() if x.get('data-signed-yuan')]
+            self.assertEqual(amounts,[first,2,last])
