@@ -202,6 +202,14 @@ def headline(book, sector):
     if sector == 'bank':
         keys = (('rev', '营业收入'), ('nii', '净利息收入'), ('fee_net', '手续费及佣金净收入'),
                 ('operating_profit', '营业利润'), ('parent_net', '归母净利润'), ('credit_impairment', '信用减值损失'))
+    if sector not in ('industrial', 'bank'):
+        keys = {
+            'insurance': (('insurance_revenue', '保险服务收入'), ('insurance_expense', '保险服务费用'),
+                          ('reinsurance_recovery', '摊回保险服务费用'), ('parent_net', '归母净利润')),
+            'securities': (('fee_net', '手续费及佣金净收入'), ('investment_income', '投资收益'),
+                           ('fair_value', '公允价值变动损益'), ('parent_net', '归母净利润')),
+            'real_estate': (('rev', '营业收入'), ('cogs', '营业成本'), ('parent_net', '归母净利润')),
+        }.get(sector, ())
     rows = []
     for key, label in keys:
         cur, pri = book.flow(key), book.flow(key, True)
@@ -210,7 +218,7 @@ def headline(book, sector):
         rows.append({'key': key, 'label': label, 'current_yi': yi(cur), 'prior_yi': yi(pri),
                      'delta_yi': yi(cur - pri) if pri is not None else None, 'growth_pct': growth(cur, pri),
                      'sign_change': sign_change(cur, pri), 'page': book.page(key)})
-    gp = gross_profit(book)
+    gp = gross_profit(book) if sector == 'industrial' else None
     if gp:
         rows.insert(1, {'key': 'gross_profit', 'label': '毛利（营业收入−营业成本）', 'current_yi': gp['current_yi'],
                         'prior_yi': gp['prior_yi'], 'delta_yi': gp['delta_yi'], 'growth_pct': gp['growth_pct'],
@@ -347,11 +355,23 @@ def segments(book):
                 row['margin_change_pp'] = str((((gp / r) - (prior_r - prior_c) / prior_r) * 100).quantize(D('0.01')))
         rows.append(row)
     group_cost = book.flow('cogs')
-    closed = (len(rows) == len(source_rows) and all('gp_yuan' in r for r in rows)
+    dimensions = {s.get('dimension') for s in source_rows if s.get('dimension')}
+    distinct = (len(dimensions) <= 1 and len({r['rev_key'] for r in rows}) == len(rows)
+                and len({r['cost_key'] for r in rows}) == len(rows)
+                and not {r['cost_key'] for r in rows}.intersection(r['rev_key'] for r in rows)
+                and partition.get('scope', 'consolidated') == 'consolidated'
+                and partition.get('period', book.basis['flow_current']) == book.basis['flow_current'])
+    closed = (distinct and len(rows) == len(source_rows) and all('gp_yuan' in r for r in rows)
               and rev_total is not None and group_cost is not None and gp_total == rev_total - group_cost
               and sum(book.flow(r['rev_key']) for r in rows) == rev_total)
+    paired = (closed and all('gp_delta_yuan' in r for r in rows)
+              and sum(book.flow(r['rev_key'], True) for r in rows) == book.flow('rev', True)
+              and sum(book.flow(r['cost_key'], True) for r in rows) == book.flow('cogs', True))
     for row in rows:
-        if closed and gp_total:
+        if not paired:
+            for key in ('gp_delta_yuan', 'gp_delta_yi', 'margin_change_pp'):
+                row.pop(key, None)
+        if closed and gp_total > 0:
             row['gp_share_pct'] = pct(D(row['gp_yuan']), gp_total)
     flags = []
     with_gp = [r for r in rows if 'gp_share_pct' in r]
@@ -359,14 +379,18 @@ def segments(book):
     if len(moved) == len(rows) and len(moved) >= 2:
         fastest = max(moved, key=lambda r: book.flow(r['rev_key']) / book.flow(r['rev_key'], True))
         biggest = max(moved, key=lambda r: D(r['gp_delta_yuan']))
-        if fastest['label'] != biggest['label']:
+        if (fastest['label'] != biggest['label'] and D(fastest['rev_growth_pct']) > 0
+                and D(biggest['gp_delta_yi']) > 0
+                and D(fastest['rev_growth_pct']) > D(biggest['rev_growth_pct'])
+                and D(biggest['gp_delta_yi']) > D(fastest['gp_delta_yi'])):
             flags.append(f"收入增长最快的「{fastest['label']}」（{fastest['rev_growth_pct']}%）不是毛利增量最大的"
                          f"「{biggest['label']}」（毛利 {'+' if D(biggest['gp_delta_yi']) > 0 else ''}{biggest['gp_delta_yi']} 亿元，"
                          f"收入同比 {biggest['rev_growth_pct']}%）")
     if len(with_gp) >= 2:
-        top_rev = max(with_gp, key=lambda r: D(r['rev_share_pct'] or 0))
-        top_gp = max(with_gp, key=lambda r: D(r['gp_share_pct'] or 0))
-        if top_rev['label'] != top_gp['label']:
+        top_rev = max(with_gp, key=lambda r: book.flow(r['rev_key']))
+        top_gp = max(with_gp, key=lambda r: D(r['gp_yuan']))
+        if (book.flow(top_rev['rev_key']) > book.flow(top_gp['rev_key'])
+                and D(top_gp['gp_yuan']) > D(top_rev['gp_yuan'])):
             flags.append(f"收入最大的「{top_rev['label']}」不是毛利最大的「{top_gp['label']}」")
         priced = [r for r in with_gp if r.get('margin_pct') is not None]
         if priced:
@@ -378,7 +402,7 @@ def segments(book):
     return {'axis': partition.get('axis') or (rows and ledger.get('segments', [{}])[0].get('dimension')),
             'completeness': partition.get('completeness'), 'period': partition.get('period'),
             'rows': rows, 'flags': flags,
-            'prior_period_by_segment': 'AVAILABLE' if all('gp_delta_yi' in r for r in rows) else 'NOT_EXTRACTED',
+            'current_reconciled': closed, 'prior_period_by_segment': 'AVAILABLE' if paired else 'NOT_EXTRACTED',
             'note': ('同一维度、互斥且闭合到合并营业收入/成本的业务才可比较毛利贡献；地区与产品不叠加。'
                      if closed else '只能核实收入分区，不分摊集团成本或推算分部毛利。')} if rows else None
 
@@ -800,6 +824,8 @@ def build(ledger, opportunities=None):
     if not book.basis:
         wb['status'] = 'PERIOD_BASIS_NOT_VERIFIED'
         return wb
+    from sector_analysis import analyse
+    wb['sector_tests'] = analyse(ledger, plan['blockers'])
     if sector not in ('industrial', 'bank'):
         wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'
         wb['headline'] = headline(book, sector)
@@ -1003,8 +1029,28 @@ def markdown(wb):
     if wb.get('status') != 'MACHINE_LEADS_REQUIRE_ANALYST_REVIEW':
         out.append(f"状态：`{wb.get('status')}`")
     if wb.get('route_blockers'):
-        out += [f"**出版路由被阻断：{', '.join(wb['route_blockers'])}。** 下列工业口径线索只供研究，"
+        out += [f"**出版路由被阻断：{', '.join(wb['route_blockers'])}。** 下列线索仅供研究，"
                 '不得据此套用工业模板出版（Playbook 10 §2）。', '']
+    for test in wb.get('sector_tests', []):
+        out += ['## ' + test['question'], '']
+        left, right, name = test['labels']
+        if 'current' not in test:
+            out += ['暂不计算，待核对 ' + '、'.join(test['current_blocked']), test['next_check'], '']
+            continue
+        out += [name + ' = ' + left + (' − ' if test['sign'] < 0 else ' + ') + right + '（元）', '']
+        for key, label in [('current', '本期'), ('prior', '上年同期')]:
+            if key in test:
+                row = test[key]
+                out.append(f"- {label}（{left} / {right} / {name}） " + ' / '.join(row['yuan'])
+                           + '，原件页 ' + '、'.join(map(str, row['pages'])))
+        if 'change' in test:
+            out += [f"- {name}同比变动 {test['change']} 元。{left}贡献 {test['effects'][0]} 元，"
+                    f"{right}贡献 {test['effects'][1]} 元。",
+                    f"- 只固定{left}为上年同期值，{name}为 {test['hold_left']} 元。"
+                    f"只固定{right}时为 {test['hold_right']} 元。两个情景不可相加。"]
+        else:
+            out.append('- 比较期未通过核验，不判断变动。待核对 ' + '、'.join(test['prior_blocked']))
+        out += ['', test['boundary'], test['next_check'], '']
     if wb.get('comparison_review'):
         review = wb['comparison_review']
         out += ['## 追溯调整逐项复核', '', '原件页码 ' + str(review['pages']),

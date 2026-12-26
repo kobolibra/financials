@@ -1,3 +1,7 @@
+# ACTIVE PROJECT STATE — 10.14.0 · 2026-12-26 · 研究目录与分析底稿
+
+[跨行业复算、证据边界及复验命令](docs/RESEARCH_LENS.md) · 基于 bb11b87。目录 19 家、22 篇，67 组图解中 56 组可比。首页四视口本地验证通过。原有独立长文未改，独立人工二审与构建时生产状态均为 NOT_CHECKED。 [PR35 历史交接](docs/ACTIVE_PR35_HANDOFF.md)。
+
 # ACTIVE PROJECT STATE — 10.14.0 · 2026-12-21
 
 2026-12-22 · [口子窖年报](research/issuers/603589/release-gates.json)进入来源限定研究目录候选，12 张图。生产与独立人工复审 NOT_CHECKED。

@@ -1,0 +1,121 @@
+"""Reproducible research questions shared by the analyst workbook and reader.
+
+The two operands always have the same period, unit and scope. A prior-period
+scenario is available only when EVERY input passes the comparison contract.
+"""
+from dataclasses import dataclass
+from decimal import Decimal as D
+
+from research_capabilities import fact_ok, pair_ok, periods, sector_of, real_estate_signals
+
+
+@dataclass(frozen=True)
+class Test:
+    key: str
+    question: str
+    left: str
+    right: str
+    labels: tuple
+    limit: str
+    follow: str
+    sign: int = -1
+    check: str = ''
+
+
+CASH = Test('cash', '合并净利润与经营现金相差多少？', 'net_profit', 'cfo',
+            ('合并净利润', '经营现金净额', '利润与现金之差'),
+            '正差表示利润高于经营现金。折旧、减值与营运资本都可能拉开差距。',
+            '对照现金流量表补充资料。若差额收窄而经营性应收仍占用资金，需另查存货、应付和非现金损益。')
+INVEST = Test('investment', '经营现金能覆盖长期资产购建吗？', 'cfo', 'cash_capex',
+              ('经营现金净额', '购建长期资产付现', '购建后现金余量'),
+              '只扣除购建长期资产付现，未计处置、并购、偿债与分红。负值本身不能证明融资困难。',
+              '若余量转正，核对经营收现是否改善。仅由购建付现下降引起的转正，不能证明回款改善。')
+QUALITY = Test('quality', '扣除非经常损益后，利润差多少？', 'parent_net', 'adjusted_parent',
+               ('归母净利润', '扣非归母净利润', '非经常损益净影响'),
+               '两者均为归母口径。差额是税后净影响，不能直接归因于某笔补助或资产处置。',
+               '对照非经常性损益明细及所得税、少数股东影响。若扣非与归母变动方向相反，分开评估持续性。')
+GROSS = Test('gross', '收入扣去营业成本后留下多少？', 'rev', 'cogs',
+             ('营业收入', '营业成本', '毛利'),
+             '按营业收入与营业成本计算。集团差额不能区分售价、销量与产品结构。',
+             '核对同口径分部毛利增量。若收入增长最快的分部没有贡献最多毛利，须修正增长来源判断。')
+INTEREST = Test('interest', '收息与付息，哪一端改变了净收入？', 'fin_interest_income', 'fin_interest_expense',
+                ('利息收入', '利息支出', '净利息收入'),
+                '收付息按损益表确认。净利息收入变动不能直接解释为净息差变化。',
+                '分拆平均生息资产、收益率与计息负债成本。若净收入增加而净息差下降，检验规模扩张的影响。', check='nii')
+SERVICE = Test('service', '保险服务收入扣除服务费用后剩多少？', 'insurance_revenue', 'insurance_expense',
+               ('保险服务收入', '保险服务费用', '分保前服务差额'),
+               '仅计算签发合同的两项差额。管理层保费、分出再保险、承保财务损益与投资收益均未计入。',
+               '查合同服务边际释放、赔付和亏损合同变动。若差额改善仅来自赔付回落，不能据此判定新业务价值提高。')
+MARKETS = Test('markets', '估值变动抵消了投资收益吗？', 'investment_income', 'fair_value',
+               ('投资收益', '公允价值变动损益', '两项损益合计'),
+               '投资收益可能含联营收益。两项合计未纳入对冲、利息及其他业务，不能代替自营利润。',
+               '核对处置重分类、权益法损益和衍生工具附注。若剔除联营收益后变号，应撤回交易改善判断。', sign=1)
+DELIVERY = Test('delivery', '结转收入能留下多少毛利？', 'rev', 'cogs',
+                ('营业收入', '营业成本', '合并毛利'),
+                '按合并口径计算，可能包含物业等业务。签约额、预收款和合同负债都不能当作结转收入。',
+                '分项目复核交付、结转成本与存货跌价。若合并改善而开发分部毛利下降，检查交付结构和非开发业务。')
+
+MODELS = {'industrial': (CASH, INVEST, QUALITY, GROSS), 'bank': (INTEREST,),
+          'insurance': (SERVICE,), 'securities': (MARKETS,), 'real_estate': (DELIVERY,)}
+
+
+def evaluate(model, read):
+    """read(key, prior) returns (Decimal yuan, physical page) or None."""
+    keys = [model.left, model.right] + ([model.check] if model.check else [])
+    result = dict(id=model.key, question=model.question, labels=model.labels, keys=keys,
+                  sign=model.sign, boundary=model.limit, next_check=model.follow)
+    for prior, field in ((False, 'current'), (True, 'prior')):
+        cells = [read(k, prior) for k in keys]
+        missing = [k for k, cell in zip(keys, cells) if cell is None]
+        if missing:
+            result[field + '_blocked'] = missing
+            break
+        a, b = (cell[0] for cell in cells[:2])
+        total = a + model.sign * b
+        if model.check and total != cells[2][0]:
+            result[field + '_blocked'] = ['IDENTITY_MISMATCH', model.check]
+            break
+        if model in (INVEST, INTEREST, SERVICE, GROSS, DELIVERY) and b < 0:
+            result[field + '_blocked'] = ['EXPENSE_SIGN_REVIEW', model.right]
+            break
+        result[field] = dict(yuan=list(map(str, (a, b, total))), pages=[cell[1] for cell in cells])
+    if 'prior' in result:
+        a, b, total = map(D, result['current']['yuan'])
+        x, y, old = map(D, result['prior']['yuan'])
+        effects = (a - x, model.sign * (b - y))
+        if sum(effects) != total - old:
+            raise ValueError('CHANGE_NOT_RECONCILED')
+        # Each scenario replaces only one current operand, never both.
+        result.update(change=str(total - old), effects=list(map(str, effects)),
+                      hold_left=str(x + model.sign * b), hold_right=str(a + model.sign * y))
+    return result
+
+
+def analyse(ledger, blockers):
+    sector = sector_of(ledger)
+    basis = periods(ledger['issuer'])
+    facts = ledger['facts']
+    if not basis or any(x in blockers for x in (
+            'ISSUER_MODEL_CONFLICTS_WITH_ORIGINAL_STATEMENT_FORMAT',
+            'UNRECOGNIZED_SOURCE_STATEMENT_FORMAT',
+            'FINANCIAL_ISSUER_WITH_GENERAL_STATEMENT_FORMAT_NEEDS_REVIEW')):
+        return []
+    if sector == 'industrial' and real_estate_signals(ledger):
+        return []  # resolve the issuer model before diagnosing working capital
+
+    def read(key, prior):
+        if prior and not pair_ok(ledger, key):
+            return None
+        name = key + ('_prior' if prior else '')
+        period = basis['flow_prior' if prior else 'flow_current']
+        if not fact_ok(facts, name, 'flow', period):
+            return None
+        f = facts[name]
+        if f.get('classification') != 'DISCLOSED' or type(f.get('page')) is not int or f['page'] < 1:
+            return None
+        return D(str(f['yuan'])), f['page']
+
+    models = MODELS.get(sector, ())
+    if 'INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED' in blockers:
+        models = (QUALITY, GROSS)
+    return [evaluate(model, read) for model in models]

@@ -1,4 +1,5 @@
 {
+  "featured_report": "/300308.html",
   "edition": "2026H1",
   "primary_home": "/",
   "published_issuer_count": 19,
@@ -34,7 +35,8 @@
       "editorial_manifest": "research/editorial-20261113/300394.json",
       "legacy_report_aliases": [
         "/300394/2026-H1/index.html"
-      ]
+      ],
+      "legacy_ledger": "skills/ashare-financial-storytelling/examples/tianfu-2026h1-ledger.json"
     },
     {
       "code": "300308",
@@ -42,8 +44,8 @@
       "exchange": "SZ",
       "industry": "光通信",
       "sub": "光模块与高速互联",
-      "story": "利润增速显著高于收入，经营现金流却下降。",
-      "deck": "高速增长下的利润质量不能只看毛利。与应收、库存、现金资本开支一起读，才知道现金为何出现背离。",
+      "story": "利润增长逾两倍，经营现金为何下降？",
+      "deck": "应收和存货占用了多少现金？把利润表与现金流量表放在一起，再看经营现金能否覆盖扩产支出。",
       "href": "/300308.html",
       "kind": "原有研究",
       "stage": "source-review",
@@ -63,7 +65,8 @@
       "rank": 2,
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/300308.json"
+      "editorial_manifest": "research/editorial-20261113/300308.json",
+      "legacy_ledger": "skills/ashare-financial-storytelling/v7/examples/zhongji-2026H1-ledger.json"
     },
     {
       "code": "300502",
@@ -95,7 +98,8 @@
       "editorial_manifest": "research/editorial-20261113/300502.json",
       "legacy_report_aliases": [
         "/300502/2026-H1/index.html"
-      ]
+      ],
+      "legacy_ledger": "skills/ashare-financial-storytelling/v7/examples/xinyisheng-2026H1-ledger.json"
     },
     {
       "code": "600036",
@@ -124,7 +128,8 @@
       "rank": 4,
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/600036.json"
+      "editorial_manifest": "research/editorial-20261113/600036.json",
+      "legacy_ledger": "research/rebuild-v10/extras.json"
     },
     {
       "code": "688111",
@@ -147,7 +152,8 @@
       "rank": 5,
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/688111.json"
+      "editorial_manifest": "research/editorial-20261113/688111.json",
+      "legacy_ledger": "research/rebuild-v10/extras.json"
     },
     {
       "code": "600519",
@@ -170,7 +176,9 @@
       "rank": 6,
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/600519.json"
+      "editorial_manifest": "research/editorial-20261113/600519.json",
+      "legacy_ledger": "research/rebuild-v10/extras.json",
+      "finance_subsidiary": true
     },
     {
       "code": "000333",
@@ -193,7 +201,9 @@
       "rank": 7,
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/000333.json"
+      "editorial_manifest": "research/editorial-20261113/000333.json",
+      "legacy_ledger": "research/rebuild-v10/extras.json",
+      "finance_subsidiary": true
     },
     {
       "code": "688220",
@@ -319,7 +329,8 @@
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "source_publication": "research/issuers/600690",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/600690.json"
+      "editorial_manifest": "research/editorial-20261113/600690.json",
+      "finance_subsidiary": true
     },
     {
       "code": "300548",
@@ -427,7 +438,8 @@
       "figure_quality_contract": "FULL_SOURCE_FIGURES_V1",
       "source_publication": "research/issuers/688498",
       "editorial_contract": "FULL_PROFIT_CHAIN_V1",
-      "editorial_manifest": "research/editorial-20261113/688498.json"
+      "editorial_manifest": "research/editorial-20261113/688498.json",
+      "lead_test": "investment"
     },
     {
       "code": "002415",
@@ -493,7 +505,8 @@
       "source": "2025年年报完整原件",
       "rank": 19,
       "spark": [],
-      "spark_names": []
+      "spark_names": [],
+      "lead_test": "gross"
     }
   ],
   "topic": {

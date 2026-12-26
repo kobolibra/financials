@@ -3,6 +3,8 @@ from html.parser import HTMLParser
 import unittest,json,subprocess,sys,tempfile
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent/'public'
+sys.path.insert(0,str(HERE))
+from portal_builder import build, compile_row
 class Parser(HTMLParser):
  def __init__(self): super().__init__();self.links=[];self.company=[];self.filters=[];self.ids=[]
  def handle_starttag(self,t,a):
@@ -40,20 +42,16 @@ class Tests(unittest.TestCase):
   self.assertNotIn('<script src=',self.s.lower())
  def test_synthetic_next_issuer_in_same_home(self):
   with tempfile.TemporaryDirectory() as tmp:
-   folder=Path(tmp)/'site';folder.mkdir()
-   (folder/'portal_builder.py').write_text((HERE/'portal_builder.py').read_text())
    sample=dict(self.data['issuers'][0])
    sample.update(code='999999',name='验收模拟公司',exchange='SH',industry='新能源',
                  sub='行业拓展回归测试',href='/research/999999.html',
                  story='模拟公司仅用于目录泛化测试',deck='不属于实际财务研究',
-                 period='2026Q3',rank=len(self.data['issuers'])+1,signal='NOT_CHECKED',signal_label='来源门槛',spark=None)
+                 period='20269M',rank=len(self.data['issuers'])+1,signal='NOT_CHECKED',signal_label='来源门槛',spark=None)
    catalog=dict(self.data)
    catalog['issuers']=[*self.data['issuers'],sample]
    catalog['published_issuer_count']=len(catalog['issuers'])
-   (folder/'research_catalog.json').write_text(json.dumps(catalog,ensure_ascii=False))
-   out=Path(tmp)/'built'
-   subprocess.run([sys.executable,str(folder/'portal_builder.py'),'--out',str(out)],check=True,capture_output=True)
-   page=(out/'index.html').read_text()
+   # A synthetic router test has no actual PDF. Inject the reader data at the compiler boundary.
+   page=build(catalog,lambda row: [] if row['code']=='999999' else compile_row(row))
    parsed=Parser();parsed.feed(page)
    self.assertEqual(len(parsed.company),len(self.data['issuers'])+1)
    self.assertIn('/research/999999.html',parsed.company)
@@ -63,8 +61,41 @@ class Tests(unittest.TestCase):
    self.assertIn('2026Q3',page)
    self.assertIn('/optical-2026h1.html',parsed.links)
    for route in self.p.company:self.assertIn(route,parsed.company)
+ def test_catalog_reports_reconcile_including_all_periods(self):
+  from decimal import Decimal as D
+  raw=self.s.split('id="source">')[1].split('</script>')[0]
+  data=json.loads(raw)
+  self.assertEqual(set(data),{r['href'] for r in self.data['issuers']+self.data['period_reports']})
+  for href,report in data.items():
+   self.assertTrue(report['tests'],href)
+   for t in report['tests']:
+    for key in ['current','prior']:
+     if key not in t:continue
+     a,b,c=map(D,t[key]['yuan'])
+     self.assertEqual(a+t['sign']*b,c)
+     self.assertTrue(all(v>0 for v in t[key]['pages']))
+    if 'prior' in t:
+     self.assertEqual(sum(map(D,t['effects'])),D(t['change']))
+     self.assertEqual(D(t['current']['yuan'][2])-D(t['prior']['yuan'][2]),D(t['change']))
+    else:self.assertNotIn('effects',t)
+    if 'segments' in t:
+     self.assertEqual(sum(D(s['gross']) for s in t['segments']),D(t['current']['yuan'][2]))
+     if t['segments'][0]['change'] is not None:
+      self.assertEqual(sum(D(s['change']) for s in t['segments']),D(t['change']))
+  self.assertEqual(data['/601628.html']['tests'][0]['current']['yuan'][2],'42083000000')
+  self.assertEqual(data['/600036-2026q1.html']['tests'][0]['effects'][0],
+                   str(D(data['/600036-2026q1.html']['tests'][0]['current']['yuan'][0])
+                       -D(data['/600036-2026q1.html']['tests'][0]['prior']['yuan'][0])))
+  self.assertEqual(data['/300308.html']['tests'][0]['current']['yuan'][2],'12933751931.11')
+ def test_reject_wrong_parent_duplicate_and_unsupported_period(self):
+  from copy import deepcopy
+  for change in [dict(parent_href='/wrong'),dict(period='2026Q3'),dict(period='2026H1')]:
+   cat=deepcopy(self.data)
+   cat['period_reports'][0].update(change)
+   with self.assertRaises(ValueError):build(cat,lambda row: [])
  def test_clean_generator_matches_html(self):
   with tempfile.TemporaryDirectory() as tmp:
    subprocess.run([sys.executable,str(HERE/'portal_builder.py'),'--out',tmp],check=True,capture_output=True)
-   self.assertEqual((Path(tmp)/'index.html').read_bytes(),(ROOT/'index.html').read_bytes())
+   for file in ('index.html','catalog.json'):
+    self.assertEqual((Path(tmp)/file).read_bytes(),(ROOT/file).read_bytes())
 if __name__=='__main__':unittest.main()
