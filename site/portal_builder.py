@@ -12,7 +12,15 @@ from evidence_spread import STYLE as SPREAD_STYLE, exhibit, chain_exhibit
 
 ROOT = Path(__file__).resolve().parent
 PERIODS = {'Q1': '一季度', 'H1': '上半年', '9M': '前三季度', 'FY': '全年'}
-BASE = {'300394', '300308', '300502', '600036', '688111', '600519', '000333'}
+PUBLISHED = ROOT.parent / 'public' / 'catalog.json'
+
+
+def published_routes(path=PUBLISHED):
+    """Issuer routes of the catalog already released; a rebuild may add routes, never drop or move one."""
+    if not path.is_file():
+        return set()
+    data = json.loads(path.read_text())
+    return {(r['code'], r['href']) for r in data['issuers'] + data.get('period_reports', [])}
 
 
 def period_label(period):
@@ -39,11 +47,13 @@ def entry(row, update):
 <button type="button" class="inspect" data-route="{e(row['href'])}" aria-label="拆解{e(row['name'])}{period_label(period)}">图解</button></article>'''
 
 
-def build(catalog, analyse=compile_row):
+def build(catalog, analyse=compile_row, released=None):
     issuers = catalog['issuers']
     count = len(issuers)
     codes = {c['code']: c for c in issuers}
-    if (count != len(codes) or not BASE.issubset(codes) or catalog['published_issuer_count'] != count
+    released = published_routes() if released is None else released
+    if (count != len(codes) or not released <= {(c['code'], c['href']) for c in issuers + catalog.get('period_reports', [])}
+            or catalog['published_issuer_count'] != count
             or catalog.get('unified_directory') is not True):
         raise ValueError('Issuer list drift')
     sectors = Counter(r['industry'] for r in issuers)

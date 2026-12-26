@@ -693,6 +693,12 @@ def extract_notes(doc, rows_on_page, squash, unit_of, norm, facts):
     seg, summary, rejected = extract_segments(doc, rows_on_page, squash, unit_of, facts)
     rec, rec_status = reconciliation(doc, rows_on_page, squash, unit_of, facts, norm)
     kf = key_figures(doc, rows_on_page, squash, unit_of, facts, norm)
+    # The extractor knows which note table family it read; the printed caption itself is not captured.
+    for group, table in ((seg, '营业收入和营业成本附注（分类表）'), (rec, '现金流量表补充资料'), (kf, '主要会计数据和财务指标')):
+        for f in group.values():
+            if f.get('classification') == 'DISCLOSED':
+                f.setdefault('table', table)
+                f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
     out = {**seg, **rec, **kf}
     # every note fact must re-read from its PDF cell (same rule as the publication validator); a table
     # whose cells do not re-read (interleaved or wrapped layouts) is dropped as a whole, never patched

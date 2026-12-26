@@ -1,0 +1,640 @@
+[
+  {
+    "code": "000002",
+    "period": "2025FY",
+    "sha256": "b2befc9da2a9e09c798702c351e6af65a4b148e32baa07737b941edc2caf1eba",
+    "sector": "real_estate",
+    "blockers": [
+      "REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION"
+    ],
+    "current_then_comparable_yuan": {
+      "delivery": [
+        "22085477189.55",
+        "34911569273.46"
+      ]
+    }
+  },
+  {
+    "code": "000002",
+    "period": "2026H1",
+    "sha256": "50813d4f08f812bab70d14fc257638b46d1b5ae138b91db7d11b1845f31c649a",
+    "sector": "real_estate",
+    "blockers": [
+      "REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION"
+    ],
+    "current_then_comparable_yuan": {
+      "delivery": [
+        "5569181814.63",
+        "10498761061.91"
+      ]
+    }
+  },
+  {
+    "code": "000333",
+    "period": "2026H1",
+    "sha256": "576dd80e353e53296a800b03e9889a9cbb2e8b91fa2ab3c1dace7c10159179b8",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-13978148000",
+        "-10955480000"
+      ],
+      "quality": [
+        "6850858000",
+        "-221709000"
+      ],
+      "gross": [
+        "65675719000",
+        "64337557000"
+      ]
+    }
+  },
+  {
+    "code": "002714",
+    "period": "2025FY",
+    "sha256": "aa44a1f4244a6efbc6e54e7dbd4307235d39117bb4ff4d9590f386b02b0d9a04",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-14244369371.02",
+        "-18618021310.24"
+      ],
+      "investment": [
+        "20527257262.54",
+        "25162340402.49"
+      ],
+      "quality": [
+        "-501501229.86",
+        "-865595186.12"
+      ],
+      "gross": [
+        "25683910046.31",
+        "28627873839.92"
+      ]
+    }
+  },
+  {
+    "code": "002714",
+    "period": "2026H1",
+    "sha256": "06f3f6284318122399c6cf1156f5a142c9b9abd8157c669ccd37bdb298002c53",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-3860776522.26",
+        "-6560543319.06"
+      ],
+      "investment": [
+        "-8744634898.07",
+        "12124985753.08"
+      ],
+      "quality": [
+        "-182350207.45",
+        "-146800532.38"
+      ],
+      "gross": [
+        "-936090985.89",
+        "15688727444.62"
+      ]
+    }
+  },
+  {
+    "code": "300308",
+    "period": "2026H1",
+    "sha256": "e0ecd7c365c65e90b1fa4b4616ba3f4649449d64451e0ba0b1b78ba9ce3170bf",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "12933751931.11",
+        "1023994203.02"
+      ],
+      "investment": [
+        "-3002486363.35",
+        "2264741243.25"
+      ],
+      "quality": [
+        "559552216.48",
+        "19733789.83"
+      ],
+      "gross": [
+        "19323173654.59",
+        "5816107998.04"
+      ]
+    }
+  },
+  {
+    "code": "300394",
+    "period": "2025FY",
+    "sha256": "969e5142ee753b68e1f01c26e25215310d643dda43e4a25ae72bcc01f1265268",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "149472714.76"
+      ],
+      "investment": [
+        "1450693075.70"
+      ],
+      "gross": [
+        "2786327587.00"
+      ]
+    }
+  },
+  {
+    "code": "300394",
+    "period": "20269M",
+    "sha256": "2177f16eabe6026395de9fc77fff8126735130e4fdcca92b07f0ee7ebbffe7e5",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "621937748.87"
+      ],
+      "investment": [
+        "970833466.85"
+      ],
+      "quality": [
+        "18630784.94"
+      ],
+      "gross": [
+        "2972355738.71"
+      ]
+    }
+  },
+  {
+    "code": "300394",
+    "period": "2026Q1",
+    "sha256": "aa54ebf3c8e86f64eb7782d7d049819b769a4d2f7daf4e0496cc7afe4c97c73e",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "309992756.14"
+      ],
+      "investment": [
+        "59125640.96"
+      ],
+      "quality": [
+        "-973539.67"
+      ],
+      "gross": [
+        "752985248.40"
+      ]
+    }
+  },
+  {
+    "code": "300548",
+    "period": "2026H1",
+    "sha256": "608a736329019a6bf08d499980b18c640cf9607f0d2afe02cc0103b710a225c5",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "218076595.91",
+        "-12196808.99"
+      ],
+      "investment": [
+        "210756840.56",
+        "208254134.52"
+      ],
+      "quality": [
+        "6890711.60",
+        "6495369.17"
+      ],
+      "gross": [
+        "825266025.84",
+        "482281363.36"
+      ]
+    }
+  },
+  {
+    "code": "300570",
+    "period": "2025FY",
+    "sha256": "380dfdf72e08fdfe531a63f856d2f928aba0f3bcef24e432e9894fd2d3438def",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "155542504.08",
+        "86101774.09"
+      ],
+      "investment": [
+        "100218178.53",
+        "127439126.42"
+      ],
+      "quality": [
+        "17924837.68",
+        "11689735.60"
+      ],
+      "gross": [
+        "587802588.26",
+        "490710945.56"
+      ]
+    }
+  },
+  {
+    "code": "300570",
+    "period": "2026H1",
+    "sha256": "5323a0839637da4b12baa2b8c38d4c4a37dca933a6a0840f9cca63eced5ce2b2",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "254511917.40",
+        "48559936.94"
+      ],
+      "investment": [
+        "-95995585.24",
+        "118744132.50"
+      ],
+      "quality": [
+        "11999322.99",
+        "4736050.68"
+      ],
+      "gross": [
+        "348404594.01",
+        "322610415.75"
+      ]
+    }
+  },
+  {
+    "code": "300750",
+    "period": "2025FY",
+    "sha256": "c15272977147dee7e6935a38ea0e4fd6855370aabb106f54cfe20f7cf6048ec9",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-56433673000",
+        "-42983551000"
+      ],
+      "investment": [
+        "90875424000",
+        "65810402000"
+      ],
+      "quality": [
+        "7693418000",
+        "5751763000"
+      ],
+      "gross": [
+        "111318537000",
+        "88493595000"
+      ]
+    }
+  },
+  {
+    "code": "300750",
+    "period": "2026H1",
+    "sha256": "d96b5d49ae75bec5913d032de781873565f5405bf99fd8b011eab152549862b9",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-13186213000",
+        "-26321619000"
+      ],
+      "investment": [
+        "35144079000",
+        "38474147000"
+      ],
+      "quality": [
+        "4270702000",
+        "3287671000"
+      ],
+      "gross": [
+        "66261690000",
+        "44762650000"
+      ]
+    }
+  },
+  {
+    "code": "600030",
+    "period": "2025FY",
+    "sha256": "438f2a53dcf4bf0569b6783b51674aae25076d23d53198b08cf7b539e14003c2",
+    "sector": "securities",
+    "blockers": [
+      "SECTOR_SPECIFIC_EDITORIAL_ADAPTER_NOT_PROVEN"
+    ],
+    "current_then_comparable_yuan": {
+      "markets": [
+        "39113948910.03"
+      ]
+    }
+  },
+  {
+    "code": "600030",
+    "period": "2026H1",
+    "sha256": "df83d43874a9173a3100e4f5296be06e877ed4107b98aabdb2b2f120f5f30fc7",
+    "sector": "securities",
+    "blockers": [
+      "SECTOR_SPECIFIC_EDITORIAL_ADAPTER_NOT_PROVEN"
+    ],
+    "current_then_comparable_yuan": {
+      "markets": [
+        "27393271160.28"
+      ]
+    }
+  },
+  {
+    "code": "600031",
+    "period": "2025FY",
+    "sha256": "d3f470600ec7d03ff9eb6257a74d1a07486406e02beb55b1f2bab5aaabb173e5",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-9155349000"
+      ],
+      "investment": [
+        "14871680000"
+      ],
+      "quality": [
+        "186844000"
+      ],
+      "gross": [
+        "24570730000"
+      ]
+    }
+  },
+  {
+    "code": "600031",
+    "period": "20269M",
+    "sha256": "a0d1b4814e0ddcdb865ed22cace6e3719e77bb31e7e79dd7fae945347002e235",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-2750985000"
+      ],
+      "investment": [
+        "9214736000"
+      ],
+      "gross": [
+        "21861804000"
+      ]
+    }
+  },
+  {
+    "code": "600036",
+    "period": "2026H1",
+    "sha256": "0194f5122575ee8576dbce941fcc10fb171e0cd17c627dd63330da952c52b57c",
+    "sector": "bank",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "interest": [
+        "112022000000",
+        "106085000000"
+      ]
+    }
+  },
+  {
+    "code": "600276",
+    "period": "2026H1",
+    "sha256": "ff6910663a9726acb889aa061a8bab1433f58890d81ebea013b8c637a097a7aa",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "2478278547.54",
+        "154217405.81"
+      ],
+      "investment": [
+        "409498549.48",
+        "3032888303.98"
+      ],
+      "quality": [
+        "735850399.40",
+        "177257846.52"
+      ],
+      "gross": [
+        "13342240698.76",
+        "13646231459.72"
+      ]
+    }
+  },
+  {
+    "code": "600519",
+    "period": "2025FY",
+    "sha256": "474905deeaf0f875fc0a1b097a626c0c7852c427faadc5d7fc7816cbf45ea288",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "9973984974.79",
+        "15679876438.36"
+      ],
+      "investment": [
+        "72208744942.47",
+        "68976139533.98"
+      ],
+      "quality": [
+        "26959446.43",
+        "-12759555.80"
+      ],
+      "gross": [
+        "153945824943.88",
+        "157109669908.36"
+      ]
+    }
+  },
+  {
+    "code": "600519",
+    "period": "2026H1",
+    "sha256": "0e10aa26be46b1cf3cd03f06e834c7fb98d5dd0d661b96f8fddd4af7e846a4f6",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "8062713411.71",
+        "9724457640.44"
+      ],
+      "investment": [
+        "37138474402.79",
+        "35666227999.57"
+      ],
+      "quality": [
+        "52672775.85",
+        "12714674.28"
+      ],
+      "gross": [
+        "81229498398.60",
+        "81611863332.91"
+      ]
+    }
+  },
+  {
+    "code": "600690",
+    "period": "2025FY",
+    "sha256": "14186f9f9b47f687c527ba14825664f3b09e51759d581636cddcc248f26e3660",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-5839848423.41"
+      ],
+      "investment": [
+        "17151378029.03"
+      ],
+      "quality": [
+        "949166585.31"
+      ],
+      "gross": [
+        "80608029745.19"
+      ]
+    }
+  },
+  {
+    "code": "600690",
+    "period": "2026H1",
+    "sha256": "fe5814830fac441f9f71b77472c1090ee451d2cf411ad3ce0da469ffb898ed97",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "1123979235.86",
+        "1346070018.10"
+      ],
+      "investment": [
+        "5385244758.79",
+        "7374582975.16"
+      ],
+      "quality": [
+        "1017504343.48",
+        "330587263.57"
+      ],
+      "gross": [
+        "41419902215.31",
+        "42056101340.09"
+      ]
+    }
+  },
+  {
+    "code": "600900",
+    "period": "2026H1",
+    "sha256": "738de3b36a31646f344cefaf90b4f149d653c3f68e89f4f8d14bdf02fc9c65a2",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-9094787811.97"
+      ],
+      "investment": [
+        "19693697620.46"
+      ],
+      "quality": [
+        "461664330.49"
+      ],
+      "gross": [
+        "21958108232.64"
+      ]
+    }
+  },
+  {
+    "code": "601628",
+    "period": "2025FY",
+    "sha256": "575a833fd7b83ad3568483273645236eddb751a92ab89f7e1c09105d92cedb27",
+    "sector": "insurance",
+    "blockers": [
+      "SECTOR_SPECIFIC_EDITORIAL_ADAPTER_NOT_PROVEN"
+    ],
+    "current_then_comparable_yuan": {
+      "service": [
+        "65400000000",
+        "27617000000"
+      ]
+    }
+  },
+  {
+    "code": "601628",
+    "period": "2026H1",
+    "sha256": "b094bf337309e30564dda86ff4b3c4d66aeeb37ce0357a3568e246569f0e2943",
+    "sector": "insurance",
+    "blockers": [
+      "SECTOR_SPECIFIC_EDITORIAL_ADAPTER_NOT_PROVEN"
+    ],
+    "current_then_comparable_yuan": {
+      "service": [
+        "42083000000",
+        "18672000000"
+      ]
+    }
+  },
+  {
+    "code": "688111",
+    "period": "2025FY",
+    "sha256": "bf6ade124527896edb1c1be6af04a7d6b4c0eb964de42a96a77db7dbc6cee281",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "-679633606.04",
+        "-540289917.05"
+      ],
+      "investment": [
+        "2403616120.18",
+        "2020582199.86"
+      ],
+      "quality": [
+        "33948526.61",
+        "88741629.08"
+      ],
+      "gross": [
+        "5095615208.73",
+        "4360076880.92"
+      ]
+    }
+  },
+  {
+    "code": "688111",
+    "period": "2026H1",
+    "sha256": "ec2322dc3a4461eef43045361391c0efe5673794302e329d03c7bbb8a3ad15a4",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "1874901057.42",
+        "-5742335.36"
+      ],
+      "investment": [
+        "597991731.69",
+        "678835774.77"
+      ],
+      "quality": [
+        "30218899.72",
+        "19884324.92"
+      ],
+      "gross": [
+        "2812804491.51",
+        "2259401659.23"
+      ]
+    }
+  },
+  {
+    "code": "688220",
+    "period": "2026H1",
+    "sha256": "9d276876a4341bc3c8d2735be43c7f70cb5dc0f4e7c669b16e96a11a814d1bdc",
+    "sector": "industrial",
+    "blockers": [],
+    "current_then_comparable_yuan": {
+      "cash": [
+        "461429146.98",
+        "21048930.35"
+      ],
+      "investment": [
+        "-435200060.99",
+        "-312099986.19"
+      ],
+      "quality": [
+        "142914384.80",
+        "106283570.67"
+      ],
+      "gross": [
+        "721516109.28",
+        "469152451.43"
+      ]
+    }
+  }
+]

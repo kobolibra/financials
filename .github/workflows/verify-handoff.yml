@@ -43,6 +43,8 @@ on:
       - 'docs/ACTIVE_PR35_HANDOFF.md'
       - 'docs/AEI_RESEARCH_EDITORIAL_SCORECARD.md'
       - 'scripts/check_pr35_quality_handoff.py'
+      - 'scripts/run_blind_holdout.py'
+      - 'scripts/test_run_blind_holdout.py'
       - 'scripts/test_check_pr35_quality_handoff.py'
       - 'research/rebuild-v10/test_editorial_chart_quality.py'
       - 'research/issuers/**/release-gates.json'
@@ -104,6 +106,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -q pymupdf
           python -m unittest discover -s skills/ashare-financial-storytelling/tools -p 'test_*.py' -v
+          python -m unittest discover -s scripts -p 'test_run_blind_holdout.py' -v
           python -m unittest discover -s research/shared -p 'test_source_publication.py' -v
           python -m unittest discover -s research/shared -p 'test_period_report.py' -v
           python -m unittest discover -s research/shared -p 'test_profit_chain_layout_v2.py' -v

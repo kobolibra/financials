@@ -147,6 +147,8 @@ def main(argv=None, *, require_source_coverage=True):
     ledger = json.loads((base / 'source-ledger.json').read_text())
     # The pinned pre-coverage fixtures replay their original authored briefs.
     ledger['issuer']['analysis_workbook_version'] = workbook.VERSION if require_source_coverage else 1
+    if not require_source_coverage:
+        ledger['issuer'].pop('fact_schema', None)  # frozen pre-contract replays stay legacy ledgers
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     try:
         intake.cmd_auto(dossier)
@@ -155,8 +157,15 @@ def main(argv=None, *, require_source_coverage=True):
         pages = {int(p.stem[1:]): re.sub(r'\s+', '', p.read_text(encoding='utf-8'))
                  for p in sorted((base / 'extracted').glob('p*.txt'))}
         signals = builder.rc.text_sector_signals(pages)
-        if signals != ledger['issuer'].get('sector_text_signals', {}):
-            ledger['issuer']['sector_text_signals'] = signals
+        business = builder.rc.business_text_signals(pages)
+        if (signals != ledger['issuer'].get('sector_text_signals', {})
+                or business != ledger['issuer'].get('business_text_signals', {})):
+            if signals != ledger['issuer'].get('sector_text_signals', {}):
+                ledger['issuer']['sector_text_signals'] = signals
+            if business:
+                ledger['issuer']['business_text_signals'] = business
+            else:
+                ledger['issuer'].pop('business_text_signals', None)
             (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
         plan = builder.rc.assess(ledger)
         opportunities = discovery.build_index(base, plan, ledger['source']['physical_pages_observed'])

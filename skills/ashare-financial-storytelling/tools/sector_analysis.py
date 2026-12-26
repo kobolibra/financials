@@ -3,10 +3,11 @@
 The two operands always have the same period, unit and scope. A prior-period
 scenario is available only when EVERY input passes the comparison contract.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal as D
 
-from research_capabilities import fact_ok, pair_ok, periods, sector_of
+from research_capabilities import (ADJUSTED_CFO, fact_ok, financial_subsidiary_present,
+                                   financial_subsidiary_separated, pair_ok, periods, sector_of)
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,10 @@ DELIVERY = Test('delivery', '结转收入能留下多少毛利？', 'rev', 'cogs
                 '按合并口径计算，可能包含物业等业务。签约额、预收款和合同负债都不能当作结转收入。',
                 '分项目复核交付、结转成本与存货跌价。若合并改善而开发分部毛利下降，检查交付结构和非开发业务。')
 
+# A separated finance company: cash tests use the statement-bound trading-business CFO.
+CASH_EX_FIN = replace(CASH, right=ADJUSTED_CFO, labels=('合并净利润', '经营现金净额（剔除财务公司金融业务行）', '利润与现金之差'))
+INVEST_EX_FIN = replace(INVEST, left=ADJUSTED_CFO, labels=('经营现金净额（剔除财务公司金融业务行）', '购建长期资产付现', '购建后现金余量'))
+
 MODELS = {'industrial': (CASH, INVEST, QUALITY, GROSS), 'bank': (INTEREST,),
           'insurance': (SERVICE,), 'securities': (MARKETS,), 'real_estate': (DELIVERY,)}
 
@@ -75,7 +80,7 @@ def evaluate(model, read):
         if model.check and total != cells[2][0]:
             result[field + '_blocked'] = ['IDENTITY_MISMATCH', model.check]
             break
-        if model in (INVEST, INTEREST, SERVICE, GROSS, DELIVERY) and b < 0:
+        if model in (INVEST, INVEST_EX_FIN, INTEREST, SERVICE, GROSS, DELIVERY) and b < 0:
             result[field + '_blocked'] = ['EXPENSE_SIGN_REVIEW', model.right]
             break
         result[field] = dict(yuan=list(map(str, (a, b, total))), pages=[cell[1] for cell in cells])
@@ -103,6 +108,9 @@ def analyse(ledger, blockers):
     if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in blockers:
         sector = 'real_estate'
 
+    separated = (sector == 'industrial' and financial_subsidiary_present(ledger)
+                 and financial_subsidiary_separated(ledger))
+
     def read(key, prior):
         if prior and not pair_ok(ledger, key):
             return None
@@ -111,11 +119,14 @@ def analyse(ledger, blockers):
         if not fact_ok(facts, name, 'flow', period):
             return None
         f = facts[name]
-        if f.get('classification') != 'DISCLOSED' or type(f.get('page')) is not int or f['page'] < 1:
+        derived_ok = key == ADJUSTED_CFO and separated  # rows re-summed from the same cash flow statement
+        if (f.get('classification') != 'DISCLOSED' and not derived_ok) or type(f.get('page')) is not int or f['page'] < 1:
             return None
         return D(str(f['yuan'])), f['page']
 
     models = MODELS.get(sector, ())
     if 'INDUSTRIAL_GROUP_FINANCIAL_SUBSIDIARY_SCOPE_NOT_SEGREGATED' in blockers:
         models = (QUALITY, GROSS)
+    elif separated:
+        models = (CASH_EX_FIN, INVEST_EX_FIN, QUALITY, GROSS)
     return [evaluate(model, read) for model in models]

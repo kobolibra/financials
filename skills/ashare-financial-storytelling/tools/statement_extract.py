@@ -45,6 +45,8 @@ def norm(label: str) -> str:
     if re.search(r'[一-龥]', s):
         # Numbered subnotes on opening/closing cash must not hide the balance check.
         s = re.sub(r'(期[初末]现金及现金等价物余额)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
+        # Arabic note column glued to a cash caption: 收到其他与经营活动有关的现金59（1）
+        s = re.sub(r'(其他与(?:经营|投资|筹资)活动有关的现金)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
         # Bare Chinese note reference after a caption or inside a wrapped loss hint.
         s = re.sub(r'(?<=[一-龥）)])[（(][一二三四五六七八九十百]+[）)](?=$|列[）)])', '', s)
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
@@ -229,6 +231,25 @@ CANON = [
     ('premium_cash', 'cf', r'^收到(签发保险合同保费取得|原保险合同保费取得)的现金$', None),
     ('claims_cash', 'cf', r'^支付(签发保险合同赔款|原保险合同赔付款项)的现金$', None),
     ('fee_paid_cash', 'cf', r'^支付手续费及佣金的现金$', None),
+    # 金融业务经营现金行（工业集团内的财务公司 / 保险子公司也按此格式列示）
+    ('fincf_deposits_in', 'cf', r'^(客户存款和同业存放款项|吸收存款和同业存放款项|吸收存款)净增加额$', None),
+    ('fincf_central_bank_borrow_in', 'cf', r'^向中央银行借款净增加额$', None),
+    ('fincf_other_fi_borrow_in', 'cf', r'^向其他金融机构拆入资金净增加额$', None),
+    ('fincf_loans_decrease_in', 'cf', r'^(客户|发放)贷款(及|和)垫款净减少额$', None),
+    ('fincf_placements_decrease_in', 'cf', r'^存放(中央银行)?(和|及)?(同业)?款项净减少额$', None),
+    ('fincf_reinsurance_in', 'cf', r'^收到再保(险)?业务现金净额$', None),
+    ('fincf_policyholder_in', 'cf', r'^保户储金及投资款净增加额$', None),
+    ('fincf_interest_fee_in', 'cf', r'^收取利息、?手续费及佣金的现金$', None),
+    ('fincf_borrowed_funds_in', 'cf', r'^拆入资金净增加额$', None),
+    ('fincf_repo_in', 'cf', r'^回购业务资金净增加额$', None),
+    ('fincf_brokerage_in', 'cf', r'^代理买卖证券收到的现金净额$', None),
+    ('fincf_loans_out', 'cf', r'^(客户|发放)贷款(及|和)垫款净增加额$', None),
+    ('fincf_deposits_out', 'cf', r'^(客户存款和同业存放款项|吸收存款和同业存放款项|吸收存款)净减少额$', None),
+    ('fincf_placements_out', 'cf', r'^存放(中央银行)?(和|及)?(同业)?款项净增加额$', None),
+    ('fincf_other_fi_borrow_out', 'cf', r'^向其他金融机构拆入资金净减少额$', None),
+    ('fincf_lent_funds_out', 'cf', r'^拆出资金净增加额$', None),
+    ('fincf_interest_fee_out', 'cf', r'^支付利息、?手续费及佣金的现金$', None),
+    ('fincf_policy_dividend_out', 'cf', r'^支付保单红利的现金$', None),
     ('fin_inflow', 'cf', r'^筹资活动现金流入小计$', None),
     ('debt_repay', 'cf', r'^偿还债务支付的现金$', None),
     ('dividend_interest', 'cf', r'^分配股利、?利润或偿付利息支付的现金$', None),
@@ -269,7 +290,7 @@ def segments(doc, rows_on_page, squash):
         return {}
     start = first[0][0]
     stop = max(t[0] for t in titles if t[0] >= start and t[3] != 'eq')
-    out, ctx, done, units = {}, None, set(), {}
+    out, ctx, done, units, printed = {}, None, set(), {}, {}
     for p in range(start, min(len(doc), stop + 3) + 1):
         rows = cache.get(p) or rows_on_page(doc[p - 1])
         for r in rows:
@@ -287,12 +308,16 @@ def segments(doc, rows_on_page, squash):
                     done.add(ctx)
                 ctx = (scope, st)
                 units.setdefault(st, None)
+                if scope == '合并':
+                    printed.setdefault(st, re.sub(r'^(?:[0-9一二三四五六七八九十]+[、.．]|[（(][0-9一二三四五六七八九十]+[)）])', '',
+                                                  re.sub(r'(?:（续）|\(续\)|[-－—]续)$', '', squash(r['label']))))
                 continue
             if ctx and ctx[0] == '合并' and ctx[1] != 'eq' and ctx not in done:
                 out.setdefault(ctx[1], {}).setdefault(p, []).append(r)
                 if units.get(ctx[1]) is None and not r['numbers']:
                     units[ctx[1]] = unit_of(squash(r['label']), strict=False)
     out['_units'] = {k: v for k, v in units.items() if v is not None}
+    out['_titles'] = printed
     return out
 
 
@@ -449,6 +474,35 @@ def labelled_rows(rows, statement=None):
 # keeps the printed text and a `sign_flipped` flag, and the validator re-reads it with the flip.
 COST_PARTS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'fin_interest_expense', 'fee_expense',
               'surrender', 'claims_net', 'reserve_net', 'policy_dividend', 'reinsurance_cost')
+# Canonical keys added by FIN-6 (financial-business operating cash rows).  A ledger written before
+# them (no current fact schema) never carried these rows; replays skip them for that ledger only,
+# and every other replayed cell must still match exactly.
+ADDED_CANON_FIN6 = frozenset(k for k, *_ in CANON if k.startswith('fincf_'))
+
+
+def predates_key(ledger, key):
+    base = key[:-6] if key.endswith('_prior') else key
+    return (base in ADDED_CANON_FIN6 and key not in ledger.get('facts', {})
+            and ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1')
+
+
+
+ANNOTATION_FIELDS = ('table', 'table_title_basis')
+
+
+def replay_matches(ledger, fact, observed):
+    """Every field re-read from the PDF equals the ledger fact (extra ledger fields are allowed).
+
+    The FIN-6 table annotations are absent from ledgers written before the current fact schema;
+    only for those ledgers an absent annotation is not drift.
+    """
+    if not isinstance(observed, dict):
+        return False
+    legacy = ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1'
+    return all(observed.get(f) == v for f, v in fact.items()
+               if not (legacy and f in ANNOTATION_FIELDS and f not in observed))
+
+
 EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'interest_expense', 'nonop_expense', 'income_tax',
                 'opex_total', 'total_cost', 'fin_interest_expense', 'fee_expense', 'admin_fin', 'other_business_cost', 'surrender', 'claims_net',
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
@@ -457,6 +511,7 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
+    titles = segs.pop('_titles', {})
     doc_unit = next(iter(units.values()), None)
     facts, unmapped, notes, aliases = {}, [], [], []
     pages = {st: sorted(ps) for st, ps in segs.items()}
@@ -523,7 +578,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 used.add(key)
                 last = key
                 facts[key] = {'statement': st, 'page': p, 'label': lab, 'raw_label': r['label'], 'scale': scale,
-                              'current': cells[0], 'prior': cells[1]}
+                              'current': cells[0], 'prior': cells[1], 'table': titles.get(st)}
     # A 营业成本 line means the general format, even when a finance subsidiary adds 利息收入 / 吸收存款 lines.
     fmt = 'general'
     if 'cogs' not in facts:
@@ -649,6 +704,8 @@ def to_ledger_facts(result, issuer):
                     'source_cells': [{'bbox': c['bbox'], 'printed': c['printed'], 'wrapped_number': bool(c.get('wrapped'))}],
                     'source_row_label': f['raw_label'], 'source_column': '本期/期末' if side == 'current' else '上期/期初',
                     'extraction': 'STATEMENT_EXTRACT_CANON_V1'}
+            if f.get('table'):
+                fact.update(table=f['table'], table_title_basis='PRINTED_TITLE')
             if f['scale'] != 1 or flipped(result, k):
                 fact['source_cells'][0]['unit_scale'] = str(f['scale'])
             if flipped(result, k):

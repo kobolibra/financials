@@ -441,9 +441,22 @@ def earnings_quality(book):
     return out
 
 
+def cash_key(book):
+    """Operating cash used for conversion tests: the trading-business CFO once a finance company is separated."""
+    if rc.financial_subsidiary_present(book.ledger) and rc.financial_subsidiary_separated(book.ledger):
+        return rc.ADJUSTED_CFO
+    return 'cfo'
+
+
 def cash(book):
     out = {}
-    cfo, np_ = book.pair('cfo'), book.pair('net_profit')
+    key = cash_key(book)
+    cfo, np_ = book.pair(key), book.pair('net_profit')
+    if key != 'cfo':
+        out['financial_subsidiary_adjustment'] = {
+            'cfo_key': key, 'removed_rows': book.ledger['financial_subsidiary_cash']['removed_rows'],
+            'periods': book.ledger['financial_subsidiary_cash']['periods'],
+            'note': '经营现金已剔除财务公司存贷款、拆借、利息手续费等金融业务行；剔除额逐行取自同一现金流量表。'}
     if cfo and np_:
         out['conversion'] = {'cfo_yi': yi(cfo[0]), 'cfo_prior_yi': yi(cfo[1]),
                              'cfo_to_net_profit_pct': pct(cfo[0], np_[0]) if np_[0] > 0 else None,
@@ -639,27 +652,29 @@ def tensions(book, sector, wb):
     c = wb.get('cash', {})
     conv = c.get('conversion') or {}
     np_ = book.pair('net_profit')
-    cfo = book.pair('cfo')
+    ck = cash_key(book)
+    cfo = book.pair(ck)
+    scope = '' if ck == 'cfo' else '（剔除财务公司金融业务行后）'
     if sector == 'industrial' and cfo and np_ and np_[0] > 0:
         ratio = D(conv['cfo_to_net_profit_pct']) if conv.get('cfo_to_net_profit_pct') else None
         prior = D(conv['prior_cfo_to_net_profit_pct']) if conv.get('prior_cfo_to_net_profit_pct') else None
         if ratio is not None and (ratio < 80 or (prior is not None and abs(ratio - prior) >= 30)):
             add('cash-vs-profit', 'cash',
-                f"经营现金净额相当于净利润的 {conv['cfo_to_net_profit_pct']}%"
+                f"经营现金净额{scope}相当于净利润的 {conv['cfo_to_net_profit_pct']}%"
                 + (f"（上年同期 {conv['prior_cfo_to_net_profit_pct']}%）。" if conv.get('prior_cfo_to_net_profit_pct')
                    else '（上年同期净利润≤0，现金含量不定义）。'),
                 np_[0] - cfo[0],
-                [level_calc('net-profit-less-cfo', [('net_profit', 1), ('cfo', -1)], book),
-                 yoy_calc('cfo-yoy', [('cfo', 1)], book)],
+                [level_calc('net-profit-less-cfo', [('net_profit', 1), (ck, -1)], book),
+                 yoy_calc('cfo-yoy', [(ck, 1)], book)],
                 ['营运资本占用（应收、存货增加或应付减少）', '季节性回款或集中采购', '收入确认早于收款（验收、账期政策）',
                  '非现金利润（投资收益、公允价值）'],
                 ['现金流量表补充资料', '应收账款与存货附注', '合同负债附注'], ['cash-formation', 'operating-cash-direct', 'working-capital'])
     capex = book.pair('cash_capex')
     if sector == 'industrial' and cfo and capex and capex[0] > max(cfo[0], ZERO):
         add('capex-vs-cfo', 'capital',
-            (f"经营现金净流出 {yi(-cfo[0])} 亿元的同时，现金购建长期资产 {yi(capex[0])} 亿元。" if cfo[0] < 0 else
-             f"现金购建长期资产 {yi(capex[0])} 亿元，超过经营现金净额 {yi(cfo[0])} 亿元。"),
-            capex[0] - cfo[0], [level_calc('capex-less-cfo', [('cash_capex', 1), ('cfo', -1)], book)],
+            (f"经营现金{scope}净流出 {yi(-cfo[0])} 亿元的同时，现金购建长期资产 {yi(capex[0])} 亿元。" if cfo[0] < 0 else
+             f"现金购建长期资产 {yi(capex[0])} 亿元，超过经营现金净额{scope} {yi(cfo[0])} 亿元。"),
+            capex[0] - cfo[0], [level_calc('capex-less-cfo', [('cash_capex', 1), (ck, -1)], book)],
             ['主动扩产（在建工程、产能计划）', '经营现金阶段性偏弱', '融资或存量现金支撑'],
             ['在建工程与固定资产附注', '筹资活动现金流', '募投项目进展'], ['cash-reinvestment', 'cash-close'])
     q = wb.get('earnings_quality', {})
@@ -794,10 +809,22 @@ def question_matrix(wb, ledger):
             ('Q7', '资本充足性是否约束扩张？', any('capital_adequacy' in k for k in facts), '资本充足率及风险加权资产'),
             ('Q8', '下一次披露看什么？', True, None),
         ]
+    signals = wb.get('business_signals') or {}
+    if wb['sector_route'] == 'industrial' and 'software' in signals:
+        # Platform software: the lead question is recurring revenue and prepaid orders, not gross margin.
+        rows[0] = ('Q1', '订阅/云服务与项目/许可收入各占多少，合同负债变化说明什么？', False,
+                   '收入分类、合同负债与研发投入附注；合同负债增长不直接等于订单增长，需说明口径')
+        rows[3] = ('Q4', '研发费用率、研发资本化与股份支付如何影响经营利润？', 'rd_expense' in ledger['facts'],
+                   '研发投入表与股份支付附注')
+    elif wb['sector_route'] == 'industrial' and 'resources' in signals:
+        # Resources/utilities: revenue = volume x unit price; own production vs purchased.
+        rows[0] = ('Q1', '收入变化来自销量还是单价，自产与外购各多少？', False,
+                   '经营数据表（产量、销量、售价）与分部；发电量不等于售电量，量价未接入时只写金额变化')
+        rows[5] = ('Q6', '资本开支相对折旧和分红留下多少余量？', has('cash'), '在建工程、分红方案与现金流量表')
     out = []
     for qid, q, ok, missing in rows:
         note = None
-        if qid == 'Q1' and not ok and wb['sector_route'] != 'bank':
+        if qid == 'Q1' and not ok and wb['sector_route'] != 'bank' and not signals:
             note = ('季报通常不披露分业务成本，写“季报未披露”并列 NOT_CHECKED'
                     if period in ('Q1', '9M') else '附注未能证明互斥闭合的业务分区：回原页核查或说明边界')
         out.append({'id': qid, 'question': q, 'machine_evidence': 'AVAILABLE' if ok else 'MISSING',
@@ -830,6 +857,11 @@ def build(ledger, opportunities=None):
         sector = wb['sector_route'] = 'real_estate'
         wb['sector_confirmation'] = rc.real_estate_signals(ledger)
     wb['sector_tests'] = analyse(ledger, plan['blockers'])
+    if plan.get('research_route'):
+        # Securities, insurance and property: research checks and an undisclosed list only.
+        wb['research_route'] = plan['research_route']
+    if plan.get('business_signals'):
+        wb['business_signals'] = plan['business_signals']
     if sector not in ('industrial', 'bank'):
         wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'
         wb['headline'] = headline(book, sector)
@@ -1055,6 +1087,18 @@ def markdown(wb):
         else:
             out.append('- 比较期未通过核验，不判断变动。待核对 ' + '、'.join(test['prior_blocked']))
         out += ['', test['boundary'], test['next_check'], '']
+    if wb.get('research_route'):
+        route = wb['research_route']
+        out += [f"## 行业研究底稿（{route['route']}，不放行正式出版）", '']
+        for c in route['checks']:
+            if c['status'] == 'COMPUTED':
+                value = c.get('yuan', c.get('value'))
+                terms = c.get('terms') or c.get('numerator_terms', []) + c.get('denominator_terms', [])
+                out.append(f"- {c['question']}：{value}" + ('（元）' if 'yuan' in c else '（比值）')
+                           + '，原件页 ' + '、'.join(sorted({str(t[2]) for t in terms})))
+            else:
+                out.append(f"- {c['question']}：{c['disclosure']}")
+        out += ['', '**未披露清单：** ' + ('；'.join(route['undisclosed']) or '无'), '']
     if wb.get('comparison_review'):
         review = wb['comparison_review']
         out += ['## 追溯调整逐项复核', '', '原件页码 ' + str(review['pages']),

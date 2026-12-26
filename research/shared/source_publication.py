@@ -596,7 +596,8 @@ def validate(ledger,story,root=ROOT):
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)
             if 'q3_rev' in quarter or 'q3_rev' in ledger['facts']:
                 observed = ledger['facts'].get('q3_rev')
-                if not observed or quarter.get('q3_rev') != observed:
+                # Every re-read field must match exactly; the eight evidence fields added at intake are extra.
+                if 'q3_rev' not in quarter or not se.replay_matches(ledger, quarter['q3_rev'], observed):
                     raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
             extracted, _, _, notes = extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
             partition = notes.get('revenue_partition')
@@ -605,9 +606,11 @@ def validate(ledger,story,root=ROOT):
             if partition:
                 for row in partition['rows']:
                     key = row['rev']
-                    if extracted[key] != ledger['facts'].get(key):
+                    if not se.replay_matches(ledger, extracted[key], ledger['facts'].get(key)):
                         raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_CELL_DRIFT ' + key)
         for key, fact in replay.items():
+            if se.predates_key(ledger, key):
+                continue
             observed = ledger['facts'].get(key)
             base, suffix = (key[:-6], '_prior') if key.endswith('_prior') else (key, '')
             if observed is None and base in LEGACY_CANONICAL_KEYS:

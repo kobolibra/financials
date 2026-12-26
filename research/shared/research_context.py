@@ -62,6 +62,6 @@ def render(issuer):
         for peer in load('research/quality/historical-peer-evidence/peer-comparison.json')['peers']:
             if peer['target']!=issuer:continue
             f=peer['facts'];r0,r1=map(D,f['revenue']['values']);c0,c1=map(D,f['cost']['values'])
-            out.append(f'<h3>同业参照：{E({"600025":"华能水电","600196":"复星医药","688099":"晶晨股份"}.get(peer["peer"],peer["peer"]))}，2026H1与2025H1</h3><p>{E(peer["comparability"])}</p><p>同业收入{yi(r0)} / {yi(r1)}亿元；毛利率{(r0-c0)/r0*100:.2f}% / {(r1-c1)/r1*100:.2f}%。本组仅作口径明确的背景比较，不作企业优劣排名。</p>')
+            out.append(f'<h3>同业参照：{E(peer.get("peer_name") or peer["peer"])}，2026H1与2025H1</h3><p>{E(peer["comparability"])}</p><p>同业收入{yi(r0)} / {yi(r1)}亿元；毛利率{(r0-c0)/r0*100:.2f}% / {(r1-c1)/r1*100:.2f}%。本组仅作口径明确的背景比较，不作企业优劣排名。</p>')
             out.append(f'<p>来源PDF <code>{E(peer["sha256"])}</code>；收入物理p.{f["revenue"]["physical_page"]}、成本物理p.{f["cost"]["physical_page"]}。</p>')
     out.append('</section>');return ''.join(out)
