@@ -2,6 +2,7 @@
   "schema_version": 1,
   "updated_date": "2026-12-27",
   "fin6_reader_candidate": {
+    "v5_first_ci_failures": [52009573504, 52009573474],
     "v5_pending_review": "research/quality/fin6-v5.json",
     "canonical_path_qa": "site/qa_portal.py",
     "archive_replay": "research/quality/fin6-archive-replay.json",

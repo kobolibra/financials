@@ -710,7 +710,9 @@ def alias_total_revenue(fmt, facts, unmapped):
     created. Refused when an unmapped income-statement row sits directly under the total (an
     unrecognised 其中 line) or when any financial-format income line exists.
     """
-    if fmt == 'bank' and 'total_rev' in facts and 'rev' not in facts:
+    if (fmt == 'bank' and 'nii' in facts and 'opex_total' in facts and 'rev' not in facts
+            and all(facts.get('total_rev', {}).get(side) for side in ('current', 'prior'))
+            and not any(u['statement']=='is' and u['after']=='total_rev' for u in unmapped)):
         facts['rev'] = dict(facts['total_rev'], alias_of='total_rev')
         return ['rev=total_rev 银行合并营业总收入']
     if (fmt != 'general' or 'rev' in facts or 'total_rev' not in facts

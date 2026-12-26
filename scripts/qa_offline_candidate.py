@@ -95,7 +95,19 @@ def audit(html, out, engine, widths, executable=None, origin=None):
             page.on('pageerror', lambda e: errors.append(str(e)))
             if origin:
                 page.goto(origin + '/', wait_until='load')
-                page.locator(f'a[href="{route}"]').first.click()
+                # The title opens the enhanced edition. Check its actual destination before
+                # auditing the untouched original through the reader's explicit link.
+                page.locator(f'article a[href="{route}"] h3').click()
+                page.wait_for_function('''() => document.querySelector('#edition object')
+                    ?.contentDocument?.body?.dataset.readingEdition === 'v3' ''')
+                original = page.locator('#edition a')
+                assert original.get_attribute('href') == route
+                assert page.locator('#edition object').get_attribute('data') == route
+                with page.expect_popup() as opened:
+                    original.click()
+                page = opened.value
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.wait_for_load_state('load')
                 assert page.url in (origin + route, origin + route.removesuffix('.html')), page.url
             else:
                 page.goto(html.resolve().as_uri(), wait_until='load')
