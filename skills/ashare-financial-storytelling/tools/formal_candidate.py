@@ -266,8 +266,10 @@ def stage_draft(base, ledger, revised, draft):
         os.environ['FINANCIALS_DOSSIER_ROOT'] = str(root.resolve())
         vb.cmd_apply(SimpleNamespace(code=code,period=period))
         import json
-        from source_publication import expand_claims
-        check_exhibit_value(expand_claims(json.loads((out/'publication.json').read_text()),ledger)['figures'])
+        from source_publication import expand_claims, validate_figure_copy
+        expanded = expand_claims(json.loads((out/'publication.json').read_text()), ledger)
+        validate_figure_copy(expanded)
+        check_exhibit_value(expanded['figures'])
         publish(out,out/'report.html')
     finally:
         if old is None:

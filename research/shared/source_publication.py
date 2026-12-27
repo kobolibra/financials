@@ -533,7 +533,7 @@ def validate(ledger,story,root=ROOT):
     if story.get('source_scope') == 'PRIMARY_FILING_ONLY' and (
             story.get('external_ledgers') or any(f.get('source_ledger') for f in story['figures'])):
         raise ValueError('DOSSIER_PRIMARY_FILING_ONLY_EXTERNAL_SOURCE')
-    validate_figure_copy(expand_claims(story,ledger));check_cross_period_claims(ledger,story)
+    validate_rendered_text(expand_claims(story,ledger));check_cross_period_claims(ledger,story)
     source=ledger['source'];issuer=ledger['issuer'];path=(root/source['source_path']).resolve();path.relative_to(root.resolve())
     if not re.fullmatch(r'[0-9]{6}',issuer['code']):raise ValueError('DOSSIER_INVALID_ISSUER_CODE')
     from urllib.parse import urlsplit
@@ -808,8 +808,8 @@ padding:clamp(32px,5vw,80px) clamp(22px,5vw,76px);margin:0 -28px 22px;display:gr
 """
 
 
-def validate_figure_copy(story):
-    """Reject dangling figure numbers and cash-flow captions on stock deltas."""
+def validate_rendered_text(story):
+    """Reject residual tokens and dangling references even on a rebuild."""
     # Draft composition still carries V2 macros. Inspect final strings only.
     def inspect(value):
         if isinstance(value, str):
@@ -823,6 +823,12 @@ def validate_figure_copy(story):
     for match in re.finditer(r'图\s*(\d+)(?![\d.])', json.dumps(story, ensure_ascii=False)):
         if not 1 <= int(match[1]) <= len(figures):
             raise ValueError('DOSSIER_FIGURE_REFERENCE')
+
+
+def validate_figure_copy(story):
+    """Check semantic ownership at authoring and review, including re-review of archives."""
+    validate_rendered_text(story)
+    figures = story['figures']
     for f in figures:
         if f.get('family') != 'stock_delta':
             continue

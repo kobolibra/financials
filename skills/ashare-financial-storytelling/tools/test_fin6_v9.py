@@ -129,6 +129,14 @@ class Fixture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "STRICT_BLOCK"):
             self.run_again(True)
 
+    def test_semantic_failure_survives_valid_returns(self):
+        with patch(
+            "source_publication.validate_figure_copy",
+            side_effect=ValueError("DOSSIER_STOCK_FLOW_CAPTION"),
+        ):
+            with self.assertRaisesRegex(ValueError, "STRICT_BLOCK"):
+                self.run_again()
+
     def test_reject(self):
         path = self.d / "visual"
         original = read(path)
@@ -221,7 +229,9 @@ class Copy(unittest.TestCase):
         )
         self.assertIn("-1.0000", story["figures"][0]["takeaway"])
         validate_figure_copy(story)
-        duplicate = dict(family="signed_bridge", analysis=story["figures"][0]["analysis"])
+        duplicate = dict(
+            family="signed_bridge", analysis=story["figures"][0]["analysis"]
+        )
         with self.assertRaisesRegex(ValueError, "DOSSIER_STOCK_FLOW_CAPTION"):
             validate_figure_copy(dict(figures=[duplicate, story["figures"][0]]))
         for text in (

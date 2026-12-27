@@ -793,7 +793,7 @@ def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None
     """Review an offline draft before it has a catalog entry or public URL."""
     from shutil import copyfile
     from tempfile import TemporaryDirectory
-    from source_publication import publish
+    from source_publication import publish, expand_claims, validate_figure_copy
 
     if (not dossier.is_relative_to(root / "work") or not html.is_relative_to(dossier)
             or html.suffix != ".html"):
@@ -823,6 +823,7 @@ def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None
         result['blocker_count'] += 1
         result['verdict'] = 'BLOCK'
     try:
+        validate_figure_copy(expand_claims(publication, ledger))
         with TemporaryDirectory(prefix="dossier-audit-") as temporary:
             rebuild = Path(temporary)
             for name in ("source-ledger.json", "publication.json", "editorial-manifest.json"):
