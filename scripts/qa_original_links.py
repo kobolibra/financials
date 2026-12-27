@@ -38,7 +38,8 @@ with sync_playwright() as pw:
    shot(p.frames[-1],'reader')
    with p.expect_popup() as pop:p.locator('#edition a').click()
    q=pop.value
-   q.wait_for_function("document.body.dataset.originalSpacing==='checked'",timeout=6000)
+   q.wait_for_url(lambda current: current in (url+path,url+path.removesuffix('.html')),wait_until='load')
+   q.wait_for_function("document.body?.dataset.originalSpacing==='checked'",timeout=6000)
    shot(q,'original')
    q.close()
   b.close()
