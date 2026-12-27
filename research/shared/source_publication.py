@@ -701,13 +701,13 @@ def chart(ledger,figure,mobile):
     if family == 'bank_income_sankey':
         from unified_income_sankey import render_income_sankey
         plan = bank_income_flow(ledger, title)
-        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True)
+        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, number_sources=figure.get("number_sources") is True)
     if family=='income':
         return render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
     if family=='income_flow_v3':
         from income_flow_v3 import render
-        return render(build_profit_chain(ledger), mobile=mobile).replace(
+        return render(build_profit_chain(ledger), mobile=mobile, separate_gains=figure.get('separate_gains') is True).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
     if family=='signed_bridge':
         rows = presentation_rows(figure)
@@ -723,7 +723,17 @@ def chart(ledger,figure,mobile):
                     ['合计变动', current+reverse, 'total']]
         return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
                              period=figure.get('period',period),layout=figure.get('adaptive_layout'),**kw)
-    if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
+    if family=='comparison':
+        def caption(label, prior, current):
+            mode = figure.get('show_change')
+            if mode == 'growth':
+                if v(prior) <= 0:
+                    raise ValueError('COMPARISON_GROWTH_BASE')
+                return label + f'  {(v(current)/v(prior)-1)*100:+.2f}%'
+            if mode == 'amount':
+                return label + f'  {(v(current)-v(prior))/100000000:+.2f}亿'
+            return label
+        return render_comparison([(caption(l,p,n),v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
     if family=='components':return render_components([(l,v(e),reference(e)) for l,e in figure['parts']],v(figure['total']),title,period=figure.get('period',period),**kw)
@@ -771,6 +781,9 @@ def cited(figure):
         return [key for k in (figure['flow'], figure['average_balance']) for key in (k, k + '_prior')]
     if 'facts' in figure:return figure['facts']
     expr=[]
+    for _, terms in figure.get('change_table', []):
+        for key, _ in terms:
+            expr.extend([key, key + '_prior'])
     for l,e,role in (figure.get('rows',[]) if figure.get('family')=='signed_bridge' else []):expr+=dependencies(e)
     for l,p,n in (figure.get('pairs',[]) if figure.get('family')=='comparison' else []):expr+=dependencies(p)+dependencies(n)
     for date,a,l,e in (figure.get('dates',[]) if figure.get('family')=='balance' else []):expr += [a,l,e]
@@ -786,6 +799,28 @@ def cited(figure):
     for it in figure.get('items',[]):expr+=deps(it[2])+deps(it[3])
     if 'total' in figure:expr+=dependencies(figure['total'])
     return list(dict.fromkeys(expr))
+def change_table(ledger, figure):
+    """Two-period source calculations shown alongside a level exhibit."""
+    from comparison_basis import require_pair
+    rows = []
+    periods = set()
+    for label, terms in figure['change_table']:
+        for key, sign in terms:
+            if sign not in (-1, 1):
+                raise ValueError('CHANGE_TABLE_SIGN')
+            require_pair(ledger, key, key + '_prior')
+            periods.add(tuple(ledger['facts'][key + suffix]['period'] for suffix in ('_prior', '')))
+        prior, now = (amount(ledger, [[k + suffix, sign] for k, sign in terms]) / D(100000000)
+                      for suffix in ('_prior', ''))
+        rows.append(f'<tr><th>{H(label)}</th><td>{prior:.2f}</td><td>{now:.2f}</td><td><b>{now-prior:+.2f}</b></td></tr>')
+    if len(periods) != 1:
+        raise ValueError('CHANGE_TABLE_PERIODS')
+    before, after = periods.pop()
+    return ('<table style="width:100%;min-width:0;font-size:13px;text-align:right;font-variant-numeric:tabular-nums">'
+            '<thead><tr><th>亿元</th><th>' + H(before) + '</th><th>' + H(after) +
+            '</th><th>增减</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>')
+
+
 def title_markup(story):
     """Optional editorial line breaks. `title_lines` are display lines whose phrase units are
     separated by '|'; a unit never wraps internally, so Chinese breaks only at phrase edges.
@@ -891,6 +926,8 @@ def publish(folder,out=None,*,catalog_report=False):
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
             parts[-1] = parts[-1].replace('</figcaption>', '<p>' + H(f['identity']) + '</p></figcaption>', 1)
+        if f.get('change_table'):
+            parts[-1] = parts[-1].replace('<figcaption>', '<figcaption>' + change_table(lx, f), 1)
         if f.get('editorial_groups'):
             full_rows=''.join('<tr><td>'+H(label)+'</td><td>'+H(str(amount(ledger,expr)))+'</td><td>'+H(role)+'</td></tr>' for label,expr,role in f['rows'])
             parts[-1]=parts[-1].replace('</figure>','<details><summary>展开完整原始变动逐项对账（人民币元）</summary><div class="table-scroll"><table><tr><th>原始变动项目</th><th>精确金额</th><th>会计角色</th></tr>'+full_rows+'</table></div></details></figure>')
@@ -1011,6 +1048,14 @@ def publish(folder,out=None,*,catalog_report=False):
         html = html.replace('<header class="chapter"', '<div class="chapter"').replace('</p></header>', '</p></div>')
     else:
         html = finalize_publication(code, html, period=issuer['fiscal_period'])
+    if story.get('reading_layout') == 'BOUNDED_NATIVE_V1':
+        html = html.replace('</style>', '@media(min-width:500px) and (max-width:850px){'
+                            'figure.v2 .native-art{max-width:450px;margin-inline:auto}}'
+                            'figure.v2{content-visibility:visible;height:auto;min-height:0}</style>', 1)
+        if 'details class="source-reference"' in html:
+            # WebKit reserves the hidden inner table height in nested details.
+            html = html.replace('</style>', 'details.source-reference[open]{display:block}'
+                                'details.source-reference[open] figure.v2{display:flow-root;margin:0;padding:0}</style>', 1)
     target.write_text(html)
     (folder/'figure-briefs.json').write_text(json.dumps({'issuer':code,'report':issuer['fiscal_period'],'source_sha256':source['original_bytes_sha256'],'figure_briefs':briefs},ensure_ascii=False,indent=2)+'\n')
     qa.update(html_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),figures=len(briefs) + (0 if offline else 1));(folder/'qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2)+'\n');print('SOURCE_DOSSIER_PUBLISHED',code,len(briefs),qa['html_sha256']);return target

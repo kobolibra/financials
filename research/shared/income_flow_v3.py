@@ -413,7 +413,7 @@ def disclosed_checkpoint_label(bundle):
             + ' · 合并净利润 ' + yi(amount(bundle, stages['net']['terms'])))
 
 
-def render(bundle, mobile=False):
+def render(bundle, mobile=False, *, separate_gains=False):
     if mobile:
         return render_phone(bundle)
     p = plan(bundle)
@@ -421,6 +421,17 @@ def render(bundle, mobile=False):
     timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
     notes = annotations(bundle, nodes)
     scale, height = layout(p)
+    if separate_gains:
+        # Top ports keep positive additions clear of the lower cost ribbons.
+        for key, src, dst in [('gain-op', 'gross', 'operating'), ('gain-final', 'operating', 'parent')]:
+            if key in nodes:
+                gain = nodes[key]
+                gain.update(x=nodes[src]['x'] + 100, y=nodes[dst]['y'] - 45 - gain['h'])
+        edges = sorted(edges, key=lambda e: nodes[e['source']]['role'] != 'gain')
+        shift = max(D(0), 40 - min(n['y'] for n in nodes.values()))
+        for node in nodes.values():
+            node['y'] += shift
+        height += int(shift) + 1
     rev = next(n['value'] for n in nodes.values() if n['role'] == 'revenue')
     f = lambda x: format(D(str(x)).quantize(D('.000001')), 'f')
     out = []
@@ -494,6 +505,10 @@ def render(bundle, mobile=False):
                 text(x, y + 9, yi(n['value']) + ('　' + lines[0] if lines else ''), 12, 'end', MUTED, 500)
         elif n['role'] == 'gain':
             x = n['x'] - 8
+            if separate_gains:
+                text(x, n['y'] - 22, '加：' + n['label'], 12, 'end', COL['gain'][0], 700)
+                text(x, n['y'] - 6, yi(n['value']), 12, 'end', COL['gain'][0], 700)
+                continue
             text(x, n['y'] + n['h'] + 16, '加：' + n['label'], 12, 'end', COL['gain'][0], 700)
             text(x, n['y'] + n['h'] + 32, yi(n['value']), 12, 'end', COL['gain'][0], 700)
     if bundle.get('editorial', {}).get('show_disclosed_checkpoints'):

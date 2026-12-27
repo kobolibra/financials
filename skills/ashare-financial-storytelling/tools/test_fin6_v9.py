@@ -251,3 +251,59 @@ class Copy(unittest.TestCase):
                 validate_figure_copy(
                     expand_claims(dict(figures=[dict(takeaway=text)]), {})
                 )
+
+
+class FigureReading(unittest.TestCase):
+    def test_numbered_sources(self):
+        from unified_income_sankey import FlowPlan, render_income_sankey
+
+        plan = FlowPlan(
+            "123456",
+            "BANK_NET_INCOME_TO_OPERATING_PROFIT",
+            "来源",
+            "收入",
+            "去向",
+            (("a", "净息", 120000000), ("b", "非息", 80000000)),
+            (("c", "支出", 100000000, "cost"), ("d", "利润", 100000000, "profit")),
+            footnote="合成测试数据",
+        )
+        raw = render_income_sankey(plan, mobile=True, number_sources=True)
+        self.assertEqual(raw.count("source-index"), 2)
+        self.assertNotIn("source-index", render_income_sankey(plan, mobile=True))
+
+    def test_two_period_amounts(self):
+        from source_publication import change_table, cited
+
+        ledger = dict(
+            issuer={},
+            facts={
+                k: dict(period=p, yuan=v, type="flow")
+                for k, p, v in [
+                    ("a", "2026H1", "80000000"),
+                    ("a_prior", "2025H1", "110000000"),
+                ]
+            },
+        )
+        fig = dict(family="signed_bridge", change_table=[["净额", [["a", 1]]]])
+        self.assertEqual(cited(fig), ["a", "a_prior"])
+        self.assertIn("-0.30", change_table(ledger, fig))
+        ledger["facts"]["a_prior"]["type"] = "stock"
+        with self.assertRaises(ValueError):
+            change_table(ledger, fig)
+
+    def test_gain_entry_above_costs(self):
+        from test_income_flow_v3 import v3
+        from income_flow_v3 import render
+        from income_flow_audit import check as audit_svg
+        from xml.etree import ElementTree as ET
+
+        b = v3("300394@20269M")
+        svg = render(b, separate_gains=True)
+        audit_svg(svg, b)
+        ys = {
+            n.get("data-chain-node"): float(n.get("y"))
+            for n in ET.fromstring(svg).iter()
+            if n.get("data-chain-node")
+        }
+        self.assertLess(ys["gain-op"], ys["operating"])
+        self.assertLess(ys["gain-final"], ys["parent"])

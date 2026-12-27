@@ -148,7 +148,7 @@ class FlowPlan:
         return total
 
 def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=False,
-                       readable_source_rows:bool=False, show_income_shares:bool=False):
+                       readable_source_rows:bool=False, show_income_shares:bool=False, number_sources:bool=False):
     total=plan.check()
     if show_income_shares and plan.kind != "TYPE_A_SOURCE_OWN_COST_GP":
         raise ValueError("INCOME_SHARES_REQUIRE_DISCLOSED_SOURCE_COST_AND_GROSS_PROFIT")
@@ -166,7 +166,7 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     gap_src=D(25 if mobile else 70)
     gap_out=D(31 if mobile else 55)
     if mobile:
-        xsrc,xrev,xout=D(15),D(149),D(260)
+        xsrc,xrev,xout=D(32 if number_sources else 15),D(149),D(260)
         left_width=6
         rev_width=D(10)
         # The source legend has one line per real source. Give it its
@@ -311,6 +311,8 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     for i,(sid,name,v,sy,thick) in enumerate(src_nodes):
         out.append(rect(xsrc,sy,left_width,thick,PALETTE["source_dark"],
                         f'data-node-id="{esc(sid)}" data-node-yuan="{esc(v)}" data-node-role="source"'))
+        if mobile and number_sources:
+            out.append(text(6, sy + thick/2 + 4, f'{i+1:02d}', 12, PALETTE["ink"], 700, role="source-index"))
         if not mobile:
             out.append(text(24,sy-10,name,16,PALETTE["ink"],700,role="source-item-title"))
             out.append(text(24,sy+13,fmt(v),15,PALETTE["muted"],600,role="source-item-money"))
