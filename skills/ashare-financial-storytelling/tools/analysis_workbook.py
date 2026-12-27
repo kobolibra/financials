@@ -66,7 +66,7 @@ TOPIC_SIGNALS = {
 
 def bank_loss_sign(facts, key):
     """Multiplier for the effect on profit, based on expense presentation."""
-    total = facts.get('opex_total', {})
+    total = facts.get('opex_total_prior' if key.endswith('_prior') else 'opex_total', {})
     if not total or total.get('source_cells',[{}])[0].get('sign_flipped'):
         return 1
     return 1 if '利得' in facts.get(key,{}).get('source_row_label','') else -1
@@ -173,6 +173,18 @@ def yoy_calc(ident, keys_coeffs, book):
     return {'id': ident, 'type': 'FLOW_YOY_DELTA', 'terms': terms, 'expected_yuan': str(total)}
 
 
+def bank_credit_calc(book, include_interest=False):
+    terms = []
+    for suffix, direction in (('', 1), ('_prior', -1)):
+        key = 'credit_impairment' + suffix
+        terms.append([key, direction * bank_loss_sign(book.facts, key)])
+        if include_interest:
+            terms.append(['nii'+suffix, direction])
+    total = sum(D(book.facts[k]['yuan'])*sign for k,sign in terms)
+    return dict(id='after_credit' if include_interest else 'credit-impairment-yoy',
+                type='FLOW_YOY_DELTA', terms=terms, expected_yuan=str(total))
+
+
 def stock_calc(ident, keys_coeffs, book):
     terms, total = [], ZERO
     for key, coeff in keys_coeffs:
@@ -223,6 +235,11 @@ def headline(book, sector):
         cur, pri = book.flow(key), book.flow(key, True)
         if cur is None:
             continue
+        if sector=='bank' and key=='credit_impairment':
+            label = '信用减值损益'
+            cur *= bank_loss_sign(book.facts, key)
+            if pri is not None:
+                pri *= bank_loss_sign(book.facts, key+'_prior')
         rows.append({'key': key, 'label': label, 'current_yi': yi(cur), 'prior_yi': yi(pri),
                      'delta_yi': yi(cur - pri) if pri is not None else None, 'growth_pct': growth(cur, pri),
                      'sign_change': sign_change(cur, pri), 'page': book.page(key)})
@@ -432,6 +449,8 @@ def earnings_quality(book):
                                       'share_of_pretax_pct': pct(total, pretax)}
     imp = [(k, book.pair(k)) for k in ('credit_impairment', 'asset_impairment')]
     imp = [(k, p) for k, p in imp if p]
+    if book.ledger['issuer'].get('statement_format')=='bank':
+        imp = [(k, (p[0]*bank_loss_sign(book.facts,k), p[1]*bank_loss_sign(book.facts,k+'_prior'))) for k,p in imp]
     rev = book.flow('rev')
     if imp and rev:
         cur = sum((p[0] for _, p in imp), ZERO)
@@ -521,7 +540,7 @@ def competing_drivers(book, sector):
     rows.sort(key=lambda r: -abs(D(r['impact_yuan'])))
     result.update(status='EXACT', rows=rows, change_yuan=str(sum(D(r['impact_yuan']) for r in rows)))
     if sector == 'bank' and book.pair('credit_impairment'):
-        result['after_credit_change'] = yoy_calc('after_credit', [('nii', 1), ('credit_impairment', bank_loss_sign(book.facts,'credit_impairment'))], book)
+        result['after_credit_change'] = bank_credit_calc(book, True)
     return result
 
 
@@ -769,8 +788,10 @@ def tensions(book, sector, wb):
                 [yoy_calc('fee-net-yoy', [('fee_net', 1)], book)],
                 ['财富管理/代销费率下调', '资本市场活跃度', '银行卡与结算业务'], ['手续费及佣金收入附注'], ['parent-profit-change'])
         if credit:
-            add('credit-cost', 'bank', f'信用减值损失由 {yi(credit[1])} 亿元变为 {yi(credit[0])} 亿元。', credit[0] - credit[1],
-                [yoy_calc('credit-impairment-yoy', [('credit_impairment', 1)], book)],
+            credit = tuple(amount * bank_loss_sign(book.facts, 'credit_impairment'+suffix)
+                           for amount,suffix in zip(credit, ('','_prior')))
+            add('credit-cost', 'bank', f'信用减值损益由 {yi(credit[1])} 亿元变为 {yi(credit[0])} 亿元。', credit[0] - credit[1],
+                [bank_credit_calc(book)],
                 ['资产质量变化（不良生成）', '拨备覆盖率主动调节利润', '核销与回收'], ['贷款减值准备附注', '资产质量表'],
                 ['parent-profit-change', 'bank-profit-flow'])
         admin = book.pair('admin_fin')

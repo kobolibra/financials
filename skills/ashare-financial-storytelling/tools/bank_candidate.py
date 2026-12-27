@@ -92,21 +92,87 @@ def check_component(doc, ledger, base, key, page, prefix):
     # empty period and the populated amount. Closure alone is insufficient.
     if sum(k in facts or k+'_prior' in facts for k in COMPONENTS if k+('' if side else '_prior') not in facts)>1:
         raise ValueError('BANK_ZERO_AMBIGUOUS '+missing)
-    for number,other in enumerate(doc,1):
-        text = squash(other.get_text())
-        if number==row["page"] or '人民币'+row['source_unit'] not in text:
-            continue
-        if not re.search('本集团.*?本(?:银行|行).*?' + '.*?'.join(years*2),text):
-            continue
-        for r in rows_on_page(other):
-            if squash(r['label'])!=squash(row['source_row_label']) or len(r['numbers'])!=4:
-                continue
-            cells = [x['printed'].replace(',','').strip('()（）') for x in r['numbers']]
-            if (re.fullmatch(r'0(?:[.]0+)?|[-—–]',cells[1-side]) and
-                    re.fullmatch(r'-?[0-9.]+',cells[side]) and
-                    abs(D(cells[side]))*D(cell.get('unit_scale','1'))==abs(D(row['yuan']))):
-                return
+    if zero_evidence(doc, ledger, row, side, cell):
+        return
     raise ValueError('BANK_ZERO_UNPROVEN '+missing)
+
+
+def zero_evidence(doc, ledger, row, side, cell):
+    """A dash is unknown until another group schedule explicitly prints zero."""
+    from fin_intake import rows_on_page, squash
+    issuer, facts = ledger['issuer'], ledger['facts']
+    name = squash(issuer.get('name',''))
+    period = issuer['fiscal_period']
+    year = int(period[:4])
+    duration = {'H1':r'半年度|半年报|六个月|6个月|1[-至—]6月',
+                'FY':r'年度报告|十二个月|12个月|1[-至—]12月',
+                'Q1':r'第一季度|1[-至—]3月', '9M':r'前三季度|九个月|1[-至—]9月'}[period[4:]]
+    def units(text):
+        return set(re.findall(r'(?:单位[:：]?(?:人民币)?|人民币)(百万元|万元|千元|元)', text))
+    def numeric(c):
+        v = c['printed'].replace(',','').strip('()（）')
+        return abs(D(v)) if re.fullmatch(r'[-+]?\d+(?:\.\d+)?', v) else None
+    if not name or row.get('scope') != 'consolidated':
+        return False
+    proven = False
+    for n, page in enumerate(doc,1):
+        if n == row['page']:
+            continue
+        text = squash(page.get_text())
+        if name not in text or not re.search(duration,text):
+            continue
+        if any('股份有限公司' in line and '报告' in line and name not in squash(line)
+               for line in page.get_text().splitlines()):
+            continue
+        if re.search(r'母公司利润表|本银行利润表|季度报告摘要|年度报告摘要',text):
+            continue
+        if period.endswith('H1') and re.search(r'季度|三个月|九个月|十二个月|1[-至—](?:3|9|12)月|(?:3|9|12)月(?:30|31)日止',text):
+            continue
+        titles = re.findall(r'(20\d{2})年(?:半年度|年度|第一季度|第三季度)报告',text)
+        if any(int(y) != year for y in titles):
+            continue
+        if period.endswith('H1') and any(
+            int(start) != 1 or int(end) != 6
+            for start,end in re.findall(r'年(\d{1,2})月?[-至—](\d{1,2})月', text)
+        ):
+            continue
+        scale = units(text)
+        if not scale and n > 1:
+            prev = squash(doc[n-2].get_text())
+            if name in prev and re.search(duration,prev) and '续' in text and '本集团' in prev:
+                scale = units(prev)
+        if scale != {row['source_unit']}:
+            continue
+        rows = rows_on_page(page)
+        lookup = [r for r in rows if squash(r['label']) == squash(row['source_row_label'])]
+        if len(lookup)!=1:
+            continue
+        cells=lookup[0]['numbers']
+        years = re.findall(r'20\d{2}(?=年)',text)
+        expected=[str(year),str(year-1)]
+        if len(cells)==4:
+            if not re.search(r'本集团.*?本(?:银行|行)',text) or years[-4:]!=expected*2:
+                continue
+        elif len(cells)==3:
+            if years[-2:]!=expected or not re.search('变动|增减|同比',text) or '本银行' in text:
+                continue
+            def matches(label,key):
+                hits=[r for r in rows if squash(r['label']).lstrip('一二三四五、')==label]
+                return len(hits)==1 and len(hits[0]['numbers'])==3 and all(
+                    key+s in facts and numeric(c) is not None and
+                    numeric(c)*D(cell['unit_scale'])==abs(D(facts[key+s]['yuan']))
+                    for s,c in zip(('','_prior'),hits[0]['numbers']))
+            if not (matches('营业收入','rev') and matches('营业利润','operating_profit')):
+                continue
+        else:
+            continue
+        if numeric(cells[side]) is None or numeric(cells[side])*D(cell['unit_scale'])!=abs(D(row['yuan'])):
+            continue
+        zero=numeric(cells[1-side])
+        if zero is not None and zero!=0:
+            return False
+        proven |= zero == 0
+    return proven
 
 
 def check_expenses(facts):
@@ -114,13 +180,12 @@ def check_expenses(facts):
         subtotal = facts['opex_total'+suffix]
         # Only normal expenses are flipped at ingestion. Impairments
         # retain the printed sign, including the opposite sign on reversals.
-        negative = subtotal.get('source_cells',[{}])[0].get('sign_flipped',False)
         total = D(0)
         for k in COMPONENTS:
             if k+suffix not in facts:
                 continue
             row = facts[k+suffix]
-            sign = -1 if k.endswith('_impairment') and (negative or '利得' in row.get('source_row_label','')) else 1
+            sign = -aw.bank_loss_sign(facts, k+suffix) if k.endswith('_impairment') else 1
             total += D(row['yuan'])*sign
         if total != D(subtotal['yuan']):
             raise ValueError('BANK_EXPENSE_COMPONENT_MISMATCH '+suffix)
@@ -188,8 +253,7 @@ def compile_bank(ledger, wb, doc):
                   period_alignment='NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL',falsifies_when=test))
     claims={k:dict(expression=[[k,1],[k+'_prior',-1]],scale=100000000,decimals=4,signed=True)
             for k in ('nii','rev','fee_net','credit_impairment','parent_net','opex_total','income_tax')}
-    weight_credit=aw.bank_loss_sign(book.facts,'credit_impairment')
-    claims['credit_impairment']['expression']=[['credit_impairment',weight_credit],['credit_impairment_prior',-weight_credit]]
+    claims['credit_impairment']['expression']=aw.bank_credit_calc(book)['terms']
     claims.update({c['id']:dict(expression=c['terms'],scale=100000000,decimals=4,signed=True) for c in calculations})
     questions=[
         (['nii','fee_net'],'净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。'),
@@ -307,6 +371,10 @@ def attach_funding_evidence(doc, draft, issuer, values):
             a,b = pair(deposits)
             x,y = pair(total)
             if y>x and b>a:
+                for figure in draft['new_figures']:
+                    if figure['id']=='nii-change':
+                        figure['counter'] = ('第 '+str(page)+' 页吸收存款及其他少付占利息支出节约的[quote:deposit_share]。'
+                                             '金额变化也受规模与结构影响，不能全部归为同类存款降价。')
                 article.setdefault('calculations',[]).append('deposit_share')
                 quotes['deposit_paid'] = dict(page=page,text=deposits.group())
                 quotes['interest_paid'] = dict(page=page,text=total.group())

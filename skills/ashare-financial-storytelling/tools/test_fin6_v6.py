@@ -13,7 +13,7 @@ import autonomous_editorial_audit as audit
 
 class FinancialRegression(unittest.TestCase):
     def test_single_side(self):
-        header='合并及银行利润表人民币千元本集团本银行2026年2025年2026年2025年'
+        header='示例银行股份有限公司2026年半年度报告合并及银行利润表人民币千元本集团本银行2026年2025年2026年2025年'
         name='其他资产减值损失'
         def verify(side,dash='-',col=None,proof=None,prefix=header):
             values=['(9)','(9)']
@@ -25,14 +25,14 @@ class FinancialRegression(unittest.TestCase):
                 doc.append(Page(header,[row(name,*proof)]))
             facts={}
             for i,suffix in enumerate(('','_prior')):
-                common=dict(table='合并及银行利润表',page=1,period=str(2026-i)+'H1',source_unit='千元')
+                common=dict(scope='consolidated',table='合并及银行利润表',page=1,period=str(2026-i)+'H1',source_unit='千元')
                 facts['opex_total'+suffix]=dict(**common,source_cells=[line['numbers'][i]])
                 if i==side:
                     key='asset_impairment'+suffix
                     cell=dict(line['numbers'][side if col is None else col],unit_scale='1000')
                     facts[key]=dict(**common,source_row_label=name,source_cells=[cell],yuan='-9000')
             with patch('fin_intake.rows_on_page',rows_of):
-                bank.check_component(doc,dict(issuer=dict(fiscal_period='2026H1'),facts=facts),
+                bank.check_component(doc,dict(issuer=dict(name='示例银行股份有限公司',fiscal_period='2026H1'),facts=facts),
                                      'asset_impairment',key,page,prefix)
         for side in (0,1):
             with self.assertRaisesRegex(ValueError,'BANK_ZERO_UNPROVEN'):

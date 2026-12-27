@@ -144,8 +144,8 @@ def compile_article(ledger, brief, story):
     figures = []
     roles = {'effects':'secondary'}
     for key, i, kind in choices:
-        if lead['mode']=='gross' and key in ('gross-profit-change','operating-cash-direct'):
-            continue  # the lead already presents revenue and signed cost
+        if lead['mode']=='gross' and key=='operating-cash-direct' and 'cash-formation' in candidates:
+            continue  # retain a cash bridge and the distinct signed gross bridge
         if key not in candidates:
             continue
         spec = candidates[key]
@@ -160,6 +160,9 @@ def compile_article(ledger, brief, story):
                    takeaway=caption,analysis='。'.join(parts[1:]) or answers[i],
                    counter=panel['rival'] if panel else lead['limit'],
                    trend=panel['test'] if panel else answers[7])
+        if key == 'gross-profit-change' and lead['mode']=='gross':
+            fig.update(takeaway='收入变动与成本变动的反向影响合计，毛利净变动 {{d_gp}} 亿元。',
+                       analysis='从上期毛利出发，收入增加推高毛利，成本增加压低毛利。合计按未舍入金额计算。')
         if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from delivery_research import adjusted_cash_terms
             terms = adjusted_cash_terms(ledger)
@@ -332,8 +335,29 @@ def gross_evidence(ledger,draft):
                     body.append('[quote:'+name+']。'+explanation)
         for page,source in enumerate(doc,1):
             text=' '.join(source.get_text().split())
+            gross_rows(text,page,quotes,body)
             match=re.search(r'财务费用(?:变动原因说明)?[：:][^。]{0,90}汇兑[^。]{1,80}。',text)
-            if match and len(match.group())>=12:
+            if match and len(match.group())>=12 and 'exchange' not in quotes:
                 quotes['exchange']=dict(page=page,text=match.group())
                 body.append('公司解释为[quote:exchange]汇兑损益影响财务费用，不等于产品毛利或现金流量表汇率影响。')
-                break
+
+
+def gross_rows(text, page, quotes, body):
+    """Retain verbatim unit-bearing rows and the population boundary."""
+    def add(key, match, explanation):
+        if match and key not in quotes and len(match.group()) >= 12:
+            quotes[key] = dict(page=page, text=match.group())
+            body.append('[quote:'+key+']。'+explanation)
+    num = r'[-−(（]?[\d,]+(?:\.\d+)?[)）]?'
+    if '万台' in text and re.search(r'生产量|销售量|销量|库存量',text):
+        for name,label in [('sales','销'),('output','生产'),('inventory','库存')]:
+            pattern = label + (r'售?' if name=='sales' else '') + r'量\s*[(（]?万台[)）]?\s*' + num + r'\s+' + num
+            match = re.search(pattern,text)
+            if not match and re.search(r'单位[：:]?\s*万台',text):
+                match = re.search(label + (r'售?' if name=='sales' else '') + r'量\s+' + num + r'\s+' + num,text)
+            add('volume_'+name,match,'按表列顺序核对万台数量，不能用合并收入除以该数量推算单价。')
+    add('exchange_row',re.search(r'汇兑损益\s+'+num+r'\s+'+num,text),
+        '该行列示两期汇兑损益，不能将汇率影响当作产品毛利。')
+    if '自产' in text and ('外采' in text or '外购' in text) and re.search('产量|销量|产销|销售量',text):
+        add('volume_scope',re.search(r'[^。；]{0,35}自产[^。；]{0,70}(?:外采|外购)[^。；]{0,35}',text),
+            '产销口径受原表范围限制，不能把自产销量作为全部销售收入的分母。')

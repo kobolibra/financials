@@ -672,6 +672,17 @@ def source_quotes(code, period, specs):
             quotes[key] = f'「{excerpt}」（原件第 {page} 页）'
     return quotes
 
+def check_deposit_citation(article, draft):
+    source_page = article['source_quotes']['deposit_paid']['page']
+    if source_page != article['source_quotes']['interest_paid']['page']:
+        raise ValueError('DEPOSIT_SAVING_SOURCE_PAGE')
+    for fig in draft['new_figures']:
+        for value in fig.values():
+            if isinstance(value,str) and '[quote:deposit_share]' in value:
+                if re.findall(r'第\s*(\d+)\s*页',value) != [str(source_page)]:
+                    raise ValueError('DEPOSIT_SAVING_SOURCE_PAGE')
+
+
 def cmd_apply(a):
     sys.path.insert(0, str(ROOT / 'research' / 'shared'))
     from source_publication import expand_claims  # noqa: E402
@@ -708,6 +719,7 @@ def cmd_apply(a):
     if offline:
         for calc in article.get('calculations',[]):
             if calc=='deposit_share':
+                check_deposit_citation(article, draft)
                 def saving(key):
                     match=re.search(r' ([0-9,]+) [0-9.]+ ([0-9,]+) [0-9.]+',quotes[key])
                     a,b=(D(x.replace(',','')) for x in match.groups())

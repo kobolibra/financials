@@ -125,8 +125,10 @@ def bank_parent_profit_change(ledger):
     ]
     rows = [['上期归母净利润', 'parent_net_prior', 'start']]
     for label, terms in groups:
-        change = [[key, coefficient] for key, coefficient in terms]
-        change.extend([[key + '_prior', -coefficient] for key, coefficient in terms])
+        from analysis_workbook import bank_loss_sign
+        change = [[key+suffix, direction*coefficient*(
+            bank_loss_sign(ledger['facts'],key+suffix) if key=='credit_impairment' else 1)]
+            for suffix,direction in (('',1),('_prior',-1)) for key,coefficient in terms]
         rows.append([label, change, 'step'])
     rows.append(['本期归母净利润', 'parent_net', 'total'])
     return dict(id='parent-profit-change', family='signed_bridge', nav='归母利润桥',
@@ -156,15 +158,27 @@ def bank_income_sankey_candidate(ledger):
     try:
         bank_income_flow(ledger, candidate['question'])
         check_dependencies(ledger, BANK_SANKEY_FACTS)
-    except ValueError:
-        return None
+    except ValueError as exc:
+        if str(exc) != 'BANK_SANKEY_SIGNED_FLOW_REQUIRES_BRIDGE':
+            return None
+        from analysis_workbook import bank_loss_sign
+        check_dependencies(ledger, BANK_SANKEY_FACTS)
+        sign = bank_loss_sign(ledger['facts'], 'credit_impairment')
+        candidate.update(family='signed_bridge', nav='营业利润桥', rows=[
+            ['营业收入','rev','start'], ['业务及管理费',[['admin_fin',-1]],'step'],
+            ['信用减值损益',[['credit_impairment',sign]],'step'],
+            ['其他营业支出',[['opex_total',-1],['admin_fin',1],['credit_impairment',-sign]],'step'],
+            ['营业利润','operating_profit','total']])
     return candidate
 
 
 def require_bank_income_sankey(ledger, figures):
-    if bank_income_sankey_candidate(ledger) and (
-            not figures or figures[0].get('family') != 'bank_income_sankey'):
-        raise ValueError('BANK_SANKEY_REQUIRED_AS_PROFIT_OVERVIEW')
+    expected = bank_income_sankey_candidate(ledger)
+    if expected:
+        if not figures or figures[0].get('family') != expected['family']:
+            raise ValueError('BANK_SANKEY_REQUIRED_AS_PROFIT_OVERVIEW')
+        if expected['family']=='signed_bridge' and _bridge_signature(figures[0]) != _bridge_signature(expected):
+            raise ValueError('BANK_SIGNED_OVERVIEW_REQUIRED')
 
 
 

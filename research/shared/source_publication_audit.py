@@ -60,6 +60,13 @@ def check_exhibit_values(root,ledger):
             count+=1
     need(count>0,'NO_ORIGINAL_FACT_VALUES')
     return {'original_source_vector_values':'PASS','observed_values':count}
+def bank_credit_effect(facts):
+    total = facts['opex_total']
+    if total.get('source_cells', [{}])[0].get('sign_flipped') or '利得' in facts['credit_impairment'].get('source_row_label',''):
+        return 1
+    return -1
+
+
 def check_bank_flow(root, ledger):
     """Reconstruct the split from signed group P&L, independent of the renderer."""
     f = ledger['facts']
@@ -74,7 +81,7 @@ def check_bank_flow(root, ledger):
     total = value('rev')
     inputs = dict(nii=value('nii'), fee_net=value('fee_net'))
     inputs['other_income'] = total - sum(inputs.values())
-    outputs = dict(admin_fin=value('admin_fin'), credit_impairment=-value('credit_impairment'),
+    outputs = dict(admin_fin=value('admin_fin'), credit_impairment=-bank_credit_effect(f)*value('credit_impairment'),
                    operating_profit=value('operating_profit'))
     outputs['other_costs'] = value('opex_total') - outputs['admin_fin'] - outputs['credit_impairment']
     nodes = {**inputs, **outputs, 'revenue-total': total}

@@ -1902,6 +1902,56 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "BROWSER_LOCAL",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-191",
+      "root_cause": "毛利主问缺少同操作数变动桥",
+      "correction": "保留双向桥及原表计量边界",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_real_gross_operands",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-192",
+      "root_cause": "带序号同行证券标题漏识别",
+      "correction": "核证券代码简称交易所与期间冲突",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_numbered_profile",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-193",
+      "root_cause": "单侧缺值无同主体确零佐证",
+      "correction": "绑定合并范围、完整期间、单位和原行",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_group_zero",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-194",
+      "root_cause": "费用正负列混用扭曲信用贡献",
+      "correction": "逐期规范符号，真实负流使用有符号桥",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_mixed_expenses_and_reversal",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-195",
+      "root_cause": "存款节约错引日均表",
+      "correction": "将金额证据绑定至对应披露表",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_citation",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

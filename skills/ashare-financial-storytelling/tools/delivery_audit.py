@@ -578,6 +578,10 @@ def filing_cover(doc, code, name, period):
         profiles = [doc[i].get_text() for i in range(min(len(doc), PROFILE_WINDOW))
                     if '公司股票简况' in squash(doc[i].get_text())]
         if profiles:
+            for profile in profiles:
+                rows = [squash(x) for x in profile.splitlines()]
+                if 'A股' in rows and '股票代码' in rows and not profile_codes([profile]) and 'H股' not in rows:
+                    return False
             codes |= profile_codes(profiles) | listing_codes(profiles)
             names |= legal_names(profiles)
             for text in map(squash,profiles):

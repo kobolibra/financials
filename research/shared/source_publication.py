@@ -219,6 +219,13 @@ BANK_SANKEY_FACTS = ('nii', 'fee_net', 'rev', 'admin_fin',
                      'credit_impairment', 'opex_total', 'operating_profit')
 
 
+def bank_credit_effect(facts):
+    total = facts['opex_total']
+    if total.get('source_cells', [{}])[0].get('sign_flipped') or '利得' in facts['credit_impairment'].get('source_row_label',''):
+        return 1
+    return -1
+
+
 def bank_income_flow(ledger, title):
     """Net income sources and group expenses in the same reporting period."""
     from unified_income_sankey import FlowPlan
@@ -233,7 +240,7 @@ def bank_income_flow(ledger, title):
            or facts[key].get('unit') != '元' for key in BANK_SANKEY_FACTS):
         raise ValueError('BANK_SANKEY_REQUIRES_SAME_PERIOD_DISCLOSED_GROUP_FACTS')
     v = {key: amount(ledger, key) for key in BANK_SANKEY_FACTS}
-    credit_cost = -v['credit_impairment']
+    credit_cost = -bank_credit_effect(facts) * v['credit_impairment']
     other_income = v['rev'] - v['nii'] - v['fee_net']
     other_costs = v['opex_total'] - v['admin_fin'] - credit_cost
     if v['rev'] - v['opex_total'] != v['operating_profit']:

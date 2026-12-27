@@ -73,11 +73,12 @@ def profile_codes(pages):
         rows = [intake.squash(line) for line in page.splitlines() if line.strip()]
         for i, row in enumerate(rows[:-3]):
             header = rows[max(0, i-6):i]
-            if row != 'A股' or '公司股票简况' not in header or '股票代码' not in header:
+            if row != 'A股' or not any(re.fullmatch(r'(?:(?:[一二三四五六七八九十百0-9X]+)[、.．])?公司股票简况', h) for h in header) or '股票代码' not in header:
                 continue
             exchange = exchanges.get(rows[i+1])
             m = re.fullmatch('(' + A_SHARE + r')(?:\.(SH|SZ|BJ))?', rows[i+3])
-            if m and exchange and m[2] in (None, exchange):
+            if m and exchange and m[2] in (None, exchange) and exchange == (
+                    'SH' if m[1][0]=='6' else 'SZ' if m[1][0] in '03' else 'BJ'):
                 codes.add(m[1])
     return codes
 
@@ -143,6 +144,10 @@ def identity(pdf, supplied_code=None, supplied_name=None):
             raise SystemExit('ISSUER_IDENTITY_REQUIRES_FULL_LEGAL_NAME: inspect the original cover and pass --name')
         if not supplied_name and len(set(names)) != 1:
             raise SystemExit('ISSUER_CONFLICTING_LEGAL_NAMES')
+        if not supplied_code and any('公司股票简况' in intake.squash(p) for p in (doc[i].get_text() for i in range(min(len(doc),PROFILE_WINDOW)))):
+            from delivery_audit import filing_cover
+            if not filing_cover(doc, code, supplied_name or names[0], ident['fiscal_period']):
+                raise SystemExit('ISSUER_PROFILE_CONFLICT')
         return code, supplied_name or names[0], ident['fiscal_period']
 
 
