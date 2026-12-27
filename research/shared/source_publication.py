@@ -533,7 +533,7 @@ def validate(ledger,story,root=ROOT):
     if story.get('source_scope') == 'PRIMARY_FILING_ONLY' and (
             story.get('external_ledgers') or any(f.get('source_ledger') for f in story['figures'])):
         raise ValueError('DOSSIER_PRIMARY_FILING_ONLY_EXTERNAL_SOURCE')
-    expand_claims(story,ledger);check_cross_period_claims(ledger,story)
+    validate_figure_copy(expand_claims(story,ledger));check_cross_period_claims(ledger,story)
     source=ledger['source'];issuer=ledger['issuer'];path=(root/source['source_path']).resolve();path.relative_to(root.resolve())
     if not re.fullmatch(r'[0-9]{6}',issuer['code']):raise ValueError('DOSSIER_INVALID_ISSUER_CODE')
     from urllib.parse import urlsplit
@@ -806,6 +806,35 @@ padding:clamp(32px,5vw,80px) clamp(22px,5vw,76px);margin:0 -28px 22px;display:gr
 .opening .metrics small{margin-top:3px}.opening~nav a{border:0;border-radius:0;border-bottom:1px solid #bdccc7;padding:3px 2px}.opening~nav{gap:10px 18px}
 @media(max-width:850px){.opening{margin:0 -18px 14px;grid-template-columns:1fr;gap:24px;padding:32px 18px}.opening h1{margin:18px 0 14px}.opening .metrics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-left:0;border-top:1px solid currentColor;padding:16px 0 0;gap:12px}}
 """
+
+
+def validate_figure_copy(story):
+    """Reject dangling figure numbers and cash-flow captions on stock deltas."""
+    # Draft composition still carries V2 macros. Inspect final strings only.
+    def inspect(value):
+        if isinstance(value, str):
+            if re.search(r'\{+\s*[\w.]+\s*\}+|\[[prgdy]:\w+\]|\{\{|\}\}', value):
+                raise ValueError('DOSSIER_UNRESOLVED_PLACEHOLDER')
+        elif isinstance(value, (list, dict)):
+            for item in value if isinstance(value, list) else value.values():
+                inspect(item)
+    inspect(story)
+    figures = story['figures']
+    for match in re.finditer(r'图\s*(\d+)(?![\d.])', json.dumps(story, ensure_ascii=False)):
+        if not 1 <= int(match[1]) <= len(figures):
+            raise ValueError('DOSSIER_FIGURE_REFERENCE')
+    for f in figures:
+        if f.get('family') != 'stock_delta':
+            continue
+        for other in figures:
+            if other.get('family') == 'stock_delta':
+                continue
+            if f.get('analysis') and f['analysis'].strip() == other.get('analysis', '').strip():
+                raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
+        copy = ''.join(f.get(k, '') for k in ('takeaway','analysis','trend','counter'))
+        if (re.search(r'(?:这是|本图是|图列|本图列示)现金流量表补充资料|相对合并净利的差额为', copy)
+                or re.search(r'本图.{0,6}(?:调节量|现金流量表补充资料)|销售收现变动.{0,40}采购付现变动', copy)):
+            raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
 
 
 def publish(folder,out=None,*,catalog_report=False):

@@ -62,6 +62,20 @@ def check_exhibit_value(figures):
         seen.add(signature)
 
 
+def stock_copy(spec, claims):
+    """Generate only from the balance pairs actually included in the exhibit."""
+    rows = []
+    for label, _, opening, closing in spec['items']:
+        name = 'stock_change_' + closing
+        claims[name] = dict(expression=[[closing, 1], [opening, -1]],
+                            scale=100000000, decimals=4, signed=True)
+        rows.append(label + ' {{' + name + '}} 亿元')
+    return dict(takeaway='期末减年初，' + '，'.join(rows) + '。',
+                analysis='资产余额增加或负债余额减少，通常意味着经营占用增加。应逐项核对账期和结算时点。',
+                counter='经营性应收、应付调节覆盖的项目与单项余额不同，不能用余额差直接推算经营现金。',
+                trend='下期对照余额、回款及付款节奏，核实资金占用是否延续。')
+
+
 def compile_article(ledger, brief, story):
     import fact_fields
     fact_fields.require(ledger)  # current-schema facts must carry all eight evidence fields
@@ -164,7 +178,7 @@ def compile_article(ledger, brief, story):
         if spec['family']=='signed_bridge':
             fig.update(adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1')
         if spec['family']=='stock_delta':
-            fig.update(adaptive_layout='STOCK_SEPARATE_LANES_V1')
+            fig.update(adaptive_layout='STOCK_SEPARATE_LANES_V1', **stock_copy(spec, claims))
         roles[key] = ('primary' if key=='profit-formation' else 'secondary' if key in
                       ('disclosed-business-economics','margin-transmission','cash-formation',
                        'balance-structure','cash-reinvestment') else 'reference')
