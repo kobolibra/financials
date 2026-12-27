@@ -1,7 +1,7 @@
 {
   "baseline": "14b8327466f9194e0d2e2c2f9fda769009732085",
   "scope": "known regression inputs only",
-  "portal": "0dde7ef4a69b5522af6b3c753d2396ce037454371c66fda119804936850a5376",
+  "portal": "df1673e36f0c4a2dbe45311a3a8279a57d933a5671ddbedcd645a300c2a77c25",
   "reports": [
     {
       "issuer": "002410",
@@ -65,5 +65,6 @@
         "balances"
       ]
     }
-  ]
+  ],
+  "first_failed_check": 52044242943
 }

@@ -1,5 +1,7 @@
 # ACTIVE PROJECT STATE — 2026-12-27 · FIN-6 候选
 
+FIN-6 v6 · [原版新窗首次 CI](https://github.com/kobolibra/financials/actions/runs/52044242943) 在空页先行返回。新窗直接请求原版并等待目标地址，Chromium 与 WebKit 本地复核完成。
+
 FIN-6 v6 · [两份候选](research/quality/fin6-v6.json)均退出 4，严格审稿 BLOCK。原 v5 验收失败，旧样只作回归。[目录、图证及审稿流程](docs/FIN6_READER.md)。
 
 FIN-6 v5 · 已收紧银行合计映射，并按标题、阅读器、原版新窗验证返回路径。[首次 CI 失败与修复](docs/FIN6_READER.md)。

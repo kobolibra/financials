@@ -107,7 +107,9 @@ def audit(html, out, engine, widths, executable=None, origin=None):
                     original.click()
                 page = opened.value
                 page.on('pageerror', lambda e: errors.append(str(e)))
-                page.wait_for_load_state('load')
+                # The initial empty window can finish loading before the report navigation.
+                expected_urls = (origin + route, origin + route.removesuffix('.html'))
+                page.wait_for_url(lambda url: url in expected_urls, wait_until='load')
                 assert page.url in (origin + route, origin + route.removesuffix('.html')), page.url
             else:
                 page.goto(html.resolve().as_uri(), wait_until='load')

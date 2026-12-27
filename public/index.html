@@ -642,12 +642,11 @@ body:has(#edition[open]){overflow:hidden}
   for(const link of document.querySelectorAll('#edition a,#read')){
     link.addEventListener('click',e=>{
       if (location.protocol==='file:' || e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.origin!==location.origin)return;
-      const win=window.open('about:blank','_blank');
+      const win=window.open(link.href,'_blank');
       if (!win)return;
       e.preventDefault();
       win.opener=null;
       const path=link.pathname;
-      win.location.replace(link.href);
       const start=Date.now();
       const timer=setInterval(()=>{
         if(win.closed || Date.now()-start>30000){clearInterval(timer);return}
