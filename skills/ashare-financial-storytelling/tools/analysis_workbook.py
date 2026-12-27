@@ -64,6 +64,14 @@ TOPIC_SIGNALS = {
 }
 
 
+def bank_loss_sign(facts, key):
+    """Multiplier for the effect on profit, based on expense presentation."""
+    total = facts.get('opex_total', {})
+    if not total or total.get('source_cells',[{}])[0].get('sign_flipped'):
+        return 1
+    return 1 if '利得' in facts.get(key,{}).get('source_row_label','') else -1
+
+
 class Book:
     """Typed, exact access to the consolidated two-period ledger facts."""
 
@@ -456,7 +464,7 @@ def cash(book):
         out['financial_subsidiary_adjustment'] = {
             'cfo_key': key, 'removed_rows': book.ledger['financial_subsidiary_cash']['removed_rows'],
             'periods': book.ledger['financial_subsidiary_cash']['periods'],
-            'note': '经营现金已剔除财务公司存贷款、拆借、利息手续费等金融业务行；剔除额逐行取自同一现金流量表。'}
+            'note': '经营现金已剔除存贷款、拆借、利息手续费等金融业务行；剔除额逐行取自同一现金流量表。'}
     if cfo and np_:
         out['conversion'] = {'cfo_yi': yi(cfo[0]), 'cfo_prior_yi': yi(cfo[1]),
                              'cfo_to_net_profit_pct': pct(cfo[0], np_[0]) if np_[0] > 0 else None,
@@ -513,7 +521,7 @@ def competing_drivers(book, sector):
     rows.sort(key=lambda r: -abs(D(r['impact_yuan'])))
     result.update(status='EXACT', rows=rows, change_yuan=str(sum(D(r['impact_yuan']) for r in rows)))
     if sector == 'bank' and book.pair('credit_impairment'):
-        result['after_credit_change'] = yoy_calc('after_credit', [('nii', 1), ('credit_impairment', 1)], book)
+        result['after_credit_change'] = yoy_calc('after_credit', [('nii', 1), ('credit_impairment', bank_loss_sign(book.facts,'credit_impairment'))], book)
     return result
 
 
@@ -654,7 +662,7 @@ def tensions(book, sector, wb):
     np_ = book.pair('net_profit')
     ck = cash_key(book)
     cfo = book.pair(ck)
-    scope = '' if ck == 'cfo' else '（剔除财务公司金融业务行后）'
+    scope = '' if ck == 'cfo' else '（剔除合并现金表金融业务行后）'
     if sector == 'industrial' and cfo and np_ and np_[0] > 0:
         ratio = D(conv['cfo_to_net_profit_pct']) if conv.get('cfo_to_net_profit_pct') else None
         prior = D(conv['prior_cfo_to_net_profit_pct']) if conv.get('prior_cfo_to_net_profit_pct') else None

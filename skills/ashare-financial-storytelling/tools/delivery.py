@@ -64,6 +64,8 @@ def guarded(root, run, *, formal=False):
             from autonomous_editorial_audit import audit_dossier
             candidate, = (base/'formal').glob('*/*')
             html = candidate/'report.html'
+            from review_packet import prepare
+            prepare(fi.ROOT,candidate)
             audit = audit_dossier(fi.ROOT, candidate.resolve(), html.resolve(), strict=True)
             write(candidate/'initial-strict.json', audit)
             receipt.update(status='FORMAL_CANDIDATE_PENDING_REVIEW', exit_code=4,

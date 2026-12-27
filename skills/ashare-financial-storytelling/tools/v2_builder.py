@@ -705,6 +705,22 @@ def cmd_apply(a):
     C = Claims(story, ledger['facts'], ledger if offline else None)
     quotes = source_quotes(a.code, a.period, article.get('source_quotes', {})) if offline else {}
 
+    if offline:
+        for calc in article.get('calculations',[]):
+            if calc=='deposit_share':
+                def saving(key):
+                    match=re.search(r' ([0-9,]+) [0-9.]+ ([0-9,]+) [0-9.]+',quotes[key])
+                    a,b=(D(x.replace(',','')) for x in match.groups())
+                    return b-a
+                quotes[calc]=f"{saving('deposit_paid')*100/saving('interest_paid'):.1f}%"
+            elif calc=='gross_split':
+                r,c,r0,c0=(D(ledger['facts'][k]['yuan']) for k in ('rev','cogs','rev_prior','cogs_prior'))
+                scale=(r-r0)*((r0-c0)/r0+(r-c)/r)/2
+                rate=r-c-(r0-c0)-scale
+                quotes[calc]=f'按两期平均毛利率，收入规模影响{scale/D(10**8):+.4f}亿元。按两期平均收入计，毛利率变化影响{rate/D(10**8):+.4f}亿元'
+            else:
+                raise ValueError('UNKNOWN_SOURCE_CALCULATION')
+
     def walk(value):
         if isinstance(value, str):
             return SOURCE_QUOTE.sub(lambda m: quotes[m.group(1)], C.expand(value))

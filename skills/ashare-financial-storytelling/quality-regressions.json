@@ -1842,6 +1842,66 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "BROWSER_LOCAL",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-168",
+      "root_cause": "银行减值单侧横杠触发缺键",
+      "correction": "按原行、合计列和交叉证据阻断未证实的零",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_single_side",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-169",
+      "root_cause": "费用正列误减损失",
+      "correction": "以原表费用方向及转回核对双期合计",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_sign_from_statement",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-170",
+      "root_cause": "横排股票简况漏核",
+      "correction": "唯一 A 股代码与封面交叉核对",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_stock_profile",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-171",
+      "root_cause": "毛利图题和分解基准不一致",
+      "correction": "收入与成本按贡献方向列示，另以两期平均率拆规模",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_gross_midpoint",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-172",
+      "root_cause": "未填意见误报换图",
+      "correction": "区分未填、未绑定与实际图证变化，逐图评分和人审分离",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_review_diagnostics",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "HANDOFF_SOURCE_OF_TRUTH",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-173",
+      "root_cause": "手机原版归母与调整行相交",
+      "correction": "在目录原版新窗仅调整相交文字，保留历史原件供对照",
+      "proof_file": "scripts/qa_original_links.py",
+      "assertion_marker": "originalSpacing",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

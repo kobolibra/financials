@@ -39,6 +39,7 @@ LABELS = dict(
     other_income='其他收益',
     investment_income='投资收益',
     finance='财务费用',
+    fx_gain='汇兑收益',
     op_inflow='经营流入',
     op_outflow='经营流出',
     cash_open='期初现金及等价物',
@@ -59,7 +60,7 @@ def direction(n):
     return '增加' if n > 0 else '减少' if n < 0 else '持平'
 
 
-ADJUSTED_CASH_LABEL = '经营现金净额（剔除财务公司金融业务行）'
+ADJUSTED_CASH_LABEL = '经营现金净额（剔除合并现金表金融业务行）'
 
 
 def adjusted_cash_terms(ledger):
@@ -130,9 +131,9 @@ def select(ledger, book, notes):
         and delta('rev') != delta('cogs')
     ):
         mode, target = 'gross', 'gp'
-        question = '毛利变化来自收入规模还是毛利率？'
+        question = '营业收入和营业成本各怎样改变毛利？'
         rows = [line('rev'), ['营业成本影响', [['cogs', -1]]]]
-        limit = '桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。'
+        limit = '桥上先分开收入和成本。用两期平均毛利率和平均收入分解规模与毛利率影响，不用集团成本率推断产品盈利。'
     elif pair('income_tax') and pair('pretax') and abs(delta('income_tax')) > abs(delta('pretax')):
         mode, target = 'tax', 'net_profit'
         question = '净利润变化，来自经营还是税费？'
@@ -330,6 +331,8 @@ def build(ledger, wb, notes):
             operating += '其余税前损益合计变动{below_gp}，' + (
                 '抵消部分毛利变动。' if gp_delta * other < 0 else '与毛利变化同向或持平。'
             )
+        if has('d_fx_gain'):
+            operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
         if has('d_other_income'):
             operating += '其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。'
     else:
@@ -388,6 +391,8 @@ def build(ledger, wb, notes):
     for k in ('ar', 'inventory'):
         if has('d_' + k):
             working += LABELS[k] + '较年初变动{d_' + k + '}。'
+    if has('d_inventory'):
+        working += '存货金额同时受数量、单位成本和跌价影响，不能据此判定各品类库存数量都在下降。'
     working += '期末余额受范围及非现金变动影响，不能代替现金流调节。'
     if lead['mode'] == 'conversion' and 'd_operating_ar_change' in values:
         without = value(
@@ -397,6 +402,9 @@ def build(ledger, wb, notes):
         working += '若应收调节保持上期水平，其他项不变，则经营现金同比变动为{without_ar}。'
         if without * num('d_cfo') < 0:
             working += '方向翻转，说明应收变化对本期结果至关重要。'
+    if 'd_operating_ap_change' in values:
+        value('without_ap', [['cfo',1],['cfo_prior',-1],['operating_ap_change',-1],['operating_ap_change_prior',1]])
+        working += '若经营性应付调节维持上期水平，其他项不变，合并经营现金同比变动为{without_ap}。付款时点改变也能影响现金。'
     if len(wc) == 3:
         wc_change = value('wc_change', [[k + s, sign] for k in WC for s, sign in [('', 1), ('_prior', -1)]])
         working += '三项合计影响{wc_change}。'
@@ -510,7 +518,7 @@ def build(ledger, wb, notes):
     )
     if lead['mode'] == 'gross':
         lead['rival'] = (
-            '如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。'
+            '收入与成本按本期减上期计算，成本取反。收入也受售价和品类结构影响，不能把收入贡献直接视作销量贡献。'
         )
     if lead['mode'] == 'reinvestment' and 'wc_change' in values:
         lead['rival'] += ' 经营现金还受营运资金调节影响，不能把利润增减直接代入。'

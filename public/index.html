@@ -617,6 +617,52 @@ body:has(#edition[open]){overflow:hidden}
   refresh();
   if (location.hash==='#updates') $('#companies').scrollIntoView();
 })();
+
+// Historical reports keep their signed bytes. Only re-space native labels
+// in same-origin originals opened through a library link.
+(() => {
+  const repair = doc => {
+    const collapsed=[...doc.querySelectorAll('details:not([open])')];
+    collapsed.forEach(d=>d.open=true);
+    for (const svg of doc.querySelectorAll('svg[data-chain-layout]')) {
+      const labels=[...svg.querySelectorAll('text[y]')];
+      const scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+      if(!scale) continue;
+      for(const [i,a] of labels.entries()) for(const b of labels.slice(i+1)){
+        const u=a.getBoundingClientRect(),v=b.getBoundingClientRect();
+        const dy=Math.min(u.bottom,v.bottom)-Math.max(u.top,v.top);
+        if (dy<=1 || dy/scale>=9 || Math.min(u.right,v.right)-Math.max(u.left,v.left)<=1)continue;
+        const target=u.top<v.top?a:b;
+        target.setAttribute('y',Number(target.getAttribute('y'))-(dy+1)/scale);
+      }
+    }
+    collapsed.forEach(d=>d.open=false);
+    doc.body.dataset.originalSpacing='checked';
+  };
+  for(const link of document.querySelectorAll('#edition a,#read')){
+    link.addEventListener('click',e=>{
+      if (location.protocol==='file:' || e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.origin!==location.origin)return;
+      const win=window.open('about:blank','_blank');
+      if (!win)return;
+      e.preventDefault();
+      win.opener=null;
+      const path=link.pathname;
+      win.location.replace(link.href);
+      const start=Date.now();
+      const timer=setInterval(()=>{
+        if(win.closed || Date.now()-start>30000){clearInterval(timer);return}
+        try {
+          if(win.location.pathname!==path && win.location.pathname+'.html'!==path)return;
+          const doc=win.document;
+          if(doc.readyState!=='complete')return;
+          clearInterval(timer);
+          doc.fonts.ready.then(()=>repair(doc));
+          win.addEventListener('resize',()=>repair(doc));
+        } catch {clearInterval(timer)}
+      },40);
+    });
+  }
+})();
 // Adapt the FIN-6 delta bridge to the original native SVG, retaining the
 // source rows, export hooks and both layouts. No threshold or netting.
 (() => {

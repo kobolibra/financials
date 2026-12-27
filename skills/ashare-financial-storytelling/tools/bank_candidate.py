@@ -34,7 +34,10 @@ def verify_cells(doc, ledger, keys):
             amount = -amount
         if amount != D(row['yuan']):
             raise ValueError('BANK_ORIGINAL_CELL '+key)
-        if key.endswith('_prior'):
+        base = key.removesuffix('_prior')
+        if base in COMPONENTS:
+            check_component(doc, ledger, base, key, page, prefix)
+        if key.endswith('_prior') and base in facts:
             peer = facts[key[:-6]]
             if peer['page'] != row['page'] or peer['source_cells'][0]['bbox'][0] >= cell['bbox'][0]:
                 raise ValueError('BANK_COLUMN_ORDER '+key)
@@ -52,12 +55,74 @@ def quality_quote(doc):
     return None
 
 
+COMPONENTS = ('tax_surcharge','admin_fin','credit_impairment','asset_impairment','other_business_cost')
+
+
+def check_component(doc, ledger, base, key, page, prefix):
+    """Use the subtotal's printed columns, never the count of nonempty cells."""
+    from fin_intake import rows_on_page, squash
+    facts = ledger['facts']
+    row = facts[key]
+    year = ledger['issuer']['fiscal_period'][:4]
+    years = [year, str(int(year)-1)]
+    joint = '及' in row['table']
+    header = prefix.split(row['table'],1)[1]
+    if not re.search(('集团.*?本(?:银行|行).*?' if joint else '') + '.*?'.join(years*(2 if joint else 1)),header):
+        raise ValueError('BANK_GROUP_PERIOD '+key)
+    anchors = [facts['opex_total'+s] for s in ('','_prior')]
+    xs = [a['source_cells'][0]['bbox'][2] for a in anchors]
+    side = int(key.endswith('_prior'))
+    cell = row['source_cells'][0]
+    if (any(row[k] != anchors[side][k] for k in ('table','page','period','source_unit'))
+            or abs(cell['bbox'][2]-xs[side]) > 10):
+        raise ValueError('BANK_COMPONENT_COLUMN '+key)
+    lines = [r for r in rows_on_page(page) if squash(r['label'])==squash(row['source_row_label'])
+             and any(c['bbox']==cell['bbox'] for c in r['numbers'])]
+    if len(lines)!=1:
+        raise ValueError('BANK_COMPONENT_ROW '+key)
+    missing = base+('' if side else '_prior')
+    if missing in facts:
+        return
+    opposite = [c['printed'] for c in lines[0]['numbers'] if abs(c['bbox'][2]-xs[1-side])<=10]
+    if opposite in (['0'],['0.00']):
+        return
+    if opposite not in (['-'],['—'],['–']):
+        raise ValueError('BANK_MISSING_CELL '+missing)
+    # A second consolidated schedule must independently corroborate the
+    # empty period and the populated amount. Closure alone is insufficient.
+    if sum(k in facts or k+'_prior' in facts for k in COMPONENTS if k+('' if side else '_prior') not in facts)>1:
+        raise ValueError('BANK_ZERO_AMBIGUOUS '+missing)
+    for number,other in enumerate(doc,1):
+        text = squash(other.get_text())
+        if number==row["page"] or '人民币'+row['source_unit'] not in text:
+            continue
+        if not re.search('本集团.*?本(?:银行|行).*?' + '.*?'.join(years*2),text):
+            continue
+        for r in rows_on_page(other):
+            if squash(r['label'])!=squash(row['source_row_label']) or len(r['numbers'])!=4:
+                continue
+            cells = [x['printed'].replace(',','').strip('()（）') for x in r['numbers']]
+            if (re.fullmatch(r'0(?:[.]0+)?|[-—–]',cells[1-side]) and
+                    re.fullmatch(r'-?[0-9.]+',cells[side]) and
+                    abs(D(cells[side]))*D(cell.get('unit_scale','1'))==abs(D(row['yuan']))):
+                return
+    raise ValueError('BANK_ZERO_UNPROVEN '+missing)
+
+
 def check_expenses(facts):
     for suffix in ('', '_prior'):
-        components = [('tax_surcharge',1), ('admin_fin',1), ('credit_impairment',-1),
-                      ('asset_impairment',-1), ('other_business_cost',1)]
-        total = sum(D(facts[k+suffix]['yuan'])*sign for k,sign in components if k+suffix in facts)
-        if total != D(facts['opex_total'+suffix]['yuan']):
+        subtotal = facts['opex_total'+suffix]
+        # Only normal expenses are flipped at ingestion. Impairments
+        # retain the printed sign, including the opposite sign on reversals.
+        negative = subtotal.get('source_cells',[{}])[0].get('sign_flipped',False)
+        total = D(0)
+        for k in COMPONENTS:
+            if k+suffix not in facts:
+                continue
+            row = facts[k+suffix]
+            sign = -1 if k.endswith('_impairment') and (negative or '利得' in row.get('source_row_label','')) else 1
+            total += D(row['yuan'])*sign
+        if total != D(subtotal['yuan']):
             raise ValueError('BANK_EXPENSE_COMPONENT_MISMATCH '+suffix)
 
 
@@ -123,6 +188,8 @@ def compile_bank(ledger, wb, doc):
                   period_alignment='NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL',falsifies_when=test))
     claims={k:dict(expression=[[k,1],[k+'_prior',-1]],scale=100000000,decimals=4,signed=True)
             for k in ('nii','rev','fee_net','credit_impairment','parent_net','opex_total','income_tax')}
+    weight_credit=aw.bank_loss_sign(book.facts,'credit_impairment')
+    claims['credit_impairment']['expression']=[['credit_impairment',weight_credit],['credit_impairment_prior',-weight_credit]]
     claims.update({c['id']:dict(expression=c['terms'],scale=100000000,decimals=4,signed=True) for c in calculations})
     questions=[
         (['nii','fee_net'],'净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。'),
@@ -131,7 +198,7 @@ def compile_bank(ledger, wb, doc):
         (['credit_impairment','loans'],'信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。'),
         (['fin_interest_income','fin_interest_expense'],limit),
         (['loans','deposits'],'期末贷款账面额 [y:loans] 亿元，吸收存款 [y:deposits] 亿元。年初余额不能代替日均计息余额。'),
-        (['equity','assets'],'期末权益 [y:equity] 亿元。账面权益与监管资本有别，未核风险加权资产与资本充足率，不能据此判断扩表余量。'),
+        (['equity','assets'],'期末权益 [y:equity] 亿元。账面权益与监管资本有别，仅凭权益未核实风险加权资产变化，不能据此判断扩表余量。'),
         ([key,key+'_prior'],test)]
     brief=aw.brief_draft(ledger,wb)
     brief.update(status='OFFLINE_RESEARCH',theses=[thesis],
@@ -184,11 +251,11 @@ def compile_bank(ledger, wb, doc):
         draft['article']['essays'][0]['paragraphs'].append(
             '公司对资产质量的说明为[quote:quality]。这是期末时点比率。信用减值损益覆盖整个期间及贷款以外资产，'
             '还需核查不良生成、核销与拨备转回，不能将减值变化全部归给贷款质量。')
-    attach_funding_evidence(doc, draft, issuer)
+    attach_funding_evidence(doc, draft, issuer, values)
     return brief,draft
 
 
-def attach_funding_evidence(doc, draft, issuer):
+def attach_funding_evidence(doc, draft, issuer, values):
     article = draft['article']
     quotes = article.setdefault('source_quotes', {})
     year = issuer['fiscal_period'][:4]
@@ -224,3 +291,37 @@ def attach_funding_evidence(doc, draft, issuer):
             article['essays'][0]['paragraphs'].append(
                 '余额提供相反证据。[quote:bad_balance]。不良率持平仍可伴随问题贷款增加。下期应并看新增不良、核销和拨备覆盖，判断减值压力是否延后。')
             break
+
+    for page, source in enumerate(doc,1):
+        text = ' '.join(source.get_text().split())
+        if not re.search(year+r' 年1-6 月 '+prior+r' 年1-6 月',text) or '单位：人民币千元' not in text:
+            continue
+        line = r' ([0-9,]+) [0-9.]+ ([0-9,]+) [0-9.]+'
+        deposits = re.search('吸收存款及其他'+line,text)
+        if not deposits:
+            continue
+        total = re.search('小计'+line,text[deposits.end():])
+        def pair(m):
+            return tuple(D(x.replace(',',''))*1000 for x in m.groups())
+        if total and pair(total)==tuple(values['fin_interest_expense']):
+            a,b = pair(deposits)
+            x,y = pair(total)
+            if y>x and b>a:
+                article.setdefault('calculations',[]).append('deposit_share')
+                quotes['deposit_paid'] = dict(page=page,text=deposits.group())
+                quotes['interest_paid'] = dict(page=page,text=total.group())
+                article['essays'][1]['paragraphs'].append(
+                    '利息支出按本期与上年同期列金额（千元）及占比。[quote:deposit_paid]，[quote:interest_paid]。'
+                    '两期存款及其他支出之差占全部少付利息的[quote:deposit_share]。这是金额变动的贡献，不能把整项节约都归给存款降价。')
+                break
+    for page, source in enumerate(doc,1):
+        text = ' '.join(source.get_text().split())
+        if '补充监管指标' not in text or not re.search(year+r' 年.*?'+prior+r' 年.*?比上年末',text):
+            continue
+        for key,label in [('reserve_cover','拨备覆盖率'),('capital_ratio','资本充足率')]:
+            m = re.search(' '+label+r' ([0-9.]+) ([0-9.]+) 下降([0-9.]+) 个百分点',text)
+            if m and D(m[2])-D(m[1])==D(m[3]):
+                quotes[key] = dict(page=page,text=m.group())
+                article['essays'][0]['paragraphs'].append('期末与上年末对照，[quote:'+key+']。'+
+                    ('每单位不良贷款对应的拨备减少，不能以不良率稳定推断风险缓冲不变。' if key=='reserve_cover' else
+                     '资本相对风险加权资产的缓冲收窄。仍需拆分资本净额与风险加权资产，不能据此判断已触及监管红线。'))

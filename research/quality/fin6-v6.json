@@ -1,0 +1,69 @@
+{
+  "baseline": "14b8327466f9194e0d2e2c2f9fda769009732085",
+  "scope": "known regression inputs only",
+  "portal": "0dde7ef4a69b5522af6b3c753d2396ce037454371c66fda119804936850a5376",
+  "reports": [
+    {
+      "issuer": "002410",
+      "period": "2026H1",
+      "original_pdf_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+      "html_sha256": "798a682c13d6165acedb9a3f8b36dadedb78fbc91f7727e57771b4a11d92ceed",
+      "verdict": "BLOCK",
+      "independent_human_review": "NOT_CHECKED",
+      "exit_code": 4,
+      "issues": [
+        "PEER_CALIBRATION_STALE_OR_VAGUE",
+        "CHART_REVIEW_INCOMPLETE_profit-formation",
+        "CHART_REVIEW_INCOMPLETE_effects",
+        "CHART_REVIEW_INCOMPLETE_margin-transmission",
+        "CHART_REVIEW_INCOMPLETE_gross-profit-change",
+        "CHART_REVIEW_INCOMPLETE_profit-quality",
+        "CHART_REVIEW_INCOMPLETE_cash-formation",
+        "CHART_REVIEW_INCOMPLETE_working-capital",
+        "CHART_REVIEW_INCOMPLETE_cash-reinvestment",
+        "CHART_REVIEW_INCOMPLETE_balance-structure",
+        "CHART_REVIEW_INCOMPLETE_cash-close",
+        "AUTHOR_RUBRIC_PENDING",
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "ledger_sha256": "b56cdc33e5f209bdf249c091d31748ec89af1c43f2bd1539f264fd2cbc7df13e",
+      "figures": [
+        "profit-formation",
+        "effects",
+        "margin-transmission",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-formation",
+        "working-capital",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ]
+    },
+    {
+      "issuer": "600926",
+      "period": "2026H1",
+      "original_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "html_sha256": "f4440bd15bf0eb12325a3f742715ab26c4540d83bc629d941c8bb187a41ae4b2",
+      "verdict": "BLOCK",
+      "independent_human_review": "NOT_CHECKED",
+      "exit_code": 4,
+      "issues": [
+        "PEER_CALIBRATION_STALE_OR_VAGUE",
+        "CHART_REVIEW_INCOMPLETE_bank-profit-flow",
+        "CHART_REVIEW_INCOMPLETE_nii-change",
+        "CHART_REVIEW_INCOMPLETE_performance",
+        "CHART_REVIEW_INCOMPLETE_balances",
+        "AUTHOR_RUBRIC_PENDING",
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "ledger_sha256": "ce44933ae763e438e0795c010fb15000b443a00347e076011e22b214ec7c111d",
+      "figures": [
+        "bank-profit-flow",
+        "nii-change",
+        "performance",
+        "balances"
+      ]
+    }
+  ]
+}

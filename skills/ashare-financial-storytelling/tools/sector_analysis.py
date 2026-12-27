@@ -57,8 +57,8 @@ DELIVERY = Test('delivery', '结转收入能留下多少毛利？', 'rev', 'cogs
                 '分项目复核交付、结转成本与存货跌价。若合并改善而开发分部毛利下降，检查交付结构和非开发业务。')
 
 # A separated finance company: cash tests use the statement-bound trading-business CFO.
-CASH_EX_FIN = replace(CASH, right=ADJUSTED_CFO, labels=('合并净利润', '经营现金净额（剔除财务公司金融业务行）', '利润与现金之差'))
-INVEST_EX_FIN = replace(INVEST, left=ADJUSTED_CFO, labels=('经营现金净额（剔除财务公司金融业务行）', '购建长期资产付现', '购建后现金余量'))
+CASH_EX_FIN = replace(CASH, right=ADJUSTED_CFO, labels=('合并净利润', '经营现金净额（剔除合并现金表金融业务行）', '利润与现金之差'))
+INVEST_EX_FIN = replace(INVEST, left=ADJUSTED_CFO, labels=('经营现金净额（剔除合并现金表金融业务行）', '购建长期资产付现', '购建后现金余量'))
 
 MODELS = {'industrial': (CASH, INVEST, QUALITY, GROSS), 'bank': (INTEREST,),
           'insurance': (SERVICE,), 'securities': (MARKETS,), 'real_estate': (DELIVERY,)}

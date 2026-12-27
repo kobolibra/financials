@@ -164,7 +164,7 @@ def adopt_financial_subsidiary_cash(ledger):
         if 'measure_basis' in cfo:
             derived['measure_basis'] = 'cf:' + ADJUSTED_CFO
         derived.update(yuan=record['adjusted_cfo_yuan'], page=cfo['page'], classification='DERIVED',
-                       label='经营活动现金流量净额（剔除财务公司存贷款等金融业务行）' + ('（比较期）' if side else ''),
+                       label='经营活动现金流量净额（剔除存贷款等金融业务行）' + ('（比较期）' if side else ''),
                        derivation={'operation': 'signed_sum', 'terms': record['terms']},
                        extraction='FINANCIAL_SUBSIDIARY_CASH_SEPARATION_V1')
         facts[ADJUSTED_CFO + side] = derived

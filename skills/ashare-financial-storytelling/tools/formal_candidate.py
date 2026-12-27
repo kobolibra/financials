@@ -126,10 +126,12 @@ def compile_article(ledger, brief, story):
         'cash-close': '现金及等价物从{cash_open}变为{cash_close}。',
     }
     if 'group_surplus' in story['values']:
-        takeaways['cash-reinvestment'] = '合并经营现金扣购建为{group_surplus}，剔除财务公司金融业务行后为{surplus}。'
+        takeaways['cash-reinvestment'] = '合并经营现金扣购建为{group_surplus}，剔除合并现金表金融业务行后为{surplus}。'
     figures = []
     roles = {'effects':'secondary'}
     for key, i, kind in choices:
+        if lead['mode']=='gross' and key in ('gross-profit-change','operating-cash-direct'):
+            continue  # the lead already presents revenue and signed cost
         if key not in candidates:
             continue
         spec = candidates[key]
@@ -156,7 +158,7 @@ def compile_article(ledger, brief, story):
                 for suffix, expr in [('_now',level),('_old',previous),('_change',level+[[k,-s] for k,s in previous])]:
                     claims[ident+suffix] = dict(expression=expr,scale=100000000,decimals=4,signed=True)
             fig['analysis'] = ('扣除购建付现后，法定合并口径由 {{group_cash_old}} 亿元变为 {{group_cash_now}} 亿元，'
-                               '变动 {{group_cash_change}} 亿元。剔除财务公司金融业务行后，由 {{core_cash_old}} 亿元变为 '
+                               '变动 {{group_cash_change}} 亿元。剔除合并现金表金融业务行后，由 {{core_cash_old}} 亿元变为 '
                                '{{core_cash_now}} 亿元，变动 {{core_cash_change}} 亿元。两口径变动之差 {{finance_gap_change}} '
                                '亿元来自金融业务现金收付，不计作主营回款改善。下期若少付购建的贡献消失，再看剔除后的经营收现能否补足缺口。')
         if spec['family']=='signed_bridge':
@@ -167,6 +169,10 @@ def compile_article(ledger, brief, story):
                       ('disclosed-business-economics','margin-transmission','cash-formation',
                        'balance-structure','cash-reinvestment') else 'reference')
         figures.append(fig)
+    if lead['mode']=='gross':
+        focus['analysis'] += '按同一收入、成本口径对照，营业收入减营业成本得到营业毛利。'
+        if 'split' in panels:
+            focus['trend'] = '[quote:gross_split]。规模效应含售价、销量及组合，不能当成纯销量。'
     figures.insert(1, focus)
     draft.update(order=[f['id'] for f in figures], new_figures=figures, roles=roles,
                  glance=[s[1].split('。')[0]+'。' for s in sections])
@@ -191,13 +197,44 @@ def compile_article(ledger, brief, story):
                       context='上期 [y:'+k+'_prior] 亿元') for k in ('rev','parent_net','cfo')],
         accounting_identities=[dict(name='资产负债表',left='assets',right=[['liabilities',1],['equity',1]]),
                                dict(name='税后利润',left='net_profit',right=[['pretax',1],['income_tax',-1]])])
+    if lead['mode']=='gross' and 'split' in panels:
+        draft['article'].setdefault('calculations',[]).append('gross_split')
+
     return brief,draft
+
+
+def attach_contract_note(ledger, draft):
+    from decimal import Decimal
+    import fin_intake as fi
+    facts = ledger['facts']
+    if not all('contract_liabilities'+s in facts for s in ('','_prior')):
+        return
+    now,old = (Decimal(facts['contract_liabilities'+s]['yuan']) for s in ('','_prior'))
+    if now>=old:
+        return
+    with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+        for page,source in enumerate(doc,1):
+            text=' '.join(source.get_text().split())
+            m=re.search(r'合同负债 单位：元 项目 期末余额 期初余额 递延服务收入 ([0-9,.]+) ([0-9,.]+)',text)
+            reason=re.search(r'递延服务收入 (-[0-9,.]+) 主要包括.{1,105}?确认收 *入减少等',text)
+            if not m or not reason or tuple(Decimal(x.replace(',','')) for x in (*m.groups(),reason[1]))!=(now,old,now-old):
+                continue
+            article=draft['article']
+            article.setdefault('source_quotes',{}).update(deferred=dict(page=page,text=m.group()),rollforward=dict(page=page,text=reason.group()))
+            article['essays'][2]['paragraphs'].append(
+                '[quote:deferred]。[quote:rollforward]。预收形成的期末待履约余额下降，期初预收结转可以贡献当期收入却不产生同期回款。'
+                '余额净减不能直接当作经营现金流出或订单流失，仍需分别核对新增预收和履约进度。')
+            break
 
 
 def stage(base, ledger, brief, story):
     if (story['issuer'], story['period']) != (ledger['issuer']['code'],ledger['issuer']['fiscal_period']):
         raise ValueError('FORMAL_ISSUER_PERIOD_MISMATCH')
-    return stage_draft(base, ledger, *compile_article(ledger,brief,story))
+    revised,draft=compile_article(ledger,brief,story)
+    if story['lead']['mode']=='gross':
+        gross_evidence(ledger,draft)
+    attach_contract_note(ledger,draft)
+    return stage_draft(base,ledger,revised,draft)
 
 
 def stage_draft(base, ledger, revised, draft):
@@ -251,9 +288,36 @@ def capture(out):
         if (receipt['sha256'] != digest or receipt['browser'] != engine or
                 sorted(v['width'] for v in receipt['viewports']) != sorted(widths)):
             raise ValueError('FORMAL_BROWSER_RECEIPT_DRIFT')
-        evidence[engine+'_receipt'] = str(path.resolve().relative_to(fi.ROOT.resolve()))
+        evidence[engine+'_receipt'] = str(path.relative_to(out))
         views.extend(dict(browser=engine,width=w) for w in widths)
     if hashlib.sha256(html.read_bytes()).hexdigest() != digest:
         raise ValueError('FORMAL_HTML_CHANGED_DURING_CAPTURE')
     write(review, dict(status='NOT_CHECKED', independent_human_review='NOT_CHECKED',
                        browser_evidence=evidence, required_viewports=views))
+
+
+def gross_evidence(ledger,draft):
+    import fin_intake as fi
+    from material_notes import extract, by_kind
+    article=draft['article']
+    quotes=article.setdefault('source_quotes',{})
+    body=article['essays'][0]['paragraphs']
+    with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+        notes=extract(doc,ledger)
+        for kind,explanation in [
+            ('product','该行仅说明披露分类的收入与成本。缺双期完整勾稽，不能用单品替代全集团。'),
+            ('volume','依次为生产量、销售量、库存量及各自同比。销量变化不等同收入变化，仍须对照售价及品类组合。')]:
+            for i,record in enumerate(by_kind(notes,kind)[:3]):
+                text=' '.join(doc[record['page']-1].get_text().split())
+                match=re.search(r' *'.join(map(re.escape,record['printed'])),text)
+                if match and len(match.group())>=12:
+                    name=kind+'_'+str(i)
+                    quotes[name]=dict(page=record['page'],text=match.group())
+                    body.append('[quote:'+name+']。'+explanation)
+        for page,source in enumerate(doc,1):
+            text=' '.join(source.get_text().split())
+            match=re.search(r'财务费用(?:变动原因说明)?[：:][^。]{0,90}汇兑[^。]{1,80}。',text)
+            if match and len(match.group())>=12:
+                quotes['exchange']=dict(page=page,text=match.group())
+                body.append('公司解释为[quote:exchange]汇兑损益影响财务费用，不等于产品毛利或现金流量表汇率影响。')
+                break

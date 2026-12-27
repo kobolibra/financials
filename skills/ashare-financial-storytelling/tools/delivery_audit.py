@@ -561,7 +561,7 @@ def filing_cover(doc, code, name, period):
     }[period[4:]] + '报告'
     front = squash(doc[0].get_text())
     if '香港聯合交易所' not in front or '股份代號' not in front:
-        from start_report import listing_codes, COMPANY, legal_names
+        from start_report import listing_codes, COMPANY, legal_names, profile_codes, PROFILE_WINDOW
         pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
         joined = ''.join(map(squash, pages))
         titles = set(re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告', joined))
@@ -575,6 +575,16 @@ def filing_cover(doc, code, name, period):
             if COMPANY.fullmatch(head):
                 names.add(head)
         codes = listing_codes(pages)
+        profiles = [doc[i].get_text() for i in range(min(len(doc), PROFILE_WINDOW))
+                    if '公司股票简况' in squash(doc[i].get_text())]
+        if profiles:
+            codes |= profile_codes(profiles) | listing_codes(profiles)
+            names |= legal_names(profiles)
+            for text in map(squash,profiles):
+                if re.search(r'报告(?:全文)?摘要',text) or any(
+                        x not in (title,title.replace('年','',1)) for x in
+                        re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告',text)):
+                    return False
         if names - {name} or codes - {code}:
             return False
         if verify_identity(doc, code, name) and name in front:
