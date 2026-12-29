@@ -141,13 +141,15 @@ def table_sales(page, number):
             if len(cols) != 1 or not any("被购买方名称" in x for x in labels):
                 continue
             j = cols[0]
-            left,_,right,_ = table.rows[i].cells[j]
-            center = (left+right)/2
+            split = start>i+1 or '' in labels
+            if split:
+                left,_,right,_ = table.rows[i].cells[j]
+                center = (left+right)/2
             values = {}
             for idx in range(start,len(rows)):
                 subject = re.sub(r"\s+","",rows[idx][0] or "")
-                columns=[k for k,box in enumerate(table.rows[idx].cells) if box and box[0]<=center<box[2]]
-                if len(columns)!=1 or not subject or subject in values or subject in ('合计','小计'):
+                columns=[k for k,box in enumerate(table.rows[idx].cells) if box and box[0]<=center<box[2]] if split else [j]
+                if len(columns)!=1 or columns[0]>=len(rows[idx]) or not subject or subject in values or subject in ('合计','小计'):
                     return []
                 value = re.sub(r"\s+", "", rows[idx][columns[0]] or "")
                 if not re.fullmatch(MONEY,value):

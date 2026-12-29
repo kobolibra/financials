@@ -108,7 +108,7 @@ def compile_futures(ledger,wb,doc):
     title='营业利润'+('上升' if change>0 else '下降')+'，哪项贡献最大？'
     answer=driver['name']+'是营业利润变动中最大的同向贡献项。'
     alternative=rival['name']+'的变化也影响营业利润，仍需核对风险敞口和结算时点。'
-    test='下期若'+driver['name']+'同比贡献不再'+('为正' if change>0 else '为负')+'，撤回这一方向延续的判断。'
+    test='下期若'+driver['name']+'同比贡献不再'+('为正' if change>0 else '为负')+'，或仍同向但被其他项超过、追平，就撤回单独主导判断。'
     proof=driver['proof']
     thesis=dict(id='profit',question=title,conclusion=answer,mechanism='按原表列示方向逐期净算，同一合计与其子项只取一层。',
         strongest_alternative=alternative,evidence_status='ACCOUNTING_ATTRIBUTION',calculations=calculations,
@@ -138,13 +138,13 @@ def compile_futures(ledger,wb,doc):
     for i,(f,(summary,body,boundary)) in enumerate(zip(figs,copy)):
         f.update(eyebrow='合并口径 · 同期对照',question=QUESTIONS[i][0],takeaway=summary,analysis=body,counter=boundary,
                  trend=test if i==1 else '下期按相同范围复核'+f['nav']+'的变动。')
-    claims={c['id']:dict(expression=[[k,int(s)] for k,s in c['terms']],scale=100000000,decimals=5,signed=True) for c in calculations}
+    claims={c['id']:dict(expression=[[k,int(s)] for k,s in c['terms']],scale=100000000,decimals=2,signed=True) for c in calculations}
     draft=vb.offline_draft(ledger,vb.rc.assess(ledger))
     draft.update(new_figures=figs,order=[f['id'] for f in figs],roles={f['id']:'primary' if i==0 else 'secondary' for i,f in enumerate(figs)},
-                 glance=[answer,copy[5][0],test])
-    draft['article'].update(evidence_spread='SOURCE_BOUND_V1',title=title,deck=answer,
+                 glance=['两项净收入合计同比 {{effect_2}} 亿元。','经营净额 [y:cfo] 亿元，包含客户和交易所保证金收付，不能当作自由现金。','减值影响 {{effect_5}} 亿元，需区分转回和新增损失。'])
+    draft['article'].update(evidence_spread='SOURCE_BOUND_V1',title=title,deck='营业利润同比 [d:operating_profit] 亿元。'+driver['name']+'贡献 {{'+proof['id']+'}} 亿元，在同向因素中居首。',
         thesis=dict(title='从总额到净损益',body=copy[1][1]+alternative),quantified_claims=claims,
-        metrics=[dict(label=ledger['facts'][k]['label'],value='[y:'+k+'] 亿元',context='上期 [y:'+k+'_prior] 亿元') for k in ('total_rev','operating_profit','parent_net')],
+        metrics=[dict(label=ledger['facts'][k]['label'],value='[y:'+k+'] 亿元',context='同比 [d:'+k+'] 亿元') for k in ('total_rev','opex_total','operating_profit')],
         essays=[dict(id='spread',eyebrow='附注核对',title='货物交易留下多少差额？',paragraphs=['[quote:goods_spread]',copy[1][2]]),
                 dict(id='challenge',eyebrow='资金边界',title='下期如何复核？',paragraphs=['[quote:margin_cash]','替代解释。'+alternative,'下一期验证。'+test])],
         calculations=['futures_notes'],notes=[dict(theme=q,pages=sorted({book.page(k) for k in ks}),finding=body,boundary=boundary)

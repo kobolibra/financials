@@ -122,6 +122,14 @@ def compile_article(ledger, brief, story):
                  counter=lead['rival'], trend=lead['limit'])
     brief['editorial_selection']['lead_exhibit'].update(
         alternative='只列本期构成',tradeoff='两期共轴显示两项水平，旁列有符号差额，区分高基数和当期贡献。')
+    if lead['mode']=='tax':
+        focus=dict(id='effects',family='signed_bridge',nav='合并净利',question='税前变动和所得税如何影响合并净利润？',
+                   eyebrow='同比贡献 · 合并口径',adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1',
+                   rows=[['上期净利','net_profit_prior','start'],['税前变动',[['pretax',1],['pretax_prior',-1]],'step'],
+                         ['税费影响',[['income_tax_prior',1],['income_tax',-1]],'step'],['本期净利','net_profit','total']],
+                   takeaway=lead['answer'],analysis='税前利润变动 [d:pretax] 亿元，合并净利润变动 [d:net_profit] 亿元。',
+                   counter=lead['limit'],trend='下期若税费贡献转向、被其他同向贡献超过或与其并列，不再认定税项单独主导。')
+        brief['editorial_selection']['lead_exhibit']['tradeoff']='用零起点显示税前变化和税费影响，保留两期净利核对。'
     if lead['mode']=='reinvestment' and 'cfo_ex_fin' in ledger['facts']:
         from signed_panel import cash_effects
         focus.update(cash_effects(ledger))
@@ -279,10 +287,22 @@ def stage(base, ledger, brief, story):
         gross_evidence(ledger,draft)
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
+    from decimal import Decimal
     notes = profit_notes(ledger)
     if notes:
         article = draft['article']
         article.setdefault('calculations', []).append('profit_notes')
+        if story['lead']['mode']=='tax':
+            article['title']='合并净利润为何'+('上升' if Decimal(story['values']['d_net_profit']['result'])>0 else '下降')+'？'
+            article['metrics']=[dict(label=label,value='[y:'+k+'] 亿元',context='同比 [d:'+k+'] 亿元')
+                                for label,k in [('税前利润','pretax'),('所得税费用','income_tax'),('合并净利润','net_profit')]]
+            tax=profit_notes(ledger,tax_only=True)
+            article['deck']='税前利润同比 [d:pretax] 亿元。'+('[quote:tax_driver]' if tax else '所得税费用变动 [d:income_tax] 亿元。')
+            article['thesis']=dict(title='合并与归母',body='合并净利同比 [d:net_profit] 亿元，归母净利同比 [d:parent_net] 亿元。两者差异需核对少数股东损益。')
+            draft['glance']=['收入 [y:rev] 亿元，毛利率 [r:gm]%，同比 [p:gm] 个百分点。' if 'cogs_prior' in ledger['facts'] else '收入 [y:rev] 亿元。',
+                             '归母净利 [y:parent_net] 亿元，归属口径与合并净利分开。','经营净额 [y:cfo] 亿元，递延税项不等于当期收现。']
+            if tax:
+                draft['new_figures'][1]['analysis']+='[quote:tax_driver]'
         article['essays'].append(dict(id='tax-notes', eyebrow='合并附注',title='哪些损益变动需要单独核对？',
             paragraphs=[f'[quote:profit_note_{i}]' for i in range(len(notes))]))
     from acquisition_evidence import attach

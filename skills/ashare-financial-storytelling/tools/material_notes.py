@@ -542,7 +542,7 @@ def comparable(ledger, book):
     return seg
 
 
-def profit_notes(ledger):
+def profit_notes(ledger, *, tax_only=False):
     """Only use same-page paired rows reconciled independently to both group totals."""
     import fin_intake as fi
     import hashlib
@@ -585,6 +585,16 @@ def profit_notes(ledger):
                     if m and [money(m[2]),money(m[3])] != totals:
                         raise ValueError('NOTE_TOTAL_CONFLICT '+key)
                     require_pair(ledger,key,key+'_prior')
+                    if tax_only:
+                        if key=='income_tax':
+                            current,deferred=(a-b for _,a,b in rows)
+                            effect=-(current+deferred)
+                            def movement(amount):
+                                if not amount:
+                                    return '持平'
+                                return ('增加' if amount>0 else '减少')+f'{abs(amount)/10000:,.2f}万元'
+                            hits.setdefault(key,[]).append('当期所得税费用'+movement(current)+'，递延所得税费用'+movement(deferred)+'，合计使净利润'+movement(effect)+'。')
+                        continue
                     detail = '，'.join(f'{label}{(a-b)/10**8:+.5f}' for label,a,b in rows)
                     boundary = '递延税项变动不能外推为经营收现或长期税率变化。' if key=='income_tax' else ''
                     hits.setdefault(key,[]).append(f'第{page}页{title}，按原表符号同比变动（亿元）为{detail}，合计{(totals[0]-totals[1])/10**8:+.5f}。'+boundary)

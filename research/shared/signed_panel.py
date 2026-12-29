@@ -55,7 +55,8 @@ def panel(svg, ledger, fig, mobile):
         signs = (-1, 0)
     if fig.get("cash_bases"):
         gap = rows[1][1] - rows[0][1]
-        out.append(text(width - 15, 18, f"剔除−法定 {gap:+.2f}", "end"))
+        reverse = ledger["issuer"].get("cash_basis_version")==2
+        out.append(text(width - 15, 18, f"法定−剔除 {-gap:+.2f}" if reverse else f"剔除−法定 {gap:+.2f}", "end"))
         offset += 30
         for j, (label, _, terms) in enumerate(rows):
             change = rows[j][1] - amount(
@@ -98,8 +99,17 @@ def cash_effects(ledger):
     def delta(items):
         return items+[[k+"_prior",-s] for k,s in items]
     cap=[["cash_capex",-1]]
+    facts=ledger["facts"]
+    out_signs={1 if D(facts["op_outflow"+s]["yuan"])<0 else -1 for s in ("","_prior")}
+    if len(out_signs)!=1:
+        raise ValueError("CASH_OUTFLOW_BASIS")
+    statutory=[["op_inflow",1],["op_outflow",out_signs.pop()]]
+    for suffix in ("","_prior"):
+        if sum(D(facts[k+suffix]["yuan"])*s for k,s in statutory)!=D(facts["cfo"+suffix]["yuan"]):
+            raise ValueError("CASH_STATUTORY_MISMATCH")
     rows=[["上期余量",[[k+"_prior",s] for k,s in terms+cap],"start"],
-          ["经营变化",delta(terms),"step"],["购建影响",delta(cap),"step"],
+          ["法定经营变化",delta(statutory),"step"],["剔除金融行",delta(terms[1:]),"step"],
+          ["购建影响",delta(cap),"step"],
           ["本期余量",terms+cap,"total"]]
     items=[["法定经营",delta([["cfo",1]])],["剔除后经营",delta(terms)],["购建影响",delta(cap)]]
     return dict(family="signed_bridge",rows=rows,adaptive_layout="BRIDGE_LABEL_CLEARANCE_V1",
