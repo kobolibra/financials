@@ -571,6 +571,8 @@ def validate(ledger,story,root=ROOT):
             raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
         # An exchange announcement may precede the report cover.
         cover_text = ''.join(doc[i].get_text() for i in range(min(len(doc), 3)))
+        if fi.image_identity(doc,issuer['code'])==(issuer['name'],issuer['fiscal_period']):
+            cover_text = ''.join(doc[i].get_text() for i in range(min(len(doc),8)))
     else:
         cover_text = doc[0].get_text()
     if (len(doc)!=source['physical_pages_observed']

@@ -209,7 +209,7 @@ def _group_zero(doc, ledger, row, side, cell):
             continue
         def matches(label,key):
             hits=[r for r in rows if squash(r['label']).lstrip('一二三四五、')==label]
-            if not hits:return False
+            if not hits:return None
             if len(hits)!=1 or len(hits[0]['numbers'])!=len(cells):
                 raise ValueError('BANK_CONFLICT_ANCHOR '+key)
             return all(key+s in facts and numeric(c) is not None and
@@ -223,7 +223,7 @@ def _group_zero(doc, ledger, row, side, cell):
                         or numeric(cells[1-side]) not in (None,0)):
             raise ValueError('BANK_CONFLICT_NONZERO_OR_SIGN')
         if not (revenue and operating):
-            if joint or '本集团' in text or len(cells)==3:
+            if (revenue is False or operating is False) and (joint or '本集团' in text or len(cells)==3):
                 raise ValueError('BANK_CONFLICT_ANCHOR')
             continue
         zero=numeric(cells[1-side])
@@ -231,6 +231,25 @@ def _group_zero(doc, ledger, row, side, cell):
     if proven>1:
         raise ValueError('BANK_CONFLICT_DUPLICATE_PROOF')
     return proven == 1
+
+
+def same_expense_table(doc,anchor,row,issuer):
+    if anchor['page']==row['page']:
+        return True
+    from fin_intake import squash
+    first,last=sorted((anchor['page'],row['page']))
+    if last!=first+1:
+        return False
+    year=int(issuer['fiscal_period'][:4])
+    for page in (first,last):
+        text=squash(doc[page-1].get_text())
+        title=anchor['table']
+        if (issuer['name'] not in text or title not in text or '人民币'+anchor['source_unit'] not in text
+                or not re.search(r'本集团本(?:银行|行)',text)
+                or not paired_header(text,issuer['fiscal_period'],True)
+                or (page==last and not re.search(re.escape(title)+r'[（(]续[）)]',text))):
+            return False
+    return True
 
 
 def expense_evidence(doc,ledger):
@@ -262,7 +281,8 @@ def expense_evidence(doc,ledger):
         period=ledger['issuer']['fiscal_period' if not side else 'comparative_period']
         for key,row in rows.items():
             if (row['type']!='flow' or row['period']!=period or row['unit']!='元'
-                    or any(row[x]!=anchor[x] for x in ('table','page','source_unit'))
+                    or any(row[x]!=anchor[x] for x in ('table','source_unit'))
+                    or not same_expense_table(doc,anchor,row,ledger['issuer'])
                     or abs(row['source_cells'][0]['bbox'][2]-anchor['source_cells'][0]['bbox'][2])>10):
                 raise ValueError('BANK_AGGREGATE_BASIS '+key)
         v={k:D(row['yuan']) for k,row in rows.items()}

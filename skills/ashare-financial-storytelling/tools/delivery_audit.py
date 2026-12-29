@@ -565,6 +565,11 @@ def filing_cover(doc, code, name, period):
         pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
         from fin_intake import split_report_title
         image_first = not front and len(doc)>1
+        if image_first:
+            from fin_intake import image_identity
+            verified = image_identity(doc,code)
+            if verified:
+                return verified==(name,period)
         if image_first and len(doc)>2:
             pages.append(doc[2].get_text())
         joined = ''.join(map(squash, pages))
@@ -579,9 +584,12 @@ def filing_cover(doc, code, name, period):
         if re.search(r'报告(?:全文)?摘要', joined):
             return False
         names = legal_names(pages)
-        for line in map(squash, '\n'.join(pages).splitlines()):
+        lines = list(map(squash, '\n'.join(pages).splitlines()))
+        for index,line in enumerate(lines):
             head = re.split(r'20[0-9]{2}年?', line)[0]
             if COMPANY.fullmatch(head):
+                if index and '《' in lines[index-1] and lines[index-1].rsplit('《',1)[1]+head==name and '》' in line:
+                    continue
                 names.add(head)
         codes = listing_codes(pages)
         profiles = [doc[i].get_text() for i in range(min(len(doc), PROFILE_WINDOW))

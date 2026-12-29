@@ -112,6 +112,28 @@ def split_report_title(pages):
         return year,kind
 
 
+def image_identity(doc, code):
+    """A textless cover needs independent title, glossary, listing and period columns."""
+    if len(doc)<4 or squash(doc[0].get_text()):
+        return None
+    from start_report import legal_names, listing_codes, profile_codes
+    pages = [doc[i].get_text() for i in range(1,min(8,len(doc)))]
+    text = ''.join(map(squash,pages))
+    periods = set(re.findall(r'报告期指(20\d\d年\d+月\d+日至20\d\d年\d+月\d+日)',text))
+    names = legal_names(pages)
+    if (len(periods)!=1 or len(names)!=1 or (listing_codes(pages)|profile_codes(pages))!={code}
+            or '公司股票简况' not in text or '报告摘要' in text or '报告全文摘要' in text
+            or not re.search('重要提示.*?半年度报告',squash(pages[0]))):
+        return None
+    span = periods.pop()
+    year = span[:4]
+    if (span!=f'{year}年1月1日至{year}年6月30日'
+            or f'项目{year}年1-6月{int(year)-1}年1-6月' not in text
+            or any(t!=year+'年半年度报告' for t in re.findall(r'20\d\d年(?:半年度|年度|第.季度)报告',text))):
+        return None
+    return names.pop(),year+'H1'
+
+
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
@@ -132,6 +154,8 @@ def detect_identity(doc, code: str) -> dict:
             year_cn = title[1].translate(str.maketrans('0123456789', '零一二三四五六七八九'))
             if cover.count(year_cn + '年年报') >= 2:
                 identity_period = (title[1], 'FY')
+    if not identity_period and (verified := image_identity(doc,code)):
+        identity_period=(verified[1][:4],'H1')
     if not identity_period:
         sys.exit("COVER_REPORT_TYPE_NOT_FOUND: inspect page 1; abstracts (摘要) and English versions are not accepted")
     if "摘要" in cover[: cover.find("报告") + 6]:
