@@ -190,3 +190,27 @@ class Review(unittest.TestCase):
         result = rc.consolidated_finance_evidence(l)
         self.assertEqual(result["status"], "UNPROVEN")
         self.assertIn("fincf_deposits_in", result["cash_unpaired"])
+
+    def test_conversion_volume_scope(self):
+        from formal_candidate import conversion_volumes
+        from types import SimpleNamespace
+        ledger = industrial_group()
+        ledger['issuer']['filing_sha256'] = SHA
+        header = '产销量情况分析表 产品 单位 生产量 销售量 库存量 同比变化（%）'
+        entries = ['甲类 吨', '乙类 吨', '丙类 吨', '丁类 台']
+        rows = ' '.join(e+' 10.00 11.00 12.00 1.00 2.00 3.00' for e in entries)
+        def run(text):
+            article = dict(essays=[dict(paragraphs=[])])
+            conversion_volumes([SimpleNamespace(get_text=lambda:text)], ledger, article)
+            return article
+        result = run(header+' '+rows)
+        quotes = result['source_quotes']
+        self.assertEqual(len(quotes), 4)
+        self.assertTrue(all(q['text'] in header+' '+rows for q in quotes.values()))
+        body = result['essays'][0]['paragraphs']
+        self.assertIn('按吨计',body[1])
+        self.assertIn('按台计',body[2])
+        self.assertIn('并表',body[3])
+        for bad in [rows, rows+' '+header, header+' 产销量情况说明 '+rows, header.replace('生产量 销售量','销售量 生产量')+' '+rows,
+                    header+' '+rows.replace(' 吨','').replace(' 台','')]:
+            self.assertNotIn('source_quotes', run(bad))

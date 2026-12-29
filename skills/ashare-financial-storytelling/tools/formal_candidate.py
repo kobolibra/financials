@@ -397,6 +397,10 @@ def stage(base, ledger, brief, story):
     revised,draft=compile_article(ledger,brief,story)
     if story['lead']['mode']=='gross':
         gross_evidence(ledger,draft)
+    elif story['lead']['mode']=='conversion':
+        import fin_intake as fi
+        with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+            conversion_volumes(doc,ledger,draft['article'])
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
     from decimal import Decimal
@@ -501,6 +505,43 @@ def capture(out):
         raise ValueError('FORMAL_HTML_CHANGED_DURING_CAPTURE')
     write(review, dict(status='NOT_CHECKED', independent_human_review='NOT_CHECKED',
                        browser_evidence=evidence, required_viewports=views))
+
+
+def conversion_volumes(doc, ledger, article):
+    """Preserve unit-bearing production-table rows, never divide consolidated sales by them."""
+    from material_notes import extract, by_kind
+    groups = {}
+    for record in by_kind(extract(doc, ledger), 'volume'):
+        page = record['page']
+        header = doc[record.get('header_page', page)-1].get_text()
+        # Compaction may absorb the start of a note into the first row label.
+        if '产销量情况说明' in re.sub(r'\s+', '', doc[page-1].get_text())[:record['end']]:
+            continue
+        prefix = re.sub(r'\s+', '', header)
+        if 'header_page' not in record:
+            prefix = prefix[:record['start']]
+        table = prefix.rpartition('产销量情况分析表')[2]
+        if '生产量销售量库存量' not in table or '产销量情况说明' in table:
+            continue
+        text = ' '.join(doc[page-1].get_text().split())
+        match = re.search(r' *'.join(map(re.escape, record['printed'])), text)
+        if not match or len(match.group()) < 12:
+            continue
+        unit = record['unit'].split('、')[0]
+        groups.setdefault(unit, []).append(dict(page=page, text=match.group()))
+    if not groups:
+        return
+    quotes = article.setdefault('source_quotes', {})
+    body = article['essays'][0]['paragraphs']
+    body.append('产销表前三列数量依次为生产量、销售量和库存量。按原表单位分列，不能跨单位加总销量。')
+    for i, (unit, records) in enumerate(groups.items()):
+        refs = []
+        for j, row in enumerate(records):
+            key = f'sales_volume_{i}_{j}'
+            quotes[key] = row
+            refs.append('[quote:'+key+']')
+        body.append('按'+unit+'计。'+'。'.join(refs)+'。')
+    body.append('收购可能改变并表期间和产品组合。未核实同范围销量前，不由合并收入倒推单价或内生增速。')
 
 
 def gross_evidence(ledger,draft):
