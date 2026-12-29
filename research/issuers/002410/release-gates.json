@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "release_class": "source_limited_preview",
+  "status_label": "来源限定研究 · 未经人工二审",
+  "sector_adapter": "software",
+  "accounting_basis": "software_consolidated_cash_and_financial_items_reconciliation",
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/source/002410_2026H1_complete_original.pdf",
+      "scope": "完整原件和财报身份、物理页、SHA 核验。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/qa.json",
+      "scope": "合并三表原件列重放，账本与物理源格逐项验证。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/qa.json",
+      "scope": "原件会计勾稽、账本及展示金额复验。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/publication.json",
+      "scope": "作者研究与最强替代解释已写入正文，并给出下一次披露的检验。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/figure-briefs.json",
+      "scope": "逐图使用对应的来源金额、期间和会计关系。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/editorial-self-review.json",
+      "scope": "执行者按实际1440/768/390 Chromium及375 WebKit整页与逐图做11项R/V自评，所有维度>=2、均分>=2.5且无P0；不代表独立人类研究/艺术二审。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/visual-qa/result.json",
+      "scope": "新版完整HTML已在真实Chromium 1440/768/390及WebKit375核验当前SHA、原始元金额、逐图SVG与浏览器读图；执行者视觉自评已完成，独立人类研究和审美二审仍为NOT_CHECKED。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/002410/qa.json",
+      "scope": "共享出版器从完整 PDF 对应的版本化证据重建。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核本稿引用的重大附注，完整附注独立审查待核。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "限定本文所列源格，完整附注勾稽待核。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核巨潮原件，未与交易所判断是否逐字节一致。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "本次报道依据指定完整原件，估值及完整历史同业对照待核。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "第二位独立人类研究和视觉审阅待核。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "待合并后按本次提交核对生产目录及报告原始字节。"
+    }
+  },
+  "code": "002410",
+  "company": "广联达科技股份有限公司",
+  "period": "2026H1",
+  "report_route": "/002410.html",
+  "report_file": "public/002410.html",
+  "source_pdf": {
+    "path": "research/issuers/002410/source/002410_2026H1_complete_original.pdf",
+    "sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+    "bytes": 1142107,
+    "physical_pages": 165,
+    "official_original_byte_equivalence": "NOT_CHECKED"
+  },
+  "ledger_file": "research/issuers/002410/source-ledger.json",
+  "figure_briefs_file": "research/issuers/002410/figure-briefs.json",
+  "sankey": {
+    "decision": "USED_CONSERVED",
+    "proof": "research/issuers/002410/figure-briefs.json",
+    "scope": "营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。"
+  },
+  "published_html_sha256": "87c2036b8e15fa31d6c310ee5349811dd44089a70ef3d4472b3db68e1d1bde8c"
+}

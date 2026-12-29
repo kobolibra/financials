@@ -937,7 +937,7 @@ def publish(folder,out=None,*,catalog_report=False):
         alias,name=k.split(':',1);other=lx['_external'][alias];fx=other['facts'][name]
         return '<tr><th>'+H(fx['label'])+'</th><td>'+H(fx['period'])+'</td><td class="number">'+H(fx['yuan'])+'</td><td>另一期原件披露</td><td><a href="'+other['source']['official_announcement']+'#page='+str(fx['page'])+'">'+H(other['issuer']['fiscal_period'])+' 原件 p.'+str(fx['page'])+'</a></td></tr>'
     for i,f in enumerate(story['figures']):
-        if offline and not catalog_report and story.get('evidence_spread')=='SOURCE_BOUND_V1':
+        if offline and (not catalog_report or story.get('catalog_change_axis')) and story.get('evidence_spread')=='SOURCE_BOUND_V1':
             f=dict(f,_change_axis=True)
         if f['family']=='period_columns':f=dict(f,_external_specs=story.get('external_ledgers',{}))
         allkeys=cited(f);keys=[k for k in allkeys if ':' not in k];external_rows=''.join(source_row(k) for k in dict.fromkeys(allkeys) if ':' in k)
@@ -1067,8 +1067,11 @@ def publish(folder,out=None,*,catalog_report=False):
                     from analysis_workbook import Book
                     appendix += revenue_exhibit(bank_revenue(Book(ledger)))
                 html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
-            if not catalog_report:
+            if not catalog_report or story.get('catalog_change_axis'):
                 reader = (ROOT/'site/report_reader.js').read_text(encoding='utf-8')
+                if catalog_report:
+                    # The portal already enhances its embedded document once.
+                    reader = 'if (window.top === window) {\n' + reader + '\n}'
                 html = html.replace('</body>', '<script>'+reader+'</script></body>', 1)
         if not catalog_report:
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')

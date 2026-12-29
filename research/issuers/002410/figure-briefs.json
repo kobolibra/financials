@@ -1,0 +1,724 @@
+{
+  "issuer": "002410",
+  "report": "2026H1",
+  "source_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+  "figure_briefs": [
+    {
+      "id": "profit-formation",
+      "family": "income_flow_v3",
+      "question": "哪项业务支撑本期收入，最终留下多少归母利润？",
+      "takeaway": "数字成本贡献营业收入的 81.79%。26.13 亿元营业收入经过成本、费用、其他损益与税项后，归母净利润为 2.00 亿元。",
+      "identity": "营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。",
+      "counter": "第 22 页数字成本毛利率为 94.38%，数字施工为 55.46%。高毛利业务份额下降，全公司毛利率仍升，单看结构不足以解释。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        21,
+        52,
+        53
+      ],
+      "facts": [
+        "admin",
+        "asset_disposal",
+        "asset_impairment",
+        "cogs",
+        "credit_impairment",
+        "fair_value",
+        "fee_income",
+        "fin_interest_income",
+        "finance",
+        "income_tax",
+        "investment_income",
+        "nci",
+        "net_profit",
+        "nonop_expense",
+        "nonop_income",
+        "operating_profit",
+        "other_income",
+        "parent_net",
+        "pretax",
+        "rd_expense",
+        "rev",
+        "seg1_rev",
+        "seg2_rev",
+        "seg3_rev",
+        "seg4_rev",
+        "seg5_rev",
+        "selling",
+        "tax_surcharge"
+      ],
+      "source_expressions": {}
+    },
+    {
+      "id": "effects",
+      "family": "signed_bridge",
+      "question": "剔除金融行后，购建少付贡献多少？",
+      "takeaway": "剔除金融行后，少付购建比经营改善多 709.84 万元。两项合计令缺口收窄 0.8033 亿元。",
+      "identity": "经营现金净额的改善与购建少付相加，等于剔除金融行后购建余量的同比变动。",
+      "counter": "按法定合并口径，经营改善 2.0194 亿元，超过购建少付的 0.4371 亿元。剔除金融行后，经营只改善 0.3661 亿元，主因反转。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        55,
+        56
+      ],
+      "facts": [
+        "cfo_prior",
+        "fincf_interest_fee_in_prior",
+        "fincf_loans_out_prior",
+        "cash_capex_prior",
+        "cfo",
+        "fincf_interest_fee_in",
+        "fincf_loans_out",
+        "cash_capex"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "上期余量",
+            [
+              [
+                "cfo_prior",
+                1
+              ],
+              [
+                "fincf_interest_fee_in_prior",
+                -1
+              ],
+              [
+                "fincf_loans_out_prior",
+                1
+              ],
+              [
+                "cash_capex_prior",
+                -1
+              ]
+            ],
+            "start"
+          ],
+          [
+            "经营改善",
+            [
+              [
+                "cfo",
+                1
+              ],
+              [
+                "fincf_interest_fee_in",
+                -1
+              ],
+              [
+                "fincf_loans_out",
+                1
+              ],
+              [
+                "cfo_prior",
+                -1
+              ],
+              [
+                "fincf_interest_fee_in_prior",
+                1
+              ],
+              [
+                "fincf_loans_out_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "购建少付",
+            [
+              [
+                "cash_capex",
+                -1
+              ],
+              [
+                "cash_capex_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "本期余量",
+            [
+              [
+                "cfo",
+                1
+              ],
+              [
+                "fincf_interest_fee_in",
+                -1
+              ],
+              [
+                "fincf_loans_out",
+                1
+              ],
+              [
+                "cash_capex",
+                -1
+              ]
+            ],
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "margin-transmission",
+      "family": "ratio_dumbbell",
+      "question": "毛利率与归母净利率同向变化吗？",
+      "takeaway": "两者反向。毛利率上升 1.02 个百分点，归母净利率下降。",
+      "identity": "空心点为上年同期，实心点为本期。",
+      "counter": "第 22 页只列主要产品毛利率。综合毛利率上升可来自结构、成本或售价，不能推断任何单品提价。第 20 页研发投入 7.7258 亿元和第 52 页费用 8.4209 亿元口径不同，不把差额当作资本化额。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        8,
+        52,
+        53
+      ],
+      "facts": [
+        "rev",
+        "cogs",
+        "rev_prior",
+        "cogs_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "parent_net",
+        "parent_net_prior",
+        "adjusted_parent",
+        "adjusted_parent_prior"
+      ],
+      "source_expressions": {
+        "periods": [
+          "2025H1",
+          "2026H1"
+        ],
+        "rows": [
+          {
+            "label": "毛利率",
+            "num": [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "den": "rev",
+            "prior_num": [
+              [
+                "rev_prior",
+                1
+              ],
+              [
+                "cogs_prior",
+                -1
+              ]
+            ],
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "营业利润率",
+            "num": "operating_profit",
+            "den": "rev",
+            "prior_num": "operating_profit_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "归母净利率",
+            "num": "parent_net",
+            "den": "rev",
+            "prior_num": "parent_net_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "扣非归母净利率",
+            "num": "adjusted_parent",
+            "den": "rev",
+            "prior_num": "adjusted_parent_prior",
+            "prior_den": "rev_prior"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gross-profit-change",
+      "family": "signed_bridge",
+      "question": "收入与成本各影响了多少毛利？",
+      "takeaway": "收入下降影响 −1.70 亿元，成本减少贡献 +0.48 亿元，合计毛利减少 1.23 亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "规模包含销量、售价和品类组合。若只看收入增减，会漏掉每元收入留下的毛利变化。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        52
+      ],
+      "facts": [
+        "rev_prior",
+        "cogs_prior",
+        "rev",
+        "cogs"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "上期毛利",
+            [
+              [
+                "rev_prior",
+                1
+              ],
+              [
+                "cogs_prior",
+                -1
+              ]
+            ],
+            "start"
+          ],
+          [
+            "收入变化",
+            [
+              [
+                "rev",
+                1
+              ],
+              [
+                "rev_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "成本变化影响",
+            [
+              [
+                "cogs_prior",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "本期毛利",
+            [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "profit-quality",
+      "family": "signed_bridge",
+      "question": "扣非后，利润降幅会缩小吗？",
+      "takeaway": "扣非后降幅扩大。扣非归母少 0.42 亿元，归母少 0.37 亿元，非经常性净影响同比增加 0.05 亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "课题研发等补助为税前金额，不等于全部非经常净影响。扣非本身也包含经营波动。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        8,
+        53
+      ],
+      "facts": [
+        "adjusted_parent",
+        "adjusted_parent_prior",
+        "parent_net",
+        "parent_net_prior"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "扣非归母净利润",
+            "adjusted_parent",
+            "start"
+          ],
+          [
+            "非经常性损益净影响",
+            [
+              [
+                "parent_net",
+                1
+              ],
+              [
+                "adjusted_parent",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "归母净利润",
+            "parent_net",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cash-formation",
+      "family": "signed_bridge",
+      "question": "哪些调节拉开了利润与经营现金？",
+      "takeaway": "合并净利2.2199亿元，经营现金-3.5161亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        53,
+        55,
+        134
+      ],
+      "facts": [
+        "net_profit",
+        "provisions",
+        "depreciation",
+        "rou_amort",
+        "intangible_amort",
+        "deferred_amort",
+        "disposal_loss",
+        "scrap_loss",
+        "fair_loss",
+        "finance_adjustment",
+        "investment_loss",
+        "dta_decrease",
+        "dtl_increase",
+        "inventory_release",
+        "operating_ar_change",
+        "operating_ap_change",
+        "cfo_other",
+        "cfo"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "合并净利润",
+            "net_profit",
+            "start"
+          ],
+          [
+            "资产减值准备",
+            "provisions",
+            "step"
+          ],
+          [
+            "固定资产折旧、油气资产折耗、生产性生物资产折旧",
+            "depreciation",
+            "step"
+          ],
+          [
+            "使用权资产折旧",
+            "rou_amort",
+            "step"
+          ],
+          [
+            "无形资产摊销",
+            "intangible_amort",
+            "step"
+          ],
+          [
+            "长期待摊费用摊销",
+            "deferred_amort",
+            "step"
+          ],
+          [
+            "处置固定资产、无形资产和其他长期资产的损失",
+            "disposal_loss",
+            "step"
+          ],
+          [
+            "固定资产报废损失",
+            "scrap_loss",
+            "step"
+          ],
+          [
+            "公允价值变动损失",
+            "fair_loss",
+            "step"
+          ],
+          [
+            "财务费用",
+            "finance_adjustment",
+            "step"
+          ],
+          [
+            "投资损失",
+            "investment_loss",
+            "step"
+          ],
+          [
+            "递延所得税资产减少",
+            "dta_decrease",
+            "step"
+          ],
+          [
+            "递延所得税负债增加",
+            "dtl_increase",
+            "step"
+          ],
+          [
+            "存货的减少",
+            "inventory_release",
+            "step"
+          ],
+          [
+            "经营性应收项目的减少",
+            "operating_ar_change",
+            "step"
+          ],
+          [
+            "经营性应付项目的增加",
+            "operating_ap_change",
+            "step"
+          ],
+          [
+            "其他",
+            "cfo_other",
+            "step"
+          ],
+          [
+            "经营现金净额",
+            "cfo",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "working-capital",
+      "family": "stock_delta",
+      "question": "哪些经营余额改变了资金占用？",
+      "takeaway": "应收账款增加，合同负债减少。客户欠款增加的同时，预收款提供的资金支持减弱。",
+      "identity": "各条为期末余额减年初余额；资产增加或负债减少占用资金。",
+      "counter": "第 134 页经营性应收、应付调节分别为 −160,005,912.16 元和 −700,408,393.66 元。调节范围更广，不能把单项余额差取反或相加推算经营现金。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        47,
+        48
+      ],
+      "facts": [
+        "ar_prior",
+        "ar",
+        "inventory_prior",
+        "inventory",
+        "ap_prior",
+        "ap",
+        "contract_liabilities_prior",
+        "contract_liabilities"
+      ],
+      "source_expressions": {}
+    },
+    {
+      "id": "cash-reinvestment",
+      "family": "signed_bridge",
+      "question": "扣除购建后，两种口径的现金缺口相差多少？",
+      "takeaway": "本期剔除金融行后，缺口比法定口径多 1.26 亿元。同比看，两种口径的缺口都收窄。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "剔除两行只作敏感性分析，不能当作软件分部现金流。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        55,
+        56
+      ],
+      "facts": [
+        "cfo",
+        "cash_capex",
+        "fincf_interest_fee_in",
+        "fincf_loans_out",
+        "cfo_prior",
+        "cash_capex_prior",
+        "fincf_interest_fee_in_prior",
+        "fincf_loans_out_prior"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "经营现金净额",
+            "cfo",
+            "start"
+          ],
+          [
+            "现金购建支出",
+            [
+              [
+                "cash_capex",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "购建后现金差额",
+            [
+              [
+                "cfo",
+                1
+              ],
+              [
+                "cash_capex",
+                -1
+              ]
+            ],
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "balance-structure",
+      "family": "comparison",
+      "question": "负债减少，主要是合同负债下降吗？",
+      "takeaway": "负债减少 6.77 亿元，其中合同负债减少 1.84 亿元。其余负债降幅更大。",
+      "identity": "两期合并资产均等于负债加权益。其余负债为负债合计扣除合同负债。",
+      "counter": "第 125 页未分别列出新增预收和期初结转金额。净额下降不等于丢单，其余负债下降也不能都算作还贷。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        48,
+        49
+      ],
+      "facts": [
+        "assets",
+        "assets_prior",
+        "liabilities",
+        "liabilities_prior",
+        "equity",
+        "equity_prior",
+        "contract_liabilities_prior",
+        "contract_liabilities"
+      ],
+      "source_expressions": {
+        "periods": [
+          "2025-12-31",
+          "2026-06-30"
+        ],
+        "pairs": [
+          [
+            "合同负债",
+            [
+              [
+                "contract_liabilities_prior",
+                1
+              ]
+            ],
+            [
+              [
+                "contract_liabilities",
+                1
+              ]
+            ]
+          ],
+          [
+            "其余负债",
+            [
+              [
+                "liabilities_prior",
+                1
+              ],
+              [
+                "contract_liabilities_prior",
+                -1
+              ]
+            ],
+            [
+              [
+                "liabilities",
+                1
+              ],
+              [
+                "contract_liabilities",
+                -1
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cash-close",
+      "family": "signed_bridge",
+      "question": "经营、投资和融资如何改变现金余额？",
+      "takeaway": "现金及等价物从40.3570亿元变为30.8420亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "筹资净额包括还本、借款与分配。现金等价物与货币资金的范围不同，期末余额不能直接当作偿债空间。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        55,
+        56
+      ],
+      "facts": [
+        "cash_open",
+        "cfo",
+        "cfi",
+        "cff",
+        "cash_fx",
+        "cash_close"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "期初现金及现金等价物余额",
+            "cash_open",
+            "start"
+          ],
+          [
+            "经营活动产生的现金流量净额",
+            [
+              [
+                "cfo",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "投资活动产生的现金流量净额",
+            [
+              [
+                "cfi",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "筹资活动产生的现金流量净额",
+            [
+              [
+                "cff",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "汇率变动对现金及现金等价物的影响",
+            [
+              [
+                "cash_fx",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "期末现金及现金等价物余额",
+            "cash_close",
+            "total"
+          ]
+        ]
+      }
+    }
+  ]
+}

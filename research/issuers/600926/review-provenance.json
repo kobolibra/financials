@@ -1,0 +1,14 @@
+{
+  "scope": "AI review of frozen manuscript before catalog packaging",
+  "human": "NOT_CHECKED",
+  "manifest_sha256": "970f0f6ba398503e9ab00c098c195b7bd68d7df8eda2d86bb2ad56dc9ca4bf95",
+  "reviewed_html_sha256": "261f4e46f3b24014f27a58d15a58e0def0d9d78bba824f2d595e492c1ba0b712",
+  "reviewed_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+  "author_review_sha256": "da64100a0796592d3cff372762b8aabeefd422bfd61fee9a11c78925e7df2b54",
+  "team_receipt_sha256": "bdabf8b7a644a2b9e6bafd988e2cd425392cf1c0a76a304b4e56fb65838a3e36",
+  "decisions": {
+    "finance": "PASS",
+    "visual": "PASS"
+  },
+  "catalog_html_sha256": "1d08791b1807116f72299cd213d1ea618e06c758966bd5b4264046d9bd8ae6f4"
+}

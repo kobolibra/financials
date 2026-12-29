@@ -1,0 +1,47 @@
+{
+  "editorial": {
+    "figures": [
+      {
+        "index": 0,
+        "id": "bank-profit-flow",
+        "title": "本期营业收入来自哪里，扣除支出后还剩多少？",
+        "role": "primary",
+        "rationale": "图示核验 · 银行利润桑基",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 1,
+        "id": "nii-change",
+        "title": "净利息收入为何增加？",
+        "role": "secondary",
+        "rationale": "图示核验 · 净利息变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
+        "id": "performance",
+        "title": "少提信用减值能解释全部归母增量吗？",
+        "role": "secondary",
+        "rationale": "图示核验 · 归母变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 3,
+        "id": "balances",
+        "title": "风险加权资产增长后，资本充足率为何回落？",
+        "role": "secondary",
+        "rationale": "图示核验 · 资本与扩表",
+        "summary": false,
+        "focus": []
+      }
+    ],
+    "hero_position": "first"
+  },
+  "issuer": "600926",
+  "period": "2026H1",
+  "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+  "schema": "financials.offline_editorial.v1"
+}

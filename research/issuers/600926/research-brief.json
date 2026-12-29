@@ -1,0 +1,260 @@
+{
+  "schema": "financials.research_evidence.v1",
+  "status": "OFFLINE_RESEARCH",
+  "issuer": "600926",
+  "fiscal_period": "2026H1",
+  "source_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+  "sector_route": "bank",
+  "theses": [
+    {
+      "id": "interest",
+      "question": "净利息收入为何增加？",
+      "conclusion": "净利息收入增加，利息支出下降的影响更大。",
+      "mechanism": "利息收入减利息支出逐期核对。支出变动取反，净额占收息比不能替代净息差。",
+      "strongest_alternative": "利息收入变化也会改变净额，但其绝对贡献小于利息支出。仍需平均余额与分项利率区分规模和定价。",
+      "evidence_status": "ACCOUNTING_ATTRIBUTION",
+      "calculations": [
+        {
+          "id": "driver",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "fin_interest_expense",
+              "-1"
+            ],
+            [
+              "fin_interest_expense_prior",
+              "1"
+            ]
+          ],
+          "expected_yuan": "1963275000"
+        },
+        {
+          "id": "rival",
+          "type": "FLOW_YOY_DELTA",
+          "terms": [
+            [
+              "fin_interest_income",
+              "1"
+            ],
+            [
+              "fin_interest_income_prior",
+              "-1"
+            ]
+          ],
+          "expected_yuan": "545948000"
+        }
+      ],
+      "source_fact_keys": [
+        "admin_fin",
+        "admin_fin_prior",
+        "asset_disposal",
+        "asset_disposal_prior",
+        "assets",
+        "assets_prior",
+        "credit_impairment",
+        "credit_impairment_prior",
+        "deposits",
+        "deposits_prior",
+        "equity",
+        "equity_prior",
+        "fair_value",
+        "fair_value_prior",
+        "fee_net",
+        "fee_net_prior",
+        "fin_interest_expense",
+        "fin_interest_expense_prior",
+        "fin_interest_income",
+        "fin_interest_income_prior",
+        "fx_gain",
+        "fx_gain_prior",
+        "income_tax",
+        "income_tax_prior",
+        "investment_income",
+        "investment_income_prior",
+        "liabilities",
+        "liabilities_prior",
+        "loans",
+        "loans_prior",
+        "net_profit",
+        "net_profit_prior",
+        "nii",
+        "nii_prior",
+        "nonop_expense",
+        "nonop_expense_prior",
+        "nonop_income",
+        "nonop_income_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "opex_total",
+        "opex_total_prior",
+        "other_business_rev",
+        "other_business_rev_prior",
+        "other_income",
+        "other_income_prior",
+        "parent_net",
+        "parent_net_prior",
+        "pretax",
+        "pretax_prior",
+        "rev",
+        "rev_prior"
+      ],
+      "argument": {
+        "driver": "driver",
+        "rival": "rival"
+      },
+      "discriminating_evidence": {
+        "status": "SOURCE_FACTS",
+        "source_fact_keys": [
+          "fin_interest_income",
+          "fin_interest_income_prior"
+        ]
+      },
+      "next_disclosure_test": {
+        "period": "20269M",
+        "metric": "利息支出对净利息变动的贡献",
+        "metric_terms": [
+          [
+            "fin_interest_expense",
+            -1
+          ]
+        ],
+        "baseline_calc": "driver",
+        "baseline_yuan": "1963275000",
+        "threshold_yuan": "0",
+        "operator": "LE",
+        "comparison": "20259M",
+        "period_alignment": "NEXT_YTD_VS_PRIOR_YEAR_SAME_INTERVAL",
+        "falsifies_when": "2026年前三季度若利息支出对净利息收入的同比贡献不再为正，撤回主因延续判断。"
+      }
+    }
+  ],
+  "editorial_selection": {
+    "version": 2,
+    "lead_thesis_id": "interest",
+    "candidates": [
+      {
+        "question": "净利息收入为何增加？",
+        "decision": "lead",
+        "source_fact_keys": [
+          "fin_interest_expense",
+          "fin_interest_expense_prior",
+          "fin_interest_income",
+          "fin_interest_income_prior"
+        ],
+        "rationale": "净利息收入增加，利息支出下降的影响更大。"
+      },
+      {
+        "question": "信用减值是否改变盈利方向？",
+        "decision": "support",
+        "source_fact_keys": [
+          "credit_impairment",
+          "parent_net"
+        ],
+        "rationale": "信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。"
+      }
+    ],
+    "lead_exhibit": {
+      "figure_id": "nii-change",
+      "answer": "净利息收入增加，利息支出下降的影响更大。",
+      "alternative": "只比较净利息两期水平",
+      "tradeoff": "并列收息和付息的有符号贡献，避免净额掩盖抵消。"
+    }
+  },
+  "question_review": {
+    "Q1": {
+      "decision": "B",
+      "answer": "净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。",
+      "source_fact_keys": [
+        "nii",
+        "fee_net"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q2": {
+      "decision": "B",
+      "answer": "营业收入变动 {{rev}} 亿元，归母利润变动 {{parent_net}} 亿元。投资收益和估值变化不能外推为稳定息差。",
+      "source_fact_keys": [
+        "rev",
+        "parent_net"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q3": {
+      "decision": "B",
+      "answer": "营业支出同比变动 {{opex_total}} 亿元，所得税变动 {{income_tax}} 亿元。两项在利润桥中均按减项处理。",
+      "source_fact_keys": [
+        "opex_total",
+        "income_tax"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q4": {
+      "decision": "B",
+      "answer": "信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。",
+      "source_fact_keys": [
+        "credit_impairment",
+        "loans"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q5": {
+      "decision": "B",
+      "answer": "利息收入减利息支出逐期核对。支出变动取反，净额占收息比不能替代净息差。",
+      "source_fact_keys": [
+        "fin_interest_income",
+        "fin_interest_expense"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q6": {
+      "decision": "B",
+      "answer": "期末贷款账面额 [y:loans] 亿元，吸收存款 [y:deposits] 亿元。年初余额不能代替日均计息余额。",
+      "source_fact_keys": [
+        "loans",
+        "deposits"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q7": {
+      "decision": "B",
+      "answer": "期末权益 [y:equity] 亿元。账面权益与监管资本有别，仅凭权益未核实风险加权资产变化，不能据此判断扩表余量。",
+      "source_fact_keys": [
+        "equity",
+        "assets"
+      ],
+      "thesis_id": "interest"
+    },
+    "Q8": {
+      "decision": "B",
+      "answer": "2026年前三季度若利息支出对净利息收入的同比贡献不再为正，撤回主因延续判断。",
+      "source_fact_keys": [
+        "fin_interest_expense",
+        "fin_interest_expense_prior"
+      ],
+      "thesis_id": "interest"
+    }
+  },
+  "workbook_review": {
+    "nii-vs-revenue": {
+      "decision": "support",
+      "thesis_id": "interest",
+      "reason": "净利息收入同比 19.17%，营业收入同比 4.75%。。净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。"
+    },
+    "credit-cost": {
+      "decision": "support",
+      "thesis_id": "interest",
+      "reason": "信用减值损失由 -16.82 亿元变为 -8.53 亿元。。信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。"
+    },
+    "fee-shift": {
+      "decision": "support",
+      "thesis_id": "interest",
+      "reason": "手续费及佣金净收入同比 16.50%。。净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。"
+    },
+    "cost-income": {
+      "decision": "defer",
+      "thesis_id": "interest",
+      "reason": "成本收入比（业务及管理费/营业收入）由 24.08% 变为 22.94%。。缺少与收付息主因同口径的直接证据，保留为待核线索。"
+    }
+  }
+}

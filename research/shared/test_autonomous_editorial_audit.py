@@ -446,5 +446,27 @@ class AutonomousEditorialAuditTest(unittest.TestCase):
                 audit_issuer(ROOT, "000333", strict=True)
 
 
+
+class CatalogBalanceTest(unittest.TestCase):
+    def test_two_period_balance_requires_a_rendered_reconciliation(self):
+        from autonomous_editorial_audit import reconciled_balance_table
+        folder = ROOT / "research/issuers/002410"
+        ledger = json.loads((folder / "source-ledger.json").read_text())
+        story = json.loads((folder / "publication.json").read_text())
+        figure = next(f for f in story["figures"] if f["id"] == "balance-structure")
+        self.assertTrue(reconciled_balance_table(ledger, figure))
+        for bad in ([], figure["change_table"][:-1], list(reversed(figure["change_table"]))):
+            self.assertFalse(reconciled_balance_table(ledger, dict(figure, change_table=bad)))
+        for suffix in ("", "_prior"):
+            broken = copy.deepcopy(ledger)
+            broken["facts"]["equity" + suffix]["yuan"] = "0"
+            self.assertFalse(reconciled_balance_table(broken, figure))
+
+    def test_missing_reconciliation_cannot_be_approved_by_a_caption(self):
+        from autonomous_editorial_audit import reconciled_balance_table
+        self.assertFalse(reconciled_balance_table({}, dict(family="comparison",
+                         question="资产 = 负债 + 权益", facts=["assets", "liabilities", "equity"])))
+
+
 if __name__ == "__main__":
     unittest.main()
