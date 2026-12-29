@@ -324,17 +324,15 @@ def require_source_coverage(ledger, figures):
     elif fmt == 'general':
         require_industrial_coverage(ledger, figures)
         if ledger['issuer'].get('offline_candidate') and 'cfo_ex_fin' in ledger['facts']:
-            from source_publication import cited
             from signed_panel import validate_cash,cash_effects
             levels=[f for f in figures if f['id']=='cash-reinvestment']
             if len(levels)!=1:
                 raise ValueError('CASH_TABLE_INCOMPLETE')
             validate_cash(ledger,levels[0])
-            for f in figures:
-                if f['id']=='effects' and ledger['issuer'].get('cash_basis_version')==2 and any(
-                        k=='cash_capex' for k in cited(f)):
-                    if any(f.get(k)!=v for k,v in cash_effects(ledger).items()):
-                        raise ValueError('CASH_EFFECTS_DRIFT')
+            if ledger['issuer'].get('cash_driver_contract')=='TWO_BASIS_CHANGE_V1':
+                effects=[f for f in figures if f['id']=='effects']
+                if len(effects)!=1 or any(effects[0].get(k)!=v for k,v in cash_effects(ledger).items()):
+                    raise ValueError('CASH_EFFECTS_DRIFT')
 
 
 def operating_exhibits(ledger):

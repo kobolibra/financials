@@ -125,6 +125,7 @@ def compile_article(ledger, brief, story):
     if lead['mode']=='reinvestment' and 'cfo_ex_fin' in ledger['facts']:
         from signed_panel import cash_effects
         focus.update(cash_effects(ledger))
+        issuer['cash_driver_contract']='TWO_BASIS_CHANGE_V1'
         focus.pop('pairs')
         focus.pop('periods')
         focus.pop('common_scale')
@@ -214,6 +215,8 @@ def compile_article(ledger, brief, story):
         focus['analysis'] += '按同一收入、成本口径对照，营业收入减营业成本得到营业毛利。'
         if 'split' in panels:
             focus['trend'] = '[quote:gross_split]。规模效应含售价、销量及组合，不能当成纯销量。'
+    if focus['family']=='signed_bridge' and 'cash-formation' in roles:
+        roles['cash-formation']='reference'
     figures.insert(1, focus)
     draft.update(order=[f['id'] for f in figures], new_figures=figures, roles=roles,
                  glance=[s[1].split('。')[0]+'。' for s in sections])
