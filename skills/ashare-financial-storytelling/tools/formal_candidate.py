@@ -51,9 +51,13 @@ def supporting_tests(ledger, brief):
 def check_exhibit_value(figures):
     """Reject repeated data encodings or findings even if titles and IDs change."""
     from source_publication import cited
-    seen, findings = set(), set()
+    seen, findings, analyses = set(), set(), set()
     for figure in figures:
         finding = re.sub(r'[\s，。！？、]', '', figure['takeaway'])
+        analysis = re.sub(r'[\s，。！？、]', '', figure.get('analysis', ''))
+        if analysis and analysis in analyses:
+            raise ValueError('FORMAL_REDUNDANT_ANALYSIS '+figure['id'])
+        analyses.add(analysis)
         keys = frozenset(cited(figure))
         signature = (figure['family'],keys)
         if finding in findings or (keys and signature in seen):
@@ -160,7 +164,18 @@ def compile_article(ledger, brief, story):
                    takeaway=caption,analysis='。'.join(parts[1:]) or answers[i],
                    counter=panel['rival'] if panel else lead['limit'],
                    trend=panel['test'] if panel else answers[7])
-        if key == 'gross-profit-change' and lead['mode']=='gross':
+        if key == 'profit-formation' and 'nci_prior' in ledger['facts'] and 'nci' in ledger['facts']:
+            from comparison_basis import require_pair
+            require_pair(ledger,'nci','nci_prior')
+            claims['minority_delta'] = dict(expression=[['nci',1],['nci_prior',-1]],scale=100000000,decimals=5,signed=True)
+            fig['analysis'] += '合并净利变动减去少数股东损益变动 {{minority_delta}} 亿元，归母变动为 '+render('{d_parent_net}')+'。'
+        if key == 'cash-close':
+            fig['analysis'] = '法定经营现金 [y:cfo] 亿元、投资现金 [y:cfi] 亿元和筹资现金 [y:cff] 亿元共同影响余额。核对期末数还需计入汇率影响。'
+        if key == 'operating-cash-direct':
+            fig['analysis'] = '销售收现 [y:sales_cash] 亿元，购货及劳务付现 [y:purchase_cash] 亿元。两者之差还需考虑人工、税费及其他经营收付。'
+        if key == 'margin-transmission':
+            fig['analysis'] = '每百元收入留下 [r:gm] 元毛利。销售结构、售价与单位成本均会改变这一比例，不能仅凭毛利率判断单品提价。'
+        if key == 'gross-profit-change':
             fig.update(gross_caption(ledger))
         if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from delivery_research import adjusted_cash_terms
@@ -250,6 +265,13 @@ def stage(base, ledger, brief, story):
     if story['lead']['mode']=='gross':
         gross_evidence(ledger,draft)
     attach_contract_note(ledger,draft)
+    from material_notes import profit_notes
+    notes = profit_notes(ledger)
+    if notes:
+        article = draft['article']
+        article.setdefault('calculations', []).append('profit_notes')
+        article['essays'].append(dict(id='tax-notes', eyebrow='合并附注',title='哪些损益变动需要单独核对？',
+            paragraphs=[f'[quote:profit_note_{i}]' for i in range(len(notes))]))
     from acquisition_evidence import attach
     attach(ledger,draft)
     return stage_draft(base,ledger,revised,draft)
@@ -360,7 +382,7 @@ def gross_rows(text, page, quotes, body):
     add('exchange_row',re.search(r'汇兑损益\s+'+num+r'\s+'+num,text),
         '该行列示两期汇兑损益，不能将汇率影响当作产品毛利。')
     if re.search('自产|自主生产',text) and ('外采' in text or '外购' in text) and re.search('产量|销量|产销|销售量',text):
-        add('volume_scope',re.search(r'[^。；]{0,35}(?:自产|自主生产)[^。；]{0,70}(?:外采|外购)[^。；]{0,35}',text),
+        add('volume_scope',re.search(r'[^\d。；]{0,35}(?:自产|自主生产)[^。；]{0,70}(?:外采|外购)[^。；]{0,35}',text),
             '产销口径受原表范围限制，不能把自产销量作为全部销售收入的分母。')
 
 def gross_caption(ledger):

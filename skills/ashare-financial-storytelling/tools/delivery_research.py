@@ -234,6 +234,18 @@ def select(ledger, book, notes):
     )
 
 
+def offset(first, rest):
+    if not first:
+        return '毛利持平。'
+    if not rest:
+        return '其余税前损益持平。'
+    if first * rest > 0:
+        return '与毛利变化同向。'
+    if abs(first) == abs(rest):
+        return '完全抵消毛利变动。'
+    return '部分抵消毛利变动。' if abs(rest) < abs(first) else '抵消毛利变动后，税前利润变动方向反转。'
+
+
 def build(ledger, wb, notes):
     issuer, facts = ledger['issuer'], ledger['facts']
     if wb.get('route_blockers'):
@@ -328,9 +340,7 @@ def build(ledger, wb, notes):
                     ['cogs_prior', -1],
                 ],
             )
-            operating += '其余税前损益合计变动{below_gp}，' + (
-                '抵消部分毛利变动。' if gp_delta * other < 0 else '与毛利变化同向或持平。'
-            )
+            operating += '其余税前损益合计变动{below_gp}，' + offset(gp_delta, other)
         if has('d_fx_gain'):
             operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
         if has('d_other_income'):
