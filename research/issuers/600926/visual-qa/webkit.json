@@ -1,7 +1,7 @@
 {
   "browser": "webkit",
   "version": "26.0",
-  "sha256": "1d08791b1807116f72299cd213d1ea618e06c758966bd5b4264046d9bd8ae6f4",
+  "sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
   "viewports": [
     {
       "width": 375,
@@ -116,7 +116,7 @@
         {
           "id": "nii-change",
           "role": "secondary",
-          "png_sha256": "4f4ef9fdd3779cc54b9164c86fb2b6f40215e7c92bbbd9f5630936c9789cd69c",
+          "png_sha256": "698ab5099ffea609628af55efe4925eec32482c39689ce72a9ee4a75c11ceaa3",
           "svg_sha256": "a6c3f130c261a95e7e67eb29e1d3781ac2097c4983e2458bc8cabdca48869fdd",
           "pointLabelOverlap": [],
           "issues": [],

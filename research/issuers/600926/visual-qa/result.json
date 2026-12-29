@@ -1,7 +1,7 @@
 {
   "browser": "chromium",
   "version": "140.0.7339.16",
-  "sha256": "1d08791b1807116f72299cd213d1ea618e06c758966bd5b4264046d9bd8ae6f4",
+  "sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
   "viewports": [
     {
       "width": 1440,
@@ -116,7 +116,7 @@
         {
           "id": "nii-change",
           "role": "secondary",
-          "png_sha256": "46e7fa7bc6d3050c98cc9d6cc93ecc829650ccdafff14cd2a74b09115cea36fe",
+          "png_sha256": "e1ae0d5761cc1b02b5ad2f8b98586d53c7d80c74177139f47e09b1cd2170393d",
           "svg_sha256": "4520737fee3ff5323ad1e89dd683b7b2a0d76bfaca3dc242306c625aa3f4d7ad",
           "pointLabelOverlap": [],
           "issues": [],
@@ -465,7 +465,7 @@
         {
           "id": "nii-change",
           "role": "secondary",
-          "png_sha256": "18531605271921cf1cd9248dc22e0ce540f7bfcdabd5c3d53b6c6c9333d5cf47",
+          "png_sha256": "0e2fde0bee5d0c1a792b40ce4ba1fe1fbb2177af09b6461de2cd936174b58236",
           "svg_sha256": "4520737fee3ff5323ad1e89dd683b7b2a0d76bfaca3dc242306c625aa3f4d7ad",
           "pointLabelOverlap": [],
           "issues": [],
@@ -814,7 +814,7 @@
         {
           "id": "nii-change",
           "role": "secondary",
-          "png_sha256": "ed9e4ed9d1be2fa90907f1631d89d52a954fa0d8edaa1225d400823efd97e375",
+          "png_sha256": "9e3a31cba7e03eb33947a1fed84bed79f86bd0c4deff4846ba70c5cc9d41b23a",
           "svg_sha256": "a6c3f130c261a95e7e67eb29e1d3781ac2097c4983e2458bc8cabdca48869fdd",
           "pointLabelOverlap": [],
           "issues": [],

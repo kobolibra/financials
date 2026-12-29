@@ -1,7 +1,7 @@
 {
   "browser": "webkit",
   "version": "26.0",
-  "sha256": "87c2036b8e15fa31d6c310ee5349811dd44089a70ef3d4472b3db68e1d1bde8c",
+  "sha256": "f53f3b0b314531a18433157c3cc315ef0c01270295dc0fa2d772d70a37401b21",
   "viewports": [
     {
       "width": 375,
@@ -531,8 +531,8 @@
         },
         {
           "id": "cash-formation",
-          "role": "secondary",
-          "png_sha256": "5d999d1ea61b5138c3bb622a1fd8c5ab5fc0bc9126bc5b17f3fdd50f34f1fe36",
+          "role": "reference",
+          "png_sha256": "8338ebdf691a1662d37e84e67e22f9ac1fb822f7b1bae3d6fcbac0132f62529f",
           "svg_sha256": "9b41e8ab1e3992611451d1eb9b90be84bc9b18ce709d5101b05450c43ca7a2ef",
           "pointLabelOverlap": [],
           "issues": [],
@@ -733,7 +733,7 @@
         {
           "id": "balance-structure",
           "role": "secondary",
-          "png_sha256": "9884cb24e6ad1904d1fb27b1fd1d7026dea53f338754b6c26d507bfe8ca7f1c8",
+          "png_sha256": "614b17360a9691b559375dfd1d969c7f3dd2990c4b81d843218455e9c421450a",
           "svg_sha256": "64af0f1ba03cdd66b149e65ff404c742eede7599aa125117fd604d33cb6bf280",
           "pointLabelOverlap": [],
           "issues": [],

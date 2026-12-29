@@ -5255,6 +5255,82 @@
       "basis": "total",
       "restated": "UNCHANGED"
     },
+    "cfo": {
+      "yuan": "-34558164000",
+      "label": "经营活动(使用)/产生的现金流量净额",
+      "page": 72,
+      "type": "flow",
+      "period": "2026H1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            276.4100036621094,
+            455.9737854003906,
+            321.8273010253906,
+            464.9383850097656
+          ],
+          "printed": "(34,558,164)",
+          "wrapped_number": false,
+          "unit_scale": "1000"
+        }
+      ],
+      "source_row_label": "经营活动(使用)/产生的现金流量净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1",
+      "table": "合并及银行现金流量表",
+      "table_title_basis": "PRINTED_TITLE",
+      "reporting_basis": "A_SHARE_CONSOLIDATED_STATEMENTS",
+      "measure_basis": "cf:cfo",
+      "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "row": "经营活动(使用)/产生的现金流量净额",
+      "column": "本期",
+      "source_unit": "千元",
+      "period_type": "cumulative",
+      "basis": "total",
+      "restated": "CURRENT"
+    },
+    "cfo_prior": {
+      "yuan": "29261891000",
+      "label": "经营活动(使用)/产生的现金流量净额（比较期）",
+      "page": 72,
+      "type": "flow",
+      "period": "2025H1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            340.1499938964844,
+            455.9737854003906,
+            380.2373962402344,
+            464.9383850097656
+          ],
+          "printed": "29,261,891",
+          "wrapped_number": false,
+          "unit_scale": "1000"
+        }
+      ],
+      "source_row_label": "经营活动(使用)/产生的现金流量净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1",
+      "table": "合并及银行现金流量表",
+      "table_title_basis": "PRINTED_TITLE",
+      "reporting_basis": "A_SHARE_CONSOLIDATED_STATEMENTS",
+      "measure_basis": "cf:cfo",
+      "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "row": "经营活动(使用)/产生的现金流量净额",
+      "column": "上年同期",
+      "source_unit": "千元",
+      "period_type": "cumulative",
+      "basis": "total",
+      "restated": "UNCHANGED"
+    },
     "invest_recover": {
       "yuan": "657477421000",
       "label": "收回投资收到的现金",
@@ -6123,6 +6199,82 @@
       "measure_basis": "cf:fin_outflow",
       "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
       "row": "筹资活动现金流出小计",
+      "column": "上年同期",
+      "source_unit": "千元",
+      "period_type": "cumulative",
+      "basis": "total",
+      "restated": "UNCHANGED"
+    },
+    "cff": {
+      "yuan": "-11687746000",
+      "label": "筹资活动(使用)/产生的现金流量净额",
+      "page": 73,
+      "type": "flow",
+      "period": "2026H1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            276.5299987792969,
+            331.5337829589844,
+            321.9472961425781,
+            340.4983825683594
+          ],
+          "printed": "(11,687,746)",
+          "wrapped_number": false,
+          "unit_scale": "1000"
+        }
+      ],
+      "source_row_label": "筹资活动(使用)/产生的现金流量净额",
+      "source_column": "本期/期末",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1",
+      "table": "合并及银行现金流量表",
+      "table_title_basis": "PRINTED_TITLE",
+      "reporting_basis": "A_SHARE_CONSOLIDATED_STATEMENTS",
+      "measure_basis": "cf:cff",
+      "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "row": "筹资活动(使用)/产生的现金流量净额",
+      "column": "本期",
+      "source_unit": "千元",
+      "period_type": "cumulative",
+      "basis": "total",
+      "restated": "CURRENT"
+    },
+    "cff_prior": {
+      "yuan": "46133268000",
+      "label": "筹资活动(使用)/产生的现金流量净额（比较期）",
+      "page": 73,
+      "type": "flow",
+      "period": "2025H1",
+      "scope": "consolidated",
+      "classification": "DISCLOSED",
+      "unit": "元",
+      "currency": "CNY",
+      "source_cells": [
+        {
+          "bbox": [
+            340.989990234375,
+            331.5337829589844,
+            381.077392578125,
+            340.4983825683594
+          ],
+          "printed": "46,133,268",
+          "wrapped_number": false,
+          "unit_scale": "1000"
+        }
+      ],
+      "source_row_label": "筹资活动(使用)/产生的现金流量净额",
+      "source_column": "上期/期初",
+      "extraction": "STATEMENT_EXTRACT_CANON_V1",
+      "table": "合并及银行现金流量表",
+      "table_title_basis": "PRINTED_TITLE",
+      "reporting_basis": "A_SHARE_CONSOLIDATED_STATEMENTS",
+      "measure_basis": "cf:cff",
+      "source_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "row": "筹资活动(使用)/产生的现金流量净额",
       "column": "上年同期",
       "source_unit": "千元",
       "period_type": "cumulative",
@@ -7220,19 +7372,6 @@
         "review_evidence": null
       },
       {
-        "id": "1847035c18cea61a099a68f5",
-        "statement": "cf",
-        "physical_page": 72,
-        "position_y": 459.9,
-        "printed_label": "经营活动(使用)/产生的现金流量净额",
-        "printed_current": "(34,558,164)",
-        "printed_comparative": "29,261,891",
-        "preceding_canonical_key": "op_outflow",
-        "classification": "NOT_CHECKED",
-        "materiality": "NOT_CHECKED",
-        "review_evidence": null
-      },
-      {
         "id": "adec0fa5f144e1ae60da0b11",
         "statement": "cf",
         "physical_page": 73,
@@ -7280,19 +7419,6 @@
         "printed_current": "279,090",
         "printed_comparative": "246,359",
         "preceding_canonical_key": "debt_repay",
-        "classification": "NOT_CHECKED",
-        "materiality": "NOT_CHECKED",
-        "review_evidence": null
-      },
-      {
-        "id": "690b9016930180183e21f6a5",
-        "statement": "cf",
-        "physical_page": 73,
-        "position_y": 335.3,
-        "printed_label": "筹资活动(使用)/产生的现金流量净额",
-        "printed_current": "(11,687,746)",
-        "printed_comparative": "46,133,268",
-        "preceding_canonical_key": "fin_outflow",
         "classification": "NOT_CHECKED",
         "materiality": "NOT_CHECKED",
         "review_evidence": null

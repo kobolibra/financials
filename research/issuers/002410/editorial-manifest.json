@@ -50,7 +50,7 @@
         "index": 5,
         "id": "cash-formation",
         "title": "哪些调节拉开了利润与经营现金？",
-        "role": "secondary",
+        "role": "reference",
         "rationale": "图示核验 · 利润兑现",
         "summary": false,
         "focus": []

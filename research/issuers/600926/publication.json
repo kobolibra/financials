@@ -6,8 +6,8 @@
       "family": "bank_income_sankey",
       "nav": "银行利润桑基",
       "eyebrow": "本期合并利润表",
-      "takeaway": "净利息收入 155.99 亿元，占营收74.1%。营业收入 210.48 亿元，扣除支出后营业利润 151.63 亿元。",
-      "analysis": "第 68 页，净利息收入增 25.09 亿元，非息净收入减 15.55 亿元，营收净增 9.54 亿元。投资收益从 57.24 亿元降至 23.66 亿元，其他非息项目抵消部分降幅。",
+      "takeaway": "净利息收入 {{audit_18}} 亿元，占营收{{audit_19}}%。营业收入 {{audit_20}} 亿元，扣除支出后营业利润 {{audit_21}} 亿元。",
+      "analysis": "第 68 页，净利息收入增 {{audit_22}} 亿元，非息净收入减 {{audit_23}} 亿元，营收净增 {{audit_24}} 亿元。投资收益从 {{audit_25}} 亿元降至 {{audit_26}} 亿元，其他非息项目抵消部分降幅。",
       "counter": "其他营业支出为第 68 页集团营业支出扣除业务及管理费、信用减值后的组合余额，未拆分其他资产减值。",
       "trend": "若投资与估值收益回升，需把市场波动与客户净收入分开看。",
       "identity": "净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。",
@@ -60,8 +60,8 @@
           "total"
         ]
       ],
-      "takeaway": "净利息收入由 130.90 增至 155.99 亿元。付息减少贡献 19.63 亿元，收息增加贡献 5.46 亿元。",
-      "analysis": "第 16 页日均计息负债由 19,768.29 增至 22,155.61 亿元，平均成本率由 1.87% 降至 1.49%。规模增加付息 22.0970 亿元，单位成本和结构合计影响 -41.7297 亿元。",
+      "takeaway": "净利息收入由 {{audit_27}} 增至 {{audit_28}} 亿元。付息减少贡献 {{audit_29}} 亿元，收息增加贡献 {{audit_30}} 亿元。",
+      "analysis": "第 16 页显示，日均计息负债增加，平均成本率下降。规模扩张推高付息，成本率和结构变化抵消了这一影响，实际付息减少 {{audit_31}} 亿元。下文列出两期日均余额和利率原值。",
       "counter": "第 15 页与第 132 页附注 31 本集团列，吸收存款及其他少付 13.63 亿元，占利息支出减少额 19.63 亿元的 69.4%。结构变化也影响成本，不能都归因于降价。",
       "trend": "2026年前三季度若利息支出对净利息收入的同比贡献不再为正，撤回主因延续判断。",
       "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
@@ -74,8 +74,8 @@
       "nav": "归母变动",
       "eyebrow": "同比贡献",
       "question": "少提信用减值能解释全部归母增量吗？",
-      "takeaway": "归母净利润由 116.62 增至 128.13 亿元。少提信用减值贡献 8.29 亿元，所得税多计抵消 6.33 亿元。",
-      "analysis": "第 68 页集团营业支出减信用减值，其余营业支出合计由 50.42993 降至 50.31498 亿元。其他资产减值上期列为横杠，不推定为零，也不单列同比贡献。",
+      "takeaway": "归母净利润由 {{audit_32}} 增至 {{audit_33}} 亿元。少提信用减值贡献 {{audit_34}} 亿元，所得税多计抵消 {{audit_35}} 亿元。",
+      "analysis": "第 68 页集团营业支出减信用减值，其余营业支出合计由 {{audit_36}} 降至 {{audit_37}} 亿元。其他资产减值上期列为横杠，不推定为零，也不单列同比贡献。",
       "counter": "所得税多计 6.33 亿元，对归母贡献 −6.33 亿元。其余营业支出贡献 +0.11495 亿元，营业外收支贡献 −0.10938 亿元，方向相反。",
       "trend": "下期若债券转回消退，应回到贷款损失和核销看信用成本。",
       "identity": "核对表（亿元）　其余营业支出 +0.11495　营业外收支 −0.10938　净贡献 +0.00557。",
@@ -246,8 +246,8 @@
         ]
       ],
       "question": "风险加权资产增长后，资本充足率为何回落？",
-      "takeaway": "较上年末，风险加权资产增长 8.86%，快于资本净额的 6.05%。资本充足率从 14.37% 降至 13.99%。",
-      "analysis": "第 41 页并表资本净额由 1,989.35 增至 2,109.73 亿元，风险加权资产由 13,848.18 增至 15,075.70 亿元。资本净额除以风险加权资产得到资本充足率。",
+      "takeaway": "较上年末，风险加权资产增长 {{audit_38}}%，快于资本净额的 {{audit_39}}%。资本充足率从 {{audit_40}}% 降至 {{audit_41}}%。",
+      "analysis": "第 41 页并表资本净额由 {{audit_42}} 增至 {{audit_43}} 亿元，风险加权资产由 {{audit_44}} 增至 {{audit_45}} 亿元。资本净额除以风险加权资产得到资本充足率。",
       "counter": "另看合并账面额，贷款较上年末增长 8.65%，存款增长 3.82%。风险权重随组合变化，不能由贷款增幅倒推资本消耗。",
       "trend": "若下期风险加权资产增长再度快于资本补充，充足率仍有下行压力。",
       "identity": "上年末为 2025 年 12 月 31 日，本期末为 2026 年 6 月 30 日。两组比率分别使用同一比例尺。",
@@ -493,6 +493,271 @@
       ],
       "scale": "100000000",
       "decimals": 2
+    },
+    "audit_18": {
+      "expression": "nii",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_19": {
+      "expression": "nii",
+      "scale": 1,
+      "decimals": 1,
+      "denominator": "rev",
+      "multiplier": 100
+    },
+    "audit_20": {
+      "expression": "rev",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_21": {
+      "expression": "operating_profit",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_22": {
+      "expression": [
+        [
+          "nii",
+          1
+        ],
+        [
+          "nii_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_23": {
+      "expression": [
+        [
+          "part2_rev",
+          1
+        ],
+        [
+          "part2_rev_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_24": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_25": {
+      "expression": "investment_income_prior",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_26": {
+      "expression": "investment_income",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_27": {
+      "expression": "nii_prior",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_28": {
+      "expression": "nii",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_29": {
+      "expression": [
+        [
+          "fin_interest_expense",
+          1
+        ],
+        [
+          "fin_interest_expense_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_30": {
+      "expression": [
+        [
+          "fin_interest_income",
+          1
+        ],
+        [
+          "fin_interest_income_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_31": {
+      "expression": [
+        [
+          "fin_interest_expense",
+          1
+        ],
+        [
+          "fin_interest_expense_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_32": {
+      "expression": "parent_net_prior",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_33": {
+      "expression": "parent_net",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_34": {
+      "expression": [
+        [
+          "credit_impairment",
+          1
+        ],
+        [
+          "credit_impairment_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_35": {
+      "expression": [
+        [
+          "income_tax",
+          1
+        ],
+        [
+          "income_tax_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_36": {
+      "expression": [
+        [
+          "opex_total_prior",
+          1
+        ],
+        [
+          "credit_impairment_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 5
+    },
+    "audit_37": {
+      "expression": [
+        [
+          "opex_total",
+          1
+        ],
+        [
+          "credit_impairment",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 5
+    },
+    "audit_38": {
+      "expression": [
+        [
+          "risk_assets",
+          1
+        ],
+        [
+          "risk_assets_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "risk_assets_prior",
+      "multiplier": 100
+    },
+    "audit_39": {
+      "expression": [
+        [
+          "reg_capital",
+          1
+        ],
+        [
+          "reg_capital_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "reg_capital_prior",
+      "multiplier": 100
+    },
+    "audit_40": {
+      "expression": "reg_capital_prior",
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "risk_assets_prior",
+      "multiplier": 100
+    },
+    "audit_41": {
+      "expression": "reg_capital",
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "risk_assets",
+      "multiplier": 100
+    },
+    "audit_42": {
+      "expression": "reg_capital_prior",
+      "scale": 100000000,
+      "decimals": 2,
+      "grouping": true
+    },
+    "audit_43": {
+      "expression": "reg_capital",
+      "scale": 100000000,
+      "decimals": 2,
+      "grouping": true
+    },
+    "audit_44": {
+      "expression": "risk_assets_prior",
+      "scale": 100000000,
+      "decimals": 2,
+      "grouping": true
+    },
+    "audit_45": {
+      "expression": "risk_assets",
+      "scale": 100000000,
+      "decimals": 2,
+      "grouping": true
     }
   },
   "evidence_spread": "SOURCE_BOUND_V1",
@@ -787,12 +1052,12 @@
   },
   "research_evidence_gate": {
     "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-    "brief_sha256": "8483c2a0eda5e3a1e6e619564680e4cbdd5d66968deeff3976cc4f39e355fd68",
     "source_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
     "professional_causal_inference": "NOT_CHECKED",
     "independent_financial_reviewer": "NOT_CHECKED",
     "independent_visual_editor": "NOT_CHECKED",
-    "release_authorization": "NOT_GRANTED_BY_THIS_GATE"
+    "release_authorization": "NOT_GRANTED_BY_THIS_GATE",
+    "brief_sha256": "8483c2a0eda5e3a1e6e619564680e4cbdd5d66968deeff3976cc4f39e355fd68"
   },
   "glance": [
     "净利息收入增加，利息支出下降的影响更大。",

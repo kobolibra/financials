@@ -36,8 +36,8 @@
         "selling",
         "tax_surcharge"
       ],
-      "takeaway": "数字成本贡献营业收入的 81.79%。26.13 亿元营业收入经过成本、费用、其他损益与税项后，归母净利润为 2.00 亿元。",
-      "analysis": "数字成本业务收入 21.3746 亿元，占营业收入 26.1346 亿元的 81.79%（第 21 页）。从收入往下看，毛利 23.2119 亿元，销售、管理和研发三费合计 20.7308 亿元。手机图下方另列费用，不能再扣一次。",
+      "takeaway": "数字成本贡献营业收入的 {{audit_70}}%。{{audit_71}} 亿元营业收入经过成本、费用、其他损益与税项后，归母净利润为 {{audit_72}} 亿元。",
+      "analysis": "数字成本业务收入 {{audit_73}} 亿元，占营业收入 {{audit_74}} 亿元的 {{audit_75}}%（第 21 页）。从收入往下看，毛利 {{audit_76}} 亿元，销售、管理和研发三费合计 {{audit_77}} 亿元。手机图下方另列费用，不能再扣一次。",
       "counter": "第 22 页数字成本毛利率为 94.38%，数字施工为 55.46%。高毛利业务份额下降，全公司毛利率仍升，单看结构不足以解释。",
       "trend": "要量化结构和单品盈利的贡献，还需上年同期各产品未舍入成本。",
       "identity": "营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。",
@@ -50,7 +50,7 @@
       "question": "剔除金融行后，购建少付贡献多少？",
       "eyebrow": "剔除金融行 · 购建后余量",
       "common_scale": true,
-      "takeaway": "剔除金融行后，少付购建比经营改善多 709.84 万元。两项合计令缺口收窄 0.8033 亿元。",
+      "takeaway": "剔除金融行后，少付购建比经营改善多 {{audit_78}} 万元。两项合计令缺口收窄 {{audit_79}} 亿元。",
       "analysis": "购建付现影响同比贡献 {{driver}} 亿元，经营现金净额（剔除合并现金表金融业务行）同比贡献 {{challenger}} 亿元。",
       "counter": "按法定合并口径，经营改善 2.0194 亿元，超过购建少付的 0.4371 亿元。剔除金融行后，经营只改善 0.3661 亿元，主因反转。",
       "trend": "2026年前三季度披露后，以累计数对比上年同期，分口径重算经营改善与购建少付。剔除金融行后，若少付仍为正但小于经营改善，经营成为主因；相等则并列。少付不再为正或缺口未收窄，原判断也失效。口径变化或缺明细时暂不判定。",
@@ -206,8 +206,8 @@
           "prior_den": "rev_prior"
         }
       ],
-      "takeaway": "两者反向。毛利率上升 1.02 个百分点，归母净利率下降。",
-      "analysis": "第 52–53 页按收入和成本原元计算，两期毛利率之差为 +1.02 个百分点。第 22 页列示 +1.03，等于已舍入的 88.82% 减 87.79%，尾差来自计算精度。销售、管理、研发、财务四费净减 0.9315 亿元，未补足毛利缺口。营业利润减少 0.3825 亿元。",
+      "takeaway": "两者反向。毛利率上升 {{audit_81}} 个百分点，归母净利率下降。",
+      "analysis": "第 52–53 页按收入和成本原元计算，两期毛利率之差为 +{{audit_82}} 个百分点。第 22 页列示 +1.03，等于已舍入的 {{audit_83}}% 减 {{audit_84}}%，尾差来自计算精度。销售、管理、研发、财务四费净减 {{audit_85}} 亿元，未补足毛利缺口。营业利润减少 {{audit_86}} 亿元。",
       "counter": "第 22 页只列主要产品毛利率。综合毛利率上升可来自结构、成本或售价，不能推断任何单品提价。第 20 页研发投入 7.7258 亿元和第 52 页费用 8.4209 亿元口径不同，不把差额当作资本化额。",
       "trend": "下期先看管理薪酬降幅能否持续，再核研发和销售投入的收入转化。",
       "identity": "空心点为上年同期，实心点为本期。",
@@ -280,8 +280,8 @@
           "total"
         ]
       ],
-      "takeaway": "收入下降影响 −1.70 亿元，成本减少贡献 +0.48 亿元，合计毛利减少 1.23 亿元。",
-      "analysis": "按原元相加，收入影响 −170,321,538.56 元，成本节约 +47,533,881.74 元，净影响 −122,787,656.82 元。图上分项各自舍入。",
+      "takeaway": "收入下降影响 −{{audit_87}} 亿元，成本减少贡献 +{{audit_88}} 亿元，合计毛利减少 {{audit_89}} 亿元。",
+      "analysis": "按原元相加，收入影响 −{{audit_90}} 元，成本节约 +{{audit_91}} 元，净影响 −{{audit_92}} 元。图上分项各自舍入。",
       "counter": "规模包含销量、售价和品类组合。若只看收入增减，会漏掉每元收入留下的毛利变化。",
       "trend": "下期若毛利仍沿原方向变化，比较按两期平均毛利率计算的规模贡献与实际增量。",
       "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
@@ -319,8 +319,8 @@
           "total"
         ]
       ],
-      "takeaway": "扣非后降幅扩大。扣非归母少 0.42 亿元，归母少 0.37 亿元，非经常性净影响同比增加 0.05 亿元。",
-      "analysis": "第 8–9 页非经常项目税后归母净影响 0.2888 亿元，比上期多 0.0534 亿元，掩盖了部分扣非下滑。",
+      "takeaway": "扣非后降幅扩大。扣非归母少 {{audit_93}} 亿元，归母少 {{audit_94}} 亿元，非经常性净影响同比增加 {{audit_95}} 亿元。",
+      "analysis": "第 8–9 页非经常项目税后归母净影响 {{audit_96}} 亿元，比上期多 {{audit_97}} 亿元，掩盖了部分扣非下滑。",
       "counter": "课题研发等补助为税前金额，不等于全部非经常净影响。扣非本身也包含经营波动。",
       "trend": "下期若非经常净影响不再增加，归母降幅未必仍小于扣非降幅。应同时复核两期补助与投资损益。",
       "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
@@ -564,7 +564,7 @@
         ]
       ],
       "takeaway": "应收账款增加，合同负债减少。客户欠款增加的同时，预收款提供的资金支持减弱。",
-      "analysis": "第 47–48 页期末减年初，应收账款 +297,523,087.25 元，存货 +18,925,763.85 元，应付账款 -63,858,858.49 元，合同负债 -184,140,312.72 元。存货增加和应付账款下降也加重资金占用。",
+      "analysis": "第 47–48 页期末减年初，应收账款 {{audit_98}} 元，存货 {{audit_99}} 元，应付账款 {{audit_100}} 元，合同负债 {{audit_101}} 元。存货增加和应付账款下降也加重资金占用。",
       "counter": "第 134 页经营性应收、应付调节分别为 −160,005,912.16 元和 −700,408,393.66 元。调节范围更广，不能把单项余额差取反或相加推算经营现金。",
       "trend": "下期结合应收账龄、客户回款和新增预收，判断期末占用能否缓解。",
       "adaptive_layout": "STOCK_SEPARATE_LANES_V1",
@@ -607,8 +607,8 @@
           "total"
         ]
       ],
-      "takeaway": "本期剔除金融行后，缺口比法定口径多 1.26 亿元。同比看，两种口径的缺口都收窄。",
-      "analysis": "法定经营净额减购建支出，缺口 4.59 亿元。再扣利息手续费等收入、加回带符号的贷款净增加额，缺口为 5.85 亿元。",
+      "takeaway": "本期剔除金融行后，缺口比法定口径多 {{audit_102}} 亿元。同比看，两种口径的缺口都收窄。",
+      "analysis": "法定经营净额减购建支出，缺口 {{audit_103}} 亿元。再扣利息手续费等收入、加回带符号的贷款净增加额，缺口为 {{audit_104}} 亿元。",
       "counter": "剔除两行只作敏感性分析，不能当作软件分部现金流。",
       "trend": "法定口径下经营改善领先，剔除后购建少付领先。下期须分别核对贷款收付和购建进度。",
       "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
@@ -697,8 +697,8 @@
       "family": "comparison",
       "nav": "负债拆分",
       "eyebrow": "合并负债 · 期末对年初",
-      "takeaway": "负债减少 6.77 亿元，其中合同负债减少 1.84 亿元。其余负债降幅更大。",
-      "analysis": "合同负债从 24.27 降至 22.43 亿元。第 125 页披露云转型余额降至 19.6039 亿元，其他合同负债反增 0.6784 亿元。",
+      "takeaway": "负债减少 {{audit_105}} 亿元，其中合同负债减少 {{audit_106}} 亿元。其余负债降幅更大。",
+      "analysis": "合同负债从 {{audit_107}} 降至 {{audit_108}} 亿元。第 125 页披露云转型业务余额下降，降幅超过合同负债合计的降幅，其他合同负债反而增加。",
       "counter": "第 125 页未分别列出新增预收和期初结转金额。净额下降不等于丢单，其余负债下降也不能都算作还贷。",
       "trend": "下期继续把合同负债与其余负债分开，核对新增预收能否抵消结转，再判断负债下降的主因是否改变。",
       "identity": "两期合并资产均等于负债加权益。其余负债为负债合计扣除合同负债。",
@@ -2048,6 +2048,594 @@
       "scale": "1",
       "multiplier": "100",
       "decimals": 2
+    },
+    "audit_70": {
+      "expression": "seg1_rev",
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev",
+      "multiplier": 100
+    },
+    "audit_71": {
+      "expression": "rev",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_72": {
+      "expression": "parent_net",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_73": {
+      "expression": "seg1_rev",
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_74": {
+      "expression": "rev",
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_75": {
+      "expression": "seg1_rev",
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev",
+      "multiplier": 100
+    },
+    "audit_76": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_77": {
+      "expression": [
+        [
+          "selling",
+          1
+        ],
+        [
+          "admin",
+          1
+        ],
+        [
+          "rd_expense",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_78": {
+      "expression": [
+        [
+          "cash_capex",
+          -1
+        ],
+        [
+          "cash_capex_prior",
+          1
+        ],
+        [
+          "cfo_ex_fin",
+          -1
+        ],
+        [
+          "cfo_ex_fin_prior",
+          1
+        ]
+      ],
+      "scale": 10000,
+      "decimals": 2
+    },
+    "audit_79": {
+      "expression": [
+        [
+          "cash_capex",
+          -1
+        ],
+        [
+          "cash_capex_prior",
+          1
+        ],
+        [
+          "cfo_ex_fin",
+          1
+        ],
+        [
+          "cfo_ex_fin_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "prior_margin_raw": {
+      "expression": [
+        [
+          "rev_prior",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "denominator": "rev_prior"
+    },
+    "audit_81": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev",
+      "multiplier": 100,
+      "less": "prior_margin_raw"
+    },
+    "audit_82": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev",
+      "multiplier": 100,
+      "less": "prior_margin_raw"
+    },
+    "audit_83": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev",
+      "multiplier": 100
+    },
+    "audit_84": {
+      "expression": [
+        [
+          "rev_prior",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "denominator": "rev_prior",
+      "multiplier": 100
+    },
+    "audit_85": {
+      "expression": [
+        [
+          "selling",
+          -1
+        ],
+        [
+          "selling_prior",
+          1
+        ],
+        [
+          "admin",
+          -1
+        ],
+        [
+          "admin_prior",
+          1
+        ],
+        [
+          "rd_expense",
+          -1
+        ],
+        [
+          "rd_expense_prior",
+          1
+        ],
+        [
+          "finance",
+          -1
+        ],
+        [
+          "finance_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_86": {
+      "expression": [
+        [
+          "operating_profit",
+          -1
+        ],
+        [
+          "operating_profit_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_87": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_88": {
+      "expression": [
+        [
+          "cogs",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_89": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ],
+        [
+          "cogs",
+          -1
+        ],
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2,
+      "absolute": true
+    },
+    "audit_90": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "absolute": true,
+      "grouping": true
+    },
+    "audit_91": {
+      "expression": [
+        [
+          "cogs",
+          1
+        ],
+        [
+          "cogs_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "absolute": true,
+      "grouping": true
+    },
+    "audit_92": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ],
+        [
+          "cogs",
+          -1
+        ],
+        [
+          "cogs_prior",
+          1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "absolute": true,
+      "grouping": true
+    },
+    "audit_93": {
+      "expression": [
+        [
+          "adjusted_parent",
+          -1
+        ],
+        [
+          "adjusted_parent_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_94": {
+      "expression": [
+        [
+          "parent_net",
+          -1
+        ],
+        [
+          "parent_net_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_95": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ],
+        [
+          "adjusted_parent",
+          -1
+        ],
+        [
+          "adjusted_parent_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_96": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "adjusted_parent",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_97": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ],
+        [
+          "adjusted_parent",
+          -1
+        ],
+        [
+          "adjusted_parent_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4
+    },
+    "audit_98": {
+      "expression": [
+        [
+          "ar",
+          1
+        ],
+        [
+          "ar_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "grouping": true,
+      "signed": true
+    },
+    "audit_99": {
+      "expression": [
+        [
+          "inventory",
+          1
+        ],
+        [
+          "inventory_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "grouping": true,
+      "signed": true
+    },
+    "audit_100": {
+      "expression": [
+        [
+          "ap",
+          1
+        ],
+        [
+          "ap_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "grouping": true,
+      "signed": true
+    },
+    "audit_101": {
+      "expression": [
+        [
+          "contract_liabilities",
+          1
+        ],
+        [
+          "contract_liabilities_prior",
+          -1
+        ]
+      ],
+      "scale": 1,
+      "decimals": 2,
+      "grouping": true,
+      "signed": true
+    },
+    "audit_102": {
+      "expression": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "cfo_ex_fin",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_103": {
+      "expression": [
+        [
+          "cfo",
+          -1
+        ],
+        [
+          "cash_capex",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_104": {
+      "expression": [
+        [
+          "cfo",
+          -1
+        ],
+        [
+          "fincf_interest_fee_in",
+          1
+        ],
+        [
+          "fincf_loans_out",
+          -1
+        ],
+        [
+          "cash_capex",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_105": {
+      "expression": [
+        [
+          "liabilities",
+          -1
+        ],
+        [
+          "liabilities_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_106": {
+      "expression": [
+        [
+          "contract_liabilities",
+          -1
+        ],
+        [
+          "contract_liabilities_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_107": {
+      "expression": "contract_liabilities_prior",
+      "scale": 100000000,
+      "decimals": 2
+    },
+    "audit_108": {
+      "expression": "contract_liabilities",
+      "scale": 100000000,
+      "decimals": 2
     }
   },
   "evidence_spread": "SOURCE_BOUND_V1",
@@ -2538,12 +3126,12 @@
   },
   "research_evidence_gate": {
     "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
-    "brief_sha256": "982bf2013fcf57afbc13a98a42f0a88c1b71512c27fe1f702d6ebebb37736953",
     "source_pdf_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
     "professional_causal_inference": "NOT_CHECKED",
     "independent_financial_reviewer": "NOT_CHECKED",
     "independent_visual_editor": "NOT_CHECKED",
-    "release_authorization": "NOT_GRANTED_BY_THIS_GATE"
+    "release_authorization": "NOT_GRANTED_BY_THIS_GATE",
+    "brief_sha256": "6fed5d9dbdfb51f7fb2cfa5c5d800f30ecff9be28ba18fc6e0ce0bcbd1f9c510"
   },
   "glance": [
     "营业收入{{rev}}亿元，扣除成本{{cogs}}亿元，留下毛利{{gp}}亿元。",

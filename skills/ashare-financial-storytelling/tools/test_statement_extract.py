@@ -73,6 +73,15 @@ class LabelsAndTitles(unittest.TestCase):
         outside_scope, = se.labelled_rows([prefix, row], "is")
         self.assertEqual(outside_scope["label"], label)
 
+    def test_cash_direction_caption_is_anchored(self):
+        for key, activity in (('cfo', '经营'), ('cff', '筹资')):
+            rx, = [pattern for k, stmt, pattern, _ in se.CANON_RE if k == key and stmt == 'cf']
+            caption = activity + '活动（使用）/产生的现金流量净额'
+            self.assertTrue(rx.match(se.norm(caption)))
+            for other in ('母公司' + caption, caption + '同比变动', caption.replace('使用', '支付'),
+                          caption.replace('）/', '/'), caption.replace(activity, '投资')):
+                self.assertIsNone(rx.match(se.norm(other)), other)
+
     def test_statement_titles_in_every_layout_seen(self):
         for t in ('1、合并资产负债表', '2、合并年初到报告期末利润表', '2026年6月30日合并资产负债表（续）', '截至2026年6月30日止6个月期间合并利润表',
                   '年半年度合并及公司利润表', '未经审计合并现金流量表', '合并及母公司资产负债表'):
@@ -100,6 +109,18 @@ class RealReports(unittest.TestCase):
                 self.assertEqual(r['notes'], [])
                 self.assertEqual(bad, [])
                 self.assertGreaterEqual(len(ok), 12)
+
+    def test_cash_direction_comes_from_each_printed_column(self):
+        pdf = ROOT / 'research/issuers/600926/source/600926_2026H1_complete_original.pdf'
+        result = self.results[str(pdf)]
+        ok, bad = se.identities(result)
+        self.assertEqual(bad, [])
+        for side, cfo, cff in (('current', -34_558_164_000, -11_687_746_000),
+                               ('prior', 29_261_891_000, 46_133_268_000)):
+            values = se.amounts(result, side)
+            self.assertEqual((values['cfo'], values['cff']), (cfo, cff))
+            self.assertIn(side + ':经营现金=流入-流出', ok)
+            self.assertIn(side + ':现金净增加=经营+投资+筹资+汇率', ok)
 
     def test_extraction_reproduces_every_hand_built_ledger_value(self):
         compared = 0
