@@ -542,7 +542,7 @@ def comparable(ledger, book):
     return seg
 
 
-def profit_notes(ledger):
+def profit_notes(ledger, *, include_pages=False):
     """Only use same-page paired rows reconciled independently to both group totals."""
     import fin_intake as fi
     import hashlib
@@ -555,6 +555,7 @@ def profit_notes(ledger):
     tables = {'所得税费用表': 'income_tax', '其他收益': 'other_income', '资产减值损失': 'asset_impairment'}
     hits = {}
     tax = []
+    tax_pages = []
     with fi.pymupdf().open(path) as doc:
         for page, obj in enumerate(doc, 1):
             body = compact(obj)
@@ -593,8 +594,10 @@ def profit_notes(ledger):
                             if not amount:
                                 return '持平'
                             return ('增加' if amount>0 else '减少')+f'{abs(amount)/10000:,.2f}万元'
+                        tax_pages.append(page)
                         tax.append('当期所得税费用'+movement(current)+'，递延所得税费用'+movement(deferred)+'。税费合计'+movement(current+deferred)+'。')
                     detail = '，'.join(f'{label}{(a-b)/10**8:+.5f}' for label,a,b in rows)
                     boundary = '递延税项变动不能外推为经营收现或长期税率变化。' if key=='income_tax' else ''
                     hits.setdefault(key,[]).append(f'第{page}页{title}，按原表符号同比变动（亿元）为{detail}，合计{(totals[0]-totals[1])/10**8:+.5f}。'+boundary)
-    return [v[0] for v in hits.values() if len(v)==1], tax[0] if len(tax)==1 else None
+    result = [v[0] for v in hits.values() if len(v)==1], tax[0] if len(tax)==1 else None
+    return (*result, tax_pages if len(tax)==1 else []) if include_pages else result

@@ -17,9 +17,12 @@ def verify_statements(ledger, doc):
     if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):
         raise ValueError('FUTURES_SOURCE_FORMAT_DRIFT')
     if result['format']=='futures':
-        from futures_candidate import note_rows
+        from futures_candidate import note_rows, note_facts
         if note_rows(doc,ledger)!=ledger.get('futures_notes'):
             raise ValueError('FUTURES_NOTE_DRIFT')
+        for k,v in note_facts(ledger,ledger['futures_notes']).items():
+            if ledger['facts'].get(k)!=v:
+                raise ValueError('FUTURES_NOTE_FACT_DRIFT '+k)
     ok, bad = se.identities(result)
     if bad or any('尾差' in line for line in ok):
         raise ValueError('STATEMENT_RESIDUAL_REQUIRES_REVIEW')

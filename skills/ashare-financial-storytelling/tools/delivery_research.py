@@ -430,6 +430,8 @@ def build(ledger, wb, notes):
     if 'd_operating_ap_change' in values:
         value('without_ap', [['cfo',1],['cfo_prior',-1],['operating_ap_change',-1],['operating_ap_change_prior',1]])
         working += '若经营性应付调节维持上期水平，其他项不变，合并经营现金同比变动为{without_ap}。付款时点改变也能影响现金。'
+        if num('without_ap') * num('d_cfo') < 0:
+            working += '去掉应付调节增量后方向反转，需核对下期是否回转。'
     if len(wc) == 3:
         wc_change = value('wc_change', [[k + s, sign] for k in WC for s, sign in [('', 1), ('_prior', -1)]])
         working += '三项合计影响{wc_change}。'

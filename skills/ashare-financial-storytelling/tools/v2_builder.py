@@ -714,6 +714,7 @@ def cmd_apply(a):
         if article.get('evidence_spread')=='SOURCE_BOUND_V1':
             story['evidence_spread']='SOURCE_BOUND_V1'
     C = Claims(story, ledger['facts'], ledger if offline else None)
+    tax_pages=[]
     quotes = source_quotes(a.code, a.period, article.get('source_quotes', {})) if offline else {}
 
     if offline:
@@ -730,7 +731,7 @@ def cmd_apply(a):
                 quotes.update(note_copy(ledger))
             elif calc=='profit_notes':
                 from material_notes import profit_notes
-                lines,tax = profit_notes(ledger)
+                lines,tax,tax_pages = profit_notes(ledger, include_pages=True)
                 if tax:
                     quotes['tax_driver']=tax
                 for i,line in enumerate(lines):
@@ -769,6 +770,11 @@ def cmd_apply(a):
         templates = {f['id']: f for f in offline_figures(ledger, capability_plan)}
     for fg in draft['new_figures']:
         fg = resolve_candidate(fg, templates)
+        if offline and fg['id']=='disclosed-business-economics' and any(k.endswith('_move') for k in article.get('quantified_claims',{})):
+            fg['note_pages']=sorted({ledger['facts'][k]['page'] for name,c in article['quantified_claims'].items()
+                                     if name.endswith('_move') for k,_ in c['expression']})
+        if '[quote:tax_driver]' in fg.get('analysis',''):
+            fg['note_pages']=tax_pages
         if offline and fg['id']=='cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from signed_panel import cash_bases
             fg.update(cash_bases(ledger))

@@ -133,6 +133,10 @@ def check_vector_source(markup,ledger):
         from profit_chain_audit import check_svg,key_for
         return check_svg(markup,key_for(ledger['issuer']['code'],ledger['issuer']['fiscal_period']),ledger['source']['original_bytes_sha256'])
     if root.get('data-issuer')!=ledger['issuer']['code']:raise ValueError('DOSSIER_VECTOR_WRONG_ISSUER')
+    if (ledger['issuer'].get('flow_display')=='RAW_YI_V1'
+            and root.get('data-chart-grammar')=='SOURCE_REVENUE_OUTCOME_CONNECTED_SANKEY'
+            and root.get('data-original-pdf-sha256')!=ledger['source']['original_bytes_sha256']):
+        raise ValueError('DOSSIER_REVENUE_VECTOR_SOURCE_DRIFT')
     if root.get('data-figure-kind') == 'BANK_NET_INCOME_TO_OPERATING_PROFIT':
         return check_bank_flow(root, ledger)
     for node in root.iter():

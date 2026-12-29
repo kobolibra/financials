@@ -53,6 +53,20 @@ def yi(v):
     return f'{v:,.2f}元'
 
 
+def figure_formatter(bundle):
+    """Scale original yuan once before the reader sees the SVG."""
+    if bundle.get('editorial', {}).get('amount_unit') != '亿':
+        return yi
+
+    def format_yi(v):
+        v = D(v) / D(10**8)
+        if 0 < abs(v) < D('0.005'):
+            return ('-' if v < 0 else '') + '<0.01亿'
+        return f"{v.quantize(D('0.01'), rounding='ROUND_HALF_UP'):,.2f}亿"
+
+    return format_yi
+
+
 def split(bundle, groups):
     """Split every source term by its real sign: (gains, costs) lists of (label, terms, value)."""
     gains, costs = [], []
@@ -281,6 +295,7 @@ def is_leaf_detail(node_id):
 
 def render_phone(bundle):
     """Native 330-wide edition: the same flow top-to-bottom, profit on the left, costs peel right."""
+    yi = figure_formatter(bundle)
     p = plan(bundle)
     nodes = {k: v for k, v in p['nodes'].items() if not is_leaf_detail(k)}
     edges = [e for e in p['edges'] if not is_leaf_detail(e['target'])]
@@ -408,6 +423,7 @@ def render_phone(bundle):
 
 
 def disclosed_checkpoint_label(bundle):
+    yi = figure_formatter(bundle)
     stages = {stage['id']: stage for stage in bundle['stages']}
     return ('税前利润 ' + yi(amount(bundle, stages['pretax']['terms']))
             + ' · 合并净利润 ' + yi(amount(bundle, stages['net']['terms'])))
@@ -416,6 +432,7 @@ def disclosed_checkpoint_label(bundle):
 def render(bundle, mobile=False, *, separate_gains=False):
     if mobile:
         return render_phone(bundle)
+    yi = figure_formatter(bundle)
     p = plan(bundle)
     nodes, edges = p['nodes'], p['edges']
     timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}

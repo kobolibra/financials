@@ -323,6 +323,24 @@ def require_source_coverage(ledger, figures):
         coverage(ledger,figures)
     elif fmt == 'general':
         require_industrial_coverage(ledger, figures)
+        effects=[f for f in figures if f['id']=='effects']
+        if ledger['issuer'].get('flow_display')=='RAW_YI_V1':
+            direct=[f for f in figures if f['id']=='operating-cash-direct']
+            if direct:
+                template=next((f for f in cash_flows(ledger) if f and f['id']=='operating-cash-direct'),None)
+                if not template or len(direct)!=1 or direct[0].get('rows')!=template['rows']:
+                    raise ValueError('DIRECT_CASH_ROWS_DRIFT')
+                if any(term in direct[0].get('counter','') for term in ('补充资料','调节量')):
+                    raise ValueError('DIRECT_CASH_BASIS_DRIFT')
+        if ledger['issuer'].get('tax_note_contract')=='PAIRED_EXPENSE_V1':
+            from material_notes import profit_notes
+            _,text,pages=profit_notes(ledger,include_pages=True)
+            if not text or len(effects)!=1 or effects[0].get('note_pages')!=pages or text not in effects[0].get('analysis',''):
+                raise ValueError('TAX_NOTE_CITATION_DRIFT')
+        if ledger['issuer'].get('cash_driver_contract')=='INDIRECT_CONTRIBUTIONS_V1':
+            from formal_candidate import cash_conversion
+            if len(effects)!=1 or effects[0].get('rows')!=cash_conversion(ledger,{})['rows']:
+                raise ValueError('INDIRECT_CONTRIBUTION_DRIFT')
         if ledger['issuer'].get('offline_candidate') and ('cfo_ex_fin' in ledger['facts'] or
                 (ledger.get('financial_subsidiary_cash') or {}).get('status')=='SEPARATED' or
                 ledger['issuer'].get('cash_basis_version')==2):

@@ -12,10 +12,21 @@ QUESTIONS = [
         "现货差额与金融损益如何变化？",
         ["other_business_rev", "other_business_cost", "investment_income", "fair_value"],
     ),
-    ("经纪收入与资金收益是否同向？", ["fee_net", "nii"]),
+    ("经纪手续费、净手续费合计与净利息怎样变化？", ["fee_net", "nii"]),
     ("准备与减值如何影响利润？", ["credit_impairment", "asset_impairment", "futures_reserve"]),
-    ("营业利润怎样传导到归母？", ["pretax", "income_tax", "net_profit", "parent_net"]),
-    ("现金净额为何不同于利润？", ["cfo", "op_inflow", "op_outflow"]),
+    (
+        "营业利润怎样传导到归母？",
+        [
+            "operating_profit",
+            "nonop_income",
+            "nonop_expense",
+            "pretax",
+            "income_tax",
+            "net_profit",
+            "parent_net",
+        ],
+    ),
+    ("哪些调节拉开了净利润与经营现金？", ["net_profit", "cfo", "operating_ar_change", "operating_ap_change"]),
     ("保证金能否视为自有资金？", ["other_op_in", "other_op_out"]),
     (
         "下期应核对哪些头寸？",
@@ -32,6 +43,8 @@ def note_rows(doc, ledger):
     pages = [squash(p.get_text()) for p in doc]
     result = {}
     for key, heading, first, labels in [
+        ("fee_net", "手续费及佣金净收入情况", "经纪业务手续费净收入", ["经纪业务手续费净收入"]),
+        ("investment_income", "投资收益情况", "权益法核算的长期股权投资收益", ["处置金融工具取得的收益"]),
         ("other_business_rev", "其他业务收入", "销售货物收入", ["销售货物收入"]),
         ("other_business_cost", "其他业务成本", "销售货物成本", ["销售货物成本"]),
         ("other_op_in", "收到的其他与经营活动有关的现金", None, ["保证金及定期存款减少"]),
@@ -44,6 +57,8 @@ def note_rows(doc, ledger):
     ]:
         expected = [D(ledger["facts"][key + s]["yuan"]) for s in ("", "_prior")]
         for i, text in enumerate(pages):
+            if re.search(r"[一二三四五六七八九十]+、母公司财务报表主要项目注释", text) and "目录" not in text:
+                break
             if not all(label in text for label in labels):
                 continue
             context = (pages[i - 1] if i else "") + text.split(labels[0], 1)[0]
@@ -64,8 +79,28 @@ def note_rows(doc, ledger):
             if [money(c["printed"]) for c in total] != expected:
                 raise ValueError("FUTURES_NOTE_TOTAL_DRIFT " + key)
             sums = [D(0), D(0)]
+            if key == "investment_income":
+                # Nested “其中” rows repeat the parent. Check the signed top-level equation only.
+                body = text.split(heading, 1)[-1].split("合计", 1)[0]
+                from material_notes import NUMBER
+
+                parts = []
+                for item, sign in [
+                    ("权益法核算的长期股权投资收益", 1),
+                    ("金融工具持有期间的投资收益", 1),
+                    ("处置金融工具取得的收益", 1),
+                    ("减：结构化主体其他投资者享有的收益", -1),
+                ]:
+                    hit = re.findall(re.escape(item) + "(" + NUMBER + ")(" + NUMBER + ")", body)
+                    if len(hit) != 1:
+                        raise ValueError("FUTURES_INVESTMENT_BASIS")
+                    parts.append([sign * money(x) for x in hit[0]])
+                if list(map(sum, zip(*parts))) != expected:
+                    raise ValueError("FUTURES_INVESTMENT_TOTAL")
             for r in rows[begin:end]:
                 label = squash(r["label"])
+                if key == "investment_income" and label not in labels:
+                    continue
                 cols = [None, None]
                 for cell in r["numbers"]:
                     # Right-aligned monetary columns, rounded to the PDF point.
@@ -78,18 +113,46 @@ def note_rows(doc, ledger):
                     sums[j] += money(cell["printed"])
                     cols[j] = cell["printed"]
                 if label in labels:
-                    if (
-                        label in result
-                        or not any(cols)
-                        or (label in labels[:2] and first and not all(cols))
-                    ):
+                    if label in result or not any(cols) or (label in labels[:2] and first and not all(cols)):
                         raise ValueError("FUTURES_NOTE_AMBIGUOUS " + label)
                     result[label] = dict(page=i + 1, printed=cols, parent=key, cells=r["numbers"])
-            if sums != expected:
+            if key == "investment_income":
+                if sums != parts[2]:
+                    raise ValueError("FUTURES_DISPOSAL_COLUMN")
+            elif sums != expected:
                 raise ValueError("FUTURES_NOTE_COMPONENT_MISMATCH " + key)
-    if len(result) != 6:
+    if len(result) != 8:
         raise ValueError("FUTURES_NOTES_UNPROVEN")
     return result
+
+
+def note_facts(ledger, notes):
+    import fact_fields
+    from notes_extract import _fact
+
+    facts = {}
+    for key, label in [
+        ("broker_fee", "经纪业务手续费净收入"),
+        ("tool_disposal", "处置金融工具取得的收益"),
+        ("client_margin_out", "客户保证金净额"),
+        ("exchange_margin_out", "交易所保证金净额"),
+    ]:
+        rec = notes[label]
+        parent = rec["parent"]
+        for j, suffix in enumerate(("", "_prior")):
+            ref = ledger["facts"][parent + suffix]
+            matches = [c for c in rec["cells"] if c["printed"] == rec["printed"][j] and c["col"] == j + 1]
+            if len(matches) != 1:
+                raise ValueError("FUTURES_NOTE_COLUMN " + label)
+            cell = matches[0]
+            fact = _fact(cell, 1, label, rec["page"], ref["period"], bool(j), label)
+            fact.update(
+                table=ledger["facts"][parent]["label"] + "附注",
+                table_title_basis="EXTRACTOR_TABLE_FAMILY",
+                source_sha256=ledger["source"]["original_bytes_sha256"],
+            )
+            facts[key + suffix] = fact
+    return fact_fields.annotate(dict(issuer=dict(ledger["issuer"]), facts=facts))["facts"]
 
 
 def exhibits(ledger, wb):
@@ -109,6 +172,30 @@ def exhibits(ledger, wb):
     for row in wb["operating_components"]:
         bridge.append([row["name"], [[k, int(s)] for k, s in row["proof"]["terms"]], "step"])
     bridge.append(["本期营业利润", "operating_profit", "total"])
+    from mechanism_exhibits import cash_reconciliation
+
+    cash = cash_reconciliation(ledger)
+    if not cash:
+        raise ValueError("FUTURES_RECON_UNPROVEN")
+    cash.update(
+        id="cash-flows",
+        nav="利润到经营现金",
+        question=QUESTIONS[5][0],
+        adaptive_layout="BRIDGE_LABEL_CLEARANCE_V1",
+    )
+    for k in [*ledger["cash_reconciliation_keys"], "net_profit", "cfo"]:
+        if k + "_prior" not in ledger["facts"]:
+            raise ValueError("FUTURES_RECON_PRIOR")
+        require_pair(ledger, k, k + "_prior")
+    for suffix in ("", "_prior"):
+
+        def val(key):
+            return D(ledger["facts"][key + suffix]["yuan"])
+
+        if val("net_profit") + sum(map(val, ledger["cash_reconciliation_keys"])) != val("cfo"):
+            raise ValueError("FUTURES_RECON_DRIFT")
+        if val("operating_profit") + val("nonop_income") - val("nonop_expense") != val("pretax"):
+            raise ValueError("FUTURES_PRETAX_DRIFT")
     return [
         compare(
             "turnover",
@@ -119,10 +206,15 @@ def exhibits(ledger, wb):
             id="operating-change",
             family="signed_bridge",
             nav="营业利润",
+            note_pages=[ledger["futures_notes"]["处置金融工具取得的收益"]["page"]],
             rows=bridge,
             adaptive_layout="BRIDGE_LABEL_CLEARANCE_V1",
         ),
-        compare("net-lines", "经纪与资金", [("手续费及佣金净收入", "fee_net"), ("利息净收入", "nii")]),
+        compare(
+            "net-lines",
+            "经纪与资金",
+            [("净手续费合计", "fee_net"), ("其中经纪业务", "broker_fee"), ("利息净收入", "nii")],
+        ),
         compare(
             "risk",
             "风险成本",
@@ -136,19 +228,24 @@ def exhibits(ledger, wb):
             "attribution",
             "税后归属",
             [
+                ("营业利润", "operating_profit"),
+                ("营业外收入", "nonop_income"),
+                ("营业外支出", "nonop_expense"),
                 ("利润总额", "pretax"),
                 ("所得税", "income_tax"),
                 ("合并净利润", "net_profit"),
                 ("归母净利润", "parent_net"),
             ],
         ),
+        cash,
         compare(
-            "cash-flows",
-            "经营现金",
-            [("经营流入", "op_inflow"), ("经营流出", "op_outflow"), ("经营净额", "cfo")],
-        ),
-        compare(
-            "margins", "保证金边界", [("其他经营流入", "other_op_in"), ("其他经营流出", "other_op_out")]
+            "margins",
+            "保证金边界",
+            [
+                ("其他经营流出", "other_op_out"),
+                ("其中客户保证金", "client_margin_out"),
+                ("其中交易所保证金", "exchange_margin_out"),
+            ],
         ),
     ]
 
@@ -177,6 +274,7 @@ def compile_futures(ledger, wb, doc):
 
     notes = note_rows(doc, ledger)
     ledger["futures_notes"] = notes
+    ledger["facts"].update(note_facts(ledger, notes))
     book = aw.Book(ledger)
     keys = set(k for _, ks in QUESTIONS for k in ks)
     rows = wb["operating_components"]
@@ -190,9 +288,7 @@ def compile_futures(ledger, wb, doc):
         a, b = book.pair(k)
         return a - b
 
-    if any(
-        a - b != c for a, b, c in zip(book.pair("op_inflow"), book.pair("op_outflow"), book.pair("cfo"))
-    ):
+    if any(a - b != c for a, b, c in zip(book.pair("op_inflow"), book.pair("op_outflow"), book.pair("cfo"))):
         raise ValueError("FUTURES_CASH_MISMATCH")
     if book.pair("nci") and any(
         a + b != c for a, b, c in zip(book.pair("parent_net"), book.pair("nci"), book.pair("net_profit"))
@@ -227,9 +323,7 @@ def compile_futures(ledger, wb, doc):
         calculations=calculations,
         source_fact_keys=support,
         argument=dict(driver=proof["id"], rival=rival["proof"]["id"]),
-        discriminating_evidence=dict(
-            status="SOURCE_FACTS", source_fact_keys=aw.calc_keys([rival["proof"]])
-        ),
+        discriminating_evidence=dict(status="SOURCE_FACTS", source_fact_keys=aw.calc_keys([rival["proof"]])),
         next_disclosure_test=dict(
             period=str(int(ledger["issuer"]["fiscal_period"][:4]) + 1)
             + ledger["issuer"]["fiscal_period"][4:],
@@ -249,13 +343,13 @@ def compile_futures(ledger, wb, doc):
         ),
         (
             answer,
-            "其他业务差额同比 {{effect_0}} 亿元，投资和估值合计同比 {{effect_1}} 亿元。",
+            "其他业务差额同比 {{effect_0}} 亿元，投资和估值合计同比 {{effect_1}} 亿元。处置金融工具收益同比 [d:tool_disposal] 亿元，已含在投资收益内，公允价值变动损益同比 [d:fair_value] 亿元。",
             "现货和衍生品可能对冲，未经逐笔核实不能把组合损益全部归为套保。",
         ),
         (
             "净手续费 [y:fee_net] 亿元，净利息 [y:nii] 亿元。",
-            "两项合计同比贡献 {{effect_2}} 亿元。",
-            "净手续费还受费率和交易品种结构影响。",
+            "经纪手续费同比 {{broker_delta}} 万元，净手续费合计同比 {{fees_delta}} 万元。净手续费与净利息合计贡献 {{effect_2}} 亿元。",
+            "经纪是净手续费的子项，须核对其余业务，不能把合计增量都归为经纪。",
         ),
         (
             "两类减值的同比贡献为 {{effect_5}} 亿元。",
@@ -264,17 +358,17 @@ def compile_futures(ledger, wb, doc):
         ),
         (
             "归母净利 [y:parent_net] 亿元。",
-            "利润总额 [y:pretax] 亿元扣除所得税后，合并净利 [y:net_profit] 亿元。",
+            "营业利润加营业外收入、减营业外支出得到利润总额 [y:pretax] 亿元，扣除所得税后，合并净利 [y:net_profit] 亿元。",
             "核对少数股东归属后再解释两者之差。",
         ),
         (
             "经营活动净额 [y:cfo] 亿元。",
-            "经营流入扣除流出，结算资金收付会放大波动。",
+            "经营性应收调节 [y:operating_ar_change] 亿元，应付调节 [y:operating_ap_change] 亿元。两项已含在净利润至经营现金的调节中。",
             "客户资金变动不能当作公司的自由现金。",
         ),
         (
             "其他经营流出 [y:other_op_out] 亿元。",
-            "交易所保证金和客户保证金分别核对，不能与定期存款混算。",
+            "[quote:margin_cash]",
             "结算时点变化不等于业务需求变化。",
         ),
     ]
@@ -322,7 +416,7 @@ def compile_futures(ledger, wb, doc):
     figs = exhibits(ledger, wb)
     for i, (f, (summary, body, boundary)) in enumerate(zip(figs, copy)):
         f.update(
-            eyebrow="合并口径 · 同期对照",
+            eyebrow=f.get("eyebrow", "合并口径 · 同期对照"),
             question=QUESTIONS[i][0],
             takeaway=summary,
             analysis=body,
@@ -335,6 +429,14 @@ def compile_futures(ledger, wb, doc):
         )
         for c in calculations
     }
+    for ident, key in (("broker_delta", "broker_fee"), ("fees_delta", "fee_net")):
+        claims[ident] = dict(
+            expression=[[key, 1], [key + "_prior", -1]], scale=10000, decimals=2, signed=True
+        )
+    figs[2]["trend"] = "下期分别比较经纪增量与其余手续费增量，若方向相反，合计不能代表经纪走势。"
+    figs[4]["trend"] = "下期剔除营业外收支后，核对税前变动方向是否保持。"
+    figs[5]["trend"] = "下期若经营性往来调节回转，复核现金与利润的差距是否收窄。"
+    figs[6]["trend"] = "下期分开检查客户与交易所保证金收付，另核定存到期或续存。"
     draft = vb.offline_draft(ledger, vb.rc.assess(ledger))
     draft.update(
         new_figures=figs,
@@ -375,7 +477,7 @@ def compile_futures(ledger, wb, doc):
                 id="challenge",
                 eyebrow="资金边界",
                 title="下期如何复核？",
-                paragraphs=["[quote:margin_cash]", "替代解释。" + alternative, "下一期验证。" + test],
+                paragraphs=["替代解释。" + alternative, "下一期验证。" + test],
             ),
         ],
         calculations=["futures_notes"],

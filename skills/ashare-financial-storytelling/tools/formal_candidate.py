@@ -80,6 +80,99 @@ def stock_copy(spec, claims):
                 trend='下期对照余额、回款及付款节奏，核实资金占用是否延续。')
 
 
+def cash_conversion(ledger,claims):
+    """Reconcile both columns before building a change bridge from original cells."""
+    from decimal import Decimal as D
+    from delivery_research import WC
+    from research_capabilities import pair_ok
+    keys=ledger.get('cash_reconciliation_keys',[])
+    facts=ledger['facts']
+    if (not set(WC)<=set(keys) or len(keys)!=len(set(keys)) or {'net_profit','cfo'} & set(keys)
+            or not all(pair_ok(ledger,k) for k in ['cfo','net_profit',*keys])):
+        raise ValueError('CONVERSION_BASIS')
+    def level(k,s=''):
+        return D(facts[k+s]['yuan'])
+    for s in ('','_prior'):
+        if level('net_profit',s)+sum(level(k,s) for k in keys)!=level('cfo',s):
+            raise ValueError('CONVERSION_COLUMNS')
+    def terms(group):
+        return [[k+s,sign] for k in group for s,sign in [('',1),('_prior',-1)]]
+    def claim(name,group):
+        claims[name]=dict(expression=terms(group),scale=100000000,decimals=4,signed=True)
+    rows=[['上期经营净额','cfo_prior','start'],['合并净利',terms(['net_profit']),'step']]
+    rows.extend([label,terms([k]),'step'] for k,label in WC.items())
+    rest=[k for k in keys if k not in WC]
+    for label,predicate in [('其余调增',lambda x:x>0),('其余调减',lambda x:x<0),('其余持平',lambda x:x==0)]:
+        group=[k for k in rest if predicate(level(k)-level(k+'_prior'))]
+        if group:
+            rows.append([label,terms(group),'step'])
+    rows.append(['本期经营净额','cfo','total'])
+    claim('conversion_profit',['net_profit'])
+    claim('conversion_wc',WC)
+    claim('conversion_total',['cfo'])
+    detail='合并净利贡献 {{conversion_profit}} 亿元，存货、经营性应收和应付合计贡献 {{conversion_wc}} 亿元。'
+    if rest:
+        claim('conversion_rest',rest)
+        detail+='其余已列调节合计 {{conversion_rest}} 亿元。'
+    detail+='经营净额合计变化 {{conversion_total}} 亿元。'
+    if level('cfo')>level('cfo','_prior'):
+        claims['conversion_share']=dict(expression=terms(WC),denominator=terms(['cfo']),scale=1,multiplier=100,decimals=1)
+        detail+='三项营运资金净贡献占变动的 {{conversion_share}}%。'
+    return dict(id='effects',family='signed_bridge',nav='经营现金变动',question='利润与营运资金各贡献多少经营现金变动？',
+                eyebrow='同比贡献 · 间接法',adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1',rows=rows,analysis=detail)
+
+
+def segment_changes(ledger,claims):
+    from decimal import Decimal as D
+    from research_capabilities import pair_ok
+    facts=ledger['facts']
+    parts=[]
+    def proved(keys):
+        return all(pair_ok(ledger,k) and all(facts[k+s]['classification']=='DISCLOSED'
+                   and facts[k+s].get('source_sha256',ledger['issuer']['filing_sha256'])==ledger['issuer']['filing_sha256']
+                   for s in ('','_prior')) for k in keys)
+    def closes(keys,total):
+        return proved([*keys,total]) and all(sum(D(facts[k+s]['yuan']) for k in keys)==D(facts[total+s]['yuan'])
+                                               for s in ('','_prior'))
+    def change(name,terms):
+        claims[name]=dict(expression=[[k+s,v*sign] for k,v in terms for s,sign in [('',1),('_prior',-1)]],
+                          scale=100000000,decimals=4,signed=True)
+        return '{{'+name+'}}'
+    if closes(['main_rev','other_business_rev'],'rev'):
+        def move(k):
+            return D(facts[k]['yuan'])-D(facts[k+'_prior']['yuan'])
+        parts.append('主营收入同比 '+change('main_move',[('main_rev',1)])+' 亿元，其他业务收入同比 '+
+                     change('other_move',[('other_business_rev',1)])+' 亿元。')
+        if move('rev')*move('main_rev')<0:
+            parts.append('其他业务变动超过合并收入净变动，主营方向与合计相反。')
+    bases=sorted(k[:-4] for k in facts if re.fullmatch('region[0-9]+_rev',k))
+    if len(bases)>=2:
+        rev=[b+'_rev' for b in bases]
+        cost=[b+'_cost' for b in bases]
+        for scope,rt,ct in [('合并','rev','cogs'),('主营','main_rev','main_cost')]:
+            if not closes(rev,rt):
+                continue
+            gross=closes(cost,ct)
+            items=[]
+            moves=[]
+            for b in bases:
+                terms=[(b+'_rev',1)]+([(b+'_cost',-1)] if gross else [])
+                label=facts[b+'_rev']['source_row_label']
+                moves.append((label,sum((D(facts[k]['yuan'])-D(facts[k+'_prior']['yuan']))*s for k,s in terms)))
+                items.append(label+' '+change(b+'_move',terms))
+            parts.append(scope+('毛利' if gross else '收入')+'分地区同比（亿元）为'+'，'.join(items)+'。')
+            net=sum(x for _,x in moves)
+            offsetters=[label for label,x in moves if net*x<0]
+            if offsetters:
+                parts.append('、'.join(offsetters)+'与合计方向相反。')
+            if not gross:
+                parts.append('分区成本缺少可核的两期对照，不据此拆分毛利变化。')
+            break
+    if parts:
+        parts.append('销量须按相同单位和并表范围比较，未分离收购影响时不据此推算单价或内生增长。')
+    return ''.join(parts)
+
+
 def compile_article(ledger, brief, story):
     from decimal import Decimal
     import fact_fields
@@ -123,6 +216,12 @@ def compile_article(ledger, brief, story):
                  counter=lead['rival'], trend=lead['limit'])
     brief['editorial_selection']['lead_exhibit'].update(
         alternative='只列本期构成',tradeoff='两期共轴显示两项水平，旁列有符号差额，区分高基数和当期贡献。')
+    if lead['mode']=='conversion':
+        issuer['cash_driver_contract']='INDIRECT_CONTRIBUTIONS_V1'
+        focus=cash_conversion(ledger,claims)
+        focus.update(takeaway=lead['answer'],counter=lead['limit'],
+                     trend='下期按原口径剔除本期主因，若合计转向或另一项追平、超过它，重新判断主因。')
+        brief['editorial_selection']['lead_exhibit']['tradeoff']='零起点逐项核对经营净额变动，另保留本期净利至现金的调节表。'
     if lead['mode']=='tax':
         focus=dict(id='effects',family='signed_bridge',nav='合并净利',question='税前变动和所得税如何影响合并净利润？',
                    eyebrow='同比贡献 · 合并口径',adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1',
@@ -147,7 +246,7 @@ def compile_article(ledger, brief, story):
     choices = [('profit-formation',2,'cost'),('disclosed-business-economics',0,'split'),
                ('margin-transmission',1,'margin'),('gross-profit-change',2,'split'),
                ('profit-quality',3,'quality'),('cash-formation',4,'realization'),
-               ('operating-cash-direct',4,'working'),('working-capital',4,'working'),
+               ('operating-cash-direct',4,'direct'),('working-capital',4,'working'),
                ('cash-reinvestment',5,'cover'),('balance-structure',6,'debt'),('cash-close',6,'cash')]
     candidates = {f['id']:f for f in draft['figure_candidates']}
     takeaways = {
@@ -190,8 +289,17 @@ def compile_article(ledger, brief, story):
             fig['analysis'] += '合并净利变动减去少数股东损益变动 {{minority_delta}} 亿元，归母变动为 '+render('{d_parent_net}')+'。'
         if key == 'cash-close':
             fig['analysis'] = '法定经营现金 [y:cfo] 亿元、投资现金 [y:cfi] 亿元和筹资现金 [y:cff] 亿元共同影响余额。核对期末数还需计入汇率影响。'
+        if key == 'cash-formation':
+            fig['analysis']='以合并净利润为起点，逐项加回或扣除补充资料中的调节额，得到本期经营净额。两者相差 {{cash_gap}} 亿元。' if 'cash_gap' in claims else '以合并净利润为起点，逐项核对非现金损益和经营性往来，得到本期经营净额。'
         if key == 'operating-cash-direct':
-            fig['analysis'] = '销售收现 [y:sales_cash] 亿元，购货及劳务付现 [y:purchase_cash] 亿元。两者之差还需考虑人工、税费及其他经营收付。'
+            fig.update(analysis='两项收付之差还需计入人工、税费及其他经营收付，才能核对经营净额 [y:cfo] 亿元。',
+                       counter='销售收现可能来自前期应收或客户预付，采购付现也受结算时点影响，不能据此认定当期毛利变化。',
+                       trend='下期对照销售收现与收入、采购付现与成本的变动，若方向背离，再查回款与付款周期。')
+        if key == 'disclosed-business-economics':
+            analysis=segment_changes(ledger,claims)
+            if analysis:
+                fig.update(analysis=analysis,counter='主营与其他业务按业务口径划分，地区按销售范围划分，不能跨维度相加。',
+                           trend='下期复核各地区同口径增量，若抵消关系改变，重新判断增长来源。')
         if key == 'margin-transmission':
             fig['analysis'] = '每百元收入留下 [r:gm] 元毛利。销售结构、售价与单位成本均会改变这一比例，不能仅凭毛利率判断单品提价。'
         if key == 'gross-profit-change':
@@ -285,6 +393,7 @@ def attach_contract_note(ledger, draft):
 def stage(base, ledger, brief, story):
     if (story['issuer'], story['period']) != (ledger['issuer']['code'],ledger['issuer']['fiscal_period']):
         raise ValueError('FORMAL_ISSUER_PERIOD_MISMATCH')
+    ledger['issuer']['flow_display']='RAW_YI_V1'
     revised,draft=compile_article(ledger,brief,story)
     if story['lead']['mode']=='gross':
         gross_evidence(ledger,draft)
@@ -310,6 +419,8 @@ def stage(base, ledger, brief, story):
         article['thesis']=dict(title='合并与归母',body='合并净利同比 {{movement_net_profit}} 万元，归母净利同比 [d:parent_net] 亿元。两者差异需核对少数股东损益。')
         draft['glance']=['收入 [y:rev] 亿元，毛利率 [r:gm]%，同比 [p:gm] 个百分点。' if 'cogs_prior' in ledger['facts'] and 'cogs' in ledger['facts'] else '收入 [y:rev] 亿元。',
                          '归母净利 [y:parent_net] 亿元，归属口径与合并净利分开。','经营净额 [y:cfo] 亿元，递延税项不等于当期收现。']
+        if tax:
+            ledger['issuer']['tax_note_contract']='PAIRED_EXPENSE_V1'
         draft['new_figures'][1]['analysis']=article['deck']
     if ledger['issuer'].get('cash_driver_contract')=='TWO_BASIS_CHANGE_V1':
         article['metrics']=[]

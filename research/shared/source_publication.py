@@ -730,8 +730,11 @@ def base_chart(ledger,figure,mobile):
         plan = bank_income_flow(ledger, title)
         return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, direct_labels=figure.get("direct_labels",False), number_sources=figure.get("number_sources") is True)
     if family=='income':
-        return render_sector_income(ledger,mobile=mobile,
+        markup=render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
+        if issuer.get('flow_display')=='RAW_YI_V1':
+            markup=markup.replace('<svg ', '<svg data-original-pdf-sha256="'+kw['pdf_sha256']+'" ',1)
+        return markup
     if family=='income_flow_v3':
         from income_flow_v3 import render
         return render(build_profit_chain(ledger), mobile=mobile, separate_gains=figure.get('separate_gains') is True).replace(
@@ -943,7 +946,7 @@ def publish(folder,out=None,*,catalog_report=False):
             f=dict(f,_change_axis=True)
         if f['family']=='period_columns':f=dict(f,_external_specs=story.get('external_ledgers',{}))
         allkeys=cited(f);keys=[k for k in allkeys if ':' not in k];external_rows=''.join(source_row(k) for k in dict.fromkeys(allkeys) if ':' in k)
-        pages=sorted({ledger['facts'][k]['page'] for k in keys})
+        pages=sorted({ledger['facts'][k]['page'] for k in keys}.union(f.get('note_pages',[])))
         table=external_rows+''.join('<tr><th>'+H(ledger['facts'][k]['label'])+'</th><td>'+H(ledger['facts'][k]['period'])+'</td><td class="number">'+H(ledger['facts'][k]['yuan'])+'</td><td>'+('原文披露' if ledger['facts'][k]['classification']=='DISCLOSED' else '原值计算')+'</td><td><a href="'+source['official_announcement']+'#page='+str(ledger['facts'][k]['page'])+'">原件 p.'+str(ledger['facts'][k]['page'])+'</a></td></tr>' for k in keys)
         v2=story.get('design')=='EDITORIAL_V2'
         if v2:

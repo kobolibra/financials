@@ -138,6 +138,8 @@ def build(ledger):
         "stages": stages,
         "editorial": {"layout": "INCOME_FLOW_V3", "show_disclosed_checkpoints": True},
     }
+    if issuer.get("flow_display") == "RAW_YI_V1":
+        bundle["editorial"]["amount_unit"] = "亿"
     if use_periods:
         bundle["revenue_source_axis"] = AXIS
     compile_chain(bundle)

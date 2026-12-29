@@ -231,6 +231,44 @@ def partitions(rows, totals):
     return found
 
 
+def matched_history(selected, parts):
+    """Join only an identical, exhaustive dimension. Never match by table order."""
+    def index(pt):
+        keys = [(r['label'], r['unit'], cell_value(r, pt['roles']['rev'])) for r in pt['rows']]
+        if len(set(k[0] for k in keys)) != len(keys):
+            return {}
+        return dict(zip(keys, pt['rows']))
+    if selected['dim'] != 'region' or not selected['has_cost']:
+        return {}
+    current = index(selected)
+    if not current:
+        return {}
+    matches = []
+    for pt in parts:
+        if pt['scope'] != selected['scope'] or pt['dim'] != selected['dim'] or not pt['has_prior']:
+            continue
+        by_key = index(pt)
+        if by_key.keys()!=current.keys():
+            continue
+        roles = pt['roles']
+        if 'cost' in roles and any(cell_value(by_key[k],roles['cost'])!=cell_value(r,selected['roles']['cost'])
+                                   for k,r in current.items()):
+            return {}
+        matches.append((by_key,roles))
+    out = {}
+    for role in ('rev_prior','cost_prior'):
+        current_role = role.removesuffix('_prior')
+        sources=[(rows,roles[role],roles[current_role]) for rows,roles in matches
+                 if role in roles and current_role in roles and current_role in selected['roles'] and roles[current_role]<roles[role]]
+        if not sources:
+            continue
+        if len({tuple(cell_value(rows[k],j) for k in current) for rows,j,_ in sources})!=1:
+            raise ValueError('SEGMENT_COMPARATIVE_CONFLICT '+role)
+        rows,j,now=sources[0]
+        out[role]={k[0]:(rows[k],j,now) for k in current}
+    return out
+
+
 def extract_segments(doc, rows_on_page, squash, unit_of, facts):
     rows = tables(doc, rows_on_page, squash, unit_of)
     out = note_main_other(doc, rows_on_page, squash, unit_of, facts)
@@ -239,7 +277,8 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
               'main_rev': tot('main_rev'), 'main_cost': tot('main_cost'), 'main_rev_prior': tot('main_rev_prior'), 'main_cost_prior': tot('main_cost_prior')}
     parts = partitions(rows, totals)
     chosen = {}
-    for pt in sorted(parts, key=lambda x: (not x['has_cost'], not x['has_prior'], x['scope'] != 'rev')):
+    for pt in sorted(parts, key=lambda x: (not x['has_cost'], not x['has_prior'], x['scope'] != 'rev',
+                                          'cost_prior' not in x['roles'])):
         chosen.setdefault(pt['dim'], pt)
     fy = facts['rev']['period'] if 'rev' in facts else None
     cp = facts.get('rev_prior', {}).get('period')
@@ -247,6 +286,7 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
     for dim, pt in chosen.items():
         prefix = {'product': 'seg', 'industry': 'ind', 'region': 'region', 'channel': 'channel', 'unlabelled': 'part'}[dim]
         entries = []
+        history = matched_history(pt, parts)
         for i, r in enumerate(pt['rows'], 1):
             key = f'{prefix}{i}'
             entries.append({'key': key, 'label': r['label']})
@@ -257,14 +297,24 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
                 kind = '收入' if role.startswith('rev') else '成本'
                 c = r['amts'][j]
                 out[f"{key}_{role}"] = _fact(c, r['unit'], f"{r['label']}（{DIM_NAME[dim]}{kind}）", r['page'], cp if prior else fy, prior, r['label'])
+            for role, by_label in history.items():
+                if role in pt['roles'] or not cp:
+                    continue
+                old,col,now=by_label[r['label']]
+                kind = '收入' if role=='rev_prior' else '成本'
+                # Keep both peer cells on the same printed row for independent replay.
+                out[key+'_'+role.removesuffix('_prior')]=_fact(old['amts'][now],old['unit'],
+                    f"{r['label']}（{DIM_NAME[dim]}{kind}）",old['page'],fy,False,r['label'])
+                out[key+'_'+role]=_fact(old['amts'][col],old['unit'],f"{r['label']}（{DIM_NAME[dim]}{kind}）",
+                                         old['page'],cp,True,r['label'])
         tr = pt.get('total_row')
         if pt['scope'] == 'main_rev' and tr is not None and 'cost' in pt['roles'] and 'main_cost' not in out:
             out['main_cost'] = _fact(tr['amts'][pt['roles']['cost']], tr['unit'], '主营业务成本（分类表合计）', tr['page'], fy, False, tr['label'])
         if pt['scope'] == 'main_rev' and tr is not None and 'cost_prior' in pt['roles'] and 'main_cost_prior' not in out:
             out['main_cost_prior'] = _fact(tr['amts'][pt['roles']['cost_prior']], tr['unit'], '主营业务成本（分类表合计）', tr['page'], cp, True, tr['label'])
         summary.append({'dimension': dim, 'scope': pt['scope'], 'table': pt['kind'], 'page': pt['rows'][0]['page'], 'rows': len(entries),
-                        'with_prior': pt['has_prior'], 'with_cost': len(entries) if 'cost' in pt['roles'] else 0,
-                        'roles': sorted(k for k, v in pt['roles'].items() if isinstance(v, int)), 'cost_proof': pt['roles'].get('cost_proof', 'SUM_EQUALS_STATEMENT_TOTAL' if 'cost' in pt['roles'] else None),
+                        'with_prior': pt['has_prior'] or 'rev_prior' in history, 'with_cost': len(entries) if 'cost' in pt['roles'] else 0,
+                        'roles': sorted({k for k, v in pt['roles'].items() if isinstance(v, int)} | history.keys()), 'cost_proof': pt['roles'].get('cost_proof', 'SUM_EQUALS_STATEMENT_TOTAL' if 'cost' in pt['roles'] else None),
                         'entries': entries})
     used = {id(r) for p in parts for r in p['rows']}
     rejected = sorted({(r['page'], r['kind']) for r in rows if id(r) not in used and not r['total']})

@@ -215,6 +215,42 @@ def financial_business_sector(ledger):
     return 'unknown'
 
 
+def consolidated_finance_evidence(ledger):
+    """Research-only. Proof of additive revenue never implies industrial cash coverage."""
+    import statement_extract as se
+    from fact_fields import source_unit
+    facts=ledger['facts']
+    source=ledger.get('source',{}).get('original_bytes_sha256')
+    def proved(key):
+        return bool(source and pair_ok(ledger,key) and all(
+            facts[key+s].get('classification')=='DISCLOSED' and facts[key+s].get('source_sha256')==source
+            and facts[key+s].get('page') and facts[key+s].get('source_unit') and facts[key+s]['source_unit']==source_unit(facts[key+s])
+            for s in ('','_prior')))
+    def pair(k):
+        return [D(facts[k+s]['yuan']) for s in ('','_prior')]
+    def evidence(k):
+        now,old=pair(k)
+        return dict(key=k,current=str(now),prior=str(old),change=str(now-old),
+                    pages=[facts[k+s]['page'] for s in ('','_prior')])
+    result=dict(status='UNPROVEN',publication_authorized=False,
+                boundary='存贷款是金融业务资金，不能把合并经营净额视为工业回款或可分配现金。')
+    parts=se.revenue_parts(facts)
+    previous=se.revenue_parts({k[:-6] for k in facts if k.endswith('_prior')})
+    if ('rev' in parts and len(parts)>1 and parts==previous and all(proved(k) for k in ['total_rev',*parts])
+            and all(sum(pair(k)[i] for k in parts)==total for i,total in enumerate(pair('total_rev')))):
+        rev,old=pair('rev')
+        total,prior=pair('total_rev')
+        result.update(status='CONSOLIDATED_REVENUE_ONLY',components=[evidence(k) for k in parts],
+                      total=evidence('total_rev'),opposing_directions=(rev-old)*(total-prior)<0,
+                      financial_lines_change=str(total-prior-rev+old),
+                      finding=('营业收入与营业总收入方向相反，须区分营业收入单行和已列金融项目。'
+                               if (rev-old)*(total-prior)<0 else '按合并列示项目核对营业总收入，不从单行推断整体增速。'))
+    lines=('fincf_deposits_in','fincf_deposits_out','fincf_loans_out','fincf_loans_decrease_in')
+    result['cash_lines']=[evidence(k) for k in lines if proved(k)]
+    result['cash_unpaired']=[k for k in lines if (k in facts or k+'_prior' in facts) and not proved(k)]
+    return result
+
+
 def financial_subsidiary_present(ledger):
     return bool(FINANCIAL_SUBSIDIARY_FACTS & ledger.get('facts', {}).keys())
 

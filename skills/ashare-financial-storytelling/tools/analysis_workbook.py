@@ -887,6 +887,7 @@ def build(ledger, opportunities=None):
         wb['sector_confirmation'] = rc.real_estate_signals(ledger)
     if 'FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT' in plan['blockers']:
         sector = wb['sector_route'] = rc.financial_business_sector(ledger)
+        wb['consolidated_finance_evidence'] = rc.consolidated_finance_evidence(ledger)
     if sector == 'bank':
         from sector_analysis import bank_revenue
         wb['bank_revenue'] = bank_revenue(book)
