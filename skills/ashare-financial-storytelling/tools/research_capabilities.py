@@ -599,9 +599,9 @@ def assess(ledger):
     if sector=='futures':
         from futures_candidate import QUESTIONS
         from statement_extract import FUTURES_REVENUE,FUTURES_COST
-        required=set(FUTURES_REVENUE+FUTURES_COST)|{k for _,keys in QUESTIONS for k in keys}
+        futures_keys=set(FUTURES_REVENUE+FUTURES_COST)|{k for _,keys in QUESTIONS for k in keys}
         if (not issuer.get('offline_candidate') or fmt!='futures' or issuer.get('research_contract')!='SOURCE_BOUND_V1'
-                or not all(pair_ok(ledger,k) for k in required)):
+                or not all(pair_ok(ledger,k) for k in futures_keys)):
             needs.append('FUTURES_CORE_PAIRS_UNPROVEN')
     bank = sector == 'bank'
     bank_pairs = available(ledger, ('nii', 'rev', 'parent_net', 'fee_net',
