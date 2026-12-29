@@ -925,7 +925,7 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
             issues.append("V2_NO_TREND_EXHIBIT: add quarterly columns, a margin dumbbell or growth bars")
     else:
         if (capabilities.get("schema") != "financials.research_capabilities.v1"
-                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE")):
+                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE", "FUTURES_FORMAL_CANDIDATE")):
             issues.append("V2_UNVERIFIED_SECTOR_OR_SOURCE_CAPABILITY")
         status = {v["family"]: v["status"] for v in capabilities.get("visual_candidates", [])}
         for f in figs:

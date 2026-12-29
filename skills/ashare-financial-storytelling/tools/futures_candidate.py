@@ -146,7 +146,7 @@ def compile_futures(ledger,wb,doc):
         thesis=dict(title='从总额到净损益',body=copy[1][1]+alternative),quantified_claims=claims,
         metrics=[dict(label=ledger['facts'][k]['label'],value='[y:'+k+'] 亿元',context='上期 [y:'+k+'_prior] 亿元') for k in ('total_rev','operating_profit','parent_net')],
         essays=[dict(id='spread',eyebrow='附注核对',title='货物交易留下多少差额？',paragraphs=['[quote:goods_spread]',copy[1][2]]),
-                dict(id='challenge',eyebrow='资金边界',title='下期如何复核？',paragraphs=['[quote:margin_cash]',test])],
+                dict(id='challenge',eyebrow='资金边界',title='下期如何复核？',paragraphs=['[quote:margin_cash]','替代解释。'+alternative,'下一期验证。'+test])],
         calculations=['futures_notes'],notes=[dict(theme=q,pages=sorted({book.page(k) for k in ks}),finding=body,boundary=boundary)
             for (q,ks),(_,body,boundary) in zip(QUESTIONS,copy)],
         accounting_identities=[dict(name='营业利润',left='operating_profit',right=[['total_rev',1],['opex_total',-1]]),

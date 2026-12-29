@@ -645,6 +645,11 @@ def assess(ledger):
                    'At least three distinct, independently sourced single quarters are needed',
                    sector == 'industrial' and len(quarter_keys) >= 3),
     ]
+    if sector=='futures':
+        visuals=[_candidate('comparison','总收入与总支出如何改变营业利润？',sorted(futures_keys),
+                            '同一合并范围按两期原列比较',not needs),
+                 _candidate('signed_bridge','各项净贡献怎样形成营业利润变化？',sorted(futures_keys),
+                            '费用按印刷符号扣减，两期分别闭合',not needs)]
     if bank and issuer.get('offline_candidate'):
         visuals = [
             _candidate('comparison', '净利息、非息及信用成本如何分化？', bank_pairs + bank_stocks,
