@@ -366,7 +366,14 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
             _issue(issues, "DOSSIER_RESEARCH_COVERAGE", "BLOCK", str(exc),
                    "Compile the source-backed relationships and complete each research question.")
-        if not is_bank:
+        if ledger['issuer'].get('statement_format')=='futures':
+            from futures_candidate import coverage
+            topics=[]
+            try:
+                covered.extend(coverage(ledger,authored_figures))
+            except (ValueError,TypeError,KeyError,ArithmeticError) as exc:
+                _issue(issues,'FUTURES_COVERAGE','BLOCK',str(exc),'Restore the complete signed source bridge.')
+        elif not is_bank:
             covered.extend({"topic": label, "source_keys": keys, "figures": matches,
                             "status": "COVERED_WITH_SOURCE_KEYS" if matches else "ELIGIBLE_BUT_NOT_DEMONSTRATED"}
                            for label, keys, matches in industrial_coverage(ledger, authored_figures))
@@ -840,7 +847,7 @@ def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None
     publication = _json(dossier / "publication.json")
     review_path = dossier / "editorial-self-review.json"
     record = {"period": issuer["fiscal_period"],
-              "sector_adapter": "bank" if issuer.get("statement_format") == "bank" else "industrial"}
+              "sector_adapter": issuer["statement_format"] if issuer.get("statement_format") in ("bank","futures") else "industrial"}
     result = audit(root, issuer, record, ledger, publication, _json(dossier / "research-brief.json"),
                    _json(review_path) if review_path.is_file() else {},
                    _json(root / "site/research_catalog.json"),

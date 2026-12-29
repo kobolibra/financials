@@ -318,6 +318,9 @@ def require_source_coverage(ledger, figures):
     if fmt == 'bank':
         require_bank_income_sankey(ledger, figures)
         require_bank_profit_coverage(ledger, figures)
+    elif fmt == 'futures':
+        from futures_candidate import coverage
+        coverage(ledger,figures)
     elif fmt == 'general':
         require_industrial_coverage(ledger, figures)
 

@@ -14,6 +14,12 @@ def verify_statements(ledger, doc):
         raise ValueError('SOURCE_BINDING_DRIFT')
     verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
     result = se.extract(doc, fi.rows_on_page, fi.squash)
+    if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):
+        raise ValueError('FUTURES_SOURCE_FORMAT_DRIFT')
+    if result['format']=='futures':
+        from futures_candidate import note_rows
+        if note_rows(doc,ledger)!=ledger.get('futures_notes'):
+            raise ValueError('FUTURES_NOTE_DRIFT')
     ok, bad = se.identities(result)
     if bad or any('尾差' in line for line in ok):
         raise ValueError('STATEMENT_RESIDUAL_REQUIRES_REVIEW')
@@ -142,7 +148,15 @@ def check_questions(ledger, brief):
     bank = {'Q1': {'nii', 'fee_net'}, 'Q4': {'credit_impairment', 'loans'},
             'Q5': {'nii', 'fin_interest_expense', 'fin_interest_income', 'average_earning_assets'},
             'Q6': {'loans', 'deposits'}, 'Q7': {'equity', 'capital_adequacy', 'risk_weighted_assets'}}
-    for qid, anchors in (bank if brief['sector_route'] == 'bank' else industrial).items():
+    anchors_by_sector = {'bank':bank,'industrial':industrial}
+    if brief['sector_route']=='futures':
+        from futures_candidate import QUESTIONS
+        for i,(_,keys) in enumerate(QUESTIONS,1):
+            row=brief['question_review'][f'Q{i}']
+            if row['decision']=='C' or not set(keys)<=set(row['source_fact_keys']):
+                raise ValueError('FUTURES_QUESTION_BASIS')
+        return
+    for qid, anchors in anchors_by_sector[brief['sector_route']].items():
         row = brief['question_review'][qid]
         if row['decision'] != 'C' and not anchors.intersection(row['source_fact_keys']):
             raise ValueError('RESEARCH_UNRELATED_QUESTION_EVIDENCE ' + qid)

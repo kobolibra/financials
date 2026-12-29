@@ -123,7 +123,7 @@ def deliver(base, ledger, opportunities, *, formal=False):
     wb = analysis_workbook.write(base, ledger, opportunities)  # research workbook is written for every route
     plan = json.loads((base / 'capabilities.json').read_text(encoding='utf-8'))
     support = plan.get('automatic_delivery', {})
-    if formal and support.get('formal_candidate') == 'BANK_SOURCE_REPLAY_REQUIRED':
+    if formal and support.get('formal_candidate') in ('BANK_SOURCE_REPLAY_REQUIRED','FUTURES_SOURCE_REPLAY_REQUIRED'):
         from bank_candidate import compile_bank
         from formal_candidate import stage_draft
         from start_report import identity
@@ -134,7 +134,11 @@ def deliver(base, ledger, opportunities, *, formal=False):
             from delivery_audit import filing_cover
             if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
                 raise ValueError('BANK_SOURCE_COVER')
-            brief, draft = compile_bank(ledger, wb, doc)
+            if plan['sector_route']=='futures':
+                from futures_candidate import compile_futures
+                brief,draft=compile_futures(ledger,wb,doc)
+            else:
+                brief, draft = compile_bank(ledger, wb, doc)
         write(base/'research-brief.json', brief)
         write(base/'unmapped-priority.json', triage(ledger['unmapped_review']['items']))
         out = stage_draft(base, ledger, brief, draft)

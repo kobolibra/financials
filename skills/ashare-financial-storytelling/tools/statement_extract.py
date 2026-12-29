@@ -616,6 +616,19 @@ def futures_columns(doc, pages, squash):
             refs[p]=[w for w in doc[p-1].get_text('words')
                      if re.fullmatch('[一二三四五六七八九十]+[0-9]+',w[4]) and w[0]<right and w[2]>left]
             break
+    if refs:
+        for p in pages.get('cf',()):
+            text=squash(doc[p-1].get_text())
+            if '合并现金流量表' in text:
+                boxes=[w for w in doc[p-1].get_text('words') if w[4]=='附注']
+                if not boxes or not re.search('项目附注20[0-9]{2}年半年度20[0-9]{2}年半年度',text):
+                    break
+                left,right=boxes[-1][0],boxes[-1][2]
+                for page in pages['cf']:
+                    if page>=p:
+                        refs[page]=[w for w in doc[page-1].get_text('words') if
+                            re.fullmatch('[一二三四五六七八九十]+[0-9]+',w[4]) and w[0]<right and w[2]>left]
+                break
     return refs
 
 
@@ -684,7 +697,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if cells == [None, None]:
                     continue
                 raw = r['label']
-                if st=='is' and p in refs:
+                if st in ('is','cf') and p in refs:
                     matches = [w for w in refs[p] if w[1]<=r['y']<=w[3] and squash(raw).endswith(w[4])]
                     if len(matches)==1:
                         raw = squash(raw).removesuffix(matches[0][4])

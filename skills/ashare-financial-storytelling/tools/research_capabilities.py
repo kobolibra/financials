@@ -22,7 +22,7 @@ STOCK_KEYS = frozenset({
 })
 WORKING_CAPITAL = ('ar', 'inventory', 'ap', 'contract_assets', 'contract_liabilities')
 PROFIT_CHAIN = ('rev', 'cogs', 'operating_profit', 'pretax', 'net_profit', 'parent_net')
-AUTHORING_ROUTES = {'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
+AUTHORING_ROUTES = {'futures':'FUTURES_FORMAL_CANDIDATE', 'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
                     'bank': 'BANK_V2_AUTHORING_CANDIDATE'}
 SECTOR_TOPICS = {
     'futures': (
@@ -596,6 +596,13 @@ def assess(ledger):
         needs.append('INDUSTRIAL_PROFIT_CHAIN_NOT_VERIFIED')
     if sector == 'industrial' and not all(pair_ok(ledger, k) for k in ('rev', 'parent_net', 'cfo')):
         needs.append('MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED')
+    if sector=='futures':
+        from futures_candidate import QUESTIONS
+        from statement_extract import FUTURES_REVENUE,FUTURES_COST
+        required=set(FUTURES_REVENUE+FUTURES_COST)|{k for _,keys in QUESTIONS for k in keys}
+        if (not issuer.get('offline_candidate') or fmt!='futures' or issuer.get('research_contract')!='SOURCE_BOUND_V1'
+                or not all(pair_ok(ledger,k) for k in required)):
+            needs.append('FUTURES_CORE_PAIRS_UNPROVEN')
     bank = sector == 'bank'
     bank_pairs = available(ledger, ('nii', 'rev', 'parent_net', 'fee_net',
                                    'credit_impairment', 'admin_fin', 'fin_interest_income', 'fin_interest_expense'))
@@ -681,6 +688,8 @@ def assess(ledger):
     if bank and fmt == 'bank' and not needs and issuer.get('research_contract') == 'SOURCE_BOUND_V1':
         plan['automatic_delivery'] = dict(status='FORMAL_ONLY', formal_candidate='BANK_SOURCE_REPLAY_REQUIRED',
                                           reason='BANK_REQUIRES_FORMAL_SOURCE_AND_BROWSER_AUDIT')
+    if sector=='futures' and not needs:
+        plan['automatic_delivery']=dict(status='FORMAL_ONLY',formal_candidate='FUTURES_SOURCE_REPLAY_REQUIRED')
     if mixed_subsidiary:
         plan['financial_subsidiary_adjustment'] = financial_subsidiary_cash(ledger)
     research_sector = ('real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs

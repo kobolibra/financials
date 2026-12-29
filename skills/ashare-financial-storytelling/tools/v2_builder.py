@@ -725,6 +725,9 @@ def cmd_apply(a):
                     a,b=(D(x.replace(',','')) for x in match.groups())
                     return b-a
                 quotes[calc]=f"{saving('deposit_paid')*100/saving('interest_paid'):.1f}%"
+            elif calc=='futures_notes':
+                from futures_candidate import note_copy
+                quotes.update(note_copy(ledger))
             elif calc=='profit_notes':
                 from material_notes import profit_notes
                 for i,line in enumerate(profit_notes(ledger)):

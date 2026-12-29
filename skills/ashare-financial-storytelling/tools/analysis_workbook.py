@@ -913,10 +913,16 @@ def build(ledger, opportunities=None):
                 raise ValueError('FUTURES_MISSING_PAIR '+label)
             now,old = [sum(book.pair(k)[side]*s for k,s in terms) for side in (0,1)]
             bridge.append(dict(name=label,current=str(now),prior=str(old),change=str(now-old),
-                               proof=yoy_calc(label,terms,book)))
+                               proof=yoy_calc('effect_'+str(len(bridge)),terms,book)))
         for i,side in enumerate(('current','prior')):
             if not book.pair('operating_profit') or sum(D(row[side]) for row in bridge)!=book.pair('operating_profit')[i]:
                 raise ValueError('FUTURES_BRIDGE_CONFLICT')
+        from futures_candidate import QUESTIONS
+        wb['question_matrix']=[dict(id=f'Q{i}',question=q,machine_evidence='AVAILABLE' if all(book.pair(k) for k in keys) else 'MISSING',
+                                    author_decision='TODO',note=None) for i,(q,keys) in enumerate(QUESTIONS,1)]
+        wb['tensions']=[dict(id=r['proof']['id'],materiality='HIGH',headline=r['name'],calculations=[r['proof']],
+                            competing_explanations=[g['name'] for g in bridge if g!=r],
+                            source_fact_keys=calc_keys([r['proof']])) for r in bridge]
         wb.update(status='FUTURES_REVIEW_REQUIRED',operating_components=bridge,
                   boundary=plan['research_questions'],headline=headline(book,sector))
         return wb
