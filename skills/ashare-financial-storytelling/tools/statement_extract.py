@@ -591,6 +591,34 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
 
 
+FUTURES_REVENUE = ('fee_net','nii','investment_income','other_income','fair_value','fx_gain','other_business_rev','asset_disposal')
+FUTURES_COST = ('futures_reserve','tax_surcharge','admin_fin','credit_impairment','asset_impairment','other_business_cost')
+
+
+def futures_columns(doc, pages, squash):
+    """Require business scope, customer margin and a consolidated futures expense line."""
+    texts = {p:squash(doc[p-1].get_text()) for p in pages.get('is',())}
+    if not any('期货风险准备支出' in s and '手续费及佣金净收入' in s and '营业总支出' in s for s in texts.values()):
+        return {}
+    if not any('应付货币保证金' in squash(doc[p-1].get_text()) for p in pages.get('bs',())):
+        return {}
+    if not any(re.search('业务主要包括[：:]期货经纪业务[^。]*风险管理业务',squash(p.get_text())) for p in doc):
+        return {}
+    refs = {}
+    for p,text in texts.items():
+        for header in (p,p-1):
+            if header not in texts or not re.search(r'合并利润表.*项目附注20\d\d年半年度20\d\d年半年度',texts[header]):
+                continue
+            boxes = [w for w in doc[header-1].get_text('words') if w[4]=='附注']
+            if not boxes:
+                continue
+            left,right = boxes[-1][0],boxes[-1][2]
+            refs[p]=[w for w in doc[p-1].get_text('words')
+                     if re.fullmatch('[一二三四五六七八九十]+[0-9]+',w[4]) and w[0]<right and w[2]>left]
+            break
+    return refs
+
+
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
@@ -600,6 +628,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
     financial_totals = {}
     unit_missing, unit_source = [], {}
     pages = {st: sorted(ps) for st, ps in segs.items()}
+    refs = futures_columns(doc,pages,squash)
     for st in ('is', 'bs', 'cf'):
         if st not in segs:
             notes.append('STATEMENT_NOT_FOUND ' + st)
@@ -654,12 +683,21 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                             cells[j] = n
                 if cells == [None, None]:
                     continue
-                lab = norm(r['label'])
+                raw = r['label']
+                if st=='is' and p in refs:
+                    matches = [w for w in refs[p] if w[1]<=r['y']<=w[3] and squash(raw).endswith(w[4])]
+                    if len(matches)==1:
+                        raw = squash(raw).removesuffix(matches[0][4])
+                lab = norm(raw)
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
                     continue
                 if legacy_bank_labels and lab in ('其他业务支出', '归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
+                if st=='is' and p in refs and lab=='期货风险准备支出':
+                    if 'futures_reserve' in used:
+                        raise ValueError('FUTURES_DUPLICATE_RESERVE')
+                    key='futures_reserve'
                 for k, s_, rx, cond in CANON_RE:
                     if s_ == st and k not in used and rx.match(lab) and (cond is None or last in cond):
                         key = k
@@ -687,6 +725,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 break
     # Sign convention: CAS general format prints expenses as positive numbers; some (IFRS-style)
     # financial statements print them negative. Decided from the large cost lines, never per item.
+    if refs and 'futures_reserve' in facts and not {'cogs','loans','deposits','insurance_revenue','rev'} & facts.keys():
+        fmt='futures'
     if fmt == 'bank' and 'nii' in facts and not legacy_bank_labels:
         for key, candidates in financial_totals.items():
             if key not in facts and len(candidates)==1 and not (key=='rev' and 'total_rev' in facts):
@@ -763,6 +803,16 @@ def identities(result):
             tests.append(('期末现金=期初+净增加', v['cash_close'], v['cash_open'] + v['net_cash_change']))
         if g('cfo', 'op_inflow', 'op_outflow'):
             tests.append(('经营现金=流入-流出', v['cfo'], v['op_inflow'] - (-v['op_outflow'] if v['op_outflow'] < 0 else v['op_outflow'])))
+        if result['format']=='futures':
+            for name,target,keys,sign in (
+                ('净利息','nii',('fin_interest_income','fin_interest_expense'),-1),
+                ('期货收入','total_rev',FUTURES_REVENUE,1),
+                ('期货支出','opex_total',FUTURES_COST,1),
+                ('期货营业利润','operating_profit',('total_rev','opex_total'),-1)):
+                if not g(target,*keys):
+                    bad.append(f'{side}:{name}缺少双期组成项 '+str(sorted(set((target,*keys))-v.keys())))
+                else:
+                    tests.append((name,v[target],v[keys[0]]+sign*sum(v[k] for k in keys[1:])))
         if result['format'] == 'general' and g('operating_profit', 'rev'):
             # line items are the evidence; printed subtotals (营业总收入 / 营业总成本) are checked separately
             top = sum((v[k] for k in revenue_parts(v)), D(0))

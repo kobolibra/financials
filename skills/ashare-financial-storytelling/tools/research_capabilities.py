@@ -25,6 +25,11 @@ PROFIT_CHAIN = ('rev', 'cogs', 'operating_profit', 'pretax', 'net_profit', 'pare
 AUTHORING_ROUTES = {'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
                     'bank': 'BANK_V2_AUTHORING_CANDIDATE'}
 SECTOR_TOPICS = {
+    'futures': (
+        ('TRADING_SPREAD', ('other_business_rev','other_business_cost'), '货物收入减成本不能重复叠加其他业务差额'),
+        ('PORTFOLIO', ('investment_income','fair_value'), '两项合看仍需逐笔区分基差贸易和其他头寸'),
+        ('MARGIN_CASH', ('cfo',), '核客户及交易所保证金和定期存款，禁止推定自由现金'),
+    ),
     'industrial': (
         ('BUSINESS_ECONOMICS', ('rev', 'cogs'), 'Product/channel economics: require a proven mutually exclusive partition'),
         ('PROFIT_QUALITY', ('parent_net', 'adjusted_parent'), 'Reconcile exceptional gains, tax and minority interest'),
@@ -55,7 +60,7 @@ SECTOR_TOPICS = {
 }
 
 
-STATEMENT_FORMAT_SECTOR = {'bank': 'bank', 'insurance': 'insurance', 'securities': 'securities'}
+STATEMENT_FORMAT_SECTOR = {'futures':'futures', 'bank': 'bank', 'insurance': 'insurance', 'securities': 'securities'}
 FINANCIAL_SUBSIDIARY_FACTS = frozenset({
     'nii', 'deposits', 'fin_interest_income', 'fin_interest_expense',
     'insurance_revenue', 'service_revenue', 'earned_premium',
@@ -218,7 +223,7 @@ def financial_subsidiary_separated(ledger):
     for side in ('', '_prior'):
         derived = facts.get(ADJUSTED_CFO + side)
         if derived is None:
-            continue
+            return False
         record = plan['periods'].get(derived.get('period'))
         if (not record or derived.get('classification') != 'DERIVED' or derived.get('yuan') != record['adjusted_cfo_yuan']
                 or (derived.get('derivation') or {}).get('terms') != record['terms']):

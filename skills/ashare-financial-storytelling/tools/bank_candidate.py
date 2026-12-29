@@ -240,7 +240,6 @@ def same_expense_table(doc,anchor,row,issuer):
     first,last=sorted((anchor['page'],row['page']))
     if last!=first+1:
         return False
-    year=int(issuer['fiscal_period'][:4])
     for page in (first,last):
         text=squash(doc[page-1].get_text())
         title=anchor['table']
@@ -410,7 +409,7 @@ def compile_bank(ledger, wb, doc):
             reason=t['headline']+'。'+(why or '缺少与收付息主因同口径的直接证据，保留为待核线索。'))
     analysis='由 [y:nii_prior] 亿元变为 [y:nii] 亿元。'+label+'贡献 {{driver}} 亿元，'+other+'贡献 {{rival}} 亿元。'
     choices=[
-        ('bank-profit-flow','营业收入怎样转为营业利润？',questions[0][1],questions[3][1],questions[6][1]),
+        ('bank-profit-flow','营业收入怎样转为营业利润？',questions[0][1],'营业收入 [y:rev] 亿元扣除营业支出 [y:opex_total] 亿元后，营业利润为 [y:operating_profit] 亿元。',questions[6][1]),
         ('nii-change',title,answer,analysis,rival),
         ('performance','收入与归母利润是否同步？',questions[1][1],questions[2][1],questions[3][1]),
         ('balances','期末贷款与存款较年初怎样变化？',questions[5][1],questions[6][1],limit)]

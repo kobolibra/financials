@@ -899,6 +899,27 @@ def build(ledger, opportunities=None):
         wb['research_route'] = plan['research_route']
     if plan.get('business_signals'):
         wb['business_signals'] = plan['business_signals']
+    if sector=='futures':
+        groups = {
+            '其他业务差额':[('other_business_rev',1),('other_business_cost',-1)],
+            '投资与估值':[('investment_income',1),('fair_value',1)],
+            '净手续费与利息':[('fee_net',1),('nii',1)],
+            '其他收益汇兑处置':[('other_income',1),('fx_gain',1),('asset_disposal',1)],
+            '准备税附与管理':[('futures_reserve',-1),('tax_surcharge',-1),('admin_fin',-1)],
+            '减值影响':[('credit_impairment',-1),('asset_impairment',-1)]}
+        bridge = []
+        for label,terms in groups.items():
+            if any(not book.pair(k) for k,_ in terms):
+                raise ValueError('FUTURES_MISSING_PAIR '+label)
+            now,old = [sum(book.pair(k)[side]*s for k,s in terms) for side in (0,1)]
+            bridge.append(dict(name=label,current=str(now),prior=str(old),change=str(now-old),
+                               proof=yoy_calc(label,terms,book)))
+        for i,side in enumerate(('current','prior')):
+            if not book.pair('operating_profit') or sum(D(row[side]) for row in bridge)!=book.pair('operating_profit')[i]:
+                raise ValueError('FUTURES_BRIDGE_CONFLICT')
+        wb.update(status='FUTURES_REVIEW_REQUIRED',operating_components=bridge,
+                  boundary=plan['research_questions'],headline=headline(book,sector))
+        return wb
     if sector not in ('industrial', 'bank'):
         wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'
         wb['headline'] = headline(book, sector)
