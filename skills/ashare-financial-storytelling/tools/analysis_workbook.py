@@ -920,9 +920,15 @@ def build(ledger, opportunities=None):
         from futures_candidate import QUESTIONS
         wb['question_matrix']=[dict(id=f'Q{i}',question=q,machine_evidence='AVAILABLE' if all(book.pair(k) for k in keys) else 'MISSING',
                                     author_decision='TODO',note=None) for i,(q,keys) in enumerate(QUESTIONS,1)]
-        wb['tensions']=[dict(id=r['proof']['id'],materiality='HIGH',headline=r['name'],calculations=[r['proof']],
-                            competing_explanations=[g['name'] for g in bridge if g!=r],
-                            source_fact_keys=calc_keys([r['proof']])) for r in bridge]
+        parent=book.pair('parent_net')
+        if not parent:
+            raise ValueError('FUTURES_ATTRIBUTION_UNPROVEN')
+        bases=dict(parent=max(map(abs,parent)),parent_change=abs(parent[0]-parent[1]),revenue=abs(book.flow('total_rev')))
+        wb['tensions']=[_rank(dict(id=r['proof']['id'],topic='profit',impact_yuan=r['change'],
+                            headline=r['name'],calculations=[r['proof']],evidence_to_read=['合并利润表及对应附注'],
+                            suggested_candidates=['operating-change'],competing_explanations=[g['name'] for g in bridge if g!=r],
+                            source_fact_keys=calc_keys([r['proof']])),bases) for r in bridge]
+        wb['tensions'].sort(key=lambda t:-abs(D(t['impact_yuan'])))
         wb.update(status='FUTURES_REVIEW_REQUIRED',operating_components=bridge,
                   boundary=plan['research_questions'],headline=headline(book,sector))
         return wb
