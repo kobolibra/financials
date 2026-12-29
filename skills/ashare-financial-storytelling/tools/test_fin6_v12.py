@@ -149,6 +149,15 @@ class Evidence(unittest.TestCase):
                 self.assertFalse(ok(schedule(), bad))
             self.assertFalse(ok(schedule(old="-")))
 
+    def test_component_requires_both_group_expense_anchors(self):
+        for missing in ('opex_total', 'opex_total_prior'):
+            facts = {'admin_fin': {'table': '合并利润表'}, 'opex_total': {}, 'opex_total_prior': {}}
+            del facts[missing]
+            ledger = {'facts': facts, 'issuer': {'fiscal_period': '2026H1'}}
+            with patch.object(bank, 'paired_header', return_value=True):
+                with self.assertRaisesRegex(ValueError, 'BANK_AGGREGATE_INCOMPLETE'):
+                    bank.check_component(None, ledger, 'admin_fin', 'admin_fin', None, '合并利润表')
+
     def test_aggregate(self):
         l = industrial_group()
         facts = l["facts"]

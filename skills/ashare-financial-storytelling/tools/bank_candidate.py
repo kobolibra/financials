@@ -104,6 +104,8 @@ def check_component(doc, ledger, base, key, page, prefix):
     header = prefix.split(row['table'],1)[1]
     if not paired_header(header,ledger['issuer']['fiscal_period'],joint):
         raise ValueError('BANK_GROUP_PERIOD '+key)
+    if 'opex_total' not in facts or 'opex_total_prior' not in facts:
+        raise ValueError('BANK_AGGREGATE_INCOMPLETE')
     anchors = [facts['opex_total'+s] for s in ('','_prior')]
     xs = [a['source_cells'][0]['bbox'][2] for a in anchors]
     side = int(key.endswith('_prior'))

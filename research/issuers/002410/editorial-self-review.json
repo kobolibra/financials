@@ -1,0 +1,459 @@
+{
+  "reviewed_source_pdf_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "002415",
+        "html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+        "research_delta": "海康威视半年报以存货解释经营现金和利润差距，广联达需分开法定与剔除金融行两组现金。本次只借鉴现金核对路径。",
+        "visual_delta": "海康第二图直接画利润到现金，本稿第二图比较购建少付与经营改善，间接法另设可展开对账层。"
+      },
+      {
+        "code": "300548",
+        "html_sha256": "cfb24fcbd9b7861b6226870d0eb9394c16daa6d2c74b4d4c0d83eca5d103a739",
+        "research_delta": "长芯博创半年报用增长、利润率和现金的不同步作判断，本稿考察缺口收窄时不同口径下的主因，仅作方法比较。",
+        "visual_delta": "长芯博创从六项概览起步，本稿从完整利润链进入，两期比率图另加零轴使相近的改变更易辨认。"
+      }
+    ]
+  },
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "independent_human_review": "NOT_CHECKED",
+  "status": "PASS_EXECUTOR_SELF_REVIEW_ONLY",
+  "reviewed_html_sha256": "f53f3b0b314531a18433157c3cc315ef0c01270295dc0fa2d772d70a37401b21",
+  "reviewed_figures": 10,
+  "browser_evidence": {
+    "current_html_sha256": "f53f3b0b314531a18433157c3cc315ef0c01270295dc0fa2d772d70a37401b21",
+    "chromium_receipt": "research/issuers/002410/visual-qa/result.json",
+    "webkit_receipt": "research/issuers/002410/visual-qa/webkit.json"
+  },
+  "scope": "目录版发布复核。逐图对比四视口实图、图形导出与初稿，沿用一致的研究意见。团队独审范围与目录版差异另见 review-provenance.json。",
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "数字成本收入占比逾八成，归母利润约两亿元。",
+      "source_and_grammar": "第21页按业务分解收入，成本与费用只用集团口径。",
+      "visual_hierarchy": "左侧数字成本最宽，右侧费用和利润颜色有区分。",
+      "mobile_readability": "两款手机下方单列费用条，读时不能再扣一次。",
+      "alternative_and_why_this_graph": "只画收入饼图无法看清三费对毛利的消耗。",
+      "peer_design_delta": "海康同样先画利润链，本稿收入来源明显集中。",
+      "revision_decision": "保留小业务标签，避免把其余收入归成未披露项目。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "a79bd9e6ec816d65039586db88964d2feba369ababd967fcd6e754924254de80",
+          "svg": "3c88c5e9792f3b96fad5188344c286a66c643b92cb8f0568c9b27bc4ec844c07"
+        },
+        "768": {
+          "png": "35a522c1223da043d815f10cf8619f9ce4ff8913d6e357c3f587b68925b6e89c",
+          "svg": "8e4453a697bb9fef7e6a04d84c31b062e107f728368a0ecd9525206500d14544"
+        },
+        "390": {
+          "png": "6140ef476e377d99bd3a4f4e0da9ffc31048fda6d54d2ff2ae50dd25c4a69135",
+          "svg": "8e4453a697bb9fef7e6a04d84c31b062e107f728368a0ecd9525206500d14544"
+        },
+        "375": {
+          "png": "42fd5dd27bc83fbfce3472d65a6aa27b351aeacd6b61b8a92779c7b063b266b9",
+          "svg": "8e4453a697bb9fef7e6a04d84c31b062e107f728368a0ecd9525206500d14544"
+        }
+      }
+    },
+    "effects": {
+      "five_second_answer": "剔除金融行后购建少付比经营改善多约710万元。",
+      "source_and_grammar": "第55至56页两期剔除相同金融行，以零为起点。",
+      "visual_hierarchy": "购建少付绿段略长，直标差额帮助判断接近的贡献。",
+      "mobile_readability": "手机上两项逐行排列，虚线衔接处未遮住累计数字。",
+      "alternative_and_why_this_graph": "只画缺口期末值会遗漏经营与购建贡献的次序。",
+      "peer_design_delta": "海康第二图关注当期调节，本图直接比较同比贡献。",
+      "revision_decision": "目录版明确剔除口径下经营改善加购建少付的关系，保留两项排序和相等时并列的检验。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "7d1b75cecfa0cca4f1110f0105a261c8c78829c28adbf115868da7f95394425f",
+          "svg": "9c039155636e6d354f2e2e1102365c77a48ebb235af60a65d6ca24c253ffc012"
+        },
+        "768": {
+          "png": "f53663a734c48e2549cc0cfca491760d70f7fca755a7e25b503d2128ace71e91",
+          "svg": "5df6e9e31de1c5b057d349efe94dd2affed32494e6c9075692decc9c59f585be"
+        },
+        "390": {
+          "png": "d56ebd4dd62404b4d14baf0b13587a9796d77c03842da8285e7e04a0f036bf7a",
+          "svg": "5df6e9e31de1c5b057d349efe94dd2affed32494e6c9075692decc9c59f585be"
+        },
+        "375": {
+          "png": "3c1c95d713f2cafa855bf04110c94c43ae38fb7b650bc550c598ce87bdd691de",
+          "svg": "5df6e9e31de1c5b057d349efe94dd2affed32494e6c9075692decc9c59f585be"
+        }
+      }
+    },
+    "margin-transmission": {
+      "five_second_answer": "毛利率上升约一个百分点，归母净利率却下降。",
+      "source_and_grammar": "原元计算毛利率差，另核第22页已舍入的两端比率。",
+      "visual_hierarchy": "上下分别是零轴变化和两期水平，方向与端点可核。",
+      "mobile_readability": "手机上接近的圆点纵向错开，端点仍依赖数字辨认。",
+      "alternative_and_why_this_graph": "只有两期圆点会使不足两个百分点的变化不易读。",
+      "peer_design_delta": "借鉴长芯博创利润率传递，另列扣非归母变化。",
+      "revision_decision": "保留百分比和百分点的区别，披露尾差另作说明。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 2,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "773b9f9afd5248b755a14e3e227183d02b4e8a9e486dfcc4007c35c66677a0a1",
+          "svg": "a348dd1719a2d31d1a1a0b5511efa893db061664d40347a5575ea8751c345c83"
+        },
+        "768": {
+          "png": "3573532a094d177831ae348c2c78cfbb538c7f941fca1810835026cd126d4e18",
+          "svg": "8d5d4ce8175ad9d4898a84467ec769e393d152e7ed2ec235c1c2739ad5bd6a4c"
+        },
+        "390": {
+          "png": "320e578eb3baf2ecad8a6fd7654a185afc21da1ef2e584687033b1c6c3e52a05",
+          "svg": "8d5d4ce8175ad9d4898a84467ec769e393d152e7ed2ec235c1c2739ad5bd6a4c"
+        },
+        "375": {
+          "png": "513b10dfda63433509fe097cb7f4b01af4a89e76574203f36651bcc71d3b6e5c",
+          "svg": "8d5d4ce8175ad9d4898a84467ec769e393d152e7ed2ec235c1c2739ad5bd6a4c"
+        }
+      }
+    },
+    "gross-profit-change": {
+      "five_second_answer": "收入降幅超过成本节约，毛利减少约1.23亿元。",
+      "source_and_grammar": "第52页按收入差额和反向成本差额复算毛利变化。",
+      "visual_hierarchy": "全负余额靠右零点，绿色回补未越过原点。",
+      "mobile_readability": "窄屏成本贡献和净额分行，负向累计仍可追读。",
+      "alternative_and_why_this_graph": "只对照毛利率无法看到收入下降带来的金额缺口。",
+      "peer_design_delta": "相比海康的存货来源拆解，本图只回答损益金额。",
+      "revision_decision": "放在核对区并保留原元，分项舍入不强行配平。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 2,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "ee1782df30b605ef764eaabeae0d823734aa28a6007fb98b6a0df1be8a4bdf69",
+          "svg": "2596f19bb068f0790b07bf33267b5acb80b756fc5c2f68f20fb11e6c5a0672ab"
+        },
+        "768": {
+          "png": "d6fbea34c51cd3ec076e56e709d78d44a4eab5c737a88373497b8816cbbbbaff",
+          "svg": "2f3810f6f452435ace8c2e99c1be6311c720bf08d891cc1e62c263d24de3b0cb"
+        },
+        "390": {
+          "png": "55b8e8d5fec13583692a6356ebfb3f20b4036016b86847fca046bd363d710f54",
+          "svg": "2f3810f6f452435ace8c2e99c1be6311c720bf08d891cc1e62c263d24de3b0cb"
+        },
+        "375": {
+          "png": "ea2f0cbf5e969ba80290c60acbee8607c97aa5fab55ac2df1e8480b603bd0b04",
+          "svg": "2f3810f6f452435ace8c2e99c1be6311c720bf08d891cc1e62c263d24de3b0cb"
+        }
+      }
+    },
+    "profit-quality": {
+      "five_second_answer": "非经常净影响增加，使归母降幅小于扣非降幅。",
+      "source_and_grammar": "第8至9页按税后归母净影响核对，避免拿补助总额代替。",
+      "visual_hierarchy": "上半幅展示同比增减，下半幅用本期扣非还原归母。",
+      "mobile_readability": "两端手机下方合计与上方负向变化分区清楚。",
+      "alternative_and_why_this_graph": "只画归母趋势会漏掉扣非下滑更大的反证。",
+      "peer_design_delta": "长芯博创对照利润增速，本图强调非经常项目抵消。",
+      "revision_decision": "保留本期与同比两组刻度，不将水平误读为增量。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "8f60600893c83c5443d5a62a7d67a2c5d694df361a59b2443050f7bd68b6343e",
+          "svg": "12d21137eaf2667ac9e9bba1b4058c9a60cd62e81b56765f499c3a3678618ca9"
+        },
+        "768": {
+          "png": "ab94bcaec41e892beb00888f6f0789c42255c712ba9b8bfc3af1cb67c0ed4299",
+          "svg": "73ac6d6e1f8e5fbc6ff652abd83d43c97c7441868634e075f5d7d2705287dd9e"
+        },
+        "390": {
+          "png": "f21d9922808f3ddcd820dc5c4476bbf5211c9b20a4535f94d32186f508639f31",
+          "svg": "73ac6d6e1f8e5fbc6ff652abd83d43c97c7441868634e075f5d7d2705287dd9e"
+        },
+        "375": {
+          "png": "b66840112f2d7a50be40d80100c9d6b1f2bce74b5e013888c8a5184d994f6866",
+          "svg": "73ac6d6e1f8e5fbc6ff652abd83d43c97c7441868634e075f5d7d2705287dd9e"
+        }
+      }
+    },
+    "cash-formation": {
+      "five_second_answer": "经营性应付减少使合并利润转为经营现金净流出。",
+      "source_and_grammar": "核对第134页间接法调整，起点使用合并净利润。",
+      "visual_hierarchy": "最长负向条为应付调节，摊销正向回补较小。",
+      "mobile_readability": "手机展开后累计跨零点，行名和数字仍分列。",
+      "alternative_and_why_this_graph": "资产负债表期末差额无法逐项代替间接现金调节。",
+      "peer_design_delta": "海康将此关系置于首段，本稿以购建后余量为主线。",
+      "revision_decision": "移入可展开核对层，保留全部调节与源表导出。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "13089e9ec0c4340e265236e1ea3bb3a302c89c0995e9a27a3b7fb4bba7d15bd1",
+          "svg": "dedac4cce5465ad7e64efd711aa06c0ecf5838b094cf4e7b0701c838362fc21f"
+        },
+        "768": {
+          "png": "ee2c51e02a5168af90d1a6c7813044189038fe447f2fe476edd3aa41384b955b",
+          "svg": "9b41e8ab1e3992611451d1eb9b90be84bc9b18ce709d5101b05450c43ca7a2ef"
+        },
+        "390": {
+          "png": "d3dfdd917227b3622a95518e70625f4a423a6dae96806fa341b7ae452960bd2f",
+          "svg": "9b41e8ab1e3992611451d1eb9b90be84bc9b18ce709d5101b05450c43ca7a2ef"
+        },
+        "375": {
+          "png": "8338ebdf691a1662d37e84e67e22f9ac1fb822f7b1bae3d6fcbac0132f62529f",
+          "svg": "9b41e8ab1e3992611451d1eb9b90be84bc9b18ce709d5101b05450c43ca7a2ef"
+        }
+      }
+    },
+    "working-capital": {
+      "five_second_answer": "应收增加同时合同负债下降，两项都占用资金。",
+      "source_and_grammar": "两期余额按年初与期末比较，不与间接法调整相加。",
+      "visual_hierarchy": "左右两侧同为红色，分别对应资产增加与负债减少。",
+      "mobile_readability": "手机端资产和负债括注仍在，短存货条靠金额辨识。",
+      "alternative_and_why_this_graph": "若改用现金流瀑布会混淆余额变化与实际收付款。",
+      "peer_design_delta": "海康追问存货构成，本稿重点在应收与预收方向。",
+      "revision_decision": "保留应付和存货，说明只看应收会漏掉其他占用。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 2,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "527b6b8afefdfcd3ed7a9a3a95608d7c4bac99924252c5fb2ec7aeb9393fc9d4",
+          "svg": "61a840abea2fd753a61dd5d38ac1b29ac5f477ca674e97f24e2fa07f7559b178"
+        },
+        "768": {
+          "png": "754e28846a95ed707b5e99a7dfe1f4dd357d08f5f4b22732d99fc7880bb19861",
+          "svg": "3bc517aeeb98f787500cf030bbe345563a3a7247964c97e8312adc90a2991e45"
+        },
+        "390": {
+          "png": "3768a43f7b950fef23ea9c1c08d412ea8bc09ddf0e07faccb84e9df79ca5f926",
+          "svg": "3bc517aeeb98f787500cf030bbe345563a3a7247964c97e8312adc90a2991e45"
+        },
+        "375": {
+          "png": "db9423627f24a1174079173271a9061e51c4b2f3f9216983fbc2fb22762504c3",
+          "svg": "3bc517aeeb98f787500cf030bbe345563a3a7247964c97e8312adc90a2991e45"
+        }
+      }
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "剔除金融行后缺口更大，两种口径同比均改善。",
+      "source_and_grammar": "两期用同一购建减项，核对第55至56页法定与分析值。",
+      "visual_hierarchy": "上方双负轴右端为零，下方桥从法定经营净额起。",
+      "mobile_readability": "手机下方可读双期三列，负号和同比加号均保留。",
+      "alternative_and_why_this_graph": "只画法定余量会漏掉剔除后主因发生变化的事实。",
+      "peer_design_delta": "相对海康的利润现金图，这里多保留第二套分析口径。",
+      "revision_decision": "保留双期表，明确缺口变小仍不表示现金为正。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "944ed8bd1c5019962d9dde55024c0952cea7ccaac0c12d100e3f91d480c2d89e",
+          "svg": "5ff1c0ba7dba10569de74ff37017a8245d9796fc42a566b08c4c42b4ad456300"
+        },
+        "768": {
+          "png": "ac1ca1568ac4d30b1f13080eb3528102cf63ccdf76c00b1929577b82d89e8b8e",
+          "svg": "93288b224647559dd25252960b15f05fbebd981bd1b69b644feb15f3b0b00f63"
+        },
+        "390": {
+          "png": "83f660c92e9e1565840f1f136f888c1372a043fb1c136246a975058a152386ff",
+          "svg": "93288b224647559dd25252960b15f05fbebd981bd1b69b644feb15f3b0b00f63"
+        },
+        "375": {
+          "png": "65629962448d288a00c5715f8caf50f820b95917aad1cb6c8ad3d743640e68e3",
+          "svg": "93288b224647559dd25252960b15f05fbebd981bd1b69b644feb15f3b0b00f63"
+        }
+      }
+    },
+    "balance-structure": {
+      "five_second_answer": "其余负债减少更多，合同负债只解释部分降幅。",
+      "source_and_grammar": "第47至49页两日余额闭合，另核125页云转型附注。",
+      "visual_hierarchy": "上下成对灰绿条同尺，其他负债的缩短更明显。",
+      "mobile_readability": "手机上两组日期与数值均分行，表内保留权益变动。",
+      "alternative_and_why_this_graph": "仅看合同负债余额无法说明总负债减少的主要来源。",
+      "peer_design_delta": "海康拆存货内部结构，本图对照合同负债与其他负债。",
+      "revision_decision": "增加两期资产、负债、权益对账表。两期原元均闭合，表格与负债拆分图分层，保留合同负债不能直接反推订单的边界。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 2,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "c8e31eb061fa526c4a2d2e95a68487f5bbde56f5cf589b248a601070aadc8d6c",
+          "svg": "92d2f52bc9a244e408d50c69afae6ce143b74977ab13ed5c8a9a60972a4bed2a"
+        },
+        "768": {
+          "png": "19438981e5a87fd537b763b1d025e9a6a48477e4f56e2c1a123ce94eb99379fb",
+          "svg": "64af0f1ba03cdd66b149e65ff404c742eede7599aa125117fd604d33cb6bf280"
+        },
+        "390": {
+          "png": "98cf5c100f734f35b28d28c92e85aa38b05abeee7eb24fd971f70e7dffe38fc0",
+          "svg": "64af0f1ba03cdd66b149e65ff404c742eede7599aa125117fd604d33cb6bf280"
+        },
+        "375": {
+          "png": "614b17360a9691b559375dfd1d969c7f3dd2990c4b81d843218455e9c421450a",
+          "svg": "64af0f1ba03cdd66b149e65ff404c742eede7599aa125117fd604d33cb6bf280"
+        }
+      }
+    },
+    "cash-close": {
+      "five_second_answer": "三类活动都净流出，筹资流出最大，期末现金下降。",
+      "source_and_grammar": "第55至56页期初加三类活动及汇率影响等于期末。",
+      "visual_hierarchy": "首尾条从零画余额，四段负向变化向左衔接。",
+      "mobile_readability": "手机端长行名自动换行，最小汇率项仍有金额标注。",
+      "alternative_and_why_this_graph": "只画首尾余额看不见筹资与经营净流出的区别。",
+      "peer_design_delta": "长芯博创对照利润和现金，本图核对全部现金去向。",
+      "revision_decision": "保留汇率小项和现金口径限制，避免当作可用授信。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "1e33289893a891952246771a544f65fb249fc0d1de2319fe2f2696d730fdb210",
+          "svg": "56f850a531c3e3167e11f560a5dde61c484c5f688bc9aa4bc14909d88f9879c1"
+        },
+        "768": {
+          "png": "a7892e3253854ae000078a91087b7fb9065b8f54948175ba7d2137bf9324b6b5",
+          "svg": "5a12b5c44bd2388d37dd0f69c05d393ceb4e63b1c5444a487424c5db3c594b89"
+        },
+        "390": {
+          "png": "14c9a3fe6d374f81ad1a2761b3af218b8745944c85ee4c745d7bedcce64d6f67",
+          "svg": "5a12b5c44bd2388d37dd0f69c05d393ceb4e63b1c5444a487424c5db3c594b89"
+        },
+        "375": {
+          "png": "c996da096561580d5488040c024f13ea256ef5f76ff739ddcc18ea8707677d6e",
+          "svg": "5a12b5c44bd2388d37dd0f69c05d393ceb4e63b1c5444a487424c5db3c594b89"
+        }
+      }
+    }
+  }
+}

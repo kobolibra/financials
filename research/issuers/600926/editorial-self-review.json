@@ -1,0 +1,213 @@
+{
+  "reviewed_source_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "600036",
+        "html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+        "research_delta": "招商银行一季报的收息下降与少付存款利息相抵，杭州银行两项同向。这里只对照收支拆解方法，期间不同，不能排名。",
+        "visual_delta": "招行先看净收入去向，再拆存贷款两端。杭州银行先画全行收付息增量，第二图未细分资产重定价。"
+      },
+      {
+        "code": "002415",
+        "html_sha256": "bfa0c292fcb1211ccaaed5459f6ac047278e3ff973274c63d910ca2a00017230",
+        "research_delta": "海康威视半年报从利润追溯到存货占用，本稿从利息追到信用成本与资本，只比较反证定位，行业不同。",
+        "visual_delta": "海康威视第二图对照净利与经营现金，本稿第二图回答净利息的来源。两者都把标题的关键检验前移。"
+      }
+    ]
+  },
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "independent_human_review": "NOT_CHECKED",
+  "status": "PASS_EXECUTOR_SELF_REVIEW_ONLY",
+  "reviewed_html_sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
+  "reviewed_figures": 4,
+  "browser_evidence": {
+    "current_html_sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
+    "chromium_receipt": "research/issuers/600926/visual-qa/result.json",
+    "webkit_receipt": "research/issuers/600926/visual-qa/webkit.json"
+  },
+  "scope": "目录版发布复核。逐图对比四视口实图、图形导出与初稿，沿用一致的研究意见。团队独审范围与目录版差异另见 review-provenance.json。",
+  "chart_reviews": {
+    "bank-profit-flow": {
+      "five_second_answer": "净利息收入占七成多，营业支出后留下151.63亿元。",
+      "source_and_grammar": "第68页合并利润表两端核对至营业利润，净利息已扣付息。",
+      "visual_hierarchy": "左侧净利息灰带最宽，细小其他支出靠右侧直标补读。",
+      "mobile_readability": "平板和手机改为纵排，右侧小额在下表另列可复核。",
+      "alternative_and_why_this_graph": "饼图只显示收入份额，会丢失支出与营业利润的关系。",
+      "peer_design_delta": "与招行相同采用营业利润终点，未延伸到归母。",
+      "revision_decision": "保留组合支出标签，原件横杠不能据以拆出上期零值。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 2,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "9c3cd0b9710f6650015a54c6c9249aaec82ea6019047eecc7ba2c7e16a1781eb",
+          "svg": "eadf08372b77fb5f802dab77b2d21bc9d03cca3c95283c12495ef5d6b79312ed"
+        },
+        "768": {
+          "png": "32f091d13c7cc123f410e77c9fa7913d5f9d860c3d502fd388e64ef504e06b54",
+          "svg": "70697d7cd6fcd22a2328cad671c6f24c1fc195dfae0d0108cdadb70f87c6f337"
+        },
+        "390": {
+          "png": "9cc1f324d80c6aff0f3579cb791aaa8e3cb68fe16d0468840c2e78c14c2c71d9",
+          "svg": "0d7070928d870b1e48985256eecd3b3996ff5ab61d608832e986655cc42222f4"
+        },
+        "375": {
+          "png": "4491a39af615cc384e641b64534a6cccc1184a0dccd60efd833c1928fee200a3",
+          "svg": "4f255a590a263d54a28633f3a94f0a188ec274e763b3e26293c391347a93b6a8"
+        }
+      }
+    },
+    "nii-change": {
+      "five_second_answer": "少付利息贡献19.63亿元，高于收息增加的5.46亿元。",
+      "source_and_grammar": "第68页两期收支相减，付息反向计入，第16页日均数作解释。",
+      "visual_hierarchy": "第二段长于第一段，合计从零开始，未重复累加。",
+      "mobile_readability": "两款手机上两段贡献分行，累计与终点金额各有位置。",
+      "alternative_and_why_this_graph": "两期净额柱会遮住收息和付息对变化的不同贡献。",
+      "peer_design_delta": "招行以存贷款对冲，本图用全行两段同向变化。",
+      "revision_decision": "改为引用实际付息差额，保留下文原表日均余额与成本率。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 2,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 2,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "e1ae0d5761cc1b02b5ad2f8b98586d53c7d80c74177139f47e09b1cd2170393d",
+          "svg": "4520737fee3ff5323ad1e89dd683b7b2a0d76bfaca3dc242306c625aa3f4d7ad"
+        },
+        "768": {
+          "png": "0e2fde0bee5d0c1a792b40ce4ba1fe1fbb2177af09b6461de2cd936174b58236",
+          "svg": "4520737fee3ff5323ad1e89dd683b7b2a0d76bfaca3dc242306c625aa3f4d7ad"
+        },
+        "390": {
+          "png": "9e3a31cba7e03eb33947a1fed84bed79f86bd0c4deff4846ba70c5cc9d41b23a",
+          "svg": "a6c3f130c261a95e7e67eb29e1d3781ac2097c4983e2458bc8cabdca48869fdd"
+        },
+        "375": {
+          "png": "698ab5099ffea609628af55efe4925eec32482c39689ce72a9ee4a75c11ceaa3",
+          "svg": "a6c3f130c261a95e7e67eb29e1d3781ac2097c4983e2458bc8cabdca48869fdd"
+        }
+      }
+    },
+    "performance": {
+      "five_second_answer": "信用减值少提8.29亿元，不能解释全部归母增量。",
+      "source_and_grammar": "合并支出扣信用减值后作组合比较，未把横杠当作零。",
+      "visual_hierarchy": "非息负向长条醒目，两个微小反向项目仍有五位小数。",
+      "mobile_readability": "手机下小额靠直标辨方向，不能凭极短条宽判断金额。",
+      "alternative_and_why_this_graph": "只列增量排名看不到税费和非息项目抵消后的终点。",
+      "peer_design_delta": "海康以现金调节反证利润，本图检验信用成本的解释力。",
+      "revision_decision": "保留两条细项和核对行，避免把方向相反的小项合并。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 2,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "f8394cdb7b250b284a3dd9ce6f1357eb99fd9ac649ab738d00ac7b0bbff127db",
+          "svg": "ddd8428a14985c88cf427731206943d90ddfc60a9e29a2c66050583c9965f1a7"
+        },
+        "768": {
+          "png": "42687f1f0c622f5a422bcd8d7c1fd166f655fba00d94bfc7eabf0df35a39c30a",
+          "svg": "ddd8428a14985c88cf427731206943d90ddfc60a9e29a2c66050583c9965f1a7"
+        },
+        "390": {
+          "png": "dd0f3819ee1a72f55a80af9ac9e8c71651fbdc1f32acfcf7130dab11e0143251",
+          "svg": "f557667aeca2592df52f85d76983d5c41fdecd080f703ae1daebb29115a6368f"
+        },
+        "375": {
+          "png": "6ecf124f5b0cd555b18a5d0638f36315c43f5122fd8a592fe6a4af502b5bd8f4",
+          "svg": "f557667aeca2592df52f85d76983d5c41fdecd080f703ae1daebb29115a6368f"
+        }
+      }
+    },
+    "balances": {
+      "five_second_answer": "风险加权资产增长快于资本净额，充足率回落。",
+      "source_and_grammar": "第41页并表资本与第194页集团数互核，存贷款用两时点。",
+      "visual_hierarchy": "上方两组比率标出不同上限，下方另画账面余额。",
+      "mobile_readability": "手机端资本净额和风险加权资产分行，日期与基数可读。",
+      "alternative_and_why_this_graph": "存贷款双柱单独呈现不能解释资本充足率分母变化。",
+      "peer_design_delta": "相比海康的存货构成，本图须另列监管口径和账面口径。",
+      "revision_decision": "保留较年末提示，未用贷款增长代替风险加权资产增速。",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false,
+      "catalog_views_sha256": {
+        "1440": {
+          "png": "65edceeea5342f5fe373c880ed7d5e4120d721fe70d95ee7c395373c017debad",
+          "svg": "69e127b397ed2727dc9e6341f11a125be6ccbf1e0c59ff24af8945dce444b43d"
+        },
+        "768": {
+          "png": "e6bf4aeb8b0ee4df0cacb39f9e66fe0b7a14aa90706df75b738c55f79c2ba825",
+          "svg": "debae702f8002c946d82c25a18a009ebd94d5d7e74cb4db870545a16405df7fc"
+        },
+        "390": {
+          "png": "40c18000d8588c1fb0f399185bf6aa76d99b161771dc33d0c19469d0a89a0125",
+          "svg": "debae702f8002c946d82c25a18a009ebd94d5d7e74cb4db870545a16405df7fc"
+        },
+        "375": {
+          "png": "384924e933d3eee3cb0578f60b65f0bb33adf41be8897d785d72b51a5dfde56b",
+          "svg": "debae702f8002c946d82c25a18a009ebd94d5d7e74cb4db870545a16405df7fc"
+        }
+      }
+    }
+  }
+}

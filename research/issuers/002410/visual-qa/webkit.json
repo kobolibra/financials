@@ -1,0 +1,878 @@
+{
+  "browser": "webkit",
+  "version": "26.0",
+  "sha256": "f53f3b0b314531a18433157c3cc315ef0c01270295dc0fa2d772d70a37401b21",
+  "viewports": [
+    {
+      "width": 375,
+      "figures": [
+        {
+          "id": "profit-formation",
+          "role": "primary",
+          "png_sha256": "42fd5dd27bc83fbfce3472d65a6aa27b351aeacd6b61b8a92779c7b063b266b9",
+          "svg_sha256": "8e4453a697bb9fef7e6a04d84c31b062e107f728368a0ecd9525206500d14544",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "2137463992.20",
+              "min": null,
+              "max": null,
+              "source": "[[\"seg1_rev\",1]]",
+              "width": 243.724226,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "294922968.40",
+              "min": null,
+              "max": null,
+              "source": "[[\"seg2_rev\",1]]",
+              "width": 33.628577,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "28430475.60",
+              "min": null,
+              "max": null,
+              "source": "[[\"seg3_rev\",1]]",
+              "width": 3.241784,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "118042585.92",
+              "min": null,
+              "max": null,
+              "source": "[[\"seg4_rev\",1]]",
+              "width": 13.4598,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "34603072.78",
+              "min": null,
+              "max": null,
+              "source": "[[\"seg5_rev\",1]]",
+              "width": 3.945614,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2613463094.90",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1]]",
+              "width": 298,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2321187785.06",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"cogs\",-1]]",
+              "width": 264.673322,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "292275309.84",
+              "min": null,
+              "max": null,
+              "source": "[[\"cogs\",1]]",
+              "width": 33.326678,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "235913803.87",
+              "min": null,
+              "max": null,
+              "source": "[[\"operating_profit\",1]]",
+              "width": 26.90006,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2130488075.28",
+              "min": null,
+              "max": null,
+              "source": "[[\"tax_surcharge\",1],[\"selling\",1],[\"admin\",1],[\"rd_expense\",1],[\"investment_income\",-1],[\"credit_impairment\",-1],[\"asset_impairment\",-1],[\"asset_disposal\",-1]]",
+              "width": 242.928797,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "45214094.09",
+              "min": null,
+              "max": null,
+              "source": "[[\"fin_interest_income\",1],[\"fee_income\",1],[\"finance\",-1],[\"other_income\",1],[\"fair_value\",1]]",
+              "width": 5.155535,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "200344328.90",
+              "min": null,
+              "max": null,
+              "source": "[[\"parent_net\",1]]",
+              "width": 22.844252,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "1617293.60",
+              "min": null,
+              "max": null,
+              "source": "[[\"nonop_expense\",1]]",
+              "width": 0.184412,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "15147772.17",
+              "min": null,
+              "max": null,
+              "source": "[[\"income_tax\",1]]",
+              "width": 1.727224,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "21646598.59",
+              "min": null,
+              "max": null,
+              "source": "[[\"nci\",1]]",
+              "width": 2.468252,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2842189.39",
+              "min": null,
+              "max": null,
+              "source": "[[\"nonop_income\",1]]",
+              "width": 0.324081,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "842090039.34",
+              "min": null,
+              "max": null,
+              "source": "opex-0",
+              "width": 130,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "728651105.68",
+              "min": null,
+              "max": null,
+              "source": "opex-1",
+              "width": 112.487548,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "502336904.46",
+              "min": null,
+              "max": null,
+              "source": "opex-2",
+              "width": 77.549662,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "57410025.80",
+              "min": null,
+              "max": null,
+              "source": "opex-other",
+              "width": 8.862833,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "effects",
+          "role": "secondary",
+          "png_sha256": "3c1c95d713f2cafa855bf04110c94c43ae38fb7b650bc550c598ce87bdd691de",
+          "svg_sha256": "5df6e9e31de1c5b057d349efe94dd2affed32494e6c9075692decc9c59f585be",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "0.00",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfo_prior\",1],[\"fincf_interest_fee_in_prior\",-1],[\"fincf_loans_out_prior\",1],[\"cash_capex_prior\",-1],[\"cfo_prior\",-1],[\"fincf_interest_fee_in_prior\",1],[\"fincf_loans_out_prior\",-1],[\"cash_capex_prior\",1]]",
+              "width": 0,
+              "scale": "269552.0085234899328859060403",
+              "before": "0",
+              "after": "0.00",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "36614041.44",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfo\",1],[\"fincf_interest_fee_in\",-1],[\"fincf_loans_out\",1],[\"cfo_prior\",-1],[\"fincf_interest_fee_in_prior\",1],[\"fincf_loans_out_prior\",-1]]",
+              "width": 135.8329386620367,
+              "scale": "269552.0085234899328859060403",
+              "before": "0.00",
+              "after": "36614041.44",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "43712457.10",
+              "min": null,
+              "max": null,
+              "source": "[[\"cash_capex\",-1],[\"cash_capex_prior\",1]]",
+              "width": 162.1670613379633,
+              "scale": "269552.0085234899328859060403",
+              "before": "36614041.44",
+              "after": "80326498.54",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "80326498.54",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfo\",1],[\"fincf_interest_fee_in\",-1],[\"fincf_loans_out\",1],[\"cash_capex\",-1],[\"cfo_prior\",-1],[\"fincf_interest_fee_in_prior\",1],[\"fincf_loans_out_prior\",-1],[\"cash_capex_prior\",1]]",
+              "width": 298,
+              "scale": "269552.0085234899328859060403",
+              "before": "0",
+              "after": "80326498.54",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "margin-transmission",
+          "role": "secondary",
+          "png_sha256": "513b10dfda63433509fe097cb7f4b01af4a89e76574203f36651bcc71d3b6e5c",
+          "svg_sha256": "8d5d4ce8175ad9d4898a84467ec769e393d152e7ed2ec235c1c2739ad5bd6a4c",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025H1",
+              "value": "87.79326577582091916918860913",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev_prior\",1],[\"cogs_prior\",-1]],\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "88.81655109611626450367443450",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":[[\"rev\",1],[\"cogs\",-1]],\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "9.848630848616955422943524994",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "9.026865706669826371000269524",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"operating_profit\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "8.520190868903583102832780014",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "7.665856437420473941585177576",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"parent_net\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025H1",
+              "value": "7.674674262945990563288250015",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"adjusted_parent_prior\",\"den\":\"rev_prior\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026H1",
+              "value": "6.560874979432639548309085250",
+              "min": null,
+              "max": null,
+              "source": "{\"num\":\"adjusted_parent\",\"den\":\"rev\"}",
+              "width": 0,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "gross-profit-change",
+          "role": "reference",
+          "png_sha256": "ea2f0cbf5e969ba80290c60acbee8607c97aa5fab55ac2df1e8480b603bd0b04",
+          "svg_sha256": "2f3810f6f452435ace8c2e99c1be6311c720bf08d891cc1e62c263d24de3b0cb",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "0.00",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev_prior\",1],[\"cogs_prior\",-1],[\"rev_prior\",-1],[\"cogs_prior\",1]]",
+              "width": 0,
+              "scale": "571548.7871140939597315436242",
+              "before": "0",
+              "after": "0.00",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-170321538.56",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"rev_prior\",-1]]",
+              "width": 298,
+              "scale": "571548.7871140939597315436242",
+              "before": "0.00",
+              "after": "-170321538.56",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "47533881.74",
+              "min": null,
+              "max": null,
+              "source": "[[\"cogs_prior\",1],[\"cogs\",-1]]",
+              "width": 83.16679662642898,
+              "scale": "571548.7871140939597315436242",
+              "before": "-170321538.56",
+              "after": "-122787656.82",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-122787656.82",
+              "min": null,
+              "max": null,
+              "source": "[[\"rev\",1],[\"cogs\",-1],[\"rev_prior\",-1],[\"cogs_prior\",1]]",
+              "width": 214.83320337357102,
+              "scale": "571548.7871140939597315436242",
+              "before": "0",
+              "after": "-122787656.82",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "profit-quality",
+          "role": "reference",
+          "png_sha256": "b66840112f2d7a50be40d80100c9d6b1f2bce74b5e013888c8a5184d994f6866",
+          "svg_sha256": "73ac6d6e1f8e5fbc6ff652abd83d43c97c7441868634e075f5d7d2705287dd9e",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "171466046.29",
+              "min": null,
+              "max": null,
+              "source": "adjusted_parent",
+              "width": 255.04531161410878,
+              "scale": "672296.4057046979865771812081",
+              "before": "0",
+              "after": "171466046.29",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "28878282.61",
+              "min": null,
+              "max": null,
+              "source": "[[\"parent_net\",1],[\"adjusted_parent\",-1]]",
+              "width": 42.95468838589122,
+              "scale": "672296.4057046979865771812081",
+              "before": "171466046.29",
+              "after": "200344328.90",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "200344328.90",
+              "min": null,
+              "max": null,
+              "source": "parent_net",
+              "width": 298,
+              "scale": "672296.4057046979865771812081",
+              "before": "0",
+              "after": "200344328.90",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "cash-formation",
+          "role": "reference",
+          "png_sha256": "8338ebdf691a1662d37e84e67e22f9ac1fb822f7b1bae3d6fcbac0132f62529f",
+          "svg_sha256": "9b41e8ab1e3992611451d1eb9b90be84bc9b18ce709d5101b05450c43ca7a2ef",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "221990927.49",
+              "min": null,
+              "max": null,
+              "source": "net_profit",
+              "width": 94.44960538855688,
+              "scale": "2350363.737114093959731543624",
+              "before": "0",
+              "after": "221990927.49",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-700408393.66",
+              "min": null,
+              "max": null,
+              "source": "[[\"operating_ap_change\",1]]",
+              "width": 298,
+              "scale": "2350363.737114093959731543624",
+              "before": "221990927.49",
+              "after": "-478417466.17",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "180275705.57",
+              "min": null,
+              "max": null,
+              "source": "[[\"intangible_amort\",1]]",
+              "width": 76.70119425487411,
+              "scale": "2350363.737114093959731543624",
+              "before": "-478417466.17",
+              "after": "-298141760.60",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-160005912.16",
+              "min": null,
+              "max": null,
+              "source": "[[\"operating_ar_change\",1]]",
+              "width": 68.07708510533101,
+              "scale": "2350363.737114093959731543624",
+              "before": "-298141760.60",
+              "after": "-458147672.76",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "135266948.26",
+              "min": null,
+              "max": null,
+              "source": "[[\"provisions\",1],[\"depreciation\",1],[\"rou_amort\",1],[\"deferred_amort\",1],[\"disposal_loss\",1],[\"scrap_loss\",1],[\"finance_adjustment\",1],[\"investment_loss\",1],[\"cfo_other\",1]]",
+              "width": 57.55149559365148,
+              "scale": "2350363.737114093959731543624",
+              "before": "-458147672.76",
+              "after": "-322880724.50",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-28730789.02",
+              "min": null,
+              "max": null,
+              "source": "[[\"fair_loss\",1],[\"dta_decrease\",1],[\"dtl_increase\",1],[\"inventory_release\",1]]",
+              "width": 12.223975619738434,
+              "scale": "2350363.737114093959731543624",
+              "before": "-322880724.50",
+              "after": "-351611513.52",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-351611513.52",
+              "min": null,
+              "max": null,
+              "source": "cfo",
+              "width": 149.59876548798698,
+              "scale": "2350363.737114093959731543624",
+              "before": "0",
+              "after": "-351611513.52",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "working-capital",
+          "role": "reference",
+          "png_sha256": "db9423627f24a1174079173271a9061e51c4b2f3f9216983fbc2fb22762504c3",
+          "svg_sha256": "3bc517aeeb98f787500cf030bbe345563a3a7247964c97e8312adc90a2991e45",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "1133900205.64",
+              "min": null,
+              "max": null,
+              "source": "\"ar\"",
+              "width": 140,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "54284553.41",
+              "min": null,
+              "max": null,
+              "source": "\"inventory\"",
+              "width": 8.905551,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "435231592.75",
+              "min": null,
+              "max": null,
+              "source": "\"ap\"",
+              "width": 30.048896,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "2242626866.79",
+              "min": null,
+              "max": null,
+              "source": "\"contract_liabilities\"",
+              "width": 86.647541,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "cash-reinvestment",
+          "role": "secondary",
+          "png_sha256": "65629962448d288a00c5715f8caf50f820b95917aad1cb6c8ad3d743640e68e3",
+          "svg_sha256": "93288b224647559dd25252960b15f05fbebd981bd1b69b644feb15f3b0b00f63",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "-351611513.52",
+              "min": null,
+              "max": null,
+              "source": "cfo",
+              "width": 228.38476207984493,
+              "scale": "1539557.675906040268456375839",
+              "before": "0",
+              "after": "-351611513.52",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-107176673.90",
+              "min": null,
+              "max": null,
+              "source": "[[\"cash_capex\",-1]]",
+              "width": 69.61523792015508,
+              "scale": "1539557.675906040268456375839",
+              "before": "-351611513.52",
+              "after": "-458788187.42",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-458788187.42",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfo\",1],[\"cash_capex\",-1]]",
+              "width": 298,
+              "scale": "1539557.675906040268456375839",
+              "before": "0",
+              "after": "-458788187.42",
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "balance-structure",
+          "role": "secondary",
+          "png_sha256": "614b17360a9691b559375dfd1d969c7f3dd2990c4b81d843218455e9c421450a",
+          "svg_sha256": "64af0f1ba03cdd66b149e65ff404c742eede7599aa125117fd604d33cb6bf280",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": "2025-12-31",
+              "value": "2426767179.51",
+              "min": "0",
+              "max": "2426767179.51",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-06-30\"],\"prior\":[[\"contract_liabilities_prior\",1]],\"current\":[[\"contract_liabilities\",1]]}",
+              "width": 298,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026-06-30",
+              "value": "2242626866.79",
+              "min": "0",
+              "max": "2426767179.51",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-06-30\"],\"prior\":[[\"contract_liabilities_prior\",1]],\"current\":[[\"contract_liabilities\",1]]}",
+              "width": 275.38810148,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2025-12-31",
+              "value": "1543697480.21",
+              "min": "0",
+              "max": "2426767179.51",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-06-30\"],\"prior\":[[\"liabilities_prior\",1],[\"contract_liabilities_prior\",-1]],\"current\":[[\"liabilities\",1],[\"contract_liabilities\",-1]]}",
+              "width": 189.56159165,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            },
+            {
+              "period": "2026-06-30",
+              "value": "1051089914.38",
+              "min": "0",
+              "max": "2426767179.51",
+              "source": "{\"periods\":[\"2025-12-31\",\"2026-06-30\"],\"prior\":[[\"liabilities_prior\",1],[\"contract_liabilities_prior\",-1]],\"current\":[[\"liabilities\",1],[\"contract_liabilities\",-1]]}",
+              "width": 129.07080544,
+              "scale": null,
+              "before": null,
+              "after": null,
+              "stock_role": null
+            }
+          ]
+        },
+        {
+          "id": "cash-close",
+          "role": "reference",
+          "png_sha256": "c996da096561580d5488040c024f13ea256ef5f76ff739ddcc18ea8707677d6e",
+          "svg_sha256": "5a12b5c44bd2388d37dd0f69c05d393ceb4e63b1c5444a487424c5db3c594b89",
+          "pointLabelOverlap": [],
+          "issues": [],
+          "overlap": [],
+          "values": [
+            {
+              "period": null,
+              "value": "4035703251.57",
+              "min": null,
+              "max": null,
+              "source": "cash_open",
+              "width": 298,
+              "scale": "13542628.36097315436241610738",
+              "before": "0",
+              "after": "4035703251.57",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-351611513.52",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfo\",1]]",
+              "width": 25.96331407374851,
+              "scale": "13542628.36097315436241610738",
+              "before": "4035703251.57",
+              "after": "3684091738.05",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-194926907.71",
+              "min": null,
+              "max": null,
+              "source": "[[\"cfi\",1]]",
+              "width": 14.393580220493684,
+              "scale": "13542628.36097315436241610738",
+              "before": "3684091738.05",
+              "after": "3489164830.34",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-386630290.13",
+              "min": null,
+              "max": null,
+              "source": "[[\"cff\",1]]",
+              "width": 28.549132400633734,
+              "scale": "13542628.36097315436241610738",
+              "before": "3489164830.34",
+              "after": "3102534540.21",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "-18330006.22",
+              "min": null,
+              "max": null,
+              "source": "[[\"cash_fx\",1]]",
+              "width": 1.353504336929381,
+              "scale": "13542628.36097315436241610738",
+              "before": "3102534540.21",
+              "after": "3084204533.99",
+              "stock_role": null
+            },
+            {
+              "period": null,
+              "value": "3084204533.99",
+              "min": null,
+              "max": null,
+              "source": "cash_close",
+              "width": 227.7404689681947,
+              "scale": "13542628.36097315436241610738",
+              "before": "0",
+              "after": "3084204533.99",
+              "stock_role": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

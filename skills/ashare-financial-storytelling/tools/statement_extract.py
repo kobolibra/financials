@@ -214,7 +214,7 @@ CANON = [
     ('tax_paid', 'cf', r'^支付的各项税费$', None),
     ('other_op_out', 'cf', r'^支付其他与经营活动有关的现金$', None),
     ('op_outflow', 'cf', r'^经营活动现金流出小计$', None),
-    ('cfo', 'cf', r'^经营活动(产生|使用)的现金流量净额$', None),
+    ('cfo', 'cf', r'^经营活动(?:产生|使用|(?:\(使用\)|（使用）)/产生)的现金流量净额$', None),
     ('invest_recover', 'cf', r'^收回投资(收到|所收到)的现金$', None),
     ('invest_income_cash', 'cf', r'^取得投资收益(收到|所收到)的现金$', None),
     ('invest_inflow', 'cf', r'^投资活动现金流入小计$', None),
@@ -254,7 +254,7 @@ CANON = [
     ('debt_repay', 'cf', r'^偿还债务支付的现金$', None),
     ('dividend_interest', 'cf', r'^分配股利、?利润或偿付利息支付的现金$', None),
     ('fin_outflow', 'cf', r'^筹资活动现金流出小计$', None),
-    ('cff', 'cf', r'^筹资活动(产生|使用)的现金流量净额$', None),
+    ('cff', 'cf', r'^筹资活动(?:产生|使用|(?:\(使用\)|（使用）)/产生)的现金流量净额$', None),
     ('cash_fx', 'cf', r'^汇率变动对现金及现金等价物的影响(额)?$', None),
     ('net_cash_change', 'cf', r'^现金及现金等价物净(增加|减少|变动|[（(]减少[）)]/增加)(/?（减少）|/?\(减少\))?(额)?$', None),  # 净增加(减少)额
     ('cash_open', 'cf', r'^(加：)?期初现金及现金等价物余额$', None),

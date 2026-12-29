@@ -119,6 +119,29 @@ def figure_source_refs(figure, known):
     return _source_refs([figure.get(k) for k in FIGURE_SOURCE_FIELDS.get(fam, ())], known)
 
 
+def reconciled_balance_table(ledger, figure):
+    """Require a rendered two-date table with the exact balance equation."""
+    from decimal import Decimal, InvalidOperation
+    from source_publication import change_table
+    keys = ('assets', 'liabilities', 'equity')
+    rows = [[label, [[key, 1]]] for label, key in zip(('资产', '负债', '权益'), keys)]
+    if figure.get('family') != 'comparison' or figure.get('change_table') != rows:
+        return False
+    try:
+        change_table(ledger, figure)
+        for suffix in ('', '_prior'):
+            cells = [ledger['facts'][k + suffix] for k in keys]
+            if any(c.get('type') != 'stock' or c.get('scope') != 'consolidated'
+                   or c.get('currency') != 'CNY' or c.get('unit') != '元' for c in cells):
+                return False
+            assets, liabilities, equity = (Decimal(str(c['yuan'])) for c in cells)
+            if assets != liabilities + equity:
+                return False
+    except (KeyError, TypeError, ValueError, InvalidOperation):
+        return False
+    return True
+
+
 def _period_kind(s):
     for x in ("Q1", "H1", "9M", "FY"):
         if str(s).endswith(x):
@@ -328,7 +351,15 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
     is_bank = ledger.get("issuer", {}).get("statement_format") == "bank"
     topics = [(label, required, families, required, priority)
               for label, required, families, priority in BANK_TOPICS] if is_bank else TOPICS
-    if dossier is not None:
+    # Published software dossiers must pass both source-driven mechanism
+    # checks and the catalog topic checks below.
+    software_report = (dossier is None and record.get('sector_adapter') == 'software'
+                       and ledger['issuer'].get('statement_format') == 'general'
+                       and ledger['issuer'].get('source_coverage_version') == 1
+                       and _period_kind(record.get('period')) in {'H1', 'FY'}
+                       and {'rev', 'rev_prior', 'cogs', 'cogs_prior', 'assets', 'liabilities',
+                            'equity', 'cfo', 'net_profit', 'parent_net', 'adjusted_parent'} <= known)
+    if dossier is not None or software_report:
         from mechanism_exhibits import industrial_coverage, require_source_coverage
         try:
             require_source_coverage(ledger, authored_figures)
@@ -339,7 +370,11 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
             covered.extend({"topic": label, "source_keys": keys, "figures": matches,
                             "status": "COVERED_WITH_SOURCE_KEYS" if matches else "ELIGIBLE_BUT_NOT_DEMONSTRATED"}
                            for label, keys, matches in industrial_coverage(ledger, authored_figures))
-            topics = []  # Old catalog charts and new dossiers have different operands.
+            if dossier is not None:
+                topics = []  # Old catalog charts and new dossiers have different operands.
+            elif not covered or any(not row['figures'] for row in covered):
+                _issue(issues, 'SOFTWARE_MECHANISM_MISSING', 'BLOCK', 'Insufficient source coverage.',
+                       'Rebuild the original source-backed exhibits.')
     direct_cash = _quarterly_direct_cash_keys(record, ledger)
     for label, required, families, operands, priority in topics:
         if direct_cash and label == "CFO_RECONCILIATION":
@@ -350,6 +385,8 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         matching = [f.get("id") for f in figures if isinstance(f, dict)
                     and f.get("family") in families
                     and set(operands).issubset(source_by_id.get(str(f.get("id")), set()))]
+        if label == "BALANCE_STRUCTURE" and software_report:
+            matching.extend(f['id'] for f in authored_figures if reconciled_balance_table(ledger, f))
         covered.append({"topic": label, "eligible": True, "status": (
             "COVERED_WITH_SOURCE_KEYS" if matching else "ELIGIBLE_BUT_NOT_DEMONSTRATED"),
             "source_keys": list(required), "figures": matching})
@@ -549,7 +586,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                            {"rev", "cogs", "parent_net", "adjusted_parent"} <= known)
     dossier_basis = dossier is not None and ledger["issuer"].get("source_coverage_version") == 1 and (
         bank_basis or (not is_bank and bool(covered)))
-    if not (dossier_basis or bank_basis or quarterly_basis or _eligible_industrial_fy(record, ledger)):
+    if not (software_report or dossier_basis or bank_basis or quarterly_basis or _eligible_industrial_fy(record, ledger)):
         _issue(issues, "SECTOR_OR_PERIOD_COVERAGE_NOT_ESTABLISHED", "REVISION",
                "The original statement and disclosed keys do not establish a supported research basis.",
                "Use the relevant sector and period evidence, then run a separate blind test.")
