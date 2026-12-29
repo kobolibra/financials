@@ -161,8 +161,7 @@ def compile_article(ledger, brief, story):
                    counter=panel['rival'] if panel else lead['limit'],
                    trend=panel['test'] if panel else answers[7])
         if key == 'gross-profit-change' and lead['mode']=='gross':
-            fig.update(takeaway='收入变动与成本变动的反向影响合计，毛利净变动 {{d_gp}} 亿元。',
-                       analysis='从上期毛利出发，收入增加推高毛利，成本增加压低毛利。合计按未舍入金额计算。')
+            fig.update(gross_caption(ledger))
         if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from delivery_research import adjusted_cash_terms
             terms = adjusted_cash_terms(ledger)
@@ -251,6 +250,8 @@ def stage(base, ledger, brief, story):
     if story['lead']['mode']=='gross':
         gross_evidence(ledger,draft)
     attach_contract_note(ledger,draft)
+    from acquisition_evidence import attach
+    attach(ledger,draft)
     return stage_draft(base,ledger,revised,draft)
 
 
@@ -358,6 +359,19 @@ def gross_rows(text, page, quotes, body):
             add('volume_'+name,match,'按表列顺序核对万台数量，不能用合并收入除以该数量推算单价。')
     add('exchange_row',re.search(r'汇兑损益\s+'+num+r'\s+'+num,text),
         '该行列示两期汇兑损益，不能将汇率影响当作产品毛利。')
-    if '自产' in text and ('外采' in text or '外购' in text) and re.search('产量|销量|产销|销售量',text):
-        add('volume_scope',re.search(r'[^。；]{0,35}自产[^。；]{0,70}(?:外采|外购)[^。；]{0,35}',text),
+    if re.search('自产|自主生产',text) and ('外采' in text or '外购' in text) and re.search('产量|销量|产销|销售量',text):
+        add('volume_scope',re.search(r'[^。；]{0,35}(?:自产|自主生产)[^。；]{0,70}(?:外采|外购)[^。；]{0,35}',text),
             '产销口径受原表范围限制，不能把自产销量作为全部销售收入的分母。')
+
+def gross_caption(ledger):
+    """Read both signed steps before formatting, including sub-display changes."""
+    from decimal import Decimal
+    def delta(key):
+        return Decimal(ledger['facts'][key]['yuan'])-Decimal(ledger['facts'][key+'_prior']['yuan'])
+    rev, cost = delta('rev'), delta('cogs')
+    def direction(v):
+        return '增加' if v>0 else '减少' if v<0 else '持平'
+    def effect(v):
+        return '推高毛利' if v>0 else '压低毛利' if v<0 else '对毛利无增减'
+    return dict(takeaway=f'收入{direction(rev)}，成本{direction(cost)}，毛利{direction(rev-cost)}。毛利净变动 {{{{d_gp}}}} 亿元。',
+                analysis=f'同比变动从零起算。收入{direction(rev)}，{effect(rev)}。成本{direction(cost)}，{effect(-cost)}。合计按未舍入金额计算。')

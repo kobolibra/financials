@@ -58,16 +58,51 @@ def quality_quote(doc):
 COMPONENTS = ('tax_surcharge','admin_fin','credit_impairment','asset_impairment','other_business_cost')
 
 
+def paired_header(header, period, joint):
+    year=period[:4]
+    years=[year,str(int(year)-1)]
+    if period.endswith('H1') and re.search('季度|三个月|九个月|十二个月|1[-至—](?:3|9|12)月',header):
+        return False
+    if joint and not re.search('集团.*?本(?:银行|行)',header):
+        return False
+    if re.search('上期(?:发生额|金额|数)?本期',header) and not joint:
+        return False
+    column_text=re.split(r'集团.*?本(?:银行|行)',header,maxsplit=1)[-1] if joint else header
+    if re.findall(r'20[0-9]{2}(?=年)',column_text)[-4 if joint else -2:]==years*(2 if joint else 1):
+        return True
+    pair=r'本期(?:发生额|金额|数)?上期(?:发生额|金额|数)?'
+    return (period.endswith('H1') and set(re.findall(r'20[0-9]{2}(?=年)',header))=={year}
+            and re.search(year+r'年(?:半年度|上半年|1[-至—]6月|6月30日止六个月)',header)
+            and len(re.findall(pair,header))==(2 if joint else 1)
+            and not re.search(r'季度|三个月|九个月|十二个月|母公司',header))
+
+
+def component_rows(rows, label, box):
+    from fin_intake import squash
+    matches=[]
+    for i,r in enumerate(rows):
+        if not any(c['bbox']==box for c in r['numbers']):
+            continue
+        own=squash(r['label'])
+        # Never borrow a caption across another row with numbers.
+        labels={own}
+        for j in (i-1,i+1):
+            if 0<=j<len(rows) and not rows[j]['numbers'] and abs(r['y']-rows[j]['y'])<=18:
+                other=squash(rows[j]['label'])
+                labels.add(other+own if j<i else own+other)
+        if squash(label) in labels:
+            matches.append(r)
+    return matches
+
+
 def check_component(doc, ledger, base, key, page, prefix):
     """Use the subtotal's printed columns, never the count of nonempty cells."""
     from fin_intake import rows_on_page, squash
     facts = ledger['facts']
     row = facts[key]
-    year = ledger['issuer']['fiscal_period'][:4]
-    years = [year, str(int(year)-1)]
     joint = '及' in row['table']
     header = prefix.split(row['table'],1)[1]
-    if not re.search(('集团.*?本(?:银行|行).*?' if joint else '') + '.*?'.join(years*(2 if joint else 1)),header):
+    if not paired_header(header,ledger['issuer']['fiscal_period'],joint):
         raise ValueError('BANK_GROUP_PERIOD '+key)
     anchors = [facts['opex_total'+s] for s in ('','_prior')]
     xs = [a['source_cells'][0]['bbox'][2] for a in anchors]
@@ -76,8 +111,7 @@ def check_component(doc, ledger, base, key, page, prefix):
     if (any(row[k] != anchors[side][k] for k in ('table','page','period','source_unit'))
             or abs(cell['bbox'][2]-xs[side]) > 10):
         raise ValueError('BANK_COMPONENT_COLUMN '+key)
-    lines = [r for r in rows_on_page(page) if squash(r['label'])==squash(row['source_row_label'])
-             and any(c['bbox']==cell['bbox'] for c in r['numbers'])]
+    lines = component_rows(rows_on_page(page),row['source_row_label'],cell['bbox'])
     if len(lines)!=1:
         raise ValueError('BANK_COMPONENT_ROW '+key)
     missing = base+('' if side else '_prior')
@@ -92,12 +126,21 @@ def check_component(doc, ledger, base, key, page, prefix):
     # empty period and the populated amount. Closure alone is insufficient.
     if sum(k in facts or k+'_prior' in facts for k in COMPONENTS if k+('' if side else '_prior') not in facts)>1:
         raise ValueError('BANK_ZERO_AMBIGUOUS '+missing)
-    if zero_evidence(doc, ledger, row, side, cell):
+    if zero_evidence(doc, ledger, row, side, cell, strict=True):
         return
     raise ValueError('BANK_ZERO_UNPROVEN '+missing)
 
 
-def zero_evidence(doc, ledger, row, side, cell):
+def zero_evidence(doc, ledger, row, side, cell, *, strict=False):
+    try:
+        return _group_zero(doc, ledger, row, side, cell)
+    except ValueError:
+        if strict:
+            raise
+        return False
+
+
+def _group_zero(doc, ledger, row, side, cell):
     """A dash is unknown until another group schedule explicitly prints zero."""
     from fin_intake import rows_on_page, squash
     issuer, facts = ledger['issuer'], ledger['facts']
@@ -110,15 +153,18 @@ def zero_evidence(doc, ledger, row, side, cell):
     def units(text):
         return set(re.findall(r'(?:单位[:：]?(?:人民币)?|人民币)(百万元|万元|千元|元)', text))
     def numeric(c):
-        v = c['printed'].replace(',','').strip('()（）')
-        return abs(D(v)) if re.fullmatch(r'[-+]?\d+(?:\.\d+)?', v) else None
+        v = c['printed'].replace(',','').replace('−','-')
+        if re.fullmatch(r'[(（][0-9.]+[)）]',v):v='-'+v[1:-1]
+        return D(v) if re.fullmatch(r'[-+]?\d+(?:\.\d+)?', v) else None
     if not name or row.get('scope') != 'consolidated':
         return False
-    proven = False
+    proven = 0
     for n, page in enumerate(doc,1):
         if n == row['page']:
             continue
         text = squash(page.get_text())
+        if '将净利润调节为经营活动' in text and '营业利润' not in text:
+            continue  # Indirect cash-flow add-backs are not income statement rows.
         if name not in text or not re.search(duration,text):
             continue
         if any('股份有限公司' in line and '报告' in line and name not in squash(line)
@@ -145,34 +191,94 @@ def zero_evidence(doc, ledger, row, side, cell):
             continue
         rows = rows_on_page(page)
         lookup = [r for r in rows if squash(r['label']) == squash(row['source_row_label'])]
-        if len(lookup)!=1:
+        if not lookup:
             continue
-        cells=lookup[0]['numbers']
         years = re.findall(r'20\d{2}(?=年)',text)
         expected=[str(year),str(year-1)]
-        if len(cells)==4:
-            if not re.search(r'本集团.*?本(?:银行|行)',text) or years[-4:]!=expected*2:
-                continue
-        elif len(cells)==3:
-            if years[-2:]!=expected or not re.search('变动|增减|同比',text) or '本银行' in text:
-                continue
-            def matches(label,key):
-                hits=[r for r in rows if squash(r['label']).lstrip('一二三四五、')==label]
-                return len(hits)==1 and len(hits[0]['numbers'])==3 and all(
-                    key+s in facts and numeric(c) is not None and
-                    numeric(c)*D(cell['unit_scale'])==abs(D(facts[key+s]['yuan']))
-                    for s,c in zip(('','_prior'),hits[0]['numbers']))
-            if not (matches('营业收入','rev') and matches('营业利润','operating_profit')):
-                continue
-        else:
+        joint = bool(re.search(r'本集团.*?本(?:银行|行)',text))
+        if years[-4 if joint else -2:] != expected*(2 if joint else 1) and not paired_header(text,period,joint):
             continue
-        if numeric(cells[side]) is None or numeric(cells[side])*D(cell['unit_scale'])!=abs(D(row['yuan'])):
+        if len(lookup)!=1:
+            raise ValueError('BANK_CONFLICT_DUPLICATE')
+        cells=lookup[0]['numbers']
+        if joint and len(cells)!=4 or not joint and (len(cells) not in (2,3) or re.search('本银行|母公司|本行利润表',text)):
+            continue
+        if len(cells)==3 and not re.search('变动|增减|同比',text):
+            continue
+        def matches(label,key):
+            hits=[r for r in rows if squash(r['label']).lstrip('一二三四五、')==label]
+            if not hits:return False
+            if len(hits)!=1 or len(hits[0]['numbers'])!=len(cells):
+                raise ValueError('BANK_CONFLICT_ANCHOR '+key)
+            return all(key+s in facts and numeric(c) is not None and
+                    numeric(c)*D(cell['unit_scale'])==D(facts[key+s]['yuan'])
+                    for s,c in zip(('','_prior'),hits[0]['numbers']))
+        # A management discussion without both anchors cannot prove a zero.
+        # A conflicting value next to a matching revenue anchor still blocks.
+        revenue=matches('营业收入','rev')
+        operating=matches('营业利润','operating_profit')
+        if revenue and (numeric(cells[side]) is None or numeric(cells[side])*D(cell['unit_scale'])!=D(row['yuan'])
+                        or numeric(cells[1-side]) not in (None,0)):
+            raise ValueError('BANK_CONFLICT_NONZERO_OR_SIGN')
+        if not (revenue and operating):
+            if joint or '本集团' in text or len(cells)==3:
+                raise ValueError('BANK_CONFLICT_ANCHOR')
             continue
         zero=numeric(cells[1-side])
-        if zero is not None and zero!=0:
-            return False
-        proven |= zero == 0
-    return proven
+        proven += int(zero == 0)
+    if proven>1:
+        raise ValueError('BANK_CONFLICT_DUPLICATE_PROOF')
+    return proven == 1
+
+
+def expense_evidence(doc,ledger):
+    """A group subtotal can support a residual, never an undisclosed component."""
+    facts=ledger['facts']
+    keys=[k for k in facts if k.removesuffix('_prior') in COMPONENTS]
+    missing=[]
+    for key in keys:
+        try:
+            verify_cells(doc,ledger,[key])
+        except ValueError as exc:
+            if not str(exc).startswith('BANK_ZERO_UNPROVEN '):
+                raise
+            missing.append(str(exc).split()[1])
+    if not missing:
+        check_expenses(facts)
+        return None
+    if len(missing)!=1 or missing[0].removesuffix('_prior') in ('credit_impairment','admin_fin'):
+        raise ValueError('BANK_AGGREGATE_SCOPE')
+    core=('rev','operating_profit','opex_total','admin_fin','credit_impairment')
+    required=[k+s for k in core for s in ('','_prior')]
+    if any(k not in facts for k in required):
+        raise ValueError('BANK_AGGREGATE_INCOMPLETE')
+    verify_cells(doc,ledger,required)
+    periods=[]
+    for side,suffix in enumerate(('', '_prior')):
+        rows={k:facts[k+suffix] for k in core}
+        anchor=rows['opex_total']
+        period=ledger['issuer']['fiscal_period' if not side else 'comparative_period']
+        for key,row in rows.items():
+            if (row['type']!='flow' or row['period']!=period or row['unit']!='元'
+                    or any(row[x]!=anchor[x] for x in ('table','page','source_unit'))
+                    or abs(row['source_cells'][0]['bbox'][2]-anchor['source_cells'][0]['bbox'][2])>10):
+                raise ValueError('BANK_AGGREGATE_BASIS '+key)
+        v={k:D(row['yuan']) for k,row in rows.items()}
+        credit=-aw.bank_loss_sign(facts,'credit_impairment'+suffix)*v['credit_impairment']
+        remainder=v['opex_total']-credit-v['admin_fin']
+        if v['rev']-v['opex_total']!=v['operating_profit'] or remainder<0:
+            raise ValueError('BANK_AGGREGATE_CLOSURE')
+        # Cross-check every printed expense without creating a fact for a dash.
+        known=sum(D(facts[k+suffix]['yuan'])*(-aw.bank_loss_sign(facts,k+suffix)
+                  if k.endswith('_impairment') else 1) for k in COMPONENTS
+                  if k not in ('admin_fin','credit_impairment') and k+suffix in facts)
+        if known!=remainder:
+            raise ValueError('BANK_EXPENSE_COMPONENT_MISMATCH '+suffix)
+        periods.append(dict(period=period,page=anchor['page'],total=str(v['opex_total']),
+                     credit=str(credit),admin=str(v['admin_fin']),unallocated=str(remainder),
+                     ex_credit=str(remainder+v['admin_fin'])))
+    return dict(type='BANK_GROUP_UNALLOCATED_V1',scope='aggregate_only',unit='元',
+                unresolved=missing,periods=periods)
 
 
 def check_expenses(facts):
@@ -222,9 +328,10 @@ def compile_bank(ledger, wb, doc):
             or v['net_profit']-v.get('nci',0)!=v['parent_net']):
             raise ValueError('BANK_PROFIT_OR_BALANCE_IDENTITY')
     support = sorted(keys | {k+'_prior' for k in keys})
-    check_expenses(book.facts)
-    verify_cells(doc, ledger, support + [k for k in book.facts if k.removesuffix('_prior') in
-                 ('tax_surcharge','asset_impairment','other_business_cost')])
+    verify_cells(doc, ledger, support)
+    evidence=expense_evidence(doc,ledger)
+    if evidence:
+        ledger['bank_expense_evidence']=evidence
     sides = [('利息收入','fin_interest_income',1),('利息支出','fin_interest_expense',-1)]
     def delta(k):
         a,b=values[k]
@@ -309,6 +416,9 @@ def compile_bank(ledger, wb, doc):
                  for k in ('nii','rev','parent_net')],
         accounting_identities=[dict(name='资产负债表',left='assets',right=[['liabilities',1],['equity',1]]),
                                dict(name='税后利润',left='net_profit',right=[['pretax',1],['income_tax',-1]])])
+    if evidence:
+        draft['article']['essays'][0]['paragraphs'].append(
+            '集团营业支出扣除信用减值和业务及管理费后的余额只按组合列示。横杠没有独立零值证据，不推算缺失分项。')
     quote = quality_quote(doc)
     if quote:
         draft['article']['source_quotes'] = {'quality':quote}

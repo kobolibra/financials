@@ -96,6 +96,22 @@ def to_decimal(printed: str) -> Decimal:
 
 
 # ---------------------------------------------------------------- init
+def split_report_title(pages):
+    """Year and report kind as separate cover lines, in either order."""
+    lines=[squash(x) for page in pages for x in page.splitlines() if x.strip()]
+    years={x[:4] for x in lines if re.fullmatch(r'20[0-9]{2}年?',x)}
+    kinds={x[:-2] for x in lines if re.fullmatch(r'(半年度|年度|第?一季度|第?三季度|中期)报告',x)}
+    if len(years)!=1 or len(kinds)!=1 or any('摘要' in x for x in lines):
+        return None
+    year,kind=next(iter(years)),next(iter(kinds))
+    if any(y!=year or k!=kind for y,k in re.findall(
+            r'(20[0-9]{2})年?(半年度|年度|第?一季度|第?三季度|中期)报告',''.join(lines))):
+        return None
+    if any(abs(i-j)<=3 for i,x in enumerate(lines) if x in (year,year+'年')
+           for j,y in enumerate(lines) if y==kind+'报告'):
+        return year,kind
+
+
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
@@ -104,6 +120,10 @@ def detect_identity(doc, code: str) -> dict:
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
         match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
     identity_period = (match[1], REPORT_KIND[match[2]]) if match else None
+    if not identity_period:
+        split=split_report_title([doc[i].get_text() for i in range(min(3,len(doc)))])
+        if split:
+            identity_period=(split[0],REPORT_KIND[split[1]])
     if not identity_period:
         # A bilingual annual cover may have only a traditional short title.
         # Require an isolated year/title line and a matching repeated running header.

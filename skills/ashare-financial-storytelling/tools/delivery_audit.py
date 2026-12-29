@@ -563,7 +563,16 @@ def filing_cover(doc, code, name, period):
     if '香港聯合交易所' not in front or '股份代號' not in front:
         from start_report import listing_codes, COMPANY, legal_names, profile_codes, PROFILE_WINDOW
         pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
+        from fin_intake import split_report_title
+        image_first = not front and len(doc)>1
+        if image_first and len(doc)>2:
+            pages.append(doc[2].get_text())
         joined = ''.join(map(squash, pages))
+        split=split_report_title(pages)
+        if split and split[0]+'年'+split[1]+'报告'!=title:
+            return False
+        if split:
+            joined+=title
         titles = set(re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告', joined))
         if not titles or any(x not in (title, title.replace('年','',1)) for x in titles):
             return False
@@ -591,6 +600,14 @@ def filing_cover(doc, code, name, period):
                     return False
         if names - {name} or codes - {code}:
             return False
+        if image_first:
+            # A blank text layer cannot establish identity. Require a separate
+            # listing record and an adjacent named title, without guessing OCR.
+            profile_pages=[doc[i].get_text() for i in range(1,min(len(doc),PROFILE_WINDOW))
+                           if re.search('公司股票简况|公司信息|公司简介',squash(doc[i].get_text()))]
+            return (name in joined and name in ''.join(map(squash,profile_pages))
+                    and (listing_codes(profile_pages)|profile_codes(profile_pages))=={code}
+                    and not legal_names(profile_pages)-{name})
         if verify_identity(doc, code, name) and name in front:
             return True
         return (names == {name} and codes == {code} and name in joined

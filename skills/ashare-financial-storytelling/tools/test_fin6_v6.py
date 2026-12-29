@@ -22,8 +22,8 @@ class FinancialRegression(unittest.TestCase):
             page=Page(header,[line])
             doc=[page]
             if proof:
-                doc.append(Page(header,[row(name,*proof)]))
-            facts={}
+                doc.append(Page(header,[row("营业收入","100","90","80","70"),row("营业利润","70","60","50","40"),row(name,*proof)]))
+            facts={k:dict(yuan=str(v*1000)) for k,v in zip(("rev","rev_prior","operating_profit","operating_profit_prior"),(100,90,70,60))}
             for i,suffix in enumerate(('','_prior')):
                 common=dict(scope='consolidated',table='合并及银行利润表',page=1,period=str(2026-i)+'H1',source_unit='千元')
                 facts['opex_total'+suffix]=dict(**common,source_cells=[line['numbers'][i]])
@@ -42,9 +42,9 @@ class FinancialRegression(unittest.TestCase):
                 verify(side,col=side+2)
             with self.assertRaisesRegex(ValueError,'BANK_GROUP_PERIOD'):
                 verify(side,prefix=header.replace('2026年2025年','2025年2026年'))
-        verify(1,proof=['0','9','0','9'])
-        with self.assertRaisesRegex(ValueError,'BANK_ZERO_UNPROVEN'):
-            verify(1,proof=['7','9','0','9'])
+        verify(1,proof=['0','(9)','0','9'])
+        with self.assertRaisesRegex(ValueError,'BANK_CONFLICT_NONZERO'):
+            verify(1,proof=['7','-9','0','9'])
 
     def test_sign_from_statement(self):
         for negative,credit,loss,total in [(False,3,1,14),(True,-3,-1,14),(False,-3,1,8),(True,3,-1,8)]:

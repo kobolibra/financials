@@ -1,4 +1,6 @@
-# ACTIVE PROJECT STATE — 2026-12-27 · FIN-6 候选
+# ACTIVE PROJECT STATE — 2026-12-29 · FIN-6 候选
+
+FIN-6 v12 · [通用证据回归](skills/ashare-financial-storytelling/tools/test_fin6_v12.py)覆盖双口径现金表、银行未分配余额、有符号双锚、分列年期、销量与并购反证。[PR 145](https://github.com/kobolibra/financials/pull/145) 不含待审稿。独立人审及上线均为 NOT_CHECKED。
 
 FIN-6 v6 · [原版新窗首次 CI](https://github.com/kobolibra/financials/actions/runs/52044242943) 在空页先行返回。新窗直接请求原版并等待目标地址，Chromium 与 WebKit 本地复核完成。
 

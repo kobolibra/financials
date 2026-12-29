@@ -119,6 +119,8 @@ class Repairs(unittest.TestCase):
         ]
 
         def valid(text, nums, anchors=cols, previous=Page("")):
+            if len(nums)==4:
+                anchors=[row("营业收入", "100","90","80","70"), row("营业利润","70","60","50","40")]
             with patch("fin_intake.rows_on_page", rows_of):
                 return bank.zero_evidence(
                     [Page(""), previous, Page(text, [*anchors, row(label, *nums)])],
@@ -128,7 +130,7 @@ class Repairs(unittest.TestCase):
                     dict(unit_scale="1000"),
                 )
 
-        line = ["0", "9", "0", "9"]
+        line = ["0", "(9)", "0", "9"]
         self.assertTrue(valid(header + group, line))
         self.assertTrue(
             valid(
@@ -148,9 +150,9 @@ class Repairs(unittest.TestCase):
         for n in [["-", "9", "-", "9"], ["0", "8", "0", "9"], ["1", "9", "0", "9"]]:
             self.assertFalse(valid(header + group, n))
         three = header + "2026年1-6月2025年1-6月同比增减"
-        self.assertTrue(valid(three, ["0", "9", "-100"]))
-        self.assertFalse(valid(three.replace("1-6", "2-6"), ["0", "9", "-100"]))
-        self.assertFalse(valid(three, ["0", "9", "-100"], anchors=cols[:1]))
+        self.assertTrue(valid(three, ["0", "-9", "-100"]))
+        self.assertFalse(valid(three.replace("1-6", "2-6"), ["0", "-9", "-100"]))
+        self.assertFalse(valid(three, ["0", "-9", "-100"], anchors=cols[:1]))
 
     def test_mixed_expenses_and_reversal(self):
         ledger = json.loads(

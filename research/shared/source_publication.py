@@ -633,6 +633,20 @@ def validate(ledger,story,root=ROOT):
             if observed is None or any(fact[field] != observed.get(field)
                                        for field in ('page', 'yuan', 'source_cells', 'source_column', 'period')):
                 raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)
+    if offline and issuer.get('statement_format')=='bank' and issuer.get('identity_contract')=='ADJACENT_COVER_V1':
+        from bank_candidate import expense_evidence
+        evidence=expense_evidence(doc,ledger)
+        if evidence!=ledger.get('bank_expense_evidence'):
+            raise ValueError('BANK_EVIDENCE_DRIFT')
+        if evidence:
+            forbidden={k.removesuffix('_prior') for k in evidence['unresolved']}
+            keys={k for fig in story['figures'] for k in cited(fig)}
+            for claim in story.get('quantified_claims',{}).values():
+                for field in ('expression','denominator'):
+                    if field in claim:
+                        keys.update(dependencies(claim[field]))
+            if any(k.removesuffix('_prior') in forbidden for k in keys):
+                raise ValueError('BANK_AGGREGATE_ONLY')
     for k,f in ledger['facts'].items():
         fact_doc = doc
         archive = f.get('archival_source')
@@ -702,13 +716,17 @@ def validate(ledger,story,root=ROOT):
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z][a-z0-9-]*',i) for i in ids):raise ValueError('DOSSIER_DUPLICATE_OR_UNSAFE_FIGURE')
     return {'status':'PASS','facts':len(ledger['facts']),'accounting_identities':len(story['accounting_identities']),'pdf_sha256':source['original_bytes_sha256'],'source_cells':'EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT'}
 def chart(ledger,figure,mobile):
+    from signed_panel import panel
+    from capital_panel import panel as capital
+    return capital(ledger,figure,mobile,panel(base_chart(ledger,figure,mobile),ledger,figure,mobile))
+def base_chart(ledger,figure,mobile):
     issuer=ledger['issuer'];kw=dict(issuer=issuer['code'],pdf_sha256=ledger['source']['original_bytes_sha256'],mobile=mobile);period=issuer['fiscal_period'];title=figure['question'];v=lambda e:amount(ledger,e);family=figure['family']
     if family=='product_economics':return render_product_economics(product_rows(ledger,figure),title,period=period,**kw)
     if family=='volume_rate':return render_bridge(volume_rate_rows(ledger,figure),title,period=period,**kw)
     if family == 'bank_income_sankey':
         from unified_income_sankey import render_income_sankey
         plan = bank_income_flow(ledger, title)
-        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, number_sources=figure.get("number_sources") is True)
+        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, direct_labels=figure.get("direct_labels",False), number_sources=figure.get("number_sources") is True)
     if family=='income':
         return render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
@@ -729,7 +747,7 @@ def chart(ledger,figure,mobile):
             rows = [['同比起点', prior+reverse, 'start'], *rows[1:-1],
                     ['合计变动', current+reverse, 'total']]
         return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
-                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),**kw)
+                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),direct_labels=figure.get('direct_labels',False),**kw)
     if family=='comparison':
         def caption(label, prior, current):
             mode = figure.get('show_change')
@@ -787,7 +805,8 @@ def cited(figure):
     if figure.get('family') == 'volume_rate':
         return [key for k in (figure['flow'], figure['average_balance']) for key in (k, k + '_prior')]
     if 'facts' in figure:return figure['facts']
-    expr=[]
+    expr=[k for _,terms in figure.get('signed_panel',{}).get('items',[]) for k,_ in terms]
+    expr.extend(key for _,old,new in figure.get('capital_panel',[]) for key in (old,new))
     for _, terms in figure.get('change_table', []):
         for key, _ in terms:
             expr.extend([key, key + '_prior'])
@@ -811,6 +830,7 @@ def change_table(ledger, figure):
     from comparison_basis import require_pair
     rows = []
     periods = set()
+    digits=4 if figure.get('cash_bases') else 2
     for label, terms in figure['change_table']:
         for key, sign in terms:
             if sign not in (-1, 1):
@@ -819,7 +839,7 @@ def change_table(ledger, figure):
             periods.add(tuple(ledger['facts'][key + suffix]['period'] for suffix in ('_prior', '')))
         prior, now = (amount(ledger, [[k + suffix, sign] for k, sign in terms]) / D(100000000)
                       for suffix in ('_prior', ''))
-        rows.append(f'<tr><th>{H(label)}</th><td>{prior:.2f}</td><td>{now:.2f}</td><td><b>{now-prior:+.2f}</b></td></tr>')
+        rows.append(f'<tr><th>{H(label)}</th><td>{prior:.{digits}f}</td><td>{now:.{digits}f}</td><td><b>{now-prior:+.{digits}f}</b></td></tr>')
     if len(periods) != 1:
         raise ValueError('CHANGE_TABLE_PERIODS')
     before, after = periods.pop()
@@ -933,6 +953,8 @@ def publish(folder,out=None,*,catalog_report=False):
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
             parts[-1] = parts[-1].replace('</figcaption>', '<p>' + H(f['identity']) + '</p></figcaption>', 1)
+        if story.get('reading_layout') == 'BOUNDED_NATIVE_V1':
+            parts[-1] = parts[-1].replace('data-export="{f["id"]}"', 'data-export="'+H(f['id'])+'"')
         if f.get('change_table'):
             parts[-1] = parts[-1].replace('<figcaption>', '<figcaption>' + change_table(lx, f), 1)
         if f.get('editorial_groups'):
@@ -1056,6 +1078,8 @@ def publish(folder,out=None,*,catalog_report=False):
     else:
         html = finalize_publication(code, html, period=issuer['fiscal_period'])
     if story.get('reading_layout') == 'BOUNDED_NATIVE_V1':
+        if any(f.get('direct_labels') for f in story['figures']):
+            html=html.replace('</style>', '@media(min-width:700px) and (max-width:850px){figure.v2 .native-art{max-width:570px!important}figure.v2#performance .desktop-art,figure.v2#nii-change .desktop-art{display:block}figure.v2#performance .native-art,figure.v2#nii-change .native-art{display:none}figure.v2 .desktop-art svg text{font-size:16px!important}}</style>',1)
         html = html.replace('</style>', '@media(min-width:500px) and (max-width:850px){'
                             'figure.v2 .native-art{max-width:450px;margin-inline:auto}}'
                             'figure.v2{content-visibility:visible;height:auto;min-height:0}</style>', 1)

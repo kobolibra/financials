@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-27",
+  "updated_date": "2026-12-29",
   "fin6_reader_candidate": {
+    "v12_regression": "skills/ashare-financial-storytelling/tools/test_fin6_v12.py",
     "v6_pending_review": "research/quality/fin6-v6.json",
     "v5_first_ci_failures": [52009573504, 52009573474],
     "v5_pending_review": "research/quality/fin6-v5.json",
