@@ -116,7 +116,7 @@ def compose(ledger, notes, story):
         r, r0 = pair('rev')
         c, c0 = pair('cogs')
         old = (r0 - c0) / r0
-        a = ((r - r0) * old).quantize(D('0.01'))
+        a = ((r - r0) * (old+(r-c)/r)/2).quantize(D('0.01'))
         b = N('d_gp') - a
         rec = any(item['kind'] == 'presentation' for item in story['findings'])
         if not rec:
@@ -124,9 +124,9 @@ def compose(ledger, notes, story):
                 'split',
                 1,
                 '规模与毛利率，哪一项更重要？',
-                f'按上期毛利率 {pct(100*old)} 计算，收入规模变化使毛利{movement(a)}。本期毛利率为 {pct(100*(r-c)/r)}，按本期收入计算的率差影响为{amount(b)}。',
+                f'按两期平均毛利率 {pct(50*(old+(r-c)/r))} 计算，收入规模变化使毛利{movement(a)}。本期毛利率为 {pct(100*(r-c)/r)}，按两期平均收入计算的率差影响为{amount(b)}。',
                 '规模包含销量、售价和品类组合。若只看收入增减，会漏掉每元收入留下的毛利变化。',
-                '下期若毛利仍沿原方向变化，比较固定上期毛利率后的规模贡献与实际增量。',
+                '下期若毛利仍沿原方向变化，比较按两期平均毛利率计算的规模贡献与实际增量。',
                 [('收入规模', a), ('毛利率变化', b), ('毛利净变动', a + b)],
                 paired(['rev', 'cogs']),
             )
@@ -186,7 +186,7 @@ def compose(ledger, notes, story):
                 else '改变了利润方向。' if a * b < 0 else '与扣非变化同向或持平。'
             ),
             '扣非仍包括经营中的价格、费用和减值波动，不等于可稳定重复的利润。',
-            '若归母继续增长而扣非回落，需重新判断增长的持续性。',
+            '下期若归母与扣非变化方向相反，应复核非经常项目能否延续。',
             [('扣非归母', b), ('非经常净影响', a - b), ('归母变动', a)],
             paired(['parent_net', 'adjusted_parent']),
         )
@@ -443,7 +443,7 @@ def edit(story, notes, ledger):
         dek = '毛利' + move(num('d_gp')) + '。'
         if a * b < 0:
             dek += (
-                '按上期毛利率计算的规模影响为'
+                '按两期平均毛利率计算的规模影响为'
                 + amount(a)
                 + '，毛利率变化抵消了其中的'
                 + f'{abs(b/a)*100:.1f}%'
@@ -705,7 +705,8 @@ def edit(story, notes, ledger):
         )
     if 'cash' in groups:
         gap = num('cash_close') - num('cash_open')
-        ops = num('surplus')
+        cash_key = 'group_surplus' if 'group_surplus' in v else 'surplus'
+        ops = num(cash_key)
         text = '经营现金扣购建后为' + amount(ops) + '，实际现金余额' + move(gap) + '。'
         if 'dividend_interest' in ledger['facts']:
             raw = ledger['facts']['dividend_interest']['yuan']
@@ -716,6 +717,6 @@ def edit(story, notes, ledger):
             '从经营余量走到期末现金',
             text + '把购建之外的投资收支和筹资放回去，才能看清现金为何变化。',
             groups['cash']['test'],
-            ['surplus', 'cash_open', 'cash_close']
+            [cash_key, 'cash_open', 'cash_close']
             + (['dividend_interest'] if 'dividend_interest' in v else []),
         )

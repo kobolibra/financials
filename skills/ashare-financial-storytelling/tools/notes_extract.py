@@ -539,6 +539,10 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                 out = {'adjusted_parent': _fact(amts[ci], unit, '扣非归母净利润', p, fy, False, r['label'])}
                 if pj is not None and cp:
                     out['adjusted_parent_prior'] = _fact(amts[pj], unit, '扣非归母净利润', p, cp, True, r['label'])
+                # the row as printed (the amount line itself may carry no label when the caption wraps)
+                printed = max((l for l, _ in labs if ADJ_RX.fullmatch(l)), key=len)
+                for f in out.values():
+                    f['printed_row'] = printed
                 return out
         carried, last_p = pn, p
     return {}
@@ -693,6 +697,12 @@ def extract_notes(doc, rows_on_page, squash, unit_of, norm, facts):
     seg, summary, rejected = extract_segments(doc, rows_on_page, squash, unit_of, facts)
     rec, rec_status = reconciliation(doc, rows_on_page, squash, unit_of, facts, norm)
     kf = key_figures(doc, rows_on_page, squash, unit_of, facts, norm)
+    # The extractor knows which note table family it read; the printed caption itself is not captured.
+    for group, table in ((seg, '营业收入和营业成本附注（分类表）'), (rec, '现金流量表补充资料'), (kf, '主要会计数据和财务指标')):
+        for f in group.values():
+            if f.get('classification') == 'DISCLOSED':
+                f.setdefault('table', table)
+                f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
     out = {**seg, **rec, **kf}
     # every note fact must re-read from its PDF cell (same rule as the publication validator); a table
     # whose cells do not re-read (interleaved or wrapped layouts) is dropped as a whole, never patched

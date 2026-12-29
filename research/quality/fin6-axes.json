@@ -1,0 +1,405 @@
+{
+  "base": "7fccb717a51e6d948526d9c716b8afca35476837",
+  "canonical_path_home_sha256": "7b687a36adcac45637b5b434fa460f7cc5c20d1436b6cd089447eef80c8a1dc0",
+  "home_sha256_before_canonical_path_fix": "75a6bc3a7cc360fb027e246fb247c4318b995a13714726c89569dcd79ce8074d",
+  "catalog_observations": 176,
+  "export_samples": 8,
+  "source_replays": [
+    {
+      "code": "002410",
+      "period": "2026H1",
+      "pdf_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+      "html_sha256": "e4bf1281133b4a33b9174871aeeb0dbef349661593aa013ab5a77d00d1db5d37",
+      "figures": 10,
+      "facts": 272,
+      "review": "NOT_CHECKED"
+    },
+    {
+      "code": "600926",
+      "period": "2026H1",
+      "pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "html_sha256": "162608446c3c3aa22fd1f8e2eabea040188f75e1ff361cf2a99caa56827952a1",
+      "figures": 4,
+      "facts": 172,
+      "review": "NOT_CHECKED"
+    }
+  ],
+  "axes": [
+    {
+      "figure": "nii-change",
+      "width": 1440,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "0",
+          "beforeYuan": "0",
+          "afterYuan": "0",
+          "width": "0",
+          "scaleYuanPerUnit": "5454832.608695652173913043478",
+          "sourceReference": "[[\"nii_prior\",1],[\"nii_prior\",-1]]"
+        },
+        {
+          "signedYuan": "545948000",
+          "beforeYuan": "0",
+          "afterYuan": "545948000",
+          "width": "100.0851976886868963021620637",
+          "scaleYuanPerUnit": "5454832.608695652173913043478",
+          "sourceReference": "[[\"fin_interest_income\",1],[\"fin_interest_income_prior\",-1]]"
+        },
+        {
+          "signedYuan": "1963275000",
+          "beforeYuan": "545948000",
+          "afterYuan": "2509223000",
+          "width": "359.9148023113131036978379363",
+          "scaleYuanPerUnit": "5454832.608695652173913043478",
+          "sourceReference": "[[\"fin_interest_expense\",-1],[\"fin_interest_expense_prior\",1]]"
+        },
+        {
+          "signedYuan": "2509223000",
+          "beforeYuan": "0",
+          "afterYuan": "2509223000",
+          "width": "460.0000000000000000000000000",
+          "scaleYuanPerUnit": "5454832.608695652173913043478",
+          "sourceReference": "[[\"nii\",1],[\"nii_prior\",-1]]"
+        }
+      ]
+    },
+    {
+      "figure": "cash-close",
+      "width": 1440,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "4035703251.57",
+          "beforeYuan": "0",
+          "afterYuan": "4035703251.57",
+          "width": "460.0000000000000000000000000",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "cash_open"
+        },
+        {
+          "signedYuan": "-351611513.52",
+          "beforeYuan": "4035703251.57",
+          "afterYuan": "3684091738.05",
+          "width": "40.07759890578628885013176489",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "[[\"cfo\",1]]"
+        },
+        {
+          "signedYuan": "-194926907.71",
+          "beforeYuan": "3684091738.05",
+          "afterYuan": "3489164830.34",
+          "width": "22.21827819270837201358842624",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "[[\"cfi\",1]]"
+        },
+        {
+          "signedYuan": "-386630290.13",
+          "beforeYuan": "3489164830.34",
+          "afterYuan": "3102534540.21",
+          "width": "44.06913055131381749498982774",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "[[\"cff\",1]]"
+        },
+        {
+          "signedYuan": "-18330006.22",
+          "beforeYuan": "3102534540.21",
+          "afterYuan": "3084204533.99",
+          "width": "2.089301996602400304168605936",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "[[\"cash_fx\",1]]"
+        },
+        {
+          "signedYuan": "3084204533.99",
+          "beforeYuan": "0",
+          "afterYuan": "3084204533.99",
+          "width": "351.5456903535891213371213752",
+          "scaleYuanPerUnit": "8773267.938195652173913043478",
+          "sourceReference": "cash_close"
+        }
+      ]
+    },
+    {
+      "figure": "nii-change",
+      "width": 768,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "0",
+          "beforeYuan": "0",
+          "afterYuan": "0",
+          "width": "0",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii_prior\",1],[\"nii_prior\",-1]]"
+        },
+        {
+          "signedYuan": "545948000",
+          "beforeYuan": "0",
+          "afterYuan": "545948000",
+          "width": "64.83780198093194586531368476",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_income\",1],[\"fin_interest_income_prior\",-1]]"
+        },
+        {
+          "signedYuan": "1963275000",
+          "beforeYuan": "545948000",
+          "afterYuan": "2509223000",
+          "width": "233.1621980190680541346863153",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_expense\",-1],[\"fin_interest_expense_prior\",1]]"
+        },
+        {
+          "signedYuan": "2509223000",
+          "beforeYuan": "0",
+          "afterYuan": "2509223000",
+          "width": "298.0000000000000000000000000",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii\",1],[\"nii_prior\",-1]]"
+        }
+      ]
+    },
+    {
+      "figure": "cash-close",
+      "width": 768,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "4035703251.57",
+          "beforeYuan": "0",
+          "afterYuan": "4035703251.57",
+          "width": "298.0000000000000000000000001",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_open"
+        },
+        {
+          "signedYuan": "-351611513.52",
+          "beforeYuan": "4035703251.57",
+          "afterYuan": "3684091738.05",
+          "width": "25.96331407374850886378101291",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfo\",1]]"
+        },
+        {
+          "signedYuan": "-194926907.71",
+          "beforeYuan": "3684091738.05",
+          "afterYuan": "3489164830.34",
+          "width": "14.39358022049368447836815439",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfi\",1]]"
+        },
+        {
+          "signedYuan": "-386630290.13",
+          "beforeYuan": "3489164830.34",
+          "afterYuan": "3102534540.21",
+          "width": "28.54913240063373394240645363",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cff\",1]]"
+        },
+        {
+          "signedYuan": "-18330006.22",
+          "beforeYuan": "3102534540.21",
+          "afterYuan": "3084204533.99",
+          "width": "1.353504336929381066613575150",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cash_fx\",1]]"
+        },
+        {
+          "signedYuan": "3084204533.99",
+          "beforeYuan": "0",
+          "afterYuan": "3084204533.99",
+          "width": "227.7404689681946916488308040",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_close"
+        }
+      ]
+    },
+    {
+      "figure": "nii-change",
+      "width": 390,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "0",
+          "beforeYuan": "0",
+          "afterYuan": "0",
+          "width": "0",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii_prior\",1],[\"nii_prior\",-1]]"
+        },
+        {
+          "signedYuan": "545948000",
+          "beforeYuan": "0",
+          "afterYuan": "545948000",
+          "width": "64.83780198093194586531368476",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_income\",1],[\"fin_interest_income_prior\",-1]]"
+        },
+        {
+          "signedYuan": "1963275000",
+          "beforeYuan": "545948000",
+          "afterYuan": "2509223000",
+          "width": "233.1621980190680541346863153",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_expense\",-1],[\"fin_interest_expense_prior\",1]]"
+        },
+        {
+          "signedYuan": "2509223000",
+          "beforeYuan": "0",
+          "afterYuan": "2509223000",
+          "width": "298.0000000000000000000000000",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii\",1],[\"nii_prior\",-1]]"
+        }
+      ]
+    },
+    {
+      "figure": "cash-close",
+      "width": 390,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "4035703251.57",
+          "beforeYuan": "0",
+          "afterYuan": "4035703251.57",
+          "width": "298.0000000000000000000000001",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_open"
+        },
+        {
+          "signedYuan": "-351611513.52",
+          "beforeYuan": "4035703251.57",
+          "afterYuan": "3684091738.05",
+          "width": "25.96331407374850886378101291",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfo\",1]]"
+        },
+        {
+          "signedYuan": "-194926907.71",
+          "beforeYuan": "3684091738.05",
+          "afterYuan": "3489164830.34",
+          "width": "14.39358022049368447836815439",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfi\",1]]"
+        },
+        {
+          "signedYuan": "-386630290.13",
+          "beforeYuan": "3489164830.34",
+          "afterYuan": "3102534540.21",
+          "width": "28.54913240063373394240645363",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cff\",1]]"
+        },
+        {
+          "signedYuan": "-18330006.22",
+          "beforeYuan": "3102534540.21",
+          "afterYuan": "3084204533.99",
+          "width": "1.353504336929381066613575150",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cash_fx\",1]]"
+        },
+        {
+          "signedYuan": "3084204533.99",
+          "beforeYuan": "0",
+          "afterYuan": "3084204533.99",
+          "width": "227.7404689681946916488308040",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_close"
+        }
+      ]
+    },
+    {
+      "figure": "nii-change",
+      "width": 375,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "0",
+          "beforeYuan": "0",
+          "afterYuan": "0",
+          "width": "0",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii_prior\",1],[\"nii_prior\",-1]]"
+        },
+        {
+          "signedYuan": "545948000",
+          "beforeYuan": "0",
+          "afterYuan": "545948000",
+          "width": "64.83780198093194586531368476",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_income\",1],[\"fin_interest_income_prior\",-1]]"
+        },
+        {
+          "signedYuan": "1963275000",
+          "beforeYuan": "545948000",
+          "afterYuan": "2509223000",
+          "width": "233.1621980190680541346863153",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"fin_interest_expense\",-1],[\"fin_interest_expense_prior\",1]]"
+        },
+        {
+          "signedYuan": "2509223000",
+          "beforeYuan": "0",
+          "afterYuan": "2509223000",
+          "width": "298.0000000000000000000000000",
+          "scaleYuanPerUnit": "8420211.409395973154362416107",
+          "sourceReference": "[[\"nii\",1],[\"nii_prior\",-1]]"
+        }
+      ]
+    },
+    {
+      "figure": "cash-close",
+      "width": 375,
+      "static_equals_runtime": true,
+      "rows": [
+        {
+          "signedYuan": "4035703251.57",
+          "beforeYuan": "0",
+          "afterYuan": "4035703251.57",
+          "width": "298.0000000000000000000000001",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_open"
+        },
+        {
+          "signedYuan": "-351611513.52",
+          "beforeYuan": "4035703251.57",
+          "afterYuan": "3684091738.05",
+          "width": "25.96331407374850886378101291",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfo\",1]]"
+        },
+        {
+          "signedYuan": "-194926907.71",
+          "beforeYuan": "3684091738.05",
+          "afterYuan": "3489164830.34",
+          "width": "14.39358022049368447836815439",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cfi\",1]]"
+        },
+        {
+          "signedYuan": "-386630290.13",
+          "beforeYuan": "3489164830.34",
+          "afterYuan": "3102534540.21",
+          "width": "28.54913240063373394240645363",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cff\",1]]"
+        },
+        {
+          "signedYuan": "-18330006.22",
+          "beforeYuan": "3102534540.21",
+          "afterYuan": "3084204533.99",
+          "width": "1.353504336929381066613575150",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "[[\"cash_fx\",1]]"
+        },
+        {
+          "signedYuan": "3084204533.99",
+          "beforeYuan": "0",
+          "afterYuan": "3084204533.99",
+          "width": "227.7404689681946916488308040",
+          "scaleYuanPerUnit": "13542628.36097315436241610738",
+          "sourceReference": "cash_close"
+        }
+      ]
+    }
+  ]
+}

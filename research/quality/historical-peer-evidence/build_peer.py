@@ -3,8 +3,8 @@ import json,pymupdf,hashlib
 B=Path(__file__).resolve().parent
 idx={r['id']:r for r in json.loads((B/'statement-facts.json').read_text())}
 peers=[]
-for target,peer,why in [('600900','600025','长江梯级水电对比澜沧江水电及新能源；地域来水、电价、机组投产/折旧、海外收入与合并范围不同，集团毛利率不得简单排名'),('600276','600196','恒瑞药品销售及许可对比复星制药、器械诊断、医疗服务混合集团；复星创新药口径含生物类似药等，许可收入、投资收益及研发资本化口径须分开，不按集团毛利率评药品竞争力'),('688220','688099','无晶圆芯片设计共性；翱捷蜂窝通信/ASIC定制，对比晶晨电视/多媒体SoC和连接芯片，产品周期、客户、设计服务、美元敞口与存货不同，毛利/CFO不同不识别售价或竞争力因果')]:
- a=idx[peer+'_2026H1'];peers.append(dict(target=target,peer=peer,periods=['2026H1','2025H1'],scope='consolidated',unit='CNY yuan',facts=a['facts'],sha256=a['sha256'],comparability=why))
+for target,peer,name,why in [('600900','600025','华能水电','长江梯级水电对比澜沧江水电及新能源；地域来水、电价、机组投产/折旧、海外收入与合并范围不同，集团毛利率不得简单排名'),('600276','600196','复星医药','恒瑞药品销售及许可对比复星制药、器械诊断、医疗服务混合集团；复星创新药口径含生物类似药等，许可收入、投资收益及研发资本化口径须分开，不按集团毛利率评药品竞争力'),('688220','688099','晶晨股份','无晶圆芯片设计共性；翱捷蜂窝通信/ASIC定制，对比晶晨电视/多媒体SoC和连接芯片，产品周期、客户、设计服务、美元敞口与存货不同，毛利/CFO不同不识别售价或竞争力因果')]:
+ a=idx[peer+'_2026H1'];peers.append(dict(target=target,peer=peer,peer_name=name,periods=['2026H1','2025H1'],scope='consolidated',unit='CNY yuan',facts=a['facts'],sha256=a['sha256'],comparability=why))
 # Direct note values, not development-asset stock changes.
 notes=[
  ('600025_2026H1',170,'capitalized_rd',['71902.65',None],'2025 comparative cell blank; total equals expensed amount, zero is an inference rather than a printed zero'),

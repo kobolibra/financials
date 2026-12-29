@@ -39,6 +39,7 @@ LABELS = dict(
     other_income='其他收益',
     investment_income='投资收益',
     finance='财务费用',
+    fx_gain='汇兑收益',
     op_inflow='经营流入',
     op_outflow='经营流出',
     cash_open='期初现金及等价物',
@@ -59,11 +60,34 @@ def direction(n):
     return '增加' if n > 0 else '减少' if n < 0 else '持平'
 
 
+ADJUSTED_CASH_LABEL = '经营现金净额（剔除合并现金表金融业务行）'
+
+
+def adjusted_cash_terms(ledger):
+    """The proven operand rows of cfo_ex_fin (printed CFO minus financial-business rows), or None.
+
+    A group with a finance company must argue about operating cash on the adjusted basis that the
+    capability gate approved, and the same terms must hold for both periods.
+    """
+    import research_capabilities as rc
+    facts = ledger['facts']
+    now, old = facts.get(rc.ADJUSTED_CFO), facts.get(rc.ADJUSTED_CFO + '_prior')
+    if not now or not old or not rc.financial_subsidiary_separated(ledger):
+        return None
+    terms = [[k, int(s)] for k, s in now['derivation']['terms']]
+    if [[k + '_prior', s] for k, s in terms] != [[k, int(s)] for k, s in old['derivation']['terms']]:
+        return None
+    return terms
+
+
 def select(ledger, book, notes):
     """Each row is a signed sum of comparative changes. No unconstrained remainder."""
     pair = book.pair
 
     def delta(k):
+        if not pair(k):
+            # e.g. a restated comparative that the summary table does not prove for this line
+            raise ValueError('DELIVERY_COMPARATIVE_PAIR_NOT_VERIFIED ' + k)
         now, old = pair(k)
         return now - old
 
@@ -74,7 +98,8 @@ def select(ledger, book, notes):
         return [LABELS[k], [[k, sign]]]
 
     rows = []
-    if ledger.get('adjustment_table'):
+    cash_row = line('cfo')
+    if ledger.get('adjustment_table') and (pair('adjusted_parent') or pair('pretax')):
         if pair('adjusted_parent'):
             mode, target = 'quality', 'parent_net'
             question = '归母利润的变化，扣非后还成立吗？'
@@ -106,9 +131,9 @@ def select(ledger, book, notes):
         and delta('rev') != delta('cogs')
     ):
         mode, target = 'gross', 'gp'
-        question = '毛利变化来自收入规模还是毛利率？'
+        question = '营业收入和营业成本各怎样改变毛利？'
         rows = [line('rev'), ['营业成本影响', [['cogs', -1]]]]
-        limit = '桥上先分开收入和成本。固定上期毛利率再比较规模与毛利率影响，不用集团成本率推断产品盈利。'
+        limit = '桥上先分开收入和成本。用两期平均毛利率和平均收入分解规模与毛利率影响，不用集团成本率推断产品盈利。'
     elif pair('income_tax') and pair('pretax') and abs(delta('income_tax')) > abs(delta('pretax')):
         mode, target = 'tax', 'net_profit'
         question = '净利润变化，来自经营还是税费？'
@@ -120,7 +145,7 @@ def select(ledger, book, notes):
         keys = ledger.get('cash_reconciliation_keys', [])
         can_split = (
             all(k in keys for k in WC)
-            and all(pair(k) for k in keys)
+            and all(pair(k) for k in ['net_profit', *keys])
             and all(sum(pair(k)[i] for k in ['net_profit', *keys]) == pair('cfo')[i] for i in (0, 1))
         )
         if can_split and max(abs(delta(k)) for k in WC) >= abs(delta('net_profit')):
@@ -129,7 +154,8 @@ def select(ledger, book, notes):
             rows = [line('net_profit'), *[line(k) for k in WC]]
             others = [[k, 1] for k in keys if k not in WC]
             if others:
-                rows.append(['折旧等其余调节', others])
+                # A mixed residual can have the opposite sign to depreciation.
+                rows.extend([[ledger['facts'][k]['label'], [[k, 1]]] for k, _ in others])
             limit = '应收调节含经营性往来，不能等同于客户回款。存货调节也不能直接证明销售变化。'
         elif pair('cash_capex'):
             mode, target = 'reinvestment', 'surplus'
@@ -138,7 +164,9 @@ def select(ledger, book, notes):
                 if delta('cash_capex') < 0
                 else '经营现金能覆盖新增购建支出吗？'
             )
-            rows = [line('cfo'), ['购建付现影响', [['cash_capex', -1]]]]
+            adjusted = adjusted_cash_terms(ledger)
+            cash_row = [ADJUSTED_CASH_LABEL, adjusted] if adjusted else line('cfo')
+            rows = [cash_row, ['购建付现影响', [['cash_capex', -1]]]]
             limit = (
                 '购建付现受付款进度影响。扣除购建后的余额没有计入收购、租赁与分红，不代表可自由分配的现金。'
             )
@@ -151,7 +179,7 @@ def select(ledger, book, notes):
     rows.sort(key=lambda r: -abs(impact(r)))
     net = sum(map(impact, rows))
     if target == 'surplus':
-        expected = delta('cfo') - delta('cash_capex')
+        expected = impact(cash_row) - delta('cash_capex')
     elif target == 'gp':
         expected = delta('rev') - delta('cogs')
     elif target == 'after_investing':
@@ -163,7 +191,7 @@ def select(ledger, book, notes):
     if not net or not impact(rows[0]):
         raise ValueError('NO_MATERIAL_MOVEMENT')
     driver = next(r for r in rows if impact(r) * net > 0)
-    rival = next(r for r in rows if r != driver)
+    rival = next((r for r in rows if impact(r) * net < 0), next(r for r in rows if r != driver))
     name = {'gp': '营业毛利', 'after_investing': '经营与投资合计净额', 'surplus': '购建后现金余量'}.get(
         target, LABELS.get(target)
     )
@@ -255,7 +283,10 @@ def build(ledger, wb, notes):
         return all(k in values for k in keys)
 
     gross = value('gp', [['rev', 1], ['cogs', -1]])
-    balance = value('surplus', [['cfo', 1], ['cash_capex', -1]])
+    # the reinvestment lead argues on its own cash row (adjusted CFO for a group with a finance company)
+    cash_terms = (next(t for _, t in lead['rows'] if t != [['cash_capex', -1]])
+                  if lead['mode'] == 'reinvestment' else [['cfo', 1]])
+    balance = value('surplus', [*cash_terms, ['cash_capex', -1]])
     value('debt_pct', [['liabilities', 1]], denominator='assets')
     if not gross or not has(
         'pretax', 'net_profit', 'income_tax', 'cash_close', 'cff', 'sales_cash', 'purchase_cash'
@@ -300,6 +331,8 @@ def build(ledger, wb, notes):
             operating += '其余税前损益合计变动{below_gp}，' + (
                 '抵消部分毛利变动。' if gp_delta * other < 0 else '与毛利变化同向或持平。'
             )
+        if has('d_fx_gain'):
+            operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
         if has('d_other_income'):
             operating += '其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。'
     else:
@@ -358,6 +391,8 @@ def build(ledger, wb, notes):
     for k in ('ar', 'inventory'):
         if has('d_' + k):
             working += LABELS[k] + '较年初变动{d_' + k + '}。'
+    if has('d_inventory'):
+        working += '存货金额同时受数量、单位成本和跌价影响，不能据此判定各品类库存数量都在下降。'
     working += '期末余额受范围及非现金变动影响，不能代替现金流调节。'
     if lead['mode'] == 'conversion' and 'd_operating_ar_change' in values:
         without = value(
@@ -367,6 +402,9 @@ def build(ledger, wb, notes):
         working += '若应收调节保持上期水平，其他项不变，则经营现金同比变动为{without_ar}。'
         if without * num('d_cfo') < 0:
             working += '方向翻转，说明应收变化对本期结果至关重要。'
+    if 'd_operating_ap_change' in values:
+        value('without_ap', [['cfo',1],['cfo_prior',-1],['operating_ap_change',-1],['operating_ap_change_prior',1]])
+        working += '若经营性应付调节维持上期水平，其他项不变，合并经营现金同比变动为{without_ap}。付款时点改变也能影响现金。'
     if len(wc) == 3:
         wc_change = value('wc_change', [[k + s, sign] for k in WC for s, sign in [('', 1), ('_prior', -1)]])
         working += '三项合计影响{wc_change}。'
@@ -378,17 +416,22 @@ def build(ledger, wb, notes):
                 if num('inventory_release') < 0 < num('inventory_release') - num('d_inventory_release')
                 else '应联查产成品结构与跌价准备。'
             )
-    invest = '经营现金扣除长期资产购建付现{cash_capex}后，余额为{surplus}，' + (
+    if len(cash_terms)>1:
+        value('group_surplus', [['cfo',1],['cash_capex',-1]])
+    scope = ADJUSTED_CASH_LABEL if len(cash_terms)>1 else '经营现金'
+    invest = scope+'扣除长期资产购建付现{cash_capex}后，余额为{surplus}，' + (
         '足以覆盖这项支出。' if balance >= 0 else '存在资金缺口。'
     )
     if has('d_cash_capex'):
         change = value(
-            'd_surplus', [['cfo', 1], ['cfo_prior', -1], ['cash_capex', -1], ['cash_capex_prior', 1]]
+            'd_surplus', [[name, sign] for key, weight in [*cash_terms, ['cash_capex', -1]]
+                          for name, sign in ((key, weight), (key+'_prior', -weight))]
         )
         invest += '购建付现同比变动{d_cash_capex}，扣后余量变动{d_surplus}。'
-        if change > 0 and num('d_cfo') <= 0:
+        cash_change = change + num('d_cash_capex')
+        if change > 0 and cash_change <= 0:
             invest += '余量扩大靠购建少付，经营现金并未改善。付款时点与项目完工进度可能不同。'
-        elif change < 0 and num('d_cfo') > 0:
+        elif change < 0 and cash_change > 0:
             invest += '新增购建超过经营现金增量，留给其他支出的空间反而缩小。'
     capital = '期末负债{liabilities}，占资产{debt_pct}。筹资现金净额{cff}，期末现金及等价物{cash_close}。'
     if has('d_borrow_cash'):
@@ -475,7 +518,7 @@ def build(ledger, wb, notes):
     )
     if lead['mode'] == 'gross':
         lead['rival'] = (
-            '如果只靠成本变化就能解释毛利方向，固定毛利率后的收入规模影响应当很小。下列两种贡献按同一基准分开复算。'
+            '收入与成本按本期减上期计算，成本取反。收入也受售价和品类结构影响，不能把收入贡献直接视作销量贡献。'
         )
     if lead['mode'] == 'reinvestment' and 'wc_change' in values:
         lead['rival'] += ' 经营现金还受营运资金调节影响，不能把利润增减直接代入。'

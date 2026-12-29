@@ -45,6 +45,8 @@ def norm(label: str) -> str:
     if re.search(r'[一-龥]', s):
         # Numbered subnotes on opening/closing cash must not hide the balance check.
         s = re.sub(r'(期[初末]现金及现金等价物余额)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
+        # Arabic note column glued to a cash caption: 收到其他与经营活动有关的现金59（1）
+        s = re.sub(r'(其他与(?:经营|投资|筹资)活动有关的现金)\d{1,3}[（(]\d{1,2}[）)]$', r'\1', s)
         # Bare Chinese note reference after a caption or inside a wrapped loss hint.
         s = re.sub(r'(?<=[一-龥）)])[（(][一二三四五六七八九十百]+[）)](?=$|列[）)])', '', s)
         # note column glued to the label: 营业收入七、48 / 营业收入四(46),十七(3) / 投资收益附注五、12
@@ -85,7 +87,7 @@ FIN_COST = ('finance', 'interest_expense')
 CANON = [
     # income statement — 一般企业
     ('total_rev', 'is', r'^营业总收入$', None),
-    ('rev', 'is', r'^营业收入(合计)?$', None),
+    ('rev', 'is', r'^营业收入(?:合计|总计|总额)?$', None),
     ('total_cost', 'is', r'^营业总成本$', None),
     ('cogs', 'is', r'^营业成本$', None),
     ('tax_surcharge', 'is', r'^税金及附加$', None),
@@ -108,7 +110,7 @@ CANON = [
     ('nonop_income', 'is', r'^营业外收入$', None),
     ('nonop_expense', 'is', r'^营业外支出$', None),
     ('pretax', 'is', r'^利润总额$', None),
-    ('income_tax', 'is', r'^所得税费用$', None),
+    ('income_tax', 'is', r'^所得税(费用)?$', None),
     ('net_profit', 'is', r'^净利润$', None),
     ('continuing_profit', 'is', r'^持续经营净利润$', None),
     ('parent_net', 'is', r'^(归属于)?(母公司|本行|本公司)(股东|所有者)(的)?净利润(?:不适用不适用)?$', None),
@@ -118,10 +120,10 @@ CANON = [
     # 金融企业格式（银行 / 证券 / 保险）
     ('fin_interest_income', 'is', r'^利息收入$', None),
     ('fin_interest_expense', 'is', r'^利息支出$', None),
-    ('nii', 'is', r'^(利息净收入|净利息收入)$', None),
+    ('nii', 'is', r'^(利息净收入|净利息收入|利息收入净额)$', None),
     ('fee_income', 'is', r'^手续费及佣金收入$', None),
     ('fee_expense', 'is', r'^手续费及佣金支出$', None),
-    ('fee_net', 'is', r'^(手续费及佣金净收入|净手续费及佣金收入)$', None),
+    ('fee_net', 'is', r'^(手续费及佣金净收入|净手续费及佣金收入|手续费及佣金收入净额)$', None),
     ('brokerage_fee', 'is', r'^经纪业务手续费净收入$', None),
     ('other_business_rev', 'is', r'^其他业务收入$', None),
     ('surrender', 'is', r'^退保金$', None),
@@ -129,8 +131,8 @@ CANON = [
     ('reserve_net', 'is', r'^提取保险(责任)?(合同)?准备金净额$', None),
     ('policy_dividend', 'is', r'^保单红利支出$', None),
     ('reinsurance_cost', 'is', r'^分保费用$', None),
-    ('other_business_cost', 'is', r'^其他业务成本$', None),
-    ('opex_total', 'is', r'^营业支出(合计)?$', None),
+    ('other_business_cost', 'is', r'^其他业务(成本|支出)$', None),
+    ('opex_total', 'is', r'^营业(?:总支出|支出(?:合计|总计|总额)?)$', None),
     ('admin_fin', 'is', r'^业务及管理费$', None),
     ('earned_premium', 'is', r'^已赚保费$', None),
     ('insurance_revenue', 'is', r'^保险服务收入$', None),
@@ -229,6 +231,25 @@ CANON = [
     ('premium_cash', 'cf', r'^收到(签发保险合同保费取得|原保险合同保费取得)的现金$', None),
     ('claims_cash', 'cf', r'^支付(签发保险合同赔款|原保险合同赔付款项)的现金$', None),
     ('fee_paid_cash', 'cf', r'^支付手续费及佣金的现金$', None),
+    # 金融业务经营现金行（工业集团内的财务公司 / 保险子公司也按此格式列示）
+    ('fincf_deposits_in', 'cf', r'^(客户存款和同业存放款项|吸收存款和同业存放款项|吸收存款)净增加额$', None),
+    ('fincf_central_bank_borrow_in', 'cf', r'^向中央银行借款净增加额$', None),
+    ('fincf_other_fi_borrow_in', 'cf', r'^向其他金融机构拆入资金净增加额$', None),
+    ('fincf_loans_decrease_in', 'cf', r'^(客户|发放)贷款(及|和)垫款净减少额$', None),
+    ('fincf_placements_decrease_in', 'cf', r'^存放(中央银行)?(和|及)?(同业)?款项净减少额$', None),
+    ('fincf_reinsurance_in', 'cf', r'^收到再保(险)?业务现金净额$', None),
+    ('fincf_policyholder_in', 'cf', r'^保户储金及投资款净增加额$', None),
+    ('fincf_interest_fee_in', 'cf', r'^收取利息、?手续费及佣金的现金$', None),
+    ('fincf_borrowed_funds_in', 'cf', r'^拆入资金净增加额$', None),
+    ('fincf_repo_in', 'cf', r'^回购业务资金净增加额$', None),
+    ('fincf_brokerage_in', 'cf', r'^代理买卖证券收到的现金净额$', None),
+    ('fincf_loans_out', 'cf', r'^(客户|发放)贷款(及|和)垫款净增加额$', None),
+    ('fincf_deposits_out', 'cf', r'^(客户存款和同业存放款项|吸收存款和同业存放款项|吸收存款)净减少额$', None),
+    ('fincf_placements_out', 'cf', r'^存放(中央银行)?(和|及)?(同业)?款项净增加额$', None),
+    ('fincf_other_fi_borrow_out', 'cf', r'^向其他金融机构拆入资金净减少额$', None),
+    ('fincf_lent_funds_out', 'cf', r'^拆出资金净增加额$', None),
+    ('fincf_interest_fee_out', 'cf', r'^支付利息、?手续费及佣金的现金$', None),
+    ('fincf_policy_dividend_out', 'cf', r'^支付保单红利的现金$', None),
     ('fin_inflow', 'cf', r'^筹资活动现金流入小计$', None),
     ('debt_repay', 'cf', r'^偿还债务支付的现金$', None),
     ('dividend_interest', 'cf', r'^分配股利、?利润或偿付利息支付的现金$', None),
@@ -247,6 +268,12 @@ FORMAT_MARKERS = {  # checked in this order; a 营业成本 line overrides all (
 }
 
 
+def contents_entry(row):
+    """A table-of-contents line: a statement title followed only by page references (“8 - 9”)."""
+    nums = [n['printed'].strip() for n in row['numbers']]
+    return bool(nums) and all(re.fullmatch(r'\d{1,3}|[-－—~～]', t) for t in nums) and any(t.isdigit() for t in nums)
+
+
 def segments(doc, rows_on_page, squash):
     """Rows of every consolidated statement, in reading order, split by page.
 
@@ -259,7 +286,7 @@ def segments(doc, rows_on_page, squash):
             continue  # cheap text filter: row geometry only for pages that can hold a statement title
         rows = rows_on_page(page)
         for r in rows:
-            m = TITLE.match(squash(r['label']))
+            m = TITLE.match(squash(r['label'])) if not contents_entry(r) else None
             if m:
                 titles.append((i + 1, r['y'], m.group(1), STATEMENTS[m.group(2)]))
                 cache[i + 1] = rows
@@ -269,11 +296,12 @@ def segments(doc, rows_on_page, squash):
         return {}
     start = first[0][0]
     stop = max(t[0] for t in titles if t[0] >= start and t[3] != 'eq')
-    out, ctx, done, units = {}, None, set(), {}
+    out, ctx, done, units, printed = {}, None, set(), {}, {}
+    header_open = False
     for p in range(start, min(len(doc), stop + 3) + 1):
         rows = cache.get(p) or rows_on_page(doc[p - 1])
         for r in rows:
-            m = TITLE.match(squash(r['label']))
+            m = TITLE.match(squash(r['label'])) if not contents_entry(r) else None
             parent = PARENT_UNAUDITED_TITLE.fullmatch(squash(r['label']))
             if parent and ctx and ctx[0] == '合并' and STATEMENTS[parent.group(1)] == ctx[1]:
                 done.add(ctx)
@@ -287,12 +315,21 @@ def segments(doc, rows_on_page, squash):
                     done.add(ctx)
                 ctx = (scope, st)
                 units.setdefault(st, None)
+                header_open = True
+                if scope == '合并':
+                    printed.setdefault(st, re.sub(r'^(?:[0-9一二三四五六七八九十]+[、.．]|[（(][0-9一二三四五六七八九十]+[)）])', '',
+                                                  re.sub(r'(?:（续）|\(续\)|[-－—]续)$', '', squash(r['label']))))
                 continue
             if ctx and ctx[0] == '合并' and ctx[1] != 'eq' and ctx not in done:
                 out.setdefault(ctx[1], {}).setdefault(p, []).append(r)
-                if units.get(ctx[1]) is None and not r['numbers']:
-                    units[ctx[1]] = unit_of(squash(r['label']), strict=False)
+                # The unit is read from the header band between the title and the first amount row.
+                # A header row may also carry a year ("2026年6月30日 人民币千元").
+                if header_open and any(is_amount_cell(n['printed']) for n in r['numbers']):
+                    header_open = False
+                if units.get(ctx[1]) is None and header_open:
+                    units[ctx[1]] = header_unit(squash(r['label']))
     out['_units'] = {k: v for k, v in units.items() if v is not None}
+    out['_titles'] = printed
     return out
 
 
@@ -304,6 +341,30 @@ def unit_of(text: str, strict=True):
     if not m:
         return D(1) if strict else None
     return dict(UNITS)[m.group(1)]
+
+
+def is_amount_cell(printed):
+    t = printed.strip()
+    return bool(AMOUNT.match(t)) and (',' in t or '.' in t or t.startswith(('(', '（')))
+
+
+def header_unit(text):
+    """Unit printed in a statement header row, or None.
+
+    Accepts the labelled forms (单位：千元 / 金额单位：人民币百万元), a bare unit cell (（人民币元）)
+    and a header row that ends with the currency unit (“截至2026年6月30日止六个月期间 人民币千元”).
+    """
+    found = unit_of(text, strict=False)
+    if found is not None:
+        return found
+    m = re.search(r'(?:人民币|RMB)(百万元|千元|万元|元)[)）]?$', text.strip())
+    return dict(UNITS)[m.group(1)] if m else None
+
+
+def explicit_unit(text):
+    """A labelled unit (单位：…) on a page, or None; never a default."""
+    m = re.search(r'(?:单位|金额单位|货币单位)[^。]{0,8}?(?:人民币)?(百万元|千元|万元|元)', text)
+    return dict(UNITS)[m.group(1)] if m else None
 
 
 def amount_columns(rows, column_indices=(0, 1)):
@@ -382,6 +443,29 @@ def align_statement_cells(rows, cols, statement, continuation):
     return result
 
 
+def merge_split_cells(rows, canonical):
+    """Re-join one wrapped line item whose cells landed on two visual rows.
+
+    In narrow quarterly statements a two-line label (“经营活动产生的现金流量净 / 额”) can put the
+    current cell on the first label line and the comparative cell half a line lower on a row with no
+    label.  The two rows are one item only when the first label is not a line item by itself, the
+    lower row has no label, they are within 10pt, and their cells sit in different columns.  The
+    merged row takes the lower baseline, so the label tail below it is recovered by labelled_rows.
+    """
+    out = []
+    for row in rows:
+        prev = out[-1] if out else None
+        if (prev is not None and row['numbers'] and prev['numbers'] and not norm(row['label'])
+                and norm(prev['label']) and not canonical(norm(prev['label']))
+                and 0 < row['y'] - prev['y'] <= 10
+                and not any(a['bbox'][0] < b['bbox'][2] and b['bbox'][0] < a['bbox'][2]
+                            for a in prev['numbers'] for b in row['numbers'])):
+            out[-1] = dict(prev, y=row['y'], numbers=sorted(prev['numbers'] + row['numbers'], key=lambda n: n['bbox'][0]))
+            continue
+        out.append(row)
+    return out
+
+
 def labelled_rows(rows, statement=None):
     """For ambiguous amount rows, recover nearby wrapped canonical labels."""
     patterns = [rx for _, st, rx, _ in CANON_RE if statement in (None, st)]
@@ -389,6 +473,7 @@ def labelled_rows(rows, statement=None):
     def canonical(label):
         return any(rx.fullmatch(label) for rx in patterns)
 
+    rows = merge_split_cells(rows, canonical)
     out = []
     for i, row in enumerate(rows):
         if not row['numbers']:
@@ -449,6 +534,58 @@ def labelled_rows(rows, statement=None):
 # keeps the printed text and a `sign_flipped` flag, and the validator re-reads it with the flip.
 COST_PARTS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'fin_interest_expense', 'fee_expense',
               'surrender', 'claims_net', 'reserve_net', 'policy_dividend', 'reinsurance_cost')
+
+
+def revenue_parts(keys):
+    """Lines that make up 营业总收入 in the general format: 营业收入 plus any financial-business lines.
+
+    A group with a finance company prints gross 利息收入 / 手续费及佣金收入 / 已赚保费; a mixed platform
+    (e.g. a broker inside a general-format group) prints the net lines 利息净收入 / 手续费及佣金净收入.
+    A net line replaces its gross counterpart, whose expense side is then not a 营业总成本 line.
+    """
+    out = ['rev']
+    out.append('nii' if 'nii' in keys else 'fin_interest_income')
+    out.append('fee_net' if 'fee_net' in keys else 'fee_income')
+    out.append('earned_premium')
+    return [k for k in out if k in keys]
+
+
+def cost_parts(keys):
+    """营业总成本 lines in the general format, excluding expense legs already netted in a revenue line."""
+    netted = {'fin_interest_expense'} if 'nii' in keys else set()
+    netted |= {'fee_expense'} if 'fee_net' in keys else set()
+    return [k for k in COST_PARTS if k in keys and k not in netted]
+
+
+# Canonical keys added by FIN-6 (financial-business operating cash rows).  A ledger written before
+# them (no current fact schema) never carried these rows; replays skip them for that ledger only,
+# and every other replayed cell must still match exactly.
+ADDED_CANON_FIN6 = frozenset(k for k, *_ in CANON if k.startswith('fincf_'))
+
+
+def predates_key(ledger, key):
+    base = key[:-6] if key.endswith('_prior') else key
+    return (base in ADDED_CANON_FIN6 and key not in ledger.get('facts', {})
+            and ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1')
+
+
+
+ANNOTATION_FIELDS = ('table', 'table_title_basis', 'printed_row')  # printed_row: FIN-6 repair 1 (扣非 row as printed)
+
+
+def replay_matches(ledger, fact, observed):
+    """Every field re-read from the PDF equals the ledger fact (extra ledger fields are allowed).
+
+    The FIN-6 table annotations are absent from ledgers written before the current fact schema;
+    only for those ledgers an absent annotation is not drift.
+    """
+    if not isinstance(observed, dict):
+        return False
+    legacy = ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1'
+    return all(observed.get(f) == v for f, v in fact.items()
+               if not (legacy and f in ANNOTATION_FIELDS and f not in observed))
+
+
 EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'finance', 'interest_expense', 'nonop_expense', 'income_tax',
                 'opex_total', 'total_cost', 'fin_interest_expense', 'fee_expense', 'admin_fin', 'other_business_cost', 'surrender', 'claims_net',
                 'reserve_net', 'policy_dividend', 'reinsurance_cost', 'insurance_expense', 'reinsurance_allocation', 'insurance_finance')
@@ -457,8 +594,11 @@ EXPENSE_KEYS = ('cogs', 'tax_surcharge', 'selling', 'admin', 'rd_expense', 'fina
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
+    titles = segs.pop('_titles', {})
     doc_unit = next(iter(units.values()), None)
     facts, unmapped, notes, aliases = {}, [], [], []
+    financial_totals = {}
+    unit_missing, unit_source = [], {}
     pages = {st: sorted(ps) for st, ps in segs.items()}
     for st in ('is', 'bs', 'cf'):
         if st not in segs:
@@ -469,8 +609,17 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
         for p in sorted(segs[st]):
             rows = segs[st][p]
             # the unit is read once per statement (header line under the title) and carried to its
-            # continuation pages; a page-level text search would pick up a neighbouring note's unit
-            scale = units.get(st) or doc_unit or unit_of(squash(doc[p - 1].get_text()))
+            # continuation pages; a page-level text search would pick up a neighbouring note's unit.
+            # Nothing found is never silently 元: the statement is flagged and must be proven by the
+            # summary table's declared unit (summary_unit_check) before any fact is written.
+            scale = units.get(st) or doc_unit or explicit_unit(squash(doc[p - 1].get_text()))
+            if scale is None:
+                scale = D(1)
+                if st not in unit_missing:
+                    unit_missing.append(st)
+                    notes.append('STATEMENT_UNIT_NOT_PRINTED ' + st)
+            unit_source.setdefault(st, 'header' if units.get(st) else 'sibling_header' if doc_unit
+                                   else 'page_label' if st not in unit_missing else 'not_found')
             # Combined statements can be ordered by entity (group 2 periods,
             # company 2 periods) or by period (group and company within each).
             for row in rows:
@@ -508,13 +657,18 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 lab = norm(r['label'])
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
                     continue
-                if legacy_bank_labels and lab in ('归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
+                if legacy_bank_labels and lab in ('其他业务支出', '归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
                 for k, s_, rx, cond in CANON_RE:
                     if s_ == st and k not in used and rx.match(lab) and (cond is None or last in cond):
                         key = k
                         break
+                if st == 'is' and lab in ('收入合计','收入总计','支出合计','支出总计'):
+                    # These names can also belong to other models. Resolve only after routing.
+                    target = 'rev' if lab.startswith('收入') else 'opex_total'
+                    financial_totals.setdefault(target, []).append(dict(statement=st, page=p, label=lab,
+                        raw_label=r['label'], scale=scale, current=cells[0], prior=cells[1], table=titles.get(st)))
                 if key is None:
                     unmapped.append({'statement': st, 'page': p, 'label': lab, 'y': r['y'], 'after': last,
                                      'current': cells[0]['printed'] if cells[0] else None,
@@ -523,7 +677,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 used.add(key)
                 last = key
                 facts[key] = {'statement': st, 'page': p, 'label': lab, 'raw_label': r['label'], 'scale': scale,
-                              'current': cells[0], 'prior': cells[1]}
+                              'current': cells[0], 'prior': cells[1], 'table': titles.get(st)}
     # A 营业成本 line means the general format, even when a finance subsidiary adds 利息收入 / 吸收存款 lines.
     fmt = 'general'
     if 'cogs' not in facts:
@@ -533,11 +687,19 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 break
     # Sign convention: CAS general format prints expenses as positive numbers; some (IFRS-style)
     # financial statements print them negative. Decided from the large cost lines, never per item.
+    if fmt == 'bank' and 'nii' in facts and not legacy_bank_labels:
+        for key, candidates in financial_totals.items():
+            if key not in facts and len(candidates)==1 and not (key=='rev' and 'total_rev' in facts):
+                candidate = candidates[0]
+                if candidate['current'] and candidate['prior']:
+                    facts[key] = candidate
+                    unmapped = [r for r in unmapped if not (r['statement']=='is' and r['page']==candidate['page']
+                                                           and r['label']==candidate['label'])]
     aliases.extend(alias_total_revenue(fmt, facts, unmapped))
     probe = [value(facts[k]['current']['printed']) for k in ('cogs', 'opex_total', 'total_cost', 'admin_fin', 'income_tax') if k in facts and facts[k]['current']]
     convention = 'expenses_negative' if probe and all(v < 0 for v in probe) else 'expenses_positive'
     return {'format': fmt, 'convention': convention, 'pages': pages, 'facts': facts, 'unmapped': unmapped, 'notes': notes,
-            'aliases': aliases}
+            'aliases': aliases, 'unit_missing': unit_missing, 'unit_source': unit_source}
 
 
 def alias_total_revenue(fmt, facts, unmapped):
@@ -548,6 +710,11 @@ def alias_total_revenue(fmt, facts, unmapped):
     created. Refused when an unmapped income-statement row sits directly under the total (an
     unrecognised 其中 line) or when any financial-format income line exists.
     """
+    if (fmt == 'bank' and 'nii' in facts and 'opex_total' in facts and 'rev' not in facts
+            and all(facts.get('total_rev', {}).get(side) for side in ('current', 'prior'))
+            and not any(u['statement']=='is' and u['after']=='total_rev' for u in unmapped)):
+        facts['rev'] = dict(facts['total_rev'], alias_of='total_rev')
+        return ['rev=total_rev 银行合并营业总收入']
     if (fmt != 'general' or 'rev' in facts or 'total_rev' not in facts
             or any(k in facts for k in ('fin_interest_income', 'fee_income', 'earned_premium'))
             or any(u['statement'] == 'is' and u['after'] == 'total_rev' for u in unmapped)):
@@ -598,8 +765,8 @@ def identities(result):
             tests.append(('经营现金=流入-流出', v['cfo'], v['op_inflow'] - (-v['op_outflow'] if v['op_outflow'] < 0 else v['op_outflow'])))
         if result['format'] == 'general' and g('operating_profit', 'rev'):
             # line items are the evidence; printed subtotals (营业总收入 / 营业总成本) are checked separately
-            top = v['rev'] + sum((v[k] for k in ('fin_interest_income', 'fee_income', 'earned_premium') if k in v), D(0))
-            cost = sum((v[k] for k in COST_PARTS if k in v), D(0))
+            top = sum((v[k] for k in revenue_parts(v)), D(0))
+            cost = sum((v[k] for k in cost_parts(v)), D(0))
             adds = sum((v[k] for k in ('other_income', 'investment_income', 'fx_gain', 'hedge_gain', 'fair_value',
                                          'credit_impairment', 'asset_impairment', 'asset_disposal') if k in v), D(0))
             tests.append(('营业利润=收入类明细-成本费用明细+其他损益项', v['operating_profit'], top - cost + adds))
@@ -632,6 +799,64 @@ def identities(result):
     return ok, bad
 
 
+SUMMARY_ROWS = {'is': (('rev', r'^营业收入(?:[（(](?:人民币)?(?:百万元|千元|万元|元)[)）])?$'),
+                      ('parent_net', r'^归属于(?:上市公司|母公司|本行|本公司)(?:股东|普通股股东|所有者)的净利润(?:[（(](?:人民币)?(?:百万元|千元|万元|元)[)）])?$')),
+                'bs': (('assets', r'^(?:总资产|资产总额|资产总计)(?:[（(](?:人民币)?(?:百万元|千元|万元|元)[)）])?$'),),
+                'cf': (('cfo', r'^经营活动产生的现金流量净额(?:[（(](?:人民币)?(?:百万元|千元|万元|元)[)）])?$'),)}
+
+
+def summary_unit_check(doc, result, rows_on_page, squash, pages=40):
+    """Cross-check each statement's unit against the summary table (主要会计数据) of the same PDF.
+
+    A summary row is compared with the statement row of the same metric:
+    * printed × summary unit equals printed × statement unit (within the summary's rounding) → confirmed;
+    * the same amount appears only under a different power-of-ten unit → conflict (one unit is misread).
+    Returns {'confirmed': [...], 'conflicts': [...], 'unproven': [statements]}; a statement whose unit
+    was not printed is unproven unless a summary row confirms it.
+    """
+    facts = result['facts']
+    confirmed, conflicts = [], []
+    for i in range(min(pages, len(doc))):
+        text = squash(doc[i].get_text())
+        if not re.search(r'主要(?:会计数据|财务数据|财务指标)', text):
+            continue
+        declared = {dict(UNITS)[u] for u in re.findall(r'(?:单位|金额单位|货币单位)[：:]?(?:人民币)?(百万元|千元|万元|元)', text)}
+        rows = rows_on_page(doc[i])
+        for st, specs in SUMMARY_ROWS.items():
+            for key, pattern in specs:
+                f = facts.get(key)
+                if not f or not f.get('current') or f['statement'] != st:
+                    continue
+                vt, sc = abs(value(f['current']['printed'])), f['scale']
+                for r in rows:
+                    label = norm(r['label'])
+                    if not re.fullmatch(pattern, label):
+                        continue
+                    cells = [n for n in r['numbers'] if AMOUNT.match(n['printed'].strip())]
+                    if not cells:
+                        continue
+                    vs = abs(value(cells[0]['printed']))
+                    inline = re.search(r'(百万元|千元|万元|元)[)）]$', label)
+                    units = {dict(UNITS)[inline.group(1)]} if inline else declared
+                    if len(units) != 1:
+                        continue
+                    ss = next(iter(units))
+                    record = dict(statement=st, key=key, summary_page=i + 1, statement_page=f['page'],
+                                  summary_printed=cells[0]['printed'], summary_unit=str(ss),
+                                  statement_printed=f['current']['printed'], statement_unit=str(sc))
+                    if abs(vs * ss - vt * sc) <= max(ss, sc) / 2:
+                        confirmed.append(record)
+                    elif any(abs(vs * ss - vt * sc * k) <= max(ss, sc * k) / 2
+                             for k in (D(10) ** e for e in range(-6, 7) if e)):
+                        conflicts.append(record)
+    proven = {c['statement'] for c in confirmed}
+    unproven = [st for st in result.get('unit_missing', []) if st not in proven]
+    # a metric confirmed by one summary table is not overturned by a differently rounded second table
+    ok = {(c['statement'], c['key']) for c in confirmed}
+    conflicts = [c for c in conflicts if (c['statement'], c['key']) not in ok]
+    return {'confirmed': confirmed, 'conflicts': conflicts, 'unproven': unproven}
+
+
 def to_ledger_facts(result, issuer):
     """Ledger facts (fin_intake / source_publication schema) for every mapped key, both columns."""
     out = {}
@@ -649,6 +874,8 @@ def to_ledger_facts(result, issuer):
                     'source_cells': [{'bbox': c['bbox'], 'printed': c['printed'], 'wrapped_number': bool(c.get('wrapped'))}],
                     'source_row_label': f['raw_label'], 'source_column': '本期/期末' if side == 'current' else '上期/期初',
                     'extraction': 'STATEMENT_EXTRACT_CANON_V1'}
+            if f.get('table'):
+                fact.update(table=f['table'], table_title_basis='PRINTED_TITLE')
             if f['scale'] != 1 or flipped(result, k):
                 fact['source_cells'][0]['unit_scale'] = str(f['scale'])
             if flipped(result, k):

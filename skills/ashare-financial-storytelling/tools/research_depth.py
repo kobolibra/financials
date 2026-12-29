@@ -26,8 +26,10 @@ def verify_statements(ledger, doc):
     for key, fact in notes.items():
         replay.setdefault(key, fact)
     for key, fact in replay.items():
+        if se.predates_key(ledger, key):
+            continue
         observed = ledger['facts'].get(key, {})
-        if any(observed.get(field) != value for field, value in fact.items()):
+        if not se.replay_matches(ledger, fact, observed):
             if key == 'q3_rev':
                 raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
             raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)

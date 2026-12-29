@@ -93,9 +93,45 @@ class Tests(unittest.TestCase):
    cat=deepcopy(self.data)
    cat['period_reports'][0].update(change)
    with self.assertRaises(ValueError):build(cat,lambda row: [])
+ def test_released_route_cannot_be_dropped_or_moved(self):
+  from copy import deepcopy
+  from portal_builder import published_routes
+  released=published_routes()
+  self.assertEqual(len(released),len(self.data['issuers'])+len(self.data.get('period_reports',[])))
+  dropped=deepcopy(self.data);dropped['issuers']=dropped['issuers'][1:];dropped['published_issuer_count']-=1
+  moved=deepcopy(self.data);moved['issuers'][0]['href']='/research/moved.html'
+  for cat in (dropped,moved):
+   with self.assertRaises(ValueError):build(cat,lambda row: [])
+ def test_catalog_required(self):
+  from portal_builder import published_routes
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/'catalog.json'
+   with self.assertRaises(ValueError):published_routes(path)
+   path.write_text('{"issuers":[],"published_issuer_count":0}')
+   with self.assertRaises(ValueError):published_routes(path)
+  with self.assertRaises(ValueError):build(self.data,released=set())
+  self.assertEqual(len([x for x in self.p.links if x and x.endswith('/index.html')]),3)
  def test_clean_generator_matches_html(self):
   with tempfile.TemporaryDirectory() as tmp:
    subprocess.run([sys.executable,str(HERE/'portal_builder.py'),'--out',tmp],check=True,capture_output=True)
    for file in ('index.html','catalog.json'):
     self.assertEqual((Path(tmp)/file).read_bytes(),(ROOT/file).read_bytes())
+
+
+class DirectoryOrder(unittest.TestCase):
+ def test_series_are_grouped_and_signals_require_a_basis(self):
+  from portal_builder import entry
+  data=json.loads((HERE/'research_catalog.json').read_text())
+  html=build(data)
+  self.assertLess(html.index('<section id="companies"'),html.index('<section id="reader"'))
+  self.assertNotIn('回到图解',html)
+  self.assertEqual(html.count('class="series"'),len(data['issuers']))
+  for issuer in data['issuers']:
+   group=html.split('data-issuer="'+issuer['code']+'"',1)[1].split('</article></div>',1)[0]
+   for r in [issuer]+[t for t in data['period_reports'] if t['code']==issuer['code']]:
+    self.assertIn('href="'+r['href']+'"',group)
+  sample=dict(data['issuers'][0],topics=[],period='2026H1',signal_label='2026H1')
+  self.assertNotIn('class="signal"',entry(sample,False))
+
+
 if __name__=='__main__':unittest.main()

@@ -1,3 +1,27 @@
+# ACTIVE PROJECT STATE — 2026-12-29 · FIN-6 候选
+
+FIN-6 v12 · [通用证据回归](skills/ashare-financial-storytelling/tools/test_fin6_v12.py)覆盖双口径现金表、银行未分配余额、有符号双锚、分列年期、销量与并购反证。[PR 145](https://github.com/kobolibra/financials/pull/145) 不含待审稿。独立人审及上线均为 NOT_CHECKED。
+
+FIN-6 v6 · [原版新窗首次 CI](https://github.com/kobolibra/financials/actions/runs/52044242943) 在空页先行返回。新窗直接请求原版并等待目标地址，Chromium 与 WebKit 本地复核完成。
+
+FIN-6 v6 · [两份候选](research/quality/fin6-v6.json)均退出 4，严格审稿 BLOCK。原 v5 验收失败，旧样只作回归。[目录、图证及审稿流程](docs/FIN6_READER.md)。
+
+FIN-6 v5 · 已收紧银行合计映射，并按标题、阅读器、原版新窗验证返回路径。[首次 CI 失败与修复](docs/FIN6_READER.md)。
+
+FIN-6 v5 · [两份候选](research/quality/fin6-v5.json)均退出 4，严格审稿 BLOCK。原 v4 验收失败，旧样只作回归。[目录、图证及审稿流程](docs/FIN6_READER.md)。
+
+[目录阅读版](docs/FIN6_READER.md)已修复预览站去除 .html 后未初始化的问题。四视口本地回归通过，原直链保留。
+
+[七份已知原件源格回读](research/quality/fin6-archive-replay.json)覆盖 1,485 个披露格和两项推导。中国神华第 8 页三项调整前归档格已保留百万元倍率，原出版阻断保持。
+
+[复验范围与边界](docs/FIN6_READER.md) · [两份已知样本和图轴回执](research/quality/fin6-axes.json)。目录 19 家、22 篇，原报告 URL 与正文保持。独立财经、视觉和候选上线核验均为 NOT_CHECKED。
+
+# ACTIVE PROJECT STATE — 2026-12-26 · FIN-6 通用化（比较期、财务公司、行业路由）
+
+[30 份原件新回执](research/quality/sector-workbooks-20261226-fin6.json)（基线 7fccb71，旧回执保留）。出版阻断 13 → 6：财务公司经营现金行闭合后剔除，解除 5 份；摘要表比较期列（含“调整后”列、6/4 格行）可逐元核验，解除 4 份；三一 2 份两项同时解除，共 7 份；剩余证券、保险、地产只出研究底稿与未披露清单。新账本事实需带 8 个证据字段，旧账本照常读取。已上线页面与目录未改。留出盲测未运行，独立人工二审 NOT_CHECKED。
+
+修复轮 1（留出盲测 7 份作废样本复现，不进目录）：表头单位“人民币千元”等无“单位：”字样也读出，找不到不默认元，并与摘要表单位交叉核对，冲突即阻断；比较期认“重述后/重述前/(已重述)”；窄栏折行的两格合并；营业总收入含利息、手续费（含净额行）进入利润链与独立审计；购建后现金主线用剔除财务公司金融行后的经营现金；单 PDF 自动出版只支持工业格式，银行、保险在能力计划中标为不支持；每次交付写 delivery-receipt.json，退出码 0 出版、2 阻断、3 崩溃。30 份回放回执逐字节不变，已上线页面重建逐字节一致。盲测 7 份：2 份出版候选、4 份按行业只出底稿、1 份因比较期未逐项核验阻断。独立人工二审 NOT_CHECKED。
+
 # ACTIVE PROJECT STATE — 2026-12-26 · 从同比结果追到驱动
 
 [通用证据图册、原件盲测与边界](docs/RESEARCH_DRIVER_SPREAD.md)。基线 5bc9a4b。19 家 / 22 篇原有长文未替换。67 组证据中有 56 组能拆两期差额，22 组可进一步拆规模与单位变化；12 篇可跨表追至购建后现金。首次测试两份未进目录的公司原件，不等于准许出版两篇新报告。独立财经、视觉二审为 NOT_CHECKED。

@@ -148,7 +148,7 @@
     } else title.textContent = r.story;
     $('#dek').textContent = r.deck;
     $('#read').setAttribute('href',path);
-    $('#read').setAttribute('aria-label','阅读全文 '+r.name+r.period);
+    $('#read').setAttribute('aria-label','原版全文 '+r.name+r.period);
     $('#tabs').replaceChildren();
     const chosen = r.tests.find(t=>t.id===topic) || r.tests[0];
     put('report',path===initial?'':path);
@@ -189,6 +189,11 @@
                    || !words.every(w=>normalize(d.search).includes(w));
       if (!row.hidden) {found.add(d.code);n++}
     }
+    for (const group of all('.series')) {
+      const visible = Array.from(group.querySelectorAll('article:not([hidden])'));
+      group.hidden = !visible.length;
+      visible.forEach((row,i)=>row.classList.toggle('continuation',i>0));
+    }
     $('#live-count').textContent='显示 '+found.size+' / '+all('a.company').length+' 家公司 · '+n+' 篇报告';
     $('#empty-state').hidden = n!==0;
     put('q',query.value.trim());
@@ -205,4 +210,49 @@
   show(Object.hasOwn(reports,state.get('report'))?state.get('report'):initial,state.get('view'));
   refresh();
   if (location.hash==='#updates') $('#companies').scrollIntoView();
+})();
+
+// Historical reports keep their signed bytes. Only re-space native labels
+// in same-origin originals opened through a library link.
+(() => {
+  const repair = doc => {
+    const collapsed=[...doc.querySelectorAll('details:not([open])')];
+    collapsed.forEach(d=>d.open=true);
+    for (const svg of doc.querySelectorAll('svg[data-chain-layout]')) {
+      const labels=[...svg.querySelectorAll('text[y]')];
+      const scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+      if(!scale) continue;
+      for(const [i,a] of labels.entries()) for(const b of labels.slice(i+1)){
+        const u=a.getBoundingClientRect(),v=b.getBoundingClientRect();
+        const dy=Math.min(u.bottom,v.bottom)-Math.max(u.top,v.top);
+        if (dy<=1 || dy/scale>=9 || Math.min(u.right,v.right)-Math.max(u.left,v.left)<=1)continue;
+        const target=u.top<v.top?a:b;
+        target.setAttribute('y',Number(target.getAttribute('y'))-(dy+1)/scale);
+      }
+    }
+    collapsed.forEach(d=>d.open=false);
+    doc.body.dataset.originalSpacing='checked';
+  };
+  for(const link of document.querySelectorAll('#edition a,#read')){
+    link.addEventListener('click',e=>{
+      if (location.protocol==='file:' || e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||link.origin!==location.origin)return;
+      const win=window.open(link.href,'_blank');
+      if (!win)return;
+      e.preventDefault();
+      win.opener=null;
+      const path=link.pathname;
+      const start=Date.now();
+      const timer=setInterval(()=>{
+        if(win.closed || Date.now()-start>30000){clearInterval(timer);return}
+        try {
+          if(win.location.pathname!==path && win.location.pathname+'.html'!==path)return;
+          const doc=win.document;
+          if(doc.readyState!=='complete')return;
+          clearInterval(timer);
+          doc.fonts.ready.then(()=>repair(doc));
+          win.addEventListener('resize',()=>repair(doc));
+        } catch {clearInterval(timer)}
+      },40);
+    });
+  }
 })();

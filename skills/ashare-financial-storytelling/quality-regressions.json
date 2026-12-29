@@ -1762,6 +1762,196 @@
       "scope": "cross_issuer_mechanism",
       "transfer_gate": "SOURCE_ROW_COLUMN",
       "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-160",
+      "root_cause": "重述前金额已折元，但归档格丢失摘要表倍率，独立复读把百万元当成元。",
+      "correction": "复制摘要表调整前源格并带上原表倍率，逐指标校验归档格与摘要表取证。",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_repair1.py",
+      "assertion_marker": "test_restated_summary_row_with_restatement_words_is_verified",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-161",
+      "root_cause": "目录内嵌阅读器要求路径与原链接逐字相同，托管端去掉 .html 后未初始化。",
+      "correction": "核验同源且路径相同或只少 .html 后缀。浏览器模拟最终地址并检查初始化标记和原链接。",
+      "proof_file": "site/qa_portal.py",
+      "assertion_marker": "dataset.readingEdition",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-162",
+      "root_cause": "候选生成退出码与审稿资格混淆，审稿未绑定全部产物",
+      "correction": "正式候选退出 4，严格审稿逐图核对源账本、截图与外部回执",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_review_version_and_missing_artifact",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "HANDOFF_SOURCE_OF_TRUTH",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-163",
+      "root_cause": "银行收入、支出异名及其他业务支出漏映射",
+      "correction": "按银行路由识别合计，逐期核分项",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_two_period_bank_totals",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-164",
+      "root_cause": "封面代码、主体及期间分居相邻页",
+      "correction": "交叉核对相邻页并拒绝主体、代码或期间冲突",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_adjoining_cover",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-165",
+      "root_cause": "现金调节残差误冠折旧",
+      "correction": "源行逐项复算，单列最大反向贡献",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v5.py",
+      "assertion_marker": "test_conversion_reports_actual_rival",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-166",
+      "root_cause": "阅读版单一收入重复且过早用利润色，手机标题夹带万元",
+      "correction": "逐图对照可见标签和下载矢量，保留共同量尺",
+      "proof_file": "scripts/qa_reader_targets.py",
+      "assertion_marker": "data-chain-node=\"revenue\"",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-167",
+      "root_cause": "发布目录缺失时旧链接保护失效",
+      "correction": "目录不存在或为空即阻断生成",
+      "proof_file": "site/test_portal.py",
+      "assertion_marker": "test_catalog_required",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-168",
+      "root_cause": "银行减值单侧横杠触发缺键",
+      "correction": "按原行、合计列和交叉证据阻断未证实的零",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_single_side",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-169",
+      "root_cause": "费用正列误减损失",
+      "correction": "以原表费用方向及转回核对双期合计",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_sign_from_statement",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-170",
+      "root_cause": "横排股票简况漏核",
+      "correction": "唯一 A 股代码与封面交叉核对",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_stock_profile",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-171",
+      "root_cause": "毛利图题和分解基准不一致",
+      "correction": "收入与成本按贡献方向列示，另以两期平均率拆规模",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_gross_midpoint",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "RESEARCH_COUNTERCASE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "SRC-172",
+      "root_cause": "未填意见误报换图",
+      "correction": "区分未填、未绑定与实际图证变化，逐图评分和人审分离",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v6.py",
+      "assertion_marker": "test_review_diagnostics",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "HANDOFF_SOURCE_OF_TRUTH",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "WEB-173",
+      "root_cause": "手机原版归母与调整行相交",
+      "correction": "在目录原版新窗仅调整相交文字，保留历史原件供对照",
+      "proof_file": "scripts/qa_original_links.py",
+      "assertion_marker": "originalSpacing",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "BROWSER_LOCAL",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-191",
+      "root_cause": "毛利主问缺少同操作数变动桥",
+      "correction": "保留双向桥及原表计量边界",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_real_gross_operands",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "CHART_SEMANTICS",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-192",
+      "root_cause": "带序号同行证券标题漏识别",
+      "correction": "核证券代码简称交易所与期间冲突",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_numbered_profile",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-193",
+      "root_cause": "单侧缺值无同主体确零佐证",
+      "correction": "绑定合并范围、完整期间、单位和原行",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_group_zero",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-194",
+      "root_cause": "费用正负列混用扭曲信用贡献",
+      "correction": "逐期规范符号，真实负流使用有符号桥",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_mixed_expenses_and_reversal",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "ACCOUNTING_CORE",
+      "status": "TESTED_GENERIC_MECHANISM"
+    },
+    {
+      "id": "FIN-195",
+      "root_cause": "存款节约错引日均表",
+      "correction": "将金额证据绑定至对应披露表",
+      "proof_file": "skills/ashare-financial-storytelling/tools/test_fin6_v10.py",
+      "assertion_marker": "test_citation",
+      "scope": "cross_issuer_mechanism",
+      "transfer_gate": "SOURCE_ROW_COLUMN",
+      "status": "TESTED_GENERIC_MECHANISM"
     }
   ]
 }

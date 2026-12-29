@@ -66,7 +66,7 @@ def check_identity(issuer,period,pdf_sha256,title):
 BRIDGE_LABEL_CLEARANCE='BRIDGE_LABEL_CLEARANCE_V1'
 
 
-def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None):
+def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False):
     """``layout=BRIDGE_LABEL_CLEARANCE_V1`` (opt-in; historical SVG bytes unchanged): connectors are drawn
     beneath the labels and every label carries a paper-coloured halo, so a dashed connector that runs
     through the right-aligned phone amount column can no longer strike through a number."""
@@ -76,7 +76,12 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     values=compile_rows(rows)
     width=330 if mobile else 1040
     left,right=(D(16),D(314)) if mobile else (D(330),D(790))
-    row_h=96 if mobile else 68;top=86
+    if direct_labels:
+        row_h=70 if mobile else 56;top=86
+        origin=values[0][1]==0
+        if origin:top-=row_h
+    else:
+        row_h=96 if mobile else 68;top=86
     wrapped=[wrap_label(r[0],22 if mobile else 18) for r in values]
     extras=[max(0,len(lines)-(1 if mobile else 2))*(18 if mobile else 20) for lines in wrapped]
     h=top+len(values)*row_h+sum(extras)+24
@@ -94,18 +99,35 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     for i,(label,value,kind,source,before,after,cumulative) in enumerate(values):
         yy=top+i*row_h+offset;extra=extras[i];offset+=extra
         color=P['trunk'] if kind in ('start','total') else P['profit'] if value>=0 else P['cost']
-        for j,label_line in enumerate(wrapped[i]):
-            out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
+        if direct_labels:
+            if i or not origin:
+                for j,label_line in enumerate(wrapped[i]):
+                    out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
+        else:
+            for j,label_line in enumerate(wrapped[i]):
+                out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
         shown=('+' if kind=='step' and value>0 else '')+money(value)
-        out.append(text(314 if mobile else 1008,yy+21+extra if mobile else yy,shown,13 if mobile else 16,'end',color))
-        bar_y=yy+36+extra if mobile else yy+12
+        if direct_labels:
+            if i or not origin:
+                if kind=='step' and abs(value)<D(20000000):shown=f'{value/D(100000000):+.5f}亿'
+                out.append(text(314 if mobile else x(max(before,after))+14,yy+extra if mobile else yy+19,shown,12 if mobile else 15,'end' if mobile else 'start',color))
+            bar_y=(62 if not i and origin else yy+10+extra if mobile else yy+6)
+        else:
+            out.append(text(314 if mobile else 1008,yy+21+extra if mobile else yy,shown,13 if mobile else 16,'end',color))
+            bar_y=yy+36+extra if mobile else yy+12
         if previous_bar is not None and kind=='step' and scale:
             connector=f'<path d="M{f(x(before))},{previous_bar+16} V{bar_y}" stroke="{P["muted"]}" stroke-dasharray="3 4" fill="none"/>'
             if clear:out.insert(2,connector)  # beneath every label: after the two header texts
             else:out.append(connector)
-        previous_bar=bar_y
+        if direct_labels:
+            if i or not origin:previous_bar=bar_y
+        else:
+            previous_bar=bar_y
         out.append(f'<rect class="editorial-bridge-money" x="{f(x(min(before,after)))}" y="{bar_y}" width="{f(abs(after-before)/scale if scale else 0)}" height="16" fill="{color}" data-step="{i}" data-kind="{kind}" data-signed-yuan="{value}" data-before-yuan="{before}" data-after-yuan="{after}" data-cumulative-yuan="{cumulative}" data-scale-yuan-per-unit="{scale if scale else "ZERO_ONLY"}" data-source-reference="{E(source,quote=True)}"><title>{E(label)}；{value}元；{E(source)}</title></rect>')
-        out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+money(cumulative),12,color=P['muted']))
+        if direct_labels:
+            if kind=='step':out.append(text(16 if mobile else 330,yy+41+extra if mobile else yy+37,'累计 '+money(cumulative),12,color=P['muted']))
+        else:
+            out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+money(cumulative),12,color=P['muted']))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_SIGNED_BRIDGE_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-period="{E(period,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 

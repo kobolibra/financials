@@ -126,3 +126,98 @@ class ProfileRegression(unittest.TestCase):
                     pages(annual,'二零二四年年报','二零二四年年报')):
             with self.assertRaises(SystemExit):
                 detect_identity(doc,'600001')
+
+
+class SectorBridgeTests(unittest.TestCase):
+    def test_two_level_bank_bridge_rejects_equal_errors_and_unpaired_rows(self):
+        from sector_analysis import bank_revenue
+        from evidence_spread import revenue_exhibit
+        ledger = example('bank', rev=(40, 50), nii=(35, 30), fee_net=(10, 15),
+                         fin_interest_income=(70, 80), fin_interest_expense=(35, 50),
+                         investment_income=(-5, 5))
+        proof = bank_revenue(Book(ledger))
+        self.assertEqual(proof['status'], 'EXACT')
+        self.assertIn('投资收益', revenue_exhibit(proof))
+        proof['rows'][0]['change'] = '9'
+        with self.assertRaisesRegex(ValueError, 'BANK_CHANGE_DRIFT'):
+            revenue_exhibit(proof)
+        for k in ('rev', 'rev_prior'):
+            ledger['facts'][k]['yuan'] = str(int(ledger['facts'][k]['yuan']) + 1)
+        self.assertEqual(bank_revenue(Book(ledger))['status'], 'IDENTITY_MISMATCH')
+        del ledger['facts']['investment_income_prior']
+        self.assertEqual(bank_revenue(Book(ledger))['status'], 'INPUT_MISSING')
+
+    def test_general_format_brokerage_never_falls_back_to_industrial_cash(self):
+        from research_capabilities import research_route
+        ledger = example('securities', rev=(20, 20), nii=(42, 30), fee_net=(50, 30),
+                         fincf_brokerage_in=(8, 7), investment_income=(10, 4), fair_value=(-2, 3))
+        ledger['issuer'].update(industry='', statement_format='general')
+        wb = build(ledger)
+        self.assertEqual(wb['sector_route'], 'securities')
+        self.assertEqual([r['id'] for r in wb['sector_tests']], ['markets'])
+        self.assertNotIn('profit_bridge', wb)
+        def interest():
+            return next(r for r in research_route(ledger, 'securities')['checks'] if r['id']=='credit_interest')
+        self.assertEqual(interest()['yuan'], '42')
+        ledger['facts'].update(example('securities', fin_interest_income=(90, 80),
+                                      fin_interest_expense=(47, 50))['facts'])
+        self.assertEqual(interest()['status'], 'IDENTITY_MISMATCH')
+
+    def test_funding_signed_outflows_do_not_inflate_surplus(self):
+        from sector_analysis import funding_cover
+        amounts = dict(op_inflow=120, op_outflow=-40, cfo=80, invest_inflow=5, invest_outflow=-40,
+                       cfi=-35, cash_capex=-30, fin_inflow=20, fin_outflow=-75, cff=-55, dividend_interest=-60)
+        ledger = example('industrial', **{k:(v,v) for k,v in amounts.items()})
+        ledger['issuer']['filing_sha256']='a'*64
+        for k in amounts:
+            ledger['facts'][k].update(source_sha256='a'*64, measure_basis='cf:'+k,source_row_label=k)
+        proof = funding_cover(Book(ledger))
+        self.assertEqual(proof['after_distribution_and_interest_yuan'], '-10')
+        ledger['facts']['cash_capex']['yuan']='30'
+        self.assertEqual(funding_cover(Book(ledger))['status'], 'SIGN_OR_SUBTOTAL_CONFLICT')
+
+    def test_asset_quality_excerpt_requires_current_scope(self):
+        from bank_candidate import quality_quote
+        from types import SimpleNamespace
+        def quote(text):
+            return quality_quote([SimpleNamespace(get_text=lambda:text)])
+        self.assertIsNone(quote('截至报告期末，公司零售贷款不良贷款率为1.3%，与上年末持平'))
+        sentence='截至报告期末，本集团不良贷款率为1.3%，与上年末持平'
+        self.assertEqual(quote(sentence+'。'),dict(page=1,text=sentence))
+
+    def test_change_axis_replays_raw_geometry_and_original_expression(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'research/shared'))
+        from source_publication import chart
+        from editorial_geometry import check_editorial_svg
+        from source_publication_audit import check_vector_source
+        ledger=example('bank',nii=(95,100),fin_interest_income=(120,110),fin_interest_expense=(25,10))
+        ledger['source']={'original_bytes_sha256':'a'*64}
+        fig=dict(family='signed_bridge',question='变动？',_change_axis=True,
+                 rows=[['原值','nii_prior','start'],['收息',[['fin_interest_income',1],['fin_interest_income_prior',-1]],'step'],
+                       ['付息',[['fin_interest_expense',-1],['fin_interest_expense_prior',1]],'step'],['现值','nii','total']])
+        for mobile in (True,False):
+            markup=chart(ledger,fig,mobile)
+            self.assertIn('同比起点',markup)
+            check_editorial_svg(markup,issuer='000000',pdf_sha256='a'*64)
+            check_vector_source(markup,ledger)
+
+    def test_composite_change_axis_and_abs_cash_axis(self):
+        from pathlib import Path
+        import sys
+        import xml.etree.ElementTree as ET
+        sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'research/shared'))
+        from source_publication import chart
+        from source_publication_audit import check_vector_source
+        ledger=example('industrial',rev=(105,100),cogs=(53,50),cash_open=(40,32),cash_close=(42,40))
+        ledger['source']={'original_bytes_sha256':'a'*64}
+        for start,end,first,last in [([['rev_prior',1],['cogs_prior',-1]],[['rev',1],['cogs',-1]],0,2),
+                                     ('cash_open','cash_close',40,42)]:
+            fig=dict(family='signed_bridge',question='变动？',_change_axis=True,
+                     rows=[['起点',start,'start'],['变动',[['rev',1],['rev_prior',-1],['cogs_prior',1],['cogs',-1]],'step'],
+                           ['终点',end,'total']])
+            svg=chart(ledger,fig,True)
+            check_vector_source(svg,ledger)
+            amounts=[D(x.get('data-signed-yuan')) for x in ET.fromstring(svg).iter() if x.get('data-signed-yuan')]
+            self.assertEqual(amounts,[first,2,last])

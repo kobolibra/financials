@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'research/quality/generalization-probe/result.json'
-RECEIPT = ROOT / 'research/quality/sector-workbooks-20261226.json'
+RECEIPT = ROOT / 'research/quality/sector-workbooks-20261226-fin6.json'  # FIN-6; the 13-blocker receipt sector-workbooks-20261226.json is kept as history
 
 
 def measure(folder):

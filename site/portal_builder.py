@@ -12,7 +12,17 @@ from evidence_spread import STYLE as SPREAD_STYLE, exhibit, chain_exhibit
 
 ROOT = Path(__file__).resolve().parent
 PERIODS = {'Q1': '一季度', 'H1': '上半年', '9M': '前三季度', 'FY': '全年'}
-BASE = {'300394', '300308', '300502', '600036', '688111', '600519', '000333'}
+PUBLISHED = ROOT.parent / 'public' / 'catalog.json'
+
+
+def published_routes(path=PUBLISHED):
+    """Issuer routes of the catalog already released; a rebuild may add routes, never drop or move one."""
+    if not path.is_file():
+        raise ValueError('PUBLISHED_CATALOG_MISSING')
+    data = json.loads(path.read_text())
+    if not data.get('issuers') or len(data['issuers']) != data.get('published_issuer_count'):
+        raise ValueError('PUBLISHED_CATALOG_EMPTY_OR_INCOMPLETE')
+    return {(r['code'], r['href']) for r in data['issuers'] + data.get('period_reports', [])}
 
 
 def period_label(period):
@@ -23,6 +33,7 @@ def entry(row, update):
     e = escape
     period = row['period']
     label = row['signal_label'].replace(period, '').replace(period_label(period), '').strip()
+    signal = f'<small class="signal">{e(label)}　<strong>{e(row["signal"])}</strong></small>' if label and row['signal'].strip() else ''
     words = [row[k] for k in ('name', 'code', 'industry', 'sub', 'story', 'deck', 'signal_label')]
     words.extend([period, period_label(period), row['code'] + '.' + row['exchange']])
     if period.endswith('9M'):
@@ -33,17 +44,18 @@ def entry(row, update):
     return f'''<article data-sector="{e(row['industry'])}" data-code="{row['code']}" data-period="{period}" data-search="{e(' '.join(words))}">
 <a class="{link}" href="{e(row['href'])}" data-industry="{e(row['industry'])}">
 <div class="issuer"><b>{e(row['name'])}</b><small>{row['code']}.{e(row['exchange'])}　{e(row['industry'])}</small></div>
-<div class="story"><small>{period_label(period)} · {e(row['sub'])}</small><h3>{e(row['story'])}</h3></div>
-<div class="signal"><b>{e(row['signal'])}</b><small>{e(label)}</small></div>
+<div class="story"><small>{period_label(period)} · {e(row['sub'])}</small><h3>{e(row['story'])}</h3>{signal}</div>
 <span class="arrow" aria-hidden="true">↗</span></a>
 <button type="button" class="inspect" data-route="{e(row['href'])}" aria-label="拆解{e(row['name'])}{period_label(period)}">图解</button></article>'''
 
 
-def build(catalog, analyse=compile_row):
+def build(catalog, analyse=compile_row, released=None):
     issuers = catalog['issuers']
     count = len(issuers)
     codes = {c['code']: c for c in issuers}
-    if (count != len(codes) or not BASE.issubset(codes) or catalog['published_issuer_count'] != count
+    released = published_routes() if released is None else released
+    if (not released or count != len(codes) or not released <= {(c['code'], c['href']) for c in issuers + catalog.get('period_reports', [])}
+            or catalog['published_issuer_count'] != count
             or catalog.get('unified_directory') is not True):
         raise ValueError('Issuer list drift')
     sectors = Counter(r['industry'] for r in issuers)
@@ -80,14 +92,18 @@ def build(catalog, analyse=compile_row):
                       for p in sorted({p for _, p in unique}, key=lambda p: (p[:4], list(PERIODS).index(p[4:])), reverse=True))
     order = sorted(rows, key=lambda r: (list(codes).index(r[0]['code']), -int(r[0]['period'][:4]),
                                          -list(PERIODS).index(r[0]['period'][4:])))
+    groups = []
+    for code in codes:
+        reports = [entry(*r) for r in order if r[0]['code'] == code]
+        groups.append(f'<div class="series" data-issuer="{code}">' + ''.join(reports) + '</div>')
     select = ''.join(f'<option value="{r["href"]}">{escape(r["name"])} · {period_label(r["period"])}</option>' for r, _ in order)
     main = catalog.get('featured_report', issuers[0]['href'])
     lead = data[main]
     return Template((ROOT / 'portal.html').read_text()).substitute(
-        css=(ROOT / 'portal.css').read_text() + SPREAD_STYLE, exhibits=''.join(charts), js=(ROOT / 'portal.js').read_text(),
+        css=(ROOT / 'portal.css').read_text() + SPREAD_STYLE + (ROOT / 'theme.css').read_text(), exhibits=''.join(charts), js=(ROOT / 'portal.js').read_text() + (ROOT / 'report_reader.js').read_text(),
         count=count, reports=len(rows), sectors=len(sectors), options=options, filters=filters, select=select,
         feature=main, headline=escape(lead['story']), deck=escape(lead['deck']), name=escape(lead['name']),
-        cards='\n'.join(entry(*r) for r in order),
+        cards='\n'.join(groups),
         data=json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c'))
 
 

@@ -1,12 +1,35 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-26",
+  "updated_date": "2026-12-29",
+  "fin6_reader_candidate": {
+    "v12_regression": "skills/ashare-financial-storytelling/tools/test_fin6_v12.py",
+    "v6_pending_review": "research/quality/fin6-v6.json",
+    "v5_first_ci_failures": [52009573504, 52009573474],
+    "v5_pending_review": "research/quality/fin6-v5.json",
+    "canonical_path_qa": "site/qa_portal.py",
+    "archive_replay": "research/quality/fin6-archive-replay.json",
+    "evidence": "research/quality/fin6-axes.json",
+    "scope": "docs/FIN6_READER.md",
+    "independent_human_review": "NOT_CHECKED",
+    "production_candidate": "NOT_CHECKED"
+  },
   "evidence_spread_20261226": {
     "scope": "SHARED_SKILL_AND_CATALOG_READER",
     "base": "5bc9a4b894639e302878c443163ea9384b6d1f43",
     "evidence": "docs/RESEARCH_DRIVER_SPREAD.md",
     "reports": 22, "source_questions": 67, "paired_attributions": 56,
     "normalized_attributions_subset": 22, "cash_cross_statement_walks": 12,
+    "additional_full_reports_released": 0,
+    "independent_human_review": "NOT_CHECKED",
+    "production_at_build": "NOT_CHECKED"
+  },
+  "fin6_generalization_20261226": {
+    "scope": "SHARED_SKILL_INTAKE_AND_WORKBOOK",
+    "base": "7fccb717a51e6d948526d9c716b8afca35476837",
+    "evidence": "docs/RESEARCH_LENS.md",
+    "workbook_replay": "research/quality/sector-workbooks-20261226-fin6.json",
+    "original_workbooks": 30, "with_publication_blockers": 6,
+    "current_value_groups": 96, "comparable_groups": 68,
     "additional_full_reports_released": 0,
     "independent_human_review": "NOT_CHECKED",
     "production_at_build": "NOT_CHECKED"

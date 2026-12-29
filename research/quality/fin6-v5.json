@@ -1,0 +1,63 @@
+{
+  "baseline": "8fecfd68fd1ba50b4e16e4a12eadd85db9e8bc5d",
+  "scope": "known regression inputs only",
+  "portal": "7f9942376bbe91eb24aab1af79dff76bce44011319b06009f9e6bdf9093ad5d6",
+  "reports": [
+    {
+      "issuer": "002410",
+      "period": "2026H1",
+      "original_pdf_sha256": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+      "html_sha256": "3035da9212ea6f9fbf99c723f6db363f297de681925b9e103716461e468a7217",
+      "verdict": "BLOCK",
+      "independent_human_review": "NOT_CHECKED",
+      "exit_code": 4,
+      "issues": [
+        "REVIEW_STALE_HTML",
+        "REVIEW_STALE_PDF",
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING",
+        "REVIEW_FIGURE_ARTIFACT_DRIFT",
+        "REVIEW_INPUT_DRIFT",
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "ledger_sha256": "e8a757ea91cb1d113da6ba9137044a50a2f43f9c5670b54c17d1c023247fbe8a",
+      "figures": [
+        "profit-formation",
+        "effects",
+        "margin-transmission",
+        "gross-profit-change",
+        "profit-quality",
+        "cash-formation",
+        "working-capital",
+        "cash-reinvestment",
+        "balance-structure",
+        "cash-close"
+      ]
+    },
+    {
+      "issuer": "600926",
+      "period": "2026H1",
+      "original_pdf_sha256": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "html_sha256": "d3d8c6f1f4d76d258434cf0e7d03ec431cb7b3826ef5ca6f1dc411fa11c481c5",
+      "verdict": "BLOCK",
+      "independent_human_review": "NOT_CHECKED",
+      "exit_code": 4,
+      "issues": [
+        "REVIEW_STALE_HTML",
+        "REVIEW_STALE_PDF",
+        "PEER_CALIBRATION_MISSING",
+        "CHART_BY_CHART_REVIEW_MISSING",
+        "REVIEW_FIGURE_ARTIFACT_DRIFT",
+        "REVIEW_INPUT_DRIFT",
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "ledger_sha256": "961a488ae0ba9f791f86c9827f98671d25d4569423b59698009764d91fee2c6d",
+      "figures": [
+        "bank-profit-flow",
+        "nii-change",
+        "performance",
+        "balances"
+      ]
+    }
+  ]
+}

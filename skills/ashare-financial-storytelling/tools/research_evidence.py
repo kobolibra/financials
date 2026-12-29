@@ -111,6 +111,10 @@ def evaluate_calculation(ledger, calc):
         raise ValueError('RESEARCH_CALC_CROSS_PERIOD_INCOMPLETE ' + ident)
     if contrast:
         for base, sides in paired.items():
+            if base in ('credit_impairment','asset_impairment') and ledger['issuer'].get('statement_format')=='bank':
+                from analysis_workbook import bank_loss_sign
+                sides = {side: value * bank_loss_sign(ledger['facts'], base + ('_prior' if side=='prior' else ''))
+                         for side, value in sides.items()}
             if (set(sides) != {'current', 'prior'}
                     or sides['current'] != -sides['prior']):
                 raise ValueError('RESEARCH_CALC_UNPAIRED_ACCOUNTING_FACT ' + ident + ':' + base)

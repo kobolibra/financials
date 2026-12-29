@@ -219,6 +219,13 @@ BANK_SANKEY_FACTS = ('nii', 'fee_net', 'rev', 'admin_fin',
                      'credit_impairment', 'opex_total', 'operating_profit')
 
 
+def bank_credit_effect(facts):
+    total = facts['opex_total']
+    if total.get('source_cells', [{}])[0].get('sign_flipped') or '利得' in facts['credit_impairment'].get('source_row_label',''):
+        return 1
+    return -1
+
+
 def bank_income_flow(ledger, title):
     """Net income sources and group expenses in the same reporting period."""
     from unified_income_sankey import FlowPlan
@@ -233,7 +240,7 @@ def bank_income_flow(ledger, title):
            or facts[key].get('unit') != '元' for key in BANK_SANKEY_FACTS):
         raise ValueError('BANK_SANKEY_REQUIRES_SAME_PERIOD_DISCLOSED_GROUP_FACTS')
     v = {key: amount(ledger, key) for key in BANK_SANKEY_FACTS}
-    credit_cost = -v['credit_impairment']
+    credit_cost = -bank_credit_effect(facts) * v['credit_impairment']
     other_income = v['rev'] - v['nii'] - v['fee_net']
     other_costs = v['opex_total'] - v['admin_fin'] - credit_cost
     if v['rev'] - v['opex_total'] != v['operating_profit']:
@@ -533,7 +540,7 @@ def validate(ledger,story,root=ROOT):
     if story.get('source_scope') == 'PRIMARY_FILING_ONLY' and (
             story.get('external_ledgers') or any(f.get('source_ledger') for f in story['figures'])):
         raise ValueError('DOSSIER_PRIMARY_FILING_ONLY_EXTERNAL_SOURCE')
-    expand_claims(story,ledger);check_cross_period_claims(ledger,story)
+    validate_rendered_text(expand_claims(story,ledger));check_cross_period_claims(ledger,story)
     source=ledger['source'];issuer=ledger['issuer'];path=(root/source['source_path']).resolve();path.relative_to(root.resolve())
     if not re.fullmatch(r'[0-9]{6}',issuer['code']):raise ValueError('DOSSIER_INVALID_ISSUER_CODE')
     from urllib.parse import urlsplit
@@ -556,6 +563,10 @@ def validate(ledger,story,root=ROOT):
     if offline and issuer.get('research_contract'):
         import fin_intake as fi
         identity = fi.detect_identity(doc, issuer['code'])
+        if issuer.get('identity_contract') == 'ADJACENT_COVER_V1':
+            from delivery_audit import filing_cover
+            if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
+                raise ValueError('DOSSIER_ORIGINAL_PDF_IDENTITY')
         if identity['identity_page'] != identity_page or identity['fiscal_period'] != issuer['fiscal_period']:
             raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
         # An exchange announcement may precede the report cover.
@@ -569,7 +580,8 @@ def validate(ledger,story,root=ROOT):
     report=re.search(r'(20[0-9]{2})年(半年度|第一季度|第三季度|年度)报告',cover)
     expected_kind={'H1':'半年度','FY':'年度','Q1':'第一季度','9M':'第三季度'}
     period=issuer['fiscal_period']
-    if not report or report.group(1)!=period[:4] or expected_kind.get(period[4:])!=report.group(2):raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
+    if not (offline and issuer.get('research_contract') and issuer.get('identity_contract')=='ADJACENT_COVER_V1'):
+        if not report or report.group(1)!=period[:4] or expected_kind.get(period[4:])!=report.group(2):raise ValueError('DOSSIER_ORIGINAL_REPORT_PERIOD')
     # Quarterly reports print extra flow columns (e.g. Q3 single quarter next to
     # nine-month YTD). Each extra column must be declared once, explicitly.
     extra_columns=issuer.get('flow_columns',{})
@@ -596,7 +608,8 @@ def validate(ledger,story,root=ROOT):
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)
             if 'q3_rev' in quarter or 'q3_rev' in ledger['facts']:
                 observed = ledger['facts'].get('q3_rev')
-                if not observed or quarter.get('q3_rev') != observed:
+                # Every re-read field must match exactly; the eight evidence fields added at intake are extra.
+                if 'q3_rev' not in quarter or not se.replay_matches(ledger, quarter['q3_rev'], observed):
                     raise ValueError('OFFLINE_QUARTER_REVENUE_SOURCE_COLUMN_DRIFT')
             extracted, _, _, notes = extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
             partition = notes.get('revenue_partition')
@@ -605,9 +618,11 @@ def validate(ledger,story,root=ROOT):
             if partition:
                 for row in partition['rows']:
                     key = row['rev']
-                    if extracted[key] != ledger['facts'].get(key):
+                    if not se.replay_matches(ledger, extracted[key], ledger['facts'].get(key)):
                         raise ValueError('OFFLINE_REVENUE_PARTITION_SOURCE_CELL_DRIFT ' + key)
         for key, fact in replay.items():
+            if se.predates_key(ledger, key):
+                continue
             observed = ledger['facts'].get(key)
             base, suffix = (key[:-6], '_prior') if key.endswith('_prior') else (key, '')
             if observed is None and base in LEGACY_CANONICAL_KEYS:
@@ -618,6 +633,20 @@ def validate(ledger,story,root=ROOT):
             if observed is None or any(fact[field] != observed.get(field)
                                        for field in ('page', 'yuan', 'source_cells', 'source_column', 'period')):
                 raise ValueError('OFFLINE_CANONICAL_SOURCE_COLUMN_DRIFT ' + key)
+    if offline and issuer.get('statement_format')=='bank' and issuer.get('identity_contract')=='ADJACENT_COVER_V1':
+        from bank_candidate import expense_evidence
+        evidence=expense_evidence(doc,ledger)
+        if evidence!=ledger.get('bank_expense_evidence'):
+            raise ValueError('BANK_EVIDENCE_DRIFT')
+        if evidence:
+            forbidden={k.removesuffix('_prior') for k in evidence['unresolved']}
+            keys={k for fig in story['figures'] for k in cited(fig)}
+            for claim in story.get('quantified_claims',{}).values():
+                for field in ('expression','denominator'):
+                    if field in claim:
+                        keys.update(dependencies(claim[field]))
+            if any(k.removesuffix('_prior') in forbidden for k in keys):
+                raise ValueError('BANK_AGGREGATE_ONLY')
     for k,f in ledger['facts'].items():
         fact_doc = doc
         archive = f.get('archival_source')
@@ -641,6 +670,13 @@ def validate(ledger,story,root=ROOT):
         if type(f['page']) is not int or not 1<=f['page']<=len(fact_doc):raise ValueError('DOSSIER_PHYSICAL_PAGE '+k)
         if f['classification']=='DERIVED':
             d=f['derivation'];terms=d['terms']
+            if d['operation']=='signed_sum':
+                # FIN-6 adjusted CFO: printed CFO with proven financial-business rows taken out, each operand an original cell
+                if (len(terms)<2 or any(len(t)!=2 or t[1] not in (1,-1) for t in terms)
+                        or any(ledger['facts'][t]['classification']!='DISCLOSED' or ledger['facts'][t]['period']!=f['period'] for t,_ in terms)):
+                    raise ValueError('DOSSIER_DERIVATION_REQUIRES_ORIGINAL_OPERANDS')
+                if sum((D(ledger['facts'][t]['yuan'])*s for t,s in terms),D(0))!=D(f['yuan']):raise ValueError('DOSSIER_DERIVED_VALUE_FALSE '+k)
+                continue
             if d['operation']!='subtract' or len(terms)!=2 or any(ledger['facts'][t]['classification']!='DISCLOSED' or ledger['facts'][t]['period']!=f['period'] for t in terms):raise ValueError('DOSSIER_DERIVATION_REQUIRES_ORIGINAL_OPERANDS')
             if amount(ledger,terms[0])-amount(ledger,terms[1])!=D(f['yuan']):raise ValueError('DOSSIER_DERIVED_VALUE_FALSE '+k)
         elif f['classification']=='DISCLOSED':
@@ -680,22 +716,49 @@ def validate(ledger,story,root=ROOT):
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z][a-z0-9-]*',i) for i in ids):raise ValueError('DOSSIER_DUPLICATE_OR_UNSAFE_FIGURE')
     return {'status':'PASS','facts':len(ledger['facts']),'accounting_identities':len(story['accounting_identities']),'pdf_sha256':source['original_bytes_sha256'],'source_cells':'EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT'}
 def chart(ledger,figure,mobile):
+    from signed_panel import panel
+    from capital_panel import panel as capital
+    return capital(ledger,figure,mobile,panel(base_chart(ledger,figure,mobile),ledger,figure,mobile))
+def base_chart(ledger,figure,mobile):
     issuer=ledger['issuer'];kw=dict(issuer=issuer['code'],pdf_sha256=ledger['source']['original_bytes_sha256'],mobile=mobile);period=issuer['fiscal_period'];title=figure['question'];v=lambda e:amount(ledger,e);family=figure['family']
     if family=='product_economics':return render_product_economics(product_rows(ledger,figure),title,period=period,**kw)
     if family=='volume_rate':return render_bridge(volume_rate_rows(ledger,figure),title,period=period,**kw)
     if family == 'bank_income_sankey':
         from unified_income_sankey import render_income_sankey
         plan = bank_income_flow(ledger, title)
-        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True)
+        return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, direct_labels=figure.get("direct_labels",False), number_sources=figure.get("number_sources") is True)
     if family=='income':
         return render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
     if family=='income_flow_v3':
         from income_flow_v3 import render
-        return render(build_profit_chain(ledger), mobile=mobile).replace(
+        return render(build_profit_chain(ledger), mobile=mobile, separate_gains=figure.get('separate_gains') is True).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
-    if family=='signed_bridge':return render_bridge([(l,v(e),role,reference(e)) for l,e,role in presentation_rows(figure)],title,period=figure.get('period',period),**({'layout':figure['adaptive_layout']} if figure.get('adaptive_layout') else {}),**kw)
-    if family=='comparison':return render_comparison([(l,v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
+    if family=='signed_bridge':
+        rows = presentation_rows(figure)
+        old, now = rows[0][1], rows[-1][1]
+        prior = [[old,1]] if isinstance(old,str) else old
+        current = [[now,1]] if isinstance(now,str) else now
+        if (figure.get('_change_axis') and prior == [[k+'_prior',s] for k,s in current]
+                and all(row[2]=='step' for row in rows[1:-1])):
+            # Keep source levels in the caption. Bind plotted checkpoints to
+            # signed expressions so the exact-money audit can replay the axis.
+            reverse = [[k,-s] for k,s in prior]
+            rows = [['同比起点', prior+reverse, 'start'], *rows[1:-1],
+                    ['合计变动', current+reverse, 'total']]
+        return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
+                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),direct_labels=figure.get('direct_labels',False),**kw)
+    if family=='comparison':
+        def caption(label, prior, current):
+            mode = figure.get('show_change')
+            if mode == 'growth':
+                if v(prior) <= 0:
+                    raise ValueError('COMPARISON_GROWTH_BASE')
+                return label + f'  {(v(current)/v(prior)-1)*100:+.2f}%'
+            if mode == 'amount':
+                return label + f'  {(v(current)-v(prior))/100000000:+.2f}亿'
+            return label
+        return render_comparison([(caption(l,p,n),v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
     if family=='components':return render_components([(l,v(e),reference(e)) for l,e in figure['parts']],v(figure['total']),title,period=figure.get('period',period),**kw)
@@ -742,7 +805,11 @@ def cited(figure):
     if figure.get('family') == 'volume_rate':
         return [key for k in (figure['flow'], figure['average_balance']) for key in (k, k + '_prior')]
     if 'facts' in figure:return figure['facts']
-    expr=[]
+    expr=[k for _,terms in figure.get('signed_panel',{}).get('items',[]) for k,_ in terms]
+    expr.extend(key for _,old,new in figure.get('capital_panel',[]) for key in (old,new))
+    for _, terms in figure.get('change_table', []):
+        for key, _ in terms:
+            expr.extend([key, key + '_prior'])
     for l,e,role in (figure.get('rows',[]) if figure.get('family')=='signed_bridge' else []):expr+=dependencies(e)
     for l,p,n in (figure.get('pairs',[]) if figure.get('family')=='comparison' else []):expr+=dependencies(p)+dependencies(n)
     for date,a,l,e in (figure.get('dates',[]) if figure.get('family')=='balance' else []):expr += [a,l,e]
@@ -758,6 +825,29 @@ def cited(figure):
     for it in figure.get('items',[]):expr+=deps(it[2])+deps(it[3])
     if 'total' in figure:expr+=dependencies(figure['total'])
     return list(dict.fromkeys(expr))
+def change_table(ledger, figure):
+    """Two-period source calculations shown alongside a level exhibit."""
+    from comparison_basis import require_pair
+    rows = []
+    periods = set()
+    digits=4 if figure.get('cash_bases') else 2
+    for label, terms in figure['change_table']:
+        for key, sign in terms:
+            if sign not in (-1, 1):
+                raise ValueError('CHANGE_TABLE_SIGN')
+            require_pair(ledger, key, key + '_prior')
+            periods.add(tuple(ledger['facts'][key + suffix]['period'] for suffix in ('_prior', '')))
+        prior, now = (amount(ledger, [[k + suffix, sign] for k, sign in terms]) / D(100000000)
+                      for suffix in ('_prior', ''))
+        rows.append(f'<tr><th>{H(label)}</th><td>{prior:.{digits}f}</td><td>{now:.{digits}f}</td><td><b>{now-prior:+.{digits}f}</b></td></tr>')
+    if len(periods) != 1:
+        raise ValueError('CHANGE_TABLE_PERIODS')
+    before, after = periods.pop()
+    return ('<table style="width:100%;min-width:0;font-size:13px;text-align:right;font-variant-numeric:tabular-nums">'
+            '<thead><tr><th>亿元</th><th>' + H(before) + '</th><th>' + H(after) +
+            '</th><th>增减</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>')
+
+
 def title_markup(story):
     """Optional editorial line breaks. `title_lines` are display lines whose phrase units are
     separated by '|'; a unit never wraps internally, so Chinese breaks only at phrase edges.
@@ -778,6 +868,41 @@ padding:clamp(32px,5vw,80px) clamp(22px,5vw,76px);margin:0 -28px 22px;display:gr
 .opening .metrics small{margin-top:3px}.opening~nav a{border:0;border-radius:0;border-bottom:1px solid #bdccc7;padding:3px 2px}.opening~nav{gap:10px 18px}
 @media(max-width:850px){.opening{margin:0 -18px 14px;grid-template-columns:1fr;gap:24px;padding:32px 18px}.opening h1{margin:18px 0 14px}.opening .metrics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-left:0;border-top:1px solid currentColor;padding:16px 0 0;gap:12px}}
 """
+
+
+def validate_rendered_text(story):
+    """Reject residual tokens and dangling references even on a rebuild."""
+    # Draft composition still carries V2 macros. Inspect final strings only.
+    def inspect(value):
+        if isinstance(value, str):
+            if re.search(r'\{+\s*[\w.]+\s*\}+|\[[prgdy]:\w+\]|\{\{|\}\}', value):
+                raise ValueError('DOSSIER_UNRESOLVED_PLACEHOLDER')
+        elif isinstance(value, (list, dict)):
+            for item in value if isinstance(value, list) else value.values():
+                inspect(item)
+    inspect(story)
+    figures = story['figures']
+    for match in re.finditer(r'图\s*(\d+)(?![\d.])', json.dumps(story, ensure_ascii=False)):
+        if not 1 <= int(match[1]) <= len(figures):
+            raise ValueError('DOSSIER_FIGURE_REFERENCE')
+
+
+def validate_figure_copy(story):
+    """Check semantic ownership at authoring and review, including re-review of archives."""
+    validate_rendered_text(story)
+    figures = story['figures']
+    for f in figures:
+        if f.get('family') != 'stock_delta':
+            continue
+        for other in figures:
+            if other.get('family') == 'stock_delta':
+                continue
+            if f.get('analysis') and f['analysis'].strip() == other.get('analysis', '').strip():
+                raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
+        copy = ''.join(f.get(k, '') for k in ('takeaway','analysis','trend','counter'))
+        if (re.search(r'(?:这是|本图是|图列|本图列示)现金流量表补充资料|相对合并净利的差额为', copy)
+                or re.search(r'本图.{0,6}(?:调节量|现金流量表补充资料)|销售收现变动.{0,40}采购付现变动', copy)):
+            raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
 
 
 def publish(folder,out=None,*,catalog_report=False):
@@ -812,6 +937,8 @@ def publish(folder,out=None,*,catalog_report=False):
         alias,name=k.split(':',1);other=lx['_external'][alias];fx=other['facts'][name]
         return '<tr><th>'+H(fx['label'])+'</th><td>'+H(fx['period'])+'</td><td class="number">'+H(fx['yuan'])+'</td><td>另一期原件披露</td><td><a href="'+other['source']['official_announcement']+'#page='+str(fx['page'])+'">'+H(other['issuer']['fiscal_period'])+' 原件 p.'+str(fx['page'])+'</a></td></tr>'
     for i,f in enumerate(story['figures']):
+        if offline and not catalog_report and story.get('evidence_spread')=='SOURCE_BOUND_V1':
+            f=dict(f,_change_axis=True)
         if f['family']=='period_columns':f=dict(f,_external_specs=story.get('external_ledgers',{}))
         allkeys=cited(f);keys=[k for k in allkeys if ':' not in k];external_rows=''.join(source_row(k) for k in dict.fromkeys(allkeys) if ':' in k)
         pages=sorted({ledger['facts'][k]['page'] for k in keys})
@@ -826,6 +953,10 @@ def publish(folder,out=None,*,catalog_report=False):
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
             parts[-1] = parts[-1].replace('</figcaption>', '<p>' + H(f['identity']) + '</p></figcaption>', 1)
+        if story.get('reading_layout') == 'BOUNDED_NATIVE_V1':
+            parts[-1] = parts[-1].replace('data-export="{f["id"]}"', 'data-export="'+H(f['id'])+'"')
+        if f.get('change_table'):
+            parts[-1] = parts[-1].replace('<figcaption>', '<figcaption>' + change_table(lx, f), 1)
         if f.get('editorial_groups'):
             full_rows=''.join('<tr><td>'+H(label)+'</td><td>'+H(str(amount(ledger,expr)))+'</td><td>'+H(role)+'</td></tr>' for label,expr,role in f['rows'])
             parts[-1]=parts[-1].replace('</figure>','<details><summary>展开完整原始变动逐项对账（人民币元）</summary><div class="table-scroll"><table><tr><th>原始变动项目</th><th>精确金额</th><th>会计角色</th></tr>'+full_rows+'</table></div></details></figure>')
@@ -926,10 +1057,19 @@ def publish(folder,out=None,*,catalog_report=False):
                   all(cells.get(k+s,{}).get('source_cells') and cells[k+s]['source_cells'][0].get('bbox')
                       for k in t['keys'] for s in ('','_prior'))]
             if pool:
-                now,old=issuer['fiscal_period'],issuer['comparative_period']
+                from comparison_basis import period_label
+                now,old=map(period_label,(issuer['fiscal_period'],issuer['comparative_period']))
                 appendix='<section id="economic-tests"><h2>变动归因与反向检验</h2>'+chain_exhibit(pool,now,old)+''.join(
                     '<details><summary>'+H(t['question'])+'</summary>'+exhibit(t,now,old)+'</details>' for t in pool)+'</section>'
+                if issuer.get('statement_format') == 'bank':
+                    from evidence_spread import revenue_exhibit
+                    from sector_analysis import bank_revenue
+                    from analysis_workbook import Book
+                    appendix += revenue_exhibit(bank_revenue(Book(ledger)))
                 html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
+            if not catalog_report:
+                reader = (ROOT/'site/report_reader.js').read_text(encoding='utf-8')
+                html = html.replace('</body>', '<script>'+reader+'</script></body>', 1)
         if not catalog_report:
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')
             html = html.replace('<a href="/#companies">返回同一公司研究目录</a>', '')
@@ -937,6 +1077,16 @@ def publish(folder,out=None,*,catalog_report=False):
         html = html.replace('<header class="chapter"', '<div class="chapter"').replace('</p></header>', '</p></div>')
     else:
         html = finalize_publication(code, html, period=issuer['fiscal_period'])
+    if story.get('reading_layout') == 'BOUNDED_NATIVE_V1':
+        if any(f.get('direct_labels') for f in story['figures']):
+            html=html.replace('</style>', '@media(min-width:700px) and (max-width:850px){figure.v2 .native-art{max-width:570px!important}figure.v2#performance .desktop-art,figure.v2#nii-change .desktop-art{display:block}figure.v2#performance .native-art,figure.v2#nii-change .native-art{display:none}figure.v2 .desktop-art svg text{font-size:16px!important}}</style>',1)
+        html = html.replace('</style>', '@media(min-width:500px) and (max-width:850px){'
+                            'figure.v2 .native-art{max-width:450px;margin-inline:auto}}'
+                            'figure.v2{content-visibility:visible;height:auto;min-height:0}</style>', 1)
+        if 'details class="source-reference"' in html:
+            # WebKit reserves the hidden inner table height in nested details.
+            html = html.replace('</style>', 'details.source-reference[open]{display:block}'
+                                'details.source-reference[open] figure.v2{display:flow-root;margin:0;padding:0}</style>', 1)
     target.write_text(html)
     (folder/'figure-briefs.json').write_text(json.dumps({'issuer':code,'report':issuer['fiscal_period'],'source_sha256':source['original_bytes_sha256'],'figure_briefs':briefs},ensure_ascii=False,indent=2)+'\n')
     qa.update(html_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),figures=len(briefs) + (0 if offline else 1));(folder/'qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2)+'\n');print('SOURCE_DOSSIER_PUBLISHED',code,len(briefs),qa['html_sha256']);return target

@@ -148,7 +148,7 @@ class FlowPlan:
         return total
 
 def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=False,
-                       readable_source_rows:bool=False, show_income_shares:bool=False):
+                       readable_source_rows:bool=False, show_income_shares:bool=False, number_sources:bool=False, direct_labels:bool=False):
     total=plan.check()
     if show_income_shares and plan.kind != "TYPE_A_SOURCE_OWN_COST_GP":
         raise ValueError("INCOME_SHARES_REQUIRE_DISCLOSED_SOURCE_COST_AND_GROSS_PROFIT")
@@ -166,7 +166,10 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     gap_src=D(25 if mobile else 70)
     gap_out=D(31 if mobile else 55)
     if mobile:
-        xsrc,xrev,xout=D(15),D(149),D(260)
+        if direct_labels:
+            xsrc,xrev,xout=D(98 if number_sources else 15),D(149),D(239)
+        else:
+            xsrc,xrev,xout=D(32 if number_sources else 15),D(149),D(260)
         left_width=6
         rev_width=D(10)
         # The source legend has one line per real source. Give it its
@@ -216,7 +219,10 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
             # source/ribbon money scales remain completely unchanged.
             # Own line for the source and own line for money: never collide
             # with long Chinese names or the directly readable gross margin.
-            name_label = name if show_income_shares else f'{i+1:02d}  {name}'
+            if direct_labels:
+                name_label = name+f"  {v/total*100:.1f}%"
+            else:
+                name_label = name if show_income_shares else f'{i+1:02d}  {name}'
             out.append(text(12,leg_y,name_label,12 if readable_source_rows else 10,PALETTE["ink"],600,role="source-summary"))
             label=fmt(v)
             if plan.allocations:
@@ -311,9 +317,19 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
     for i,(sid,name,v,sy,thick) in enumerate(src_nodes):
         out.append(rect(xsrc,sy,left_width,thick,PALETTE["source_dark"],
                         f'data-node-id="{esc(sid)}" data-node-yuan="{esc(v)}" data-node-role="source"'))
+        if mobile and number_sources:
+            if direct_labels:
+                out.append(text(92,sy+thick/2-4,name,11,PALETTE["ink"],700,"end",role="source-index"))
+                out.append(text(92,sy+thick/2+10,fmt(v),11,PALETTE["muted"],600,"end"))
+            else:
+                out.append(text(6, sy + thick/2 + 4, f'{i+1:02d}', 12, PALETTE["ink"], 700, role="source-index"))
         if not mobile:
-            out.append(text(24,sy-10,name,16,PALETTE["ink"],700,role="source-item-title"))
-            out.append(text(24,sy+13,fmt(v),15,PALETTE["muted"],600,role="source-item-money"))
+            if direct_labels:
+                out.append(text(xsrc-16,sy+thick/2-8,name+f'  {v/total*100:.1f}%',16,PALETTE["ink"],700,"end",role="source-item-title"))
+                out.append(text(xsrc-16,sy+thick/2+14,fmt(v),15,PALETTE["muted"],600,"end",role="source-item-money"))
+            else:
+                out.append(text(24,sy-10,name,16,PALETTE["ink"],700,role="source-item-title"))
+                out.append(text(24,sy+13,fmt(v),15,PALETTE["muted"],600,role="source-item-money"))
             if plan.allocations:
                 own=[(o,yuan(a)) for s,o,a in plan.allocations if s==sid]
                 profit=sum((a for oid,a in own if next(r for k,_,_,r in plan.outcomes if k==oid)=="profit"),D(0))
@@ -335,7 +351,11 @@ def render_income_sankey(plan:FlowPlan, *, mobile:bool=False, embedded:bool=Fals
         else:
             short=name.replace("营业","").replace("及管理","")
             if len(short)>4: short=short[:4]
-            out.append(text(274,sy+10,short,11.5 if readable_source_rows else 9,
+            if direct_labels:
+                out.append(text(250,sy+10,name,11.5 if readable_source_rows else 9,
+                            label_ink[role] if show_income_shares else color,700))
+            else:
+                out.append(text(274,sy+10,short,11.5 if readable_source_rows else 9,
                             label_ink[role] if show_income_shares else color,700))
     if mobile:
         # The financial outcome list, accounting warning and source note are

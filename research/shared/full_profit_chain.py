@@ -13,6 +13,13 @@ from editorial_bridge import money,wrap_label
 from revenue_period_axis import standalone_revenue_key
 ROOT=Path(__file__).resolve().parents[2]
 
+class ChainNotClosed(ValueError):
+ """A profit stage that does not close: a structured block (stage, operands, residual), not a crash."""
+ def __init__(self,stage,previous,gains,costs,reported):
+  self.detail={'stage':stage,'previous':str(previous),'gains':str(gains),'costs':str(costs),
+               'reported':str(reported),'residual':str(reported-(previous+gains-costs))}
+  super().__init__('CHAIN_STAGE_NOT_CLOSED '+stage)
+
 def amount(bundle,terms):return sum((D(bundle['facts'][k]['yuan'])*D(str(c)) for k,c in terms),D(0))
 def catalog_row(catalog,key):
  """Resolve an issuer row by six-digit code, or a later report period by 'code@period'.
@@ -86,7 +93,7 @@ def compile_chain(bundle):
     if v>0:positive.append([k,c])
     elif v<0:negative.append([k,c])
   p=amount(bundle,positive);q=-amount(bundle,negative)
-  if prev['value']+p-q!=nxt['value']:raise ValueError('CHAIN_STAGE_NOT_CLOSED '+s['id'])
+  if prev['value']+p-q!=nxt['value']:raise ChainNotClosed(s['id'],prev['value'],p,q,nxt['value'])
   gain=None;cost=None;pool=prev
   if p:
    label='少数亏损归属调整' if s['id']=='parent' else '所得税收益' if s['id']=='net' else '营业外收益' if s['id']=='pretax' else '其他营业流入'

@@ -433,6 +433,8 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
     for engine, widths in (("chromium", {1440, 768, 390}), ("webkit", {375})):
         receipt = browser.get(engine + "_receipt")
         proof = (root / receipt).resolve() if isinstance(receipt, str) else None
+        if dossier and receipt==f"visual-qa/{engine}/browser.json":
+            proof=(dossier/receipt).resolve()
         allowed = dossier if dossier is not None else (root / "research/issuers").resolve()
         if proof is not None and not proof.is_relative_to(allowed):
             proof = None
@@ -532,7 +534,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         if len(ids) >= 4:
             answers = [str(chart_reviews.get(fid, {}).get("five_second_answer", "")).strip()
                        if isinstance(chart_reviews.get(fid), dict) else "" for fid in ids]
-            if len(set(answers)) < max(3, len(ids) // 2):
+            if all(len(x)>=15 for x in answers) and len(set(answers)) < max(3, len(ids) // 2):
                 _issue(issues, "CHART_REVIEW_COPYPASTE", "REVISION",
                        "Most charts share an identical generic five-second answer.",
                        "Read each specific rendering and state its distinct accounting finding.")
@@ -684,11 +686,114 @@ def audit_issuer(root, code, *, strict=False):
     return result
 
 
-def audit_dossier(root, dossier, html, *, strict=False):
+def figure_shots(fid):
+    return [f'visual-qa/{engine}/{width}-{fid}.png' for engine, widths in
+            [('chromium', (1440,768,390)), ('webkit', (375,))] for width in widths]
+
+
+def review_binding(folder, html):
+    """Bind the exact compilation inputs, figure order, browser artifacts and output."""
+    def digest(path):
+        return sha256(path.read_bytes()).hexdigest()
+    files = [folder/name for name in ('source-ledger.json', 'publication.json', 'research-brief.json',
+                                      'editorial-manifest.json')] + [html]
+    if (folder/'original.pdf').exists():
+        files.append(folder/'original.pdf')
+    files.extend(sorted(p for p in (folder/'visual-qa').rglob('*') if p.is_file()))
+    return dict(files={str(p.relative_to(folder)):digest(p) for p in files},
+                source=_json(folder/'source-ledger.json')['source']['original_bytes_sha256'],
+                figures=[f['id'] for f in _json(folder/'publication.json')['figures']])
+
+
+def independent_evidence(folder, binding, path, trusted_digest):
+    """Verify a separately pinned reviewer return. This cannot authenticate a human."""
+    raw = path.read_bytes()
+    if not trusted_digest or sha256(raw).hexdigest() != trusted_digest:
+        raise ValueError('INDEPENDENT_RECEIPT_DIGEST')
+    receipt = json.loads(raw)
+    author_digest = sha256((folder/'editorial-self-review.json').read_bytes()).hexdigest()
+    if receipt.get('binding') != binding or receipt.get('author_review_sha256') != author_digest:
+        raise ValueError('INDEPENDENT_REVIEW_DRIFT')
+    reviewers = set()
+    for role in ('finance', 'visual'):
+        item = receipt.get(role) or {}
+        reviewer = str(item.get('reviewer') or '').strip()
+        notes = item.get('figures') or {}
+        if (not reviewer or reviewer in reviewers or item.get('decision') not in ('PASS','FAIL')
+                or not isinstance(notes,dict) or set(notes) != set(binding['figures'])
+                or any(not isinstance(v,str) or len(v.strip()) < 12 or 'NOT_CHECKED' in v for v in notes.values())):
+            raise ValueError('INDEPENDENT_REVIEW_INCOMPLETE '+role)
+        reviewers.add(reviewer)
+    return {role:receipt[role]['decision'] for role in ('finance','visual')}
+
+
+RUBRIC = tuple(f'{group}{i}' for group,n in [('R',5),('V',6)] for i in range(1,n+1))
+
+
+def rubric_ready(item):
+    scores=item.get('scores') if isinstance(item,dict) else None
+    return (isinstance(scores,dict) and set(scores)==set(RUBRIC)
+            and all(type(x) is int and 2<=x<=3 for x in scores.values())
+            and sum(scores.values())*2>=5*len(RUBRIC) and item.get('p0') is False)
+
+
+def review_defects(review,binding):
+    reviews = review.get('chart_reviews')
+    expected = set(binding['figures'])
+    if not isinstance(reviews,dict) or not reviews:
+        yield 'REVIEW_FIGURES_MISSING','No figure review supplied.'
+    elif expected-set(reviews):
+        yield 'REVIEW_FIGURES_INCOMPLETE','Missing reviews for '+str(sorted(expected-set(reviews)))
+    elif any(not isinstance(r,dict) or not r.get('screenshots') for r in reviews.values()):
+        yield 'REVIEW_SCREENSHOTS_UNBOUND','Figure evidence paths are missing.'
+    elif set(reviews)-expected or any(r['screenshots']!=figure_shots(k) for k,r in reviews.items()):
+        yield 'REVIEW_FIGURE_ARTIFACT_DRIFT','Figure IDs or viewport paths changed.'
+    previous=review.get('review_binding')
+    if not isinstance(previous,dict) or not all(previous.get(k) for k in ('files','source','figures')):
+        yield 'REVIEW_INPUT_UNBOUND','No complete input binding supplied.'
+    elif previous!=binding:
+        files=previous['files']
+        if isinstance(files,dict) and any(files.get(k)!=binding['files'].get(k)
+                for k in set(files)|set(binding['files']) if k.endswith(('.png','.svg'))):
+            yield 'REVIEW_FIGURE_ARTIFACT_DRIFT','A bound PNG or SVG changed.'
+        yield 'REVIEW_INPUT_DRIFT','The supplied input binding differs from current bytes.'
+
+
+def author_template(folder,report,figure_ids,offline=True):
+    template = {
+        "status": "NOT_CHECKED",
+        **({"review_binding": report["review_binding"]} if offline else {}),
+        "reviewed_html_sha256": report["html_sha256"],
+        "reviewed_source_pdf_sha256": report["original_pdf_sha256"],
+        "peer_calibration": {"peers": [
+            {"code": p["code"], "html_sha256": p["html_sha256"],
+             "research_delta": "NOT_CHECKED", "visual_delta": "NOT_CHECKED"}
+            for p in report["suggested_peers"][:2]]},
+        "chart_reviews": {fid: {k: "NOT_CHECKED" for k in SELF_REVIEW_FIELDS}
+                          for fid in figure_ids},
+        "independent_human_review": "NOT_CHECKED",
+        "warning": "This is an incomplete author task list. It must not be inserted "
+                   "as PASS, and no screenshot is certified by these placeholders.",
+    }
+    if offline:
+        browser_path = folder/'editorial-self-review.json'
+        if browser_path.is_file():
+            evidence = _json(browser_path)
+            for field in ('required_viewports','browser_evidence'):
+                if field in evidence:
+                    template[field] = evidence[field]
+        for fid,item in template['chart_reviews'].items():
+            item['screenshots'] = figure_shots(fid)
+            item['scores'] = dict.fromkeys(RUBRIC)
+            item['p0'] = None
+    return template
+
+
+def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None, trusted_receipt_sha256=None):
     """Review an offline draft before it has a catalog entry or public URL."""
     from shutil import copyfile
     from tempfile import TemporaryDirectory
-    from source_publication import publish
+    from source_publication import publish, expand_claims, validate_figure_copy
 
     if (not dossier.is_relative_to(root / "work") or not html.is_relative_to(dossier)
             or html.suffix != ".html"):
@@ -703,7 +808,22 @@ def audit_dossier(root, dossier, html, *, strict=False):
                    _json(review_path) if review_path.is_file() else {},
                    _json(root / "site/research_catalog.json"),
                    strict=strict, html_sha=sha256(html.read_bytes()).hexdigest(), dossier=dossier)
+    binding = review_binding(dossier, html)
+    result['review_binding'] = binding
+    review = _json(review_path) if review_path.is_file() else {}
+    chart_reviews=review.get('chart_reviews')
+    if not isinstance(chart_reviews,dict) or not all(rubric_ready(chart_reviews.get(k)) for k in binding['figures']):
+        _issue(result['issues'],'AUTHOR_RUBRIC_PENDING','BLOCK','Missing or insufficient R1–R5/V1–V6 evidence.',
+               'Review all current views, resolve P0 issues and document scores for every figure.')
+        result['blocker_count'] += 1
+        result['verdict'] = 'BLOCK'
+    for code,reason in review_defects(review,binding):
+        _issue(result['issues'],code,'BLOCK',reason,
+               'Open the current dossier and complete a newly bound review.')
+        result['blocker_count'] += 1
+        result['verdict'] = 'BLOCK'
     try:
+        validate_figure_copy(expand_claims(publication, ledger))
         with TemporaryDirectory(prefix="dossier-audit-") as temporary:
             rebuild = Path(temporary)
             for name in ("source-ledger.json", "publication.json", "editorial-manifest.json"):
@@ -716,6 +836,21 @@ def audit_dossier(root, dossier, html, *, strict=False):
                "Verify the current original cells and the source-backed article.")
         result["blocker_count"] += 1
         result["verdict"] = "BLOCK"
+    if strict:
+        report = result
+        try:
+            if not independent_receipt:
+                raise ValueError('INDEPENDENT_RECEIPT_REQUIRED')
+            decisions = independent_evidence(dossier, report['review_binding'], independent_receipt,
+                                             trusted_receipt_sha256)
+            report['bound_external_decisions'] = decisions
+            if set(decisions.values()) != {'PASS'}:
+                raise ValueError('INDEPENDENT_REVIEW_FAILED')
+        except (ValueError, OSError, TypeError, AttributeError) as exc:
+            _issue(report['issues'], 'INDEPENDENT_REVIEW_UNBOUND', 'BLOCK', str(exc),
+                   'Supply independently issued reviews for the exact current dossier.')
+            report['blocker_count'] += 1
+            report['verdict'] = 'BLOCK'
     return result
 
 
@@ -783,13 +918,19 @@ def main():
     parser.add_argument("--out", type=Path, help="Write machine-readable audit JSON")
     parser.add_argument("--review-template", type=Path,
                         help="Scaffold author tasks from current facts; does NOT fill the review")
+    parser.add_argument('--independent-receipt', type=Path)
+    parser.add_argument('--trusted-receipt-sha256', help='Digest supplied independently by the review coordinator')
     a = parser.parse_args()
+    if (a.independent_receipt or a.trusted_receipt_sha256) and not (
+            a.dossier and a.independent_receipt and a.trusted_receipt_sha256 and a.strict):
+        parser.error('Independent evidence requires dossier, strict review and coordinator digest')
     if sum(bool(x) for x in (a.code, a.since, a.dossier)) != 1 or bool(a.dossier) != bool(a.html):
         parser.error("Choose --code, --since, or --dossier with --html")
     root = a.root.resolve()
     if a.dossier:
         codes = None
-        results = [audit_dossier(root, a.dossier.resolve(), a.html.resolve(), strict=a.strict)]
+        results = [audit_dossier(root, a.dossier.resolve(), a.html.resolve(), strict=a.strict,
+                                 independent_receipt=a.independent_receipt, trusted_receipt_sha256=a.trusted_receipt_sha256)]
     else:
         codes = [a.code] if a.code else changed_issuers(root, a.since)
         results = [audit_issuer(root, c, strict=a.strict) for c in codes]
@@ -800,20 +941,7 @@ def main():
         folder = a.dossier or (root / "research/issuers" / codes[0].replace("@", "/"))
         real = folder / "publication.json"
         figure_ids = [x["id"] for x in _json(real)["figures"]]
-        template = {
-            "status": "NOT_CHECKED",
-            "reviewed_html_sha256": report["html_sha256"],
-            "reviewed_source_pdf_sha256": report["original_pdf_sha256"],
-            "peer_calibration": {"peers": [
-                {"code": p["code"], "html_sha256": p["html_sha256"],
-                 "research_delta": "NOT_CHECKED", "visual_delta": "NOT_CHECKED"}
-                for p in report["suggested_peers"][:2]]},
-            "chart_reviews": {fid: {k: "NOT_CHECKED" for k in SELF_REVIEW_FIELDS}
-                              for fid in figure_ids},
-            "independent_human_review": "NOT_CHECKED",
-            "warning": "This is an incomplete author task list. It must not be inserted "
-                       "as PASS, and no screenshot is certified by these placeholders.",
-        }
+        template = author_template(folder,report,figure_ids,bool(a.dossier))
         a.review_template.parent.mkdir(parents=True, exist_ok=True)
         a.review_template.write_text(json.dumps(template, ensure_ascii=False, indent=2)
                                      + "\n", encoding="utf8")

@@ -1,0 +1,109 @@
+{
+  "scope": "Known PDFs and archived statement ledgers. Re-extracted affected comparative rules in memory. No new publication or blind evaluation.",
+  "baseline": "055eb8216368986a8f8040ad232526310d3991e0",
+  "before_errors": [
+    {
+      "i": 1,
+      "unresolved": [
+        [
+          "rev_original",
+          "338375 vs 338375000000"
+        ],
+        [
+          "parent_net_original",
+          "58671 vs 58671000000"
+        ],
+        [
+          "cfo_original",
+          "93348 vs 93348000000"
+        ]
+      ]
+    }
+  ],
+  "after": [
+    {
+      "i": 1,
+      "sha": "7068df1231922b8a2fcfd0336d9ae6550dabf7c7edc152d680089df8cc126bd2",
+      "verified": 197,
+      "derived": [],
+      "archive": [
+        {
+          "key": "rev_original",
+          "page": 8,
+          "printed": "338,375",
+          "scale": "1000000",
+          "source_unit": "百万元",
+          "yuan": "338375000000"
+        },
+        {
+          "key": "parent_net_original",
+          "page": 8,
+          "printed": "58,671",
+          "scale": "1000000",
+          "source_unit": "百万元",
+          "yuan": "58671000000"
+        },
+        {
+          "key": "cfo_original",
+          "page": 8,
+          "printed": "93,348",
+          "scale": "1000000",
+          "source_unit": "百万元",
+          "yuan": "93348000000"
+        }
+      ],
+      "route": "industrial"
+    },
+    {
+      "i": 2,
+      "sha": "eb650c05c94e4bd399b586873b7535881a7bcfbbde5c2f71c7b6d234b4914ae1",
+      "verified": 270,
+      "derived": [
+        "cfo_ex_fin",
+        "cfo_ex_fin_prior"
+      ],
+      "archive": [],
+      "route": "industrial"
+    },
+    {
+      "i": 3,
+      "sha": "0c574ab89f3ba60dde5a9d67aa65f9879578ce09cfbff1d37ca2759eef7f56ea",
+      "verified": 220,
+      "derived": [],
+      "archive": [],
+      "route": "real_estate"
+    },
+    {
+      "i": 4,
+      "sha": "79b59ab2766b653874d9500cc01cd405eef42c39009a072574e7bef73ceafe9b",
+      "verified": 220,
+      "derived": [],
+      "archive": [],
+      "route": "industrial"
+    },
+    {
+      "i": 5,
+      "sha": "974d4eea81266f8f7c6cda3d79ab54e708c342afd66233c3a5ca89aa37e95389",
+      "verified": 172,
+      "derived": [],
+      "archive": [],
+      "route": "bank"
+    },
+    {
+      "i": 6,
+      "sha": "3787b6a6ec1bf480be2092e7bae156bd0f1d1b7f9f28bd9226d038951c788dee",
+      "verified": 180,
+      "derived": [],
+      "archive": [],
+      "route": "insurance"
+    },
+    {
+      "i": 7,
+      "sha": "adf0a2045f52d569890e7ef14d6709dde8c518e18ac4122811a3c3d61a61ac7d",
+      "verified": 226,
+      "derived": [],
+      "archive": [],
+      "route": "securities"
+    }
+  ]
+}

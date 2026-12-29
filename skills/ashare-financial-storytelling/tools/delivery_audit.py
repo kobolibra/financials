@@ -19,6 +19,9 @@ class LayoutError(ValueError):
     pass
 
 
+SPLIT_ROW_PT = 10  # the extractor joins a wrapped item's two cell rows only within 10pt (merge_split_cells)
+
+
 def need(condition, message):
     if not condition:
         raise ValueError(message)
@@ -85,7 +88,7 @@ def reread(doc, ledger, keys):
             before.extend(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])).splitlines())
             start = statement_header(before,title)
             need(start is not None, 'ORIGINAL_SCOPE ' + key)
-            need(not re.search('单位[：:]?(?:千元|万元|百万元)', squash(''.join(before[start:]))), 'ORIGINAL_UNITS ' + key)
+            need(not re.search('(?:单位[：:]?|人民币)(?:千元|万元|百万元)', squash(''.join(before[start:]))), 'ORIGINAL_UNITS ' + key)
         need(
             a['scope'] == 'consolidated' and a['currency'] == 'CNY' and a['unit'] == '元',
             'SCOPE_OR_UNIT ' + key,
@@ -130,16 +133,24 @@ def reread(doc, ledger, keys):
             now = f[base]
             peer = now['source_cells'][0]
             need(
-                a['page'] == now['page'] and abs(peer['bbox'][1] - y) < 6 and peer['bbox'][0] < x,
+                a['page'] == now['page'] and abs(peer['bbox'][1] - y) < SPLIT_ROW_PT and peer['bbox'][0] < x,
                 'PDF_COMPARATIVE_COLUMN ' + key,
             )
             if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1':
-                need(squash(peer['printed']) in left, 'PDF_PEER_ROW ' + key)
+                seen = left
+                if squash(peer['printed']) not in seen:
+                    seen = squash(''.join(w[4] for w in page.get_text('words') if w[0] < x - 1
+                                          and abs(w[1] - peer['bbox'][1]) < 1 and abs(w[3] - peer['bbox'][3]) < 1))
+                need(squash(peer['printed']) in seen, 'PDF_PEER_ROW ' + key)
             from comparison_basis import require_pair
 
             require_pair(ledger, base, key)
         if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1' and base + '_prior' in f and key == base:
             other = f[base + '_prior']['source_cells'][0]
+            if squash(other['printed']) not in right and abs(other['bbox'][1] - y) < SPLIT_ROW_PT:
+                # a wrapped item can print its comparative half a line lower (narrow quarterly tables)
+                right = squash(''.join(w[4] for w in page.get_text('words')
+                                       if w[0] > r - 1 and abs(w[1] - other['bbox'][1]) < 1 and abs(w[3] - other['bbox'][3]) < 1))
             need(other['bbox'][0] > x and squash(other['printed']) in right, 'PDF_CURRENT_COLUMN ' + key)
     return values
 
@@ -200,13 +211,47 @@ def verify_summary(doc, ledger, story):
     return observed
 
 
-def accounting(v, story):
+def cash_row_terms(story):
+    """Operating-cash operands of a reinvestment lead: printed CFO, or CFO with financial-business
+    cash rows taken out (each inflow row subtracted, each outflow row added back) and nothing else."""
+    if story['lead']['mode'] != 'reinvestment':
+        return [['cfo', 1]]
+    terms = next(t for _, t in story['lead']['rows'] if t != [['cash_capex', -1]])
+    need(terms[0] == ['cfo', 1] and all(
+        k.startswith('fincf_') and s == (-1 if k.endswith('_in') else 1 if k.endswith('_out') else 0)
+        for k, s in terms[1:]), 'ADJUSTED_CASH_TERMS')
+    return terms
+
+
+def conversion_legs(v, rows, ledger):
+    captions = {'net_profit':'合并净利润', 'inventory_release':'存货调节',
+                'operating_ar_change':'经营性应收调节', 'operating_ap_change':'经营性应付调节'}
+    keys = ['net_profit', *ledger['cash_reconciliation_keys']]
+    need(len(keys) == len(set(keys)) and set(captions) <= set(keys), 'ADJUSTMENT_SET')
+    need(all(sum(v[k+suffix] for k in keys)==v['cfo'+suffix] for suffix in ('','_prior')), 'ADJUSTMENT_CLOSURE')
+    need(len(rows)==len(keys) and {r[1][0][0] for r in rows}==set(keys), 'ADJUSTMENT_ROWS')
+    for label, terms in rows:
+        k = terms[0][0]
+        need(terms==[[k,1]] and label == (captions[k] if k in captions else ledger['facts'][k]['label']),
+             'ADJUSTMENT_CAPTION')
+    return [v[k]-v[k+'_prior'] for k in keys]
+
+
+def accounting(v, story, ledger=None):
     def eq(key, expected):
         need(v[key] == expected, 'SUBTOTAL ' + key)
 
+    # 营业总收入 of a group with a finance company also carries 利息收入 / 手续费及佣金收入 (or their net
+    # lines), and 营业总成本 their expense legs; a net line replaces its gross pair.
+    income = ('nii' if 'nii' in v else 'fin_interest_income', 'fee_net' if 'fee_net' in v else 'fee_income', 'earned_premium')
+    costs = tuple(k for k in ('fin_interest_expense', 'fee_expense', 'surrender', 'claims_net', 'reserve_net',
+                              'policy_dividend', 'reinsurance_cost')
+                  if not (k == 'fin_interest_expense' and 'nii' in v or k == 'fee_expense' and 'fee_net' in v))
     eq(
         'operating_profit',
         v['rev']
+        + sum(v[k] for k in income if k in v)
+        - sum(v[k] for k in costs if k in v)
         - sum(v[k] for k in ('cogs', 'selling', 'admin', 'rd_expense', 'tax_surcharge', 'finance') if k in v)
         + sum(
             v[k]
@@ -242,15 +287,8 @@ def accounting(v, story):
 
     mode = story['lead']['mode']
     if mode == 'conversion':
-        legs = {
-            k: delta(k)
-            for k in ['net_profit', 'inventory_release', 'operating_ar_change', 'operating_ap_change']
-        }
         total = delta('cfo')
-        rest = total - sum(legs.values())
-        expected = list(legs.values())
-        if rest or len(story['lead']['rows']) > 4:
-            expected.append(rest)
+        expected = conversion_legs(v,story['lead']['rows'],ledger)
     elif mode == 'gross':
         expected = [delta('rev'), -delta('cogs')]
         total = sum(expected)
@@ -265,7 +303,8 @@ def accounting(v, story):
         core = delta('adjusted_parent' if mode == 'quality' else 'pretax')
         expected = [core, total - core]
     elif mode == 'reinvestment':
-        expected = [delta('cfo'), -delta('cash_capex')]
+        cash = cash_row_terms(story)
+        expected = [sum(delta(k) * s for k, s in cash), -delta('cash_capex')]
         total = expected[0] + expected[1]
     elif mode == 'direct':
         total = delta('cfo')
@@ -289,9 +328,15 @@ def accounting(v, story):
         if name.startswith('d_') and name[2:] in v:
             need(n == delta(name[2:]), 'PERIOD_CHANGE ' + name)
     need(
-        result['gp'] == v['rev'] - v['cogs'] and result['surplus'] == v['cfo'] - v['cash_capex'],
+        result['gp'] == v['rev'] - v['cogs']
+        and result['surplus'] == sum(v[k] * s for k, s in cash_row_terms(story)) - v['cash_capex'],
         'DERIVED_AMOUNTS',
     )
+    if 'd_surplus' in result:
+        expected = sum(delta(k)*s for k,s in cash_row_terms(story)) - delta('cash_capex')
+        need(result['d_surplus'] == expected, 'REINVESTMENT_COMPARATIVE_SCOPE')
+    if 'group_surplus' in result:
+        need(result['group_surplus'] == v['cfo']-v['cash_capex'], 'GROUP_REINVESTMENT_SCOPE')
     for i, (_, terms) in enumerate(story['lead']['rows']):
         need(terms and all(sign in (-1, 1) for _, sign in terms), 'INVALID_LEG')
         expected_terms = [(key, sign) for k, s in terms for key, sign in ((k, s), (k + '_prior', -s))]
@@ -303,7 +348,7 @@ def accounting(v, story):
     ranked = sorted(range(len(impacts)), key=lambda i: -abs(impacts[i]))
     driver = next((i for i in ranked if impacts[i] * total > 0), None)
     need(driver is not None and story['lead']['driver'] == driver, 'WRONG_DRIVER')
-    need(story['lead']['challenger'] == next(i for i in ranked if i != driver), 'WRONG_RIVAL')
+    need(story['lead']['challenger'] == next((i for i in ranked if impacts[i]*total < 0), next(i for i in ranked if i != driver)), 'WRONG_RIVAL')
     return result
 
 
@@ -505,7 +550,8 @@ def verify_identity(doc, code, name):
     return (
         name in front[0]
         and {x for s in front for x in re.findall(pattern, s)} == {code}
-        and any(name in s and '公司信息' in s and code in re.findall(pattern, s) for s in front)
+        # the identity table is headed 公司信息 or 公司简介 (股票简称 / 股票代码 / 公司的中文名称)
+        and any(name in s and re.search('公司信息|公司简介', s) and code in re.findall(pattern, s) for s in front)
     )
 
 
@@ -515,7 +561,57 @@ def filing_cover(doc, code, name, period):
     }[period[4:]] + '报告'
     front = squash(doc[0].get_text())
     if '香港聯合交易所' not in front or '股份代號' not in front:
-        return verify_identity(doc, code, name) and name in front and title in front
+        from start_report import listing_codes, COMPANY, legal_names, profile_codes, PROFILE_WINDOW
+        pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
+        from fin_intake import split_report_title
+        image_first = not front and len(doc)>1
+        if image_first and len(doc)>2:
+            pages.append(doc[2].get_text())
+        joined = ''.join(map(squash, pages))
+        split=split_report_title(pages)
+        if split and split[0]+'年'+split[1]+'报告'!=title:
+            return False
+        if split:
+            joined+=title
+        titles = set(re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告', joined))
+        if not titles or any(x not in (title, title.replace('年','',1)) for x in titles):
+            return False
+        if re.search(r'报告(?:全文)?摘要', joined):
+            return False
+        names = legal_names(pages)
+        for line in map(squash, '\n'.join(pages).splitlines()):
+            head = re.split(r'20[0-9]{2}年?', line)[0]
+            if COMPANY.fullmatch(head):
+                names.add(head)
+        codes = listing_codes(pages)
+        profiles = [doc[i].get_text() for i in range(min(len(doc), PROFILE_WINDOW))
+                    if '公司股票简况' in squash(doc[i].get_text())]
+        if profiles:
+            for profile in profiles:
+                rows = [squash(x) for x in profile.splitlines()]
+                if 'A股' in rows and '股票代码' in rows and not profile_codes([profile]) and 'H股' not in rows:
+                    return False
+            codes |= profile_codes(profiles) | listing_codes(profiles)
+            names |= legal_names(profiles)
+            for text in map(squash,profiles):
+                if re.search(r'报告(?:全文)?摘要',text) or any(
+                        x not in (title,title.replace('年','',1)) for x in
+                        re.findall(r'20[0-9]{2}年?(?:半年度|中期|第?一季度|第?三季度|年度)报告',text)):
+                    return False
+        if names - {name} or codes - {code}:
+            return False
+        if image_first:
+            # A blank text layer cannot establish identity. Require a separate
+            # listing record and an adjacent named title, without guessing OCR.
+            profile_pages=[doc[i].get_text() for i in range(1,min(len(doc),PROFILE_WINDOW))
+                           if re.search('公司股票简况|公司信息|公司简介',squash(doc[i].get_text()))]
+            return (name in joined and name in ''.join(map(squash,profile_pages))
+                    and (listing_codes(profile_pages)|profile_codes(profile_pages))=={code}
+                    and not legal_names(profile_pages)-{name})
+        if verify_identity(doc, code, name) and name in front:
+            return True
+        return (names == {name} and codes == {code} and name in joined
+                and (name in front or code in front or title in front))
     # H-share announcement enclosing an A-share original. Require the same
     # legal name, period and a unique A-share cover, preserving physical pages.
     traditional = str.maketrans('團報證碼稱', '团报证码称')
@@ -566,7 +662,7 @@ def inspect(folder, source, path):
         need(filing_cover(doc, story['issuer'], story['name'], story['period']), 'COVER')
         values = reread(doc, l, keys)
         summary = verify_summary(doc, l, story)
-        amounts = accounting(values, story)
+        amounts = accounting(values, story, l)
         from material_review import check_notes, verify_captions
 
         verify_captions(doc, l)

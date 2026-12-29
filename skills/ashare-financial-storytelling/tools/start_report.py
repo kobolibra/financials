@@ -49,6 +49,21 @@ def listing_codes(pages):
     return codes
 
 
+PROFILE_WINDOW = 40
+
+
+def profile_pages(doc):
+    """Company-profile pages (公司简介 / 公司信息 / 公司基本情况 with a mainland exchange) in the front matter."""
+    out = []
+    for i in range(min(PROFILE_WINDOW, len(doc))):
+        page = doc[i].get_text()
+        flat = intake.squash(page)
+        if (re.search(r'公司简介|公司信息|公司基本情况', flat)
+                and re.search(r'上海证券交易所|深圳证券交易所|北京证券交易所', flat)):
+            out.append(page)
+    return out
+
+
 def profile_codes(pages):
     """Only the issuer's stock profile, with a mainland exchange and adjacent A-share cells."""
     codes = set()
@@ -58,11 +73,12 @@ def profile_codes(pages):
         rows = [intake.squash(line) for line in page.splitlines() if line.strip()]
         for i, row in enumerate(rows[:-3]):
             header = rows[max(0, i-6):i]
-            if row != 'A股' or '公司股票简况' not in header or '股票代码' not in header:
+            if row != 'A股' or not any(re.fullmatch(r'(?:(?:[一二三四五六七八九十百0-9X]+)[、.．])?公司股票简况', h) for h in header) or '股票代码' not in header:
                 continue
             exchange = exchanges.get(rows[i+1])
             m = re.fullmatch('(' + A_SHARE + r')(?:\.(SH|SZ|BJ))?', rows[i+3])
-            if m and exchange and m[2] in (None, exchange):
+            if m and exchange and m[2] in (None, exchange) and exchange == (
+                    'SH' if m[1][0]=='6' else 'SZ' if m[1][0] in '03' else 'BJ'):
                 codes.add(m[1])
     return codes
 
@@ -88,6 +104,8 @@ def identity(pdf, supplied_code=None, supplied_name=None):
     with intake.pymupdf().open(pdf) as doc:
         text = [page.get_text() for page in list(doc)[:12]]
         # An explicit issuer code on the cover outranks affiliates listed in the glossary.
+        if not supplied_code and len(listing_codes(text[:2])) > 1:
+            raise SystemExit('ISSUER_CONFLICTING_COVER_CODES')
         codes = listing_codes(text[:1])
         if not codes:
             codes = listing_codes(text)
@@ -95,6 +113,10 @@ def identity(pdf, supplied_code=None, supplied_name=None):
             codes = {code for page in text for code in dual_listing_codes(page)}
         if not codes:
             codes = set(FALLBACK_CODE.findall(' '.join(text)))
+        if not codes:
+            # A long A+H(+GDR) annual report can open with image-only covers and a long chairman's
+            # letter; its 公司简介 page ("A 股代码：601601") then sits beyond the first 12 pages.
+            codes = listing_codes(profile_pages(doc))
         if not supplied_code and len(codes) != 1:
             profile = profile_codes(page.get_text() for page in doc)
             if len(profile) == 1 and (not codes or profile <= codes):
@@ -107,6 +129,11 @@ def identity(pdf, supplied_code=None, supplied_name=None):
         names = [line for line in cover_lines if COMPANY.fullmatch(line)]
         if not names:
             names = [name for line in cover_lines for name in COMPANY.findall(line)]
+        if not names and len(text)>1:
+            names = [line for line in map(intake.squash,text[1].splitlines())
+                     if COMPANY.fullmatch(line)]
+            if not names:
+                names = [m[1] for m in re.finditer('('+COMPANY.pattern+r')(?=20[0-9]{2}年)', intake.squash(text[1]))]
         if not supplied_name and not names:
             labels = legal_names(text)
             if not labels:
@@ -115,6 +142,12 @@ def identity(pdf, supplied_code=None, supplied_name=None):
                 names = list(labels)
         if not supplied_name and not names:
             raise SystemExit('ISSUER_IDENTITY_REQUIRES_FULL_LEGAL_NAME: inspect the original cover and pass --name')
+        if not supplied_name and len(set(names)) != 1:
+            raise SystemExit('ISSUER_CONFLICTING_LEGAL_NAMES')
+        if not supplied_code and any('公司股票简况' in intake.squash(p) for p in (doc[i].get_text() for i in range(min(len(doc),PROFILE_WINDOW)))):
+            from delivery_audit import filing_cover
+            if not filing_cover(doc, code, supplied_name or names[0], ident['fiscal_period']):
+                raise SystemExit('ISSUER_PROFILE_CONFLICT')
         return code, supplied_name or names[0], ident['fiscal_period']
 
 
@@ -132,9 +165,19 @@ def main(argv=None, *, require_source_coverage=True):
     if args.formal and not args.deliver:
         parser.error('--formal requires --deliver')
     if args.deliver:
-        from delivery import clean_root
+        from delivery import clean_root, guarded
         clean_root(args.work_root, args)
+        os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
+        # every delivery leaves a receipt: delivered (0), blocked by a gate (2) crashed (3), or pending formal review (4)
+        status = guarded(args.work_root, lambda: prepare(args, require_source_coverage), formal=args.formal)
+        if status:
+            raise SystemExit(status)
+        return None
     os.environ['FINANCIALS_DOSSIER_ROOT'] = args.work_root
+    return prepare(args, require_source_coverage)
+
+
+def prepare(args, require_source_coverage):
     code, name, period = identity(args.pdf, args.code, args.name)
     dossier = Namespace(code=code, period=period, name=name, short=args.short or name,
                         pdf=args.pdf, url=args.url, candidate=True, route=None, force=False,
@@ -147,6 +190,8 @@ def main(argv=None, *, require_source_coverage=True):
     ledger = json.loads((base / 'source-ledger.json').read_text())
     # The pinned pre-coverage fixtures replay their original authored briefs.
     ledger['issuer']['analysis_workbook_version'] = workbook.VERSION if require_source_coverage else 1
+    if not require_source_coverage:
+        ledger['issuer'].pop('fact_schema', None)  # frozen pre-contract replays stay legacy ledgers
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     try:
         intake.cmd_auto(dossier)
@@ -155,8 +200,15 @@ def main(argv=None, *, require_source_coverage=True):
         pages = {int(p.stem[1:]): re.sub(r'\s+', '', p.read_text(encoding='utf-8'))
                  for p in sorted((base / 'extracted').glob('p*.txt'))}
         signals = builder.rc.text_sector_signals(pages)
-        if signals != ledger['issuer'].get('sector_text_signals', {}):
-            ledger['issuer']['sector_text_signals'] = signals
+        business = builder.rc.business_text_signals(pages)
+        if (signals != ledger['issuer'].get('sector_text_signals', {})
+                or business != ledger['issuer'].get('business_text_signals', {})):
+            if signals != ledger['issuer'].get('sector_text_signals', {}):
+                ledger['issuer']['sector_text_signals'] = signals
+            if business:
+                ledger['issuer']['business_text_signals'] = business
+            else:
+                ledger['issuer'].pop('business_text_signals', None)
             (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
         plan = builder.rc.assess(ledger)
         opportunities = discovery.build_index(base, plan, ledger['source']['physical_pages_observed'])
@@ -167,7 +219,8 @@ def main(argv=None, *, require_source_coverage=True):
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
     if args.deliver:
         from delivery import deliver
-        return deliver(base, ledger, opportunities, formal=args.formal)
+        deliver(base, ledger, opportunities, formal=args.formal)
+        return base
     book = workbook.write(base, ledger, opportunities)
     print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
           'high', len(workbook.material_ids(book)))

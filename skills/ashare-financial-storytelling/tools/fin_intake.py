@@ -96,6 +96,22 @@ def to_decimal(printed: str) -> Decimal:
 
 
 # ---------------------------------------------------------------- init
+def split_report_title(pages):
+    """Year and report kind as separate cover lines, in either order."""
+    lines=[squash(x) for page in pages for x in page.splitlines() if x.strip()]
+    years={x[:4] for x in lines if re.fullmatch(r'20[0-9]{2}年?',x)}
+    kinds={x[:-2] for x in lines if re.fullmatch(r'(半年度|年度|第?一季度|第?三季度|中期)报告',x)}
+    if len(years)!=1 or len(kinds)!=1 or any('摘要' in x for x in lines):
+        return None
+    year,kind=next(iter(years)),next(iter(kinds))
+    if any(y!=year or k!=kind for y,k in re.findall(
+            r'(20[0-9]{2})年?(半年度|年度|第?一季度|第?三季度|中期)报告',''.join(lines))):
+        return None
+    if any(abs(i-j)<=3 for i,x in enumerate(lines) if x in (year,year+'年')
+           for j,y in enumerate(lines) if y==kind+'报告'):
+        return year,kind
+
+
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
@@ -104,6 +120,10 @@ def detect_identity(doc, code: str) -> dict:
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
         match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
     identity_period = (match[1], REPORT_KIND[match[2]]) if match else None
+    if not identity_period:
+        split=split_report_title([doc[i].get_text() for i in range(min(3,len(doc)))])
+        if split:
+            identity_period=(split[0],REPORT_KIND[split[1]])
     if not identity_period:
         # A bilingual annual cover may have only a traditional short title.
         # Require an isolated year/title line and a matching repeated running header.
@@ -117,9 +137,10 @@ def detect_identity(doc, code: str) -> dict:
     if "摘要" in cover[: cover.find("报告") + 6]:
         sys.exit("REPORT_ABSTRACT_NOT_ACCEPTED: use the complete report, not 摘要")
     year, kind = identity_period
-    identity_page = next((i + 1 for i in range(min(len(doc), 12)) if code in doc[i].get_text()), None)
+    # same front-matter window as start_report.PROFILE_WINDOW (long A+H+GDR annual reports)
+    identity_page = next((i + 1 for i in range(min(len(doc), 40)) if code in doc[i].get_text()), None)
     if identity_page is None:
-        sys.exit("ISSUER_CODE_NOT_FOUND_IN_FIRST_12_PAGES")
+        sys.exit("ISSUER_CODE_NOT_FOUND_IN_FRONT_MATTER")
     audited = "NOT_DETERMINED"
     # Short quarterly reports state the audit status on the last page.
     text = squash("".join(doc[i].get_text() for i in (range(len(doc)) if len(doc) <= 40 else range(8))))
@@ -182,7 +203,8 @@ def cmd_init(a) -> None:
                 issuer["filing_sha256"] = sha
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
                 issuer["editorial_selection_version"] = version
-            text = squash("".join(page.get_text() for page in list(doc)[:30]))
+            from comparison_basis import basis_text
+            text = basis_text(squash("".join(page.get_text() for page in list(doc)[:30])))
             issuer["restatement_review_required"] = (
                 "调整前" in text and "调整后" in text
                 and any(word in text for word in ("追溯调整", "重述")))
@@ -196,6 +218,8 @@ def cmd_init(a) -> None:
             issuer["flow_columns"] = ident["flow_columns"]
         if a.route:
             issuer["route"] = a.route
+        import fact_fields
+        issuer["fact_schema"] = fact_fields.SCHEMA  # new ledgers: every fact must carry the eight fields
         ledger = {"issuer": issuer,
                   "source": {"official_announcement": a.url, "original_bytes_sha256": sha,
                              "original_bytes_gate": "COMPLETE_ARCHIVED_PDF_SHA_PASS",
@@ -275,6 +299,25 @@ def join_accounting_parentheses(words):
     return result
 
 
+def drop_margin_tabs(words):
+    """Remove a vertical section tab printed in the page margin (经 营 绩 … 公 司 治 理 stacked).
+
+    Its single characters sit right of every amount, at one x position, one under another; on a
+    statement row they would glue onto the label (“税金及附加其”).  Only a run of at least three
+    single CJK characters at the same x, beyond the right edge of all numbers, is removed.
+    """
+    numbers = [w[2] for w in words if NUMBER.match(w[4].strip())]
+    if not numbers:
+        return words
+    edge = max(numbers)
+    single = [w for w in words if w[0] > edge and re.fullmatch(r"[\u3400-\u9fff]", w[4].strip())]
+    columns = {}
+    for w in single:
+        columns.setdefault(round(w[0]), []).append(w)
+    tabs = {id(w) for ws in columns.values() if len(ws) >= 3 for w in ws}
+    return [w for w in words if id(w) not in tabs] if tabs else words
+
+
 def rows_on_page(page) -> list[dict]:
     """Group words into visual rows; numeric tokens become indexed columns.
 
@@ -282,7 +325,7 @@ def rows_on_page(page) -> list[dict]:
     table; they are never numbers. Labels that a narrow column wrapped across
     several lines are attached to the nearest row that contains wrapped cells.
     """
-    words = merge_wrapped(sorted(page.get_text("words"), key=lambda w: (round(w[1], 0), w[0])))
+    words = merge_wrapped(sorted(drop_margin_tabs(page.get_text("words")), key=lambda w: (round(w[1], 0), w[0])))
     words.sort(key=lambda w: ((w[1] + w[3]) / 2, w[0]))
     rows: list[list] = []
     for w in words:
@@ -457,7 +500,16 @@ def build_fact(doc, ledger: dict, key: str, spec: dict) -> dict:
         fact["denominator_definition"] = spec["denominator_definition"]
     if scale != 1 or cell["printed"].startswith(("(", "（")):
         fact["source_cells"][0]["unit_scale"] = str(scale)
+    if spec.get("table"):
+        # The printed table title, as reviewed; required for a current-schema (eight-field) ledger.
+        fact.update(table=spec["table"], table_title_basis="REVIEWED_SPEC")
     return fact
+
+
+def annotate_if_current(ledger: dict) -> None:
+    import fact_fields
+    if ledger.get("issuer", {}).get("fact_schema") == fact_fields.SCHEMA:
+        fact_fields.annotate(ledger)
 
 
 def cmd_basis(a) -> None:
@@ -504,6 +556,7 @@ def cmd_basis(a) -> None:
         ledger.setdefault("comparison_basis", {})[key] = rule
         if status != "unconfirmed":
             require_pair(ledger, key, key + "_prior")
+    annotate_if_current(ledger)
     (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
 
 
@@ -521,6 +574,7 @@ def cmd_facts(a) -> None:
     if errors and not a.partial:
         sys.exit(2)
     ledger["facts"].update(built)
+    annotate_if_current(ledger)
     (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
     print(f"FACTS_WRITTEN {len(built)} (errors {len(errors)})")
 
@@ -563,6 +617,7 @@ def cmd_auto(a) -> None:
     if 'analysis_workbook_version' not in ledger['issuer']:
         ledger['issuer']['statement_layout_version'] = 2
     result = se.extract(doc, rows_on_page, squash)
+    unit_check = se.summary_unit_check(doc, result, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])
     import notes_extract as ne
@@ -573,12 +628,19 @@ def cmd_auto(a) -> None:
         else:
             ledger.pop('revenue_partition', None)
         quarter = ne.quarterly_key_figures(doc, rows_on_page, squash, se.unit_of, facts)
+        for f in quarter.values():
+            f.setdefault('table', '主要会计数据和财务指标（本报告期列）')
+            f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
         note_facts = {**quarter, **note_facts}
         if quarter.get('q3_rev'):
             report_columns = ledger['issuer'].setdefault('flow_columns', {})
             report_columns['本报告期'] = quarter['q3_rev']['period']
     if result["format"] == 'bank' and ledger['issuer'].get('offline_candidate'):
-        note_facts.update(ne.bank_average_balances(doc, rows_on_page, squash, facts))
+        averages = ne.bank_average_balances(doc, rows_on_page, squash, facts)
+        for f in averages.values():
+            f.setdefault('table', '主要资产负债项目平均余额及利率表')
+            f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
+        note_facts.update(averages)
     collisions = note_key_collisions(facts, note_facts)
     if collisions:
         # A note row (e.g. 资产减值准备 in the cash reconciliation) must never be silently replaced by a
@@ -590,8 +652,13 @@ def cmd_auto(a) -> None:
               "mapped_keys": len(result["facts"]), "facts": len(facts), "identities_passed": len(ok), "identities_failed": bad,
               "unmapped_rows": [f"{u['statement']} p{u['page']} {u['label']} = {u['current']}" for u in result["unmapped"]],
               "conflicts_with_existing_ledger": conflicts, "notes": result["notes"], "aliases": result.get("aliases", []),
-              "source_anomalies": result.get("source_anomalies", []), "notes_tables": notes_report}
+              "source_anomalies": result.get("source_anomalies", []), "notes_tables": notes_report,
+              "statement_units": {"source": result.get("unit_source", {}), **unit_check}}
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if unit_check["conflicts"] or unit_check["unproven"]:
+        # A unit that is not printed, or that disagrees with the summary table, multiplies every amount.
+        sys.exit("AUTO_STATEMENT_UNIT_UNPROVEN " + json.dumps(
+            {"conflicts": unit_check["conflicts"], "unproven": unit_check["unproven"]}, ensure_ascii=False))
     if bad:
         print("AUTO_IDENTITY_RESIDUAL: a residual means a line item was missed or mis-signed; inspect the unmapped rows of that "
               "statement and add a synonym to statement_extract.CANON (with a regression test), never a company-specific patch", file=sys.stderr)
@@ -617,9 +684,11 @@ def cmd_auto(a) -> None:
             reviewed = {row["id"]: row for row in previous.get("items", [])} if previous.get("source_sha256") == sha else {}
             ledger["unmapped_review"] = {"source_sha256": sha, "items": [reviewed.get(row["id"], row) for row in items]}
         if ledger["issuer"].get("comparison_review_pages"):
-            from comparison_basis import equal_comparatives
-            for k, rule in equal_comparatives(ledger, doc, rows_on_page).items():
-                ledger.setdefault("comparison_basis", {}).setdefault(k, rule)
+            from comparison_basis import adopt_comparatives, equal_comparatives
+            adopt_comparatives(ledger, equal_comparatives(ledger, doc, rows_on_page))
+        from research_capabilities import adopt_financial_subsidiary_cash
+        adopt_financial_subsidiary_cash(ledger)
+        annotate_if_current(ledger)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
