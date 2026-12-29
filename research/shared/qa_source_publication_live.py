@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
 from qa_editorial_migration import audit,check_vector
 from audit_delivery_matrix import MEASURE
+from qa_catalog_navigation import open_catalog_report
 from live_route_evidence import make_live_navigation_receipt
 from source_publication_audit import check_vector_source
 SITE='https://financials-in-visuals.pages.dev'
@@ -46,7 +47,7 @@ def run(out=None):
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(SITE+'/',wait_until='load');assert page.locator('a.company').count()==len(catalog['issuers'])
     if engine=='chromium':page.screenshot(path=str(folder/f'live_directory_{width}.png'),full_page=True)
-    page.locator(('a.update-card' if '@' in key else 'a.company')+'[href="'+issuer['href']+'"]').click();page.wait_for_url(re.compile(('/'+re.escape(issuer['href'][1:-5]) if '@' in key else '/'+code)+r'(?:\.html)?(?:[?#].*)?$'));article_url=page.url;page.evaluate('document.fonts.ready')
+    page=open_catalog_report(page,issuer['href'],errors);article_url=page.url;page.evaluate('document.fonts.ready')
     response=page.request.get(page.url);assert response.body()==(ROOT/'public'/issuer['href'].lstrip('/')).read_bytes()
     check_reader(page);check_reader(page,expanded=True)
     observed=page.evaluate(MEASURE);assert observed['body']['scroll']<=observed['body']['client']+1
@@ -99,7 +100,7 @@ def run(out=None):
     page.locator('a[href="/#companies"]').first.click();page.wait_for_url(re.compile('/#companies$'));back_url=page.url;nav=make_live_navigation_receipt(report_url=article_url,back_url=back_url,code=code,origin=SITE,report_route=issuer['href'])
     assert not errors,errors
     if engine=='chromium':views.append({'width':width,'supplemental_economics_exports':economics_exports,**nav,'back_to_same_home':'PASS','no_page_horizontal_overflow':'PASS','real_live_screenshots':'PASS','all_source_figures':issuer['figures']})
-    page.close()
+    page.context.close()
    receipt={'schema_version':1,'issuer':code,**({'period':issuer['period']} if '@' in key else {}),'status':'PASS','verified_git_commit':git_sha,'pdf_sha256':pdf_sha,'actual_publication_action':('https://github.com/kobolibra/financials/actions/runs/'+os.environ['GITHUB_RUN_ID']) if os.environ.get('GITHUB_RUN_ID') else str((folder/'live-release-receipt.json').relative_to(ROOT)),'execution_provenance':'GITHUB_ACTIONS_REAL_PUBLIC_BROWSER' if os.environ.get('GITHUB_RUN_ID') else 'LOCAL_REAL_PUBLIC_BROWSER_NOT_ACTIONS','actual_full_content_sha256_equals_repository_main_'+code:hashlib.sha256((ROOT/'public'/issuer['href'].lstrip('/')).read_bytes()).hexdigest(),'actual_full_content_sha256_equals_repository_main_index':hashlib.sha256(home).hexdigest(),'all_11_issuer_external_routes':'PASS','actual_catalog_issuer_count':len(catalog['issuers']),'real_chromium_viewports':views,'additional_webkit_checks':extra,'screenshots':[{'name':f.name,'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'bytes':f.stat().st_size} for f in sorted(folder.glob('live_*.png'))],'independent_human_finance_and_art':'NOT_CHECKED','complete_figure_receipt':str((out/'all-financial-figures/result.json').relative_to(ROOT))}
    (folder/'live-release-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n');receipts.append(receipt);print('SOURCE_PUBLICATION_REAL_PRODUCTION_PASS',key,git_sha,flush=True)
   chrome.close();webkit.close()
