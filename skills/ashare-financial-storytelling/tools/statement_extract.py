@@ -605,10 +605,14 @@ def futures_columns(doc, pages, squash):
     if not any(re.search('业务主要包括[：:]期货经纪业务[^。]*风险管理业务',squash(p.get_text())) for p in doc):
         return {}
     refs = {}
-    for p,text in texts.items():
+    years = []
+    for p in texts:
         for header in (p,p-1):
             if header not in texts or not re.search(r'合并利润表.*项目附注20\d\d年半年度20\d\d年半年度',texts[header]):
                 continue
+            years = re.findall(r'20\d\d(?=年半年度)',texts[header].rsplit('项目附注',1)[1])
+            if len(years)!=2 or int(years[0])!=int(years[1])+1:
+                return {}
             boxes = [w for w in doc[header-1].get_text('words') if w[4]=='附注']
             if not boxes:
                 continue
@@ -621,7 +625,7 @@ def futures_columns(doc, pages, squash):
             text=squash(doc[p-1].get_text())
             if '合并现金流量表' in text:
                 boxes=[w for w in doc[p-1].get_text('words') if w[4]=='附注']
-                if not boxes or not re.search('项目附注20[0-9]{2}年半年度20[0-9]{2}年半年度',text):
+                if not boxes or '项目附注'+years[0]+'年半年度'+years[1]+'年半年度' not in text:
                     break
                 left,right=boxes[-1][0],boxes[-1][2]
                 for page in pages['cf']:
@@ -707,6 +711,9 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if legacy_bank_labels and lab in ('其他业务支出', '归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
                     continue
                 key = None
+                if st=='is' and p in refs and any(k in used and kind=='is' and rx.match(lab)
+                        for k,kind,rx,_ in CANON_RE if k in FUTURES_REVENUE+FUTURES_COST):
+                    raise ValueError('FUTURES_DUPLICATE_COMPONENT '+lab)
                 if st=='is' and p in refs and lab=='期货风险准备支出':
                     if 'futures_reserve' in used:
                         raise ValueError('FUTURES_DUPLICATE_RESERVE')

@@ -323,7 +323,9 @@ def require_source_coverage(ledger, figures):
         coverage(ledger,figures)
     elif fmt == 'general':
         require_industrial_coverage(ledger, figures)
-        if ledger['issuer'].get('offline_candidate') and 'cfo_ex_fin' in ledger['facts']:
+        if ledger['issuer'].get('offline_candidate') and ('cfo_ex_fin' in ledger['facts'] or
+                (ledger.get('financial_subsidiary_cash') or {}).get('status')=='SEPARATED' or
+                ledger['issuer'].get('cash_basis_version')==2):
             from signed_panel import validate_cash,cash_effects
             levels=[f for f in figures if f['id']=='cash-reinvestment']
             if len(levels)!=1:

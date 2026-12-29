@@ -511,7 +511,7 @@ def build(ledger, wb, notes):
         + next_metric
         + '同比贡献'
         + ('不大于零' if sign else '不小于零')
-        + '，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。'
+        + '，或贡献仍同向但被其他项追平或超过，就撤回单独主导判断。若比较基础变化或缺明细，暂不判定。'
     )
     links = {
         'quality': ['exception', 'cash_reason'],

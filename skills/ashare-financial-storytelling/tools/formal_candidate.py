@@ -81,6 +81,7 @@ def stock_copy(spec, claims):
 
 
 def compile_article(ledger, brief, story):
+    from decimal import Decimal
     import fact_fields
     fact_fields.require(ledger)  # current-schema facts must carry all eight evidence fields
     import v2_builder as vb
@@ -195,6 +196,8 @@ def compile_article(ledger, brief, story):
             fig['analysis'] = '每百元收入留下 [r:gm] 元毛利。销售结构、售价与单位成本均会改变这一比例，不能仅凭毛利率判断单品提价。'
         if key == 'gross-profit-change':
             fig.update(gross_caption(ledger))
+            if lead['mode']=='tax' and min(Decimal(ledger['facts'][k]['yuan']) for k in ('rev','rev_prior'))>0:
+                fig['analysis']+='毛利率 [r:gm]%，同比 [p:gm] 个百分点。[quote:gross_split]。规模效应含价格和结构变化。'
         if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             fig['question']='两种口径下，购建后各余多少现金？'
             from delivery_research import adjusted_cash_terms
@@ -249,7 +252,7 @@ def compile_article(ledger, brief, story):
                       context='上期 [y:'+k+'_prior] 亿元') for k in ('rev','parent_net','cfo')],
         accounting_identities=[dict(name='资产负债表',left='assets',right=[['liabilities',1],['equity',1]]),
                                dict(name='税后利润',left='net_profit',right=[['pretax',1],['income_tax',-1]])])
-    if lead['mode']=='gross' and 'split' in panels:
+    if (lead['mode']=='gross' and 'split' in panels) or any('[quote:gross_split]' in f['analysis'] for f in figures):
         draft['article'].setdefault('calculations',[]).append('gross_split')
 
     return brief,draft
@@ -288,23 +291,41 @@ def stage(base, ledger, brief, story):
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
     from decimal import Decimal
-    notes = profit_notes(ledger)
+    notes,tax = profit_notes(ledger)
     if notes:
         article = draft['article']
         article.setdefault('calculations', []).append('profit_notes')
-        if story['lead']['mode']=='tax':
-            article['title']='合并净利润为何'+('上升' if Decimal(story['values']['d_net_profit']['result'])>0 else '下降')+'？'
-            article['metrics']=[dict(label=label,value='[y:'+k+'] 亿元',context='同比 [d:'+k+'] 亿元')
-                                for label,k in [('税前利润','pretax'),('所得税费用','income_tax'),('合并净利润','net_profit')]]
-            tax=profit_notes(ledger,tax_only=True)
-            article['deck']='税前利润同比 [d:pretax] 亿元。'+('[quote:tax_driver]' if tax else '所得税费用变动 [d:income_tax] 亿元。')
-            article['thesis']=dict(title='合并与归母',body='合并净利同比 [d:net_profit] 亿元，归母净利同比 [d:parent_net] 亿元。两者差异需核对少数股东损益。')
-            draft['glance']=['收入 [y:rev] 亿元，毛利率 [r:gm]%，同比 [p:gm] 个百分点。' if 'cogs_prior' in ledger['facts'] else '收入 [y:rev] 亿元。',
-                             '归母净利 [y:parent_net] 亿元，归属口径与合并净利分开。','经营净额 [y:cfo] 亿元，递延税项不等于当期收现。']
-            if tax:
-                draft['new_figures'][1]['analysis']+='[quote:tax_driver]'
         article['essays'].append(dict(id='tax-notes', eyebrow='合并附注',title='哪些损益变动需要单独核对？',
             paragraphs=[f'[quote:profit_note_{i}]' for i in range(len(notes))]))
+    article=draft['article']
+    claims=article['quantified_claims']
+    if story['lead']['mode']=='tax':
+        net=Decimal(ledger['facts']['net_profit']['yuan'])-Decimal(ledger['facts']['net_profit_prior']['yuan'])
+        article['title']='合并净利润为何'+('上升' if net>0 else '下降')+'？'
+        article['metrics']=[]
+        for label,k in [('税前利润','pretax'),('所得税费用','income_tax'),('合并净利润','net_profit')]:
+            claims['movement_'+k]=dict(expression=[[k,1],[k+'_prior',-1]],scale=10000,decimals=2,signed=True,grouping=True)
+            article['metrics'].append(dict(label=label,value='[y:'+k+'] 亿元',context='同比 {{movement_'+k+'}} 万元'))
+        article['deck']='税前利润同比 {{movement_pretax}} 万元。'+('[quote:tax_driver]' if tax else '所得税费用变动 {{movement_income_tax}} 万元。')+'合并净利因此同比 {{movement_net_profit}} 万元。'
+        article['thesis']=dict(title='合并与归母',body='合并净利同比 {{movement_net_profit}} 万元，归母净利同比 [d:parent_net] 亿元。两者差异需核对少数股东损益。')
+        draft['glance']=['收入 [y:rev] 亿元，毛利率 [r:gm]%，同比 [p:gm] 个百分点。' if 'cogs_prior' in ledger['facts'] and 'cogs' in ledger['facts'] else '收入 [y:rev] 亿元。',
+                         '归母净利 [y:parent_net] 亿元，归属口径与合并净利分开。','经营净额 [y:cfo] 亿元，递延税项不等于当期收现。']
+        draft['new_figures'][1]['analysis']=article['deck']
+    if ledger['issuer'].get('cash_driver_contract')=='TWO_BASIS_CHANGE_V1':
+        article['metrics']=[]
+        for key,label in [('legal_delta','法定经营贡献'),('core_cash_change','剔除后余量变化'),('cash_capex','购建贡献')]:
+            if key=='cash_capex':
+                expr=[['cash_capex_prior',1],['cash_capex',-1]]
+            elif key=='core_cash_change':
+                label='剔除后经营贡献'
+                expr=[[k,s] for k,s in claims[key]['expression'] if k.removesuffix('_prior')!='cash_capex']
+            else:
+                expr=claims[key]['expression']
+            claims['summary_'+key]=dict(expression=expr,scale=100000000,decimals=2,signed=True)
+            article['metrics'].append(dict(label=label,value='{{summary_'+key+'}} 亿元',context='同比变动'))
+        draft['glance']=['收入 [y:rev] 亿元，归母净利 [y:parent_net] 亿元。',
+                         '法定经营净额 [y:cfo] 亿元，剔除金融行后 [y:cfo_ex_fin] 亿元。',
+                         '购建付款 [y:cash_capex] 亿元，两种口径各扣一次。']
     from acquisition_evidence import attach
     attach(ledger,draft)
     return stage_draft(base,ledger,revised,draft)

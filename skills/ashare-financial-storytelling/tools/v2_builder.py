@@ -730,10 +730,10 @@ def cmd_apply(a):
                 quotes.update(note_copy(ledger))
             elif calc=='profit_notes':
                 from material_notes import profit_notes
-                tax = profit_notes(ledger,tax_only=True)
+                lines,tax = profit_notes(ledger)
                 if tax:
-                    quotes['tax_driver']=tax[0]
-                for i,line in enumerate(profit_notes(ledger)):
+                    quotes['tax_driver']=tax
+                for i,line in enumerate(lines):
                     quotes[f'profit_note_{i}']=line
             elif calc=='acquisition':
                 from acquisition_evidence import calculate
