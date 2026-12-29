@@ -114,6 +114,11 @@ def financial_subsidiary_cash(ledger):
                    for f in rows.values()):
                 result['reason'] = 'FINANCIAL_CASH_ROW_OUTSIDE_OPERATING_SECTION' + side
                 return result
+            source=ledger.get('source',{}).get('original_bytes_sha256')
+            if not source or any(f.get('source_sha256')!=source or f.get('currency')!='CNY'
+                                 for f in (cfo,total_in,total_out,*rows.values())):
+                result['reason']='CASH_SOURCE_CONFLICT'
+                return result
             amount = {k: D(str(f['yuan'])) for k, f in rows.items()}
             out_sign = -1 if D(str(total_out['yuan'])) < 0 else 1  # some statements print outflows in brackets
             for k in OPERATING_CASH_OUT + FINANCIAL_CASH_OUT:
@@ -222,7 +227,9 @@ def financial_subsidiary_separated(ledger):
         return False
     for side in ('', '_prior'):
         derived = facts.get(ADJUSTED_CFO + side)
-        if derived is None:
+        original = facts.get('cfo'+side)
+        if not derived or not original or any(derived.get(k)!=original.get(k)
+                for k in ('type','period','scope','currency','unit','source_sha256','disclosure_version')):
             return False
         record = plan['periods'].get(derived.get('period'))
         if (not record or derived.get('classification') != 'DERIVED' or derived.get('yuan') != record['adjusted_cfo_yuan']

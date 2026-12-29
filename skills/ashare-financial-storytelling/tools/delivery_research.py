@@ -80,6 +80,14 @@ def adjusted_cash_terms(ledger):
     return terms
 
 
+def cash_rank(operating, investment):
+    if operating+investment==0:
+        return '净变动为零'
+    if operating==investment:
+        return '两项贡献相同'
+    return '经营现金贡献更大' if abs(operating)>abs(investment) else '购建付现贡献更大'
+
+
 def select(ledger, book, notes):
     """Each row is a signed sum of comparative changes. No unconstrained remainder."""
     pair = book.pair
@@ -202,6 +210,13 @@ def select(ledger, book, notes):
         if opposite
         else rival[0] + '也支持这一方向，但绝对贡献没有超过' + driver[0] + '。'
     )
+    if mode=='reinvestment' and len(cash_row[1])>1:
+        question='购建后余量变化，两种口径的主因相同吗？'
+        investment=-delta('cash_capex')
+        answer=('法定合并口径'+cash_rank(delta('cfo'),investment)+'，剔除金融行后'+
+                cash_rank(impact(cash_row),investment)+'。')
+        rival_text='同一笔购建款在两种口径下贡献相同，经营现金变动才是两者的差别。'
+        limit+='下期即使仍有少付，若少付额小于剔除后的经营现金增量，经营改善的贡献就更大。'
     if mode == 'liquidity':
         rival_text = '若购建是投资变化的主要解释，购建影响应与投资净变化同向且占较大份额。' + (
             '实际方向相反。' if delta('cash_capex') * delta('cfi') > 0 else '需单列购建以外的投资收付。'

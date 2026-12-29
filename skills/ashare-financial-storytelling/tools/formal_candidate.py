@@ -122,6 +122,15 @@ def compile_article(ledger, brief, story):
                  counter=lead['rival'], trend=lead['limit'])
     brief['editorial_selection']['lead_exhibit'].update(
         alternative='只列本期构成',tradeoff='两期共轴显示两项水平，旁列有符号差额，区分高基数和当期贡献。')
+    if lead['mode']=='reinvestment' and 'cfo_ex_fin' in ledger['facts']:
+        from signed_panel import cash_effects
+        focus.update(cash_effects(ledger))
+        focus.pop('pairs')
+        focus.pop('periods')
+        focus.pop('common_scale')
+        claims['legal_delta']=dict(expression=[['cfo',1],['cfo_prior',-1]],scale=100000000,decimals=4,signed=True)
+        focus['analysis']='法定经营贡献 {{legal_delta}} 亿元。'+focus['analysis']
+        brief['editorial_selection']['lead_exhibit']['tradeoff']='共用零轴比较两种经营贡献，按剔除口径逐项核对余量变动。'
     for q in brief['question_review'].values():
         q['answer'] = render(q['answer'])
     panels = {p['kind']:p for p in story['panels']}
@@ -178,6 +187,7 @@ def compile_article(ledger, brief, story):
         if key == 'gross-profit-change':
             fig.update(gross_caption(ledger))
         if key == 'cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
+            fig['question']='两种口径下，购建后各余多少现金？'
             from delivery_research import adjusted_cash_terms
             terms = adjusted_cash_terms(ledger)
             if not terms:

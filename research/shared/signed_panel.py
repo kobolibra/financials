@@ -90,6 +90,22 @@ def panel(svg, ledger, fig, mobile):
     )
 
 
+def cash_effects(ledger):
+    from delivery_research import adjusted_cash_terms
+    terms=adjusted_cash_terms(ledger)
+    if not terms:
+        raise ValueError("CASH_BASIS_UNPROVEN")
+    def delta(items):
+        return items+[[k+"_prior",-s] for k,s in items]
+    cap=[["cash_capex",-1]]
+    rows=[["上期余量",[[k+"_prior",s] for k,s in terms+cap],"start"],
+          ["经营变化",delta(terms),"step"],["购建影响",delta(cap),"step"],
+          ["本期余量",terms+cap,"total"]]
+    items=[["法定经营",delta([["cfo",1]])],["剔除后经营",delta(terms)],["购建影响",delta(cap)]]
+    return dict(family="signed_bridge",rows=rows,adaptive_layout="BRIDGE_LABEL_CLEARANCE_V1",
+                eyebrow="剔除金融行后的变动桥",signed_panel=dict(unit="亿元",title="同比贡献",items=items))
+
+
 def cash_bases(ledger):
     from delivery_research import adjusted_cash_terms
 
@@ -100,7 +116,8 @@ def cash_bases(ledger):
     items = [["法定合并", [["cfo", 1]] + cap], ["剔除金融行", terms + cap]]
     return dict(
         cash_bases=True,
-        change_table=items,
+        change_table=items+([["法定−剔除",[[k,-s] for k,s in terms if k!="cfo"]]]
+                            if ledger["issuer"].get("cash_basis_version")==2 else []),
         signed_panel=dict(unit="亿元", title="本期购建后余量", items=items),
     )
 
