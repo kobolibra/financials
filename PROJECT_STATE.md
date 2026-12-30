@@ -1,4 +1,8 @@
-# ACTIVE PROJECT STATE — 2026-12-29 · FIN-6 目录更新
+# ACTIVE PROJECT STATE — 2026-12-30 · FIN-6 R14 本地候选
+
+第三批对照基线 dc98673f。新增[合并金融范围测试](skills/ashare-financial-storytelling/tools/test_financial_scope.py)、[跨页与驱动核对](skills/ashare-financial-storytelling/tools/test_fin6_r14b.py)及[阅读器后退复现](site/qa_reader_history.py)。仅本地候审，独立复验和发布均未完成。目录仍为 21 家、24 期，既有正文保持原字节。
+
+## 2026-12-29 · FIN-6 目录更新
 
 新增 [杭州银行](public/600926.html) 和 [广联达](public/002410.html) 2026 年半年报。目录共 21 家、24 期，原 22 条路径保留。两稿的 AI 财经及视觉意见绑定原审阅稿，目录版重新核查 56 份图表导出与两期勾稽。独立人工二审及同业估值均为 NOT_CHECKED。
 

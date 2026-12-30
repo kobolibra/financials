@@ -12,7 +12,7 @@ from pathlib import Path
 from fin_intake import pymupdf
 
 
-def fixture(trust, path):
+def fixture(trust, path, *, bank=False):
     doc = pymupdf().open()
 
     def page():
@@ -48,7 +48,7 @@ def fixture(trust, path):
 
     page()
     text(40, 64, "证券代码：600001")
-    text(40, 90, "示例" + ("信托" if trust else "控股") + "股份有限公司")
+    text(40, 90, "示例" + ("银行" if bank else "信托" if trust else "控股") + "股份有限公司")
     text(40, 120, "2025年半年度报告")
     text(40, 170, "本公司主要从事信托业务、固有业务和中介业务。" if trust else "本公司经营多项业务。")
     table(
@@ -72,7 +72,8 @@ def fixture(trust, path):
             ("公允价值变动收益", 40, 15),
             ("营业支出", 100, 90),
             ("税金及附加", 5, 6),
-            ("业务及管理费", 95, 84),
+            ("业务及管理费", 90 if bank else 95, 80 if bank else 84),
+            *([("信用减值损失", 5, 4)] if bank else []),
         ]
         if trust
         else [
@@ -190,3 +191,34 @@ class ScopeTest(unittest.TestCase):
         ledger["facts"].pop("earned_premium_prior")
         self.assertIsNone(fs.identify(ledger, {}))
         self.assertIn("FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT", rc.assess(ledger)["blockers"])
+
+    def test_bank_without_deposits_remains_blocked(self):
+        import subprocess, sys
+
+        (fi.ROOT / "work").mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=fi.ROOT / "work") as tmp:
+            root = Path(tmp)
+            pdf = root / "missing.pdf"
+            fixture(True, pdf, bank=True)
+            target = root / "intake"
+            r = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__file__).with_name("start_report.py")),
+                    str(pdf),
+                    "--work-root",
+                    str(target),
+                    "--deliver",
+                    "--formal",
+                ],
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(r.returncode, 2, r.stderr + r.stdout[-600:])
+            self.assertEqual(
+                json.loads((target / "delivery-receipt.json").read_text())["blockers"],
+                ["BANK_INCOMPLETE_PAIRS"],
+            )
+            ledger = json.loads(next(target.glob("*/*/source-ledger.json")).read_text())
+            self.assertEqual(rc.sector_of(ledger), "bank")
+            self.assertFalse(list(target.glob("*/*/formal/*/*/report.html")))
