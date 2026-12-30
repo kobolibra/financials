@@ -665,6 +665,14 @@ def cmd_auto(a) -> None:
             f.setdefault('table', '主要资产负债项目平均余额及利率表')
             f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
         note_facts.update(averages)
+    if ledger['issuer'].get('research_contract')=='SOURCE_BOUND_V1' and note_facts:
+        from research_depth import bind_note_sources
+        from hashlib import sha256
+        with (ROOT / ledger['source']['source_path']).open('rb') as original:
+            digest = sha256()
+            for chunk in iter(lambda: original.read(1024 * 1024), b''):
+                digest.update(chunk)
+        bind_note_sources(ledger,note_facts,digest.hexdigest())
     collisions = note_key_collisions(facts, note_facts)
     if collisions:
         # A note row (e.g. 资产减值准备 in the cash reconciliation) must never be silently replaced by a

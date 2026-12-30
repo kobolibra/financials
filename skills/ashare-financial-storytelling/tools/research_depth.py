@@ -5,6 +5,19 @@ import re
 from comparison_basis import require_pair
 
 
+def bind_note_sources(ledger, notes, digest):
+    """Never attribute a reused or foreign note cell to the current source."""
+    if digest!=ledger['source']['original_bytes_sha256'] or digest!=ledger['issuer'].get('filing_sha256'):
+        raise ValueError('NOTE_PDF_DRIFT')
+    for key,f in notes.items():
+        if f.get('classification')!='DISCLOSED':
+            continue
+        if not f.get('source_cells') or not f.get('page') or f.get('source_sha256',digest)!=digest:
+            raise ValueError('NOTE_CELL_DRIFT '+key)
+        f['source_sha256']=digest
+    ledger['issuer']['note_binding_version']=1
+
+
 def verify_statements(ledger, doc):
     import fin_intake as fi
     import statement_extract as se
@@ -39,6 +52,8 @@ def verify_statements(ledger, doc):
     if result['format'] == 'bank':
         notes.update(ne.bank_average_balances(doc, fi.rows_on_page, fi.squash, replay))
     notes.update(ne.quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay))
+    if issuer.get('note_binding_version')==1:
+        bind_note_sources(ledger,notes,issuer['filing_sha256'])
     for key, fact in notes.items():
         replay.setdefault(key, fact)
     for key, fact in replay.items():

@@ -101,8 +101,18 @@ def research(ledger, claims, segments):
         decimals=4,
         signed=True,
     )
+
+    # For a fall, divide savings by savings. Both operands keep the
+    # same orientation and an offsetting item retains a negative sign.
+    def movement(k):
+        return [[key, sign if expense > 0 else -sign] for key, sign in terms(k)]
+
     claims["payroll_share"] = dict(
-        expression=terms("selling_payroll"), denominator=terms("selling"), scale=1, multiplier=100, decimals=1
+        expression=movement("selling_payroll"),
+        denominator=movement("selling"),
+        scale=1,
+        multiplier=100,
+        decimals=1,
     )
     claims["without_payroll"] = dict(
         expression=terms("operating_profit") + terms("selling_payroll"),
@@ -116,7 +126,11 @@ def research(ledger, claims, segments):
     challenge = "保持薪酬费用与上期相同，营业利润同比变动为 {{without_payroll}} 亿元。"
     if reversal:
         challenge += "由增转降。" if profit > 0 else "由降转增。"
-    test = "下期若薪酬贡献回落，复核其他项目能否独立支撑营业利润增长。"
+    test = (
+        "下期若薪酬节约减少，复核其他项目能否独立支撑营业利润增长。"
+        if pay < 0
+        else "下期若薪酬增量缩小，复核营业利润能否随之改善。"
+    )
     caveat = "薪酬合计还受激励和确认时点影响，不能据此推断人数变化。"
     if reversal:
         tree["figures"].append(

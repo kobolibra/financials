@@ -143,6 +143,22 @@ class DriverTests(unittest.TestCase):
         l["facts"]["channel2_cost"]["yuan"] = "39"
         self.assertEqual(1, len(research(l, claims, "")["structure"]))
 
+    def test_note_binding(self):
+        from research_depth import bind_note_sources
+        from test_fin6_generalization import industrial_group, SHA
+
+        l = industrial_group()
+        l["issuer"]["filing_sha256"] = SHA
+        cells = {"pay": deepcopy(l["facts"]["rev"])}
+        del cells["pay"]["source_sha256"]
+        bind_note_sources(l, cells, SHA)
+        self.assertEqual(cells["pay"]["source_sha256"], SHA)
+        with self.assertRaisesRegex(ValueError, "NOTE_PDF_DRIFT"):
+            bind_note_sources(l, cells, "e" * 64)
+        cells["pay"]["source_sha256"] = "e" * 64
+        with self.assertRaisesRegex(ValueError, "NOTE_CELL_DRIFT"):
+            bind_note_sources(l, cells, SHA)
+
     def test_payroll(self):
         from test_fin6_generalization import industrial_group
         from test_fin6_r14_review import add
@@ -171,6 +187,10 @@ class DriverTests(unittest.TestCase):
         self.assertIn("由增转降", fig["takeaway"])
         self.assertIn("不能据此推断人数", fig["counter"])
         self.assertEqual(claims["payroll_share"]["multiplier"], 100)
+        from source_publication import amount
+
+        self.assertEqual(amount(l, claims["payroll_share"]["expression"]), 19)
+        self.assertEqual(amount(l, claims["payroll_share"]["denominator"]), 20)
         l["facts"]["operating_profit"]["yuan"] = "40"
         self.assertFalse(research(l, {}, "")["figures"])
 
