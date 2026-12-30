@@ -21,6 +21,11 @@ def verify_cells(doc, ledger, keys):
         from statement_pages import printed_page
         page = printed_page(doc[row['page']-1])
         prefix = squash(page.get_textbox((0, 0, page.rect.width, cell['bbox'][1])))
+        if row['table'] not in prefix:
+            from table_evidence import statement_link
+            link=statement_link(doc,ledger,row,prefix)
+            if link and link==ledger.get('table_evidence',{}).get('links',{}).get(key):
+                prefix=link['header']
         if row['table'] not in prefix or not row['table'].startswith('合并'):
             raise ValueError('BANK_TABLE_HEADER '+key)
         if '及' in row['table'] and not re.search('本?集团.*?本(?:银行|行)', prefix):

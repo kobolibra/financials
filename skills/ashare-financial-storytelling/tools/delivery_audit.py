@@ -563,7 +563,13 @@ def filing_cover(doc, code, name, period):
     if '香港聯合交易所' not in front or '股份代號' not in front:
         from start_report import listing_codes, COMPANY, legal_names, profile_codes, PROFILE_WINDOW
         pages = [doc[i].get_text() for i in range(min(len(doc), 2))]
-        from fin_intake import split_report_title
+        from fin_intake import split_report_title, running_identity
+        try:
+            verified = running_identity(doc, code)
+        except ValueError:
+            return False
+        if verified:
+            return verified == (name, period)
         image_first = not front and len(doc)>1
         if image_first:
             from fin_intake import image_identity

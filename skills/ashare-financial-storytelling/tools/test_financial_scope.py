@@ -12,7 +12,7 @@ from pathlib import Path
 from fin_intake import pymupdf
 
 
-def fixture(trust, path, *, bank=False):
+def fixture(trust, path, *, bank=False, split=False):
     doc = pymupdf().open()
 
     def page():
@@ -39,6 +39,10 @@ def fixture(trust, path, *, bank=False):
             )
         for i, (k, a, b) in enumerate(rows):
             h = 120 + 22 * i
+            if split and title=='利润表':
+                if i==6:
+                    page()
+                h=630+22*i if i<6 else 55+22*(i-6)
             text(40, h, k)
             for x, v in [(420, a), (555, b)]:
                 if v is None:
@@ -126,7 +130,7 @@ def fixture(trust, path, *, bank=False):
 
 
 class ScopeTest(unittest.TestCase):
-    def source(self, trust):
+    def source(self, trust, split=False):
         import subprocess, sys
 
         (fi.ROOT / "work").mkdir(exist_ok=True)
@@ -134,7 +138,7 @@ class ScopeTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
         pdf = root / "example.pdf"
-        fixture(trust, pdf)
+        fixture(trust, pdf,split=split)
         r = subprocess.run(
             [
                 sys.executable,
@@ -155,6 +159,23 @@ class ScopeTest(unittest.TestCase):
 
             validate_argument(ledger, brief, draft["new_figures"])
         return ledger, draft
+
+    def test_statement_link(self):
+        from table_evidence import collect
+        ledger,_=self.source(True,True)
+        link=ledger['table_evidence']['links']['tax_surcharge_prior']
+        self.assertEqual((link['header_page'],link['page'],link['column'],link['period']),(3,4,1,'2024H1'))
+        path=fi.ROOT / ledger['source']['source_path']
+        for title in ('单位：万元','母公司利润表','2023年半年度报告','另一集团'):
+            with pymupdf().open(path) as doc:
+                doc[3].insert_text((40,25),title,fontname='china-s',fontsize=10)
+                with self.assertRaisesRegex(ValueError,'BANK_TABLE_HEADER'):
+                    collect(doc,ledger)
+        with pymupdf().open(path) as doc:
+            broken=deepcopy(ledger)
+            broken['facts']['tax_surcharge_prior']['period']='2025H1'
+            with self.assertRaisesRegex(ValueError,'BANK_TABLE_HEADER'):
+                collect(doc,broken)
 
     def test_trust_vs_bank(self):
         ledger, draft = self.source(True)

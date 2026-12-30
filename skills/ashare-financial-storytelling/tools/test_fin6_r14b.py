@@ -28,7 +28,8 @@ class StatementTests(unittest.TestCase):
                 p = doc.new_page(width=600, height=800)
                 if header:
                     text(30, 32, header)
-                text(30, 58, tail)
+                for j,line in enumerate(tail.splitlines()):
+                    text(30, 58+j*16, line)
                 if extra:
                     p.insert_text((280, 58), "123.00")
                 facts = {
@@ -38,6 +39,9 @@ class StatementTests(unittest.TestCase):
                 return notes.key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, facts, se.norm)
 
         pair = run()
+        self.assertEqual(pair,run(tail="非经常性损益的净利润\n（元）"))
+        for mid in ("母公司", "123.00", "管理费用", "单位万元"):
+            self.assertFalse(run(tail="非经常性损益的净利润\n"+mid+"\n（元）"))
         self.assertEqual(pair["adjusted_parent"]["label_pages"], [1, 2])
         self.assertEqual(
             [D(pair[k]["yuan"]) for k in ("adjusted_parent", "adjusted_parent_prior")], [100, 101]
@@ -221,7 +225,55 @@ class DriverTests(unittest.TestCase):
                 vertical_volumes(doc, article, {"fiscal_period": period})
                 return article
 
+            # Paint a vertically merged industry label after the measure cells.
+            for i,letter in enumerate('制造行业',1):
+                p.insert_text((14,80+25*i),letter,fontname='china-s',fontsize=10)
             a = run("2025FY")
             self.assertEqual(len(a["source_quotes"]), 4)
             self.assertTrue(all("单价" in s for s in a["essays"][0]["paragraphs"]))
             self.assertFalse(run("2026FY").get("source_quotes"))
+
+class Continuity(unittest.TestCase):
+    def test_identity(self):
+        def read(title):
+            with fi.pymupdf().open() as doc:
+                for lines in (['证券代码：600001','示例控股股份有限公司','半年度报告'],[],
+                              ['示例控股股份有限公司2025年半年度报告'],[title]):
+                    page=doc.new_page()
+                    for j,s in enumerate(lines):
+                        page.insert_text((30,30+20*j),s,fontname='china-s')
+                return fi.running_identity(doc,'600001')
+        self.assertEqual(read('示例控股股份有限公司2025年半年度报告')[1],'2025H1')
+        for title in ('示例控股股份有限公司2024年半年度报告','另一控股股份有限公司2025年半年度报告'):
+            with self.assertRaises(ValueError):
+                read(title)
+
+    def test_two_current_columns(self):
+        def run(title='',shift=0):
+            with fi.pymupdf().open() as doc:
+                p=doc.new_page()
+                def row(y,name,*amounts):
+                    p.insert_text((30,y),name,fontname='china-s',fontsize=10)
+                    for j,num in enumerate(amounts):
+                        p.insert_text((300+120*j+(shift if p.number else 0),y),num,fontsize=10)
+                row(610,'营业收入和营业成本')
+                row(640,'单位：元')
+                row(670,'项目 收入 成本')
+                row(700,'分地区')
+                row(730,'华北','60.00','30.00')
+                p=doc.new_page()
+                if title:
+                    row(20,title)
+                row(50,'华南','40.00','20.00')
+                row(75,'按销售渠道')
+                row(100,'直营','70.00','35.00')
+                row(125,'经销','30.00','15.00')
+                facts={k:dict(yuan=str(v),period='2025H1') for k,v in [('rev',100),('cogs',50),('rev_prior',50)]}
+                return notes.extract_segments(doc,fi.rows_on_page,fi.squash,se.unit_of,facts)[0]
+        rows=run()
+        self.assertEqual(rows['region2_rev']['continuation']['anchor_page'],1)
+        self.assertEqual(D(rows['channel2_cost']['yuan']),15)
+        self.assertFalse(any('prior' in k for k in rows))
+        for title in ('母公司','单位：千元','其他表'):
+            self.assertFalse(run(title))
+        self.assertFalse(run(shift=42))

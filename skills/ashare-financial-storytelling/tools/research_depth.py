@@ -25,6 +25,10 @@ def verify_statements(ledger, doc):
     issuer = ledger['issuer']
     if issuer.get('filing_sha256') != ledger['source']['original_bytes_sha256']:
         raise ValueError('SOURCE_BINDING_DRIFT')
+    if issuer.get('table_evidence_version') or 'table_evidence' in ledger:
+        from table_evidence import collect
+        if collect(doc,ledger)!=ledger.get('table_evidence'):
+            raise ValueError('TABLE_EVIDENCE_DRIFT')
     verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
     result = se.extract(doc, fi.rows_on_page, fi.squash)
     if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):

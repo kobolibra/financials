@@ -134,6 +134,44 @@ def image_identity(doc, code):
     return names.pop(),year+'H1'
 
 
+def running_identity(doc, code):
+    """A textual unnumbered title and blank verso require repeated issuer mastheads."""
+    from start_report import COMPANY, legal_names, listing_codes, profile_codes
+    if len(doc)<4 or squash(doc[1].get_text()):
+        return None
+    front = doc[0].get_text()
+    title = r'(半年度|中期|第?一季度|第?三季度|年度)报告'
+    kinds = re.findall(title,squash(front))
+    if not kinds or re.search(r'20\d\d年?'+title,squash(front)):
+        return None
+    names = {squash(x) for x in front.splitlines() if COMPANY.fullmatch(squash(x))}
+    if len(names)!=1 or listing_codes([front])!={code}:
+        return None
+    name = names.pop()
+    pages = [doc[i].get_text() for i in range(min(40,len(doc)))]
+    headings = []
+    for page in pages[2:]:
+        head = ''.join([squash(x) for x in page.splitlines() if x.strip()][:3])
+        m = re.search(r'(20\d\d)年?'+title, head)
+        if not m:
+            continue
+        if name not in head[:m.start()] or '摘要' in head[:m.end()+2]:
+            raise ValueError('RUNNING_ISSUER_CONFLICT')
+        headings.append(m.groups())
+    years = set(re.findall(r'20\d\d',re.sub(r'(?<!\d)\d{6}(?!\d)','',front)))
+    if (len(headings)<2 or len(set(headings))!=1 or set(kinds)!={headings[0][1]}
+            or years-{headings[0][0]} or '摘要' in front
+            or legal_names(pages)-{name} or (listing_codes(pages)|profile_codes(pages))!={code}):
+        raise ValueError('RUNNING_TITLE_CONFLICT')
+    # A later complete statement cannot silently change the report year.
+    for page in doc:
+        body=squash(page.get_text())
+        anchor=re.search(r'合并(?:资产负债表|利润表|现金流量表)(20\d\d)年',body)
+        if anchor and anchor[1]!=headings[0][0]:
+            raise ValueError('RUNNING_STATEMENT_YEAR_CONFLICT')
+    return name,headings[0][0]+REPORT_KIND[headings[0][1]]
+
+
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
@@ -142,6 +180,9 @@ def detect_identity(doc, code: str) -> dict:
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
         match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
     identity_period = (match[1], REPORT_KIND[match[2]]) if match else None
+    running = running_identity(doc,code)
+    if running:
+        identity_period = (running[1][:4],running[1][4:])
     if not identity_period:
         split=split_report_title([doc[i].get_text() for i in range(min(3,len(doc)))])
         if split:
@@ -736,6 +777,9 @@ def cmd_auto(a) -> None:
                 ledger['financial_scope'] = scope
             else:
                 ledger.pop('financial_scope',None)
+            from table_evidence import collect
+            ledger['issuer']['table_evidence_version']=1
+            ledger['table_evidence']=collect(doc,ledger)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")

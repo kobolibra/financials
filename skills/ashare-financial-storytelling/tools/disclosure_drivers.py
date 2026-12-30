@@ -187,6 +187,12 @@ def vertical_volumes(doc, article, issuer):
                 continue
             if not header:
                 continue
+            # A merged industry cell can be painted between the three
+            # measure rows or out of text-stream order. Quote only the
+            # contiguous measure/unit/value cells, never invent an industry.
+            if (start := re.search(measure,line)) and (caption := re.search(measure,label)):
+                line = line[start.start():]
+                label = label[caption.start():]
             m = re.fullmatch(
                 r"(?P<group>[\u4e00-\u9fff、（）]{0,25}?)(?P<kind>" + measure + r")(?P<unit>" + unit + r")",
                 label,

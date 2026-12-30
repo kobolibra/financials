@@ -90,6 +90,37 @@ def wrapped_caption(words, text, lab, first):
     return candidate
 
 
+def continuation_rows(doc, p, anchor, rows, squash, *, dimensions=False):
+    """Join only adjacent top-of-page rows on the same two right-aligned columns."""
+    from table_evidence import aligned
+    if p<2 or len(anchor)!=2:
+        return []
+    prev, page=doc[p-2],doc[p-1]
+    if abs(page.rect.width-prev.rect.width)>2:
+        return []
+    prior=squash(prev.get_text())
+    result=[]
+    for row in rows:
+        name=squash(row['label'])
+        if not result and row['y']>page.rect.height*.30:
+            return []
+        if not row['numbers']:
+            if not name or (not result and name in prior and re.search(r'20\d\d年.*报告(?:全文)?$',name)):
+                continue
+            if dimensions and dim_of(name) and not re.search('单位|公司|集团|费用|收入|成本|报告|[。；]',name):
+                result.append(row)
+                continue
+            break
+        if (not name or re.search('单位|母公司|报告|利润表|资产负债表|现金流量表|公司名称',name)
+                or not aligned(row['numbers'],[a['bbox'] for a in anchor])
+                or any(not AMT.fullmatch(c['printed']) for c in row['numbers'])):
+            break
+        result.append(row)
+        if not dimensions and name in ('合计','总计'):
+            break
+    return result
+
+
 def tables(doc, rows_on_page, squash, unit_of, pages=None):
     """Candidate segment rows: label, dimension (from the nearest header), amount cells, percentage cells.
 
@@ -99,9 +130,20 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
     out, dim, unit, last_page, header = [], None, D(1), -9, None
     for p in (pages or range(1, len(doc) + 1)):
         text = squash(doc[p - 1].get_text())
+        raw = None
+        proof = None
         if not re.search(r'(营业收入|营业成本|主营业务)', text):
-            continue
-        raw = rows_on_page(doc[p - 1])
+            if not (out and p==last_page+1 and out[-1]['page']==p-1 and header==['收入','成本']
+                    and out[-1]['y']>doc[p-2].rect.height*.60
+                    and (dim or re.search('地区|渠道|销售模式',text))):
+                continue
+            proof=dict(anchor_page=p-1,anchor_boxes=[c['bbox'] for c in out[-1]['amts']],
+                       roles=header,scale=str(unit))
+            raw=continuation_rows(doc,p,out[-1]['amts'],rows_on_page(doc[p-1]),squash,dimensions=True)
+            if not raw:
+                continue
+        if raw is None:
+            raw = rows_on_page(doc[p - 1])
         page_words = doc[p - 1].get_text("words")
         lab_by_y = {x['y']: x for x in se.labelled_rows(raw)}
         if p - last_page != 1:
@@ -149,7 +191,7 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
                         kind = 'composition'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass
-            out.append({'page': p, 'y': r['y'], 'label': lab, 'dim': dim, 'amts': amts, 'unit': unit, 'kind': kind, 'header': header,
+            out.append({'page': p, 'y': r['y'], 'label': lab, 'dim': dim, 'amts': amts, 'unit': unit, 'kind': kind, 'header': header, 'continuation':proof,
                         'total': bool(SKIP.search(lab)) or bool(dim_of(lab) and len(lab) <= 4)})
     return out
 
@@ -202,7 +244,12 @@ def partitions(rows, totals):
                 scope, rj = hit
                 rk, ck = scopes[scope]
                 roles = {'rev': rj}
+                current_only = all(r.get('header')==['收入','成本'] for r in run) and width==2
+                if current_only and (rj!=0 or totals.get(ck) is not None and sums[1]!=totals[ck]):
+                    continue
                 for role, key in (('cost', ck), ('rev_prior', rk + '_prior'), ('cost_prior', ck + '_prior')):
+                    if current_only and role.endswith('_prior'):
+                        continue
                     j = next((j for j in range(width) if j not in roles.values() and totals.get(key) is not None and sums[j] == totals[key]), None)
                     if j is not None:
                         roles[role] = j
@@ -335,6 +382,8 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
                 kind = '收入' if role.startswith('rev') else '成本'
                 c = r['amts'][j]
                 out[f"{key}_{role}"] = _fact(c, r['unit'], f"{r['label']}（{DIM_NAME[dim]}{kind}）", r['page'], cp if prior else fy, prior, r['label'])
+                if r.get('continuation'):
+                    out[f"{key}_{role}"]['continuation']=r['continuation']
             for role, by_label in history.items():
                 if role in pt['roles'] or not cp:
                     continue
@@ -583,19 +632,26 @@ def continued_adjusted(doc, p, raw, i, anchor, amounts, rows_on_page, squash):
         return None
     if not re.search(r'主要(?:会计数据|财务指标|财务数据)',squash(prev.get_text())):
         return None
+    pending = ""
     for part in rows_on_page(nxt):
         label=squash(part['label'])
+        if pending and not re.fullmatch(r'[（(](?:人民币)?(?:百万元|千元|万元|元)[）)]',label):
+            return None
         if re.fullmatch(r'.*20\d\d年(?:半年度|年度|第[一三]季度)报告(?:全文)?',label) and label in squash(prev.get_text()):
             continue
         if page_number(part) or not label and not part['numbers']:
             continue
         if part['y']>nxt.rect.height*.25 or part['numbers']:
             return None
-        if re.fullmatch(r'非经常性损益的净利润[（(](?:人民币)?(百万元|千元|万元|元)[）)]',label):
+        if label == '非经常性损益的净利润' or re.fullmatch(
+                r'非经常性损益的净利润[（(](?:人民币)?(百万元|千元|万元|元)[）)]',pending+label):
             words=[w for w in nxt.get_text('words') if w[1]<=part['y']<=w[3]]
             if not words or max(w[2] for w in words)>amounts[0]['bbox'][0]+8:
                 return None
-            return prefix+label
+            if label == '非经常性损益的净利润':
+                pending=label
+                continue
+            return prefix+pending+label
         if label not in squash(prev.get_text()) or not re.fullmatch(r'.*20\d\d年(?:半年度|年度|第[一三]季度)报告(?:全文)?',label):
             return None
     return None
@@ -844,7 +900,14 @@ def selling_detail(doc, rows_on_page, squash, unit_of, facts):
             if not re.fullmatch(r'[(（]?[一二三四五六七八九十\d]*[）)、.．:：]*销售费用',squash(r['label'])):
                 continue
             unit,header,items=None,False,[]
-            for row in rows[i+1:]:
+            block=rows[i+1:]
+            # A footer is never an amount row or a subtotal.
+            while block and block[-1]['y']>page.rect.height*.90 and re.fullmatch(
+                    r'第?\d+(?:页|[/／]\d+)?',squash(block[-1]['label']+''.join(c['printed'] for c in block[-1]['numbers']))):
+                block.pop()
+            if block and p<len(doc) and block[-1]['y']>page.rect.height*.60:
+                block+=continuation_rows(doc,p+1,block[-1]['numbers'],rows_on_page(doc[p]),squash)
+            for row in block:
                 name=squash(row['label'])
                 numbers=row['numbers']
                 if not numbers:
@@ -864,7 +927,7 @@ def selling_detail(doc, rows_on_page, squash, unit_of, facts):
                 if name not in ('合计','总计'):
                     items.append((name,numbers))
                     continue
-                pay=[(n,c) for n,c in items if re.fullmatch('职工薪酬|员工薪酬|职工薪酬费用|职工薪酬及福利',n)]
+                pay=[(n,c) for n,c in items if re.fullmatch('职工薪酬|员工薪酬|工资薪酬|职工薪酬费用|职工薪酬及福利',n)]
                 if not header or not unit or len(pay)!=1:
                     break
                 if any(num(c['printed'])*unit!=target[j] or
@@ -872,6 +935,8 @@ def selling_detail(doc, rows_on_page, squash, unit_of, facts):
                        for j,c in enumerate(numbers)):
                     break
                 name,cells=pay[0]
+                if not any(v['numbers'] is cells for v in rows):
+                    break  # do not misattribute a next-page amount to this page
                 if any(abs(a['bbox'][2]-b['bbox'][2])>10 for a,b in zip(cells,numbers)):
                     break
                 matches.append({'selling_payroll'+s:_fact(cells[j],unit,'销售费用中的'+name,p,
