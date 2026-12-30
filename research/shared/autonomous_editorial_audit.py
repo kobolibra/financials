@@ -348,7 +348,7 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
                        "The legal primary flow must continue to consolidated and parent profit.",
                        "Build the source-bound full income flow; use the gross-only Sankey as a business exhibit.")
     covered = []
-    is_bank = ledger.get("issuer", {}).get("statement_format") == "bank"
+    is_bank = ledger.get("issuer", {}).get("statement_format") == "bank" and not ledger.get('financial_scope')
     topics = [(label, required, families, required, priority)
               for label, required, families, priority in BANK_TOPICS] if is_bank else TOPICS
     # Published software dossiers must pass both source-driven mechanism
@@ -366,7 +366,14 @@ def audit(root, issuer, record, ledger, publication, brief, review, catalog,
         except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
             _issue(issues, "DOSSIER_RESEARCH_COVERAGE", "BLOCK", str(exc),
                    "Compile the source-backed relationships and complete each research question.")
-        if ledger['issuer'].get('statement_format')=='futures':
+        if ledger.get('financial_scope'):
+            from financial_scope import coverage
+            topics=[]
+            try:
+                covered.extend(coverage(ledger,authored_figures))
+            except (ValueError,TypeError,KeyError,ArithmeticError) as exc:
+                _issue(issues,'FINANCIAL_SCOPE_COVERAGE','BLOCK',str(exc),'Reconcile the two consolidated periods.')
+        elif ledger['issuer'].get('statement_format')=='futures':
             from futures_candidate import coverage
             topics=[]
             try:
@@ -847,7 +854,8 @@ def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None
     publication = _json(dossier / "publication.json")
     review_path = dossier / "editorial-self-review.json"
     record = {"period": issuer["fiscal_period"],
-              "sector_adapter": issuer["statement_format"] if issuer.get("statement_format") in ("bank","futures") else "industrial"}
+              "sector_adapter": ledger.get("financial_scope",{}).get("model") or
+              (issuer["statement_format"] if issuer.get("statement_format") in ("bank","futures") else "industrial")}
     result = audit(root, issuer, record, ledger, publication, _json(dossier / "research-brief.json"),
                    _json(review_path) if review_path.is_file() else {},
                    _json(root / "site/research_catalog.json"),

@@ -22,9 +22,12 @@ STOCK_KEYS = frozenset({
 })
 WORKING_CAPITAL = ('ar', 'inventory', 'ap', 'contract_assets', 'contract_liabilities')
 PROFIT_CHAIN = ('rev', 'cogs', 'operating_profit', 'pretax', 'net_profit', 'parent_net')
-AUTHORING_ROUTES = {'futures':'FUTURES_FORMAL_CANDIDATE', 'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
+AUTHORING_ROUTES = {'trust':'FINANCIAL_SCOPE_CANDIDATE', 'financial_group':'FINANCIAL_SCOPE_CANDIDATE',
+                    'futures':'FUTURES_FORMAL_CANDIDATE', 'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
                     'bank': 'BANK_V2_AUTHORING_CANDIDATE'}
 SECTOR_TOPICS = {
+    'trust': (('PROPRIETARY_AND_ENTRUSTED',('nii','fee_net','fair_value'),'合并损益不等于受托资产收益'),),
+    'financial_group': (('CONSOLIDATED_LINES',('rev','total_rev','cfo'),'先核金融收入与合并资金范围'),),
     'futures': (
         ('TRADING_SPREAD', ('other_business_rev','other_business_cost'), '货物收入减成本不能重复叠加其他业务差额'),
         ('PORTFOLIO', ('investment_income','fair_value'), '两项合看仍需逐笔区分基差贸易和其他头寸'),
@@ -480,6 +483,9 @@ def research_route(ledger, sector):
 
 def sector_of(ledger):
     issuer, facts = ledger.get('issuer', {}), ledger.get('facts', {})
+    profile = ledger.get('financial_scope',{}).get('model')
+    if profile in ('trust','financial_group'):
+        return profile
     # Consolidated three-statement format is stronger evidence than the *presence*
     # of a line from a regulated subsidiary inside an industrial conglomerate.
     actual_format = str(issuer.get('accounting_format') or issuer.get('statement_format') or '').lower()
@@ -639,6 +645,14 @@ def assess(ledger):
         needs.append('INDUSTRIAL_PROFIT_CHAIN_NOT_VERIFIED')
     if sector == 'industrial' and not all(pair_ok(ledger, k) for k in ('rev', 'parent_net', 'cfo')):
         needs.append('MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED')
+    if sector in ('trust','financial_group'):
+        from financial_scope import components
+        if not issuer.get('offline_candidate') or issuer.get('research_contract')!='SOURCE_BOUND_V1':
+            needs.append('FINANCIAL_SCOPE_REQUIRES_REPLAY')
+        try:
+            components(ledger)
+        except ValueError as error:
+            needs.append(str(error))
     if sector=='futures':
         from futures_candidate import QUESTIONS
         from statement_extract import FUTURES_REVENUE,FUTURES_COST
@@ -688,6 +702,8 @@ def assess(ledger):
                    'At least three distinct, independently sourced single quarters are needed',
                    sector == 'industrial' and len(quarter_keys) >= 3),
     ]
+    if sector in ('trust','financial_group'):
+        visuals=[_candidate('signed_bridge','哪些合并项目方向相反？',sorted(required),'只核对双期可比的合并项目',not needs)]
     if sector=='futures':
         visuals=[_candidate('comparison','总收入与总支出如何改变营业利润？',sorted(futures_keys),
                             '同一合并范围按两期原列比较',not needs),
@@ -736,6 +752,8 @@ def assess(ledger):
     if bank and fmt == 'bank' and not needs and issuer.get('research_contract') == 'SOURCE_BOUND_V1':
         plan['automatic_delivery'] = dict(status='FORMAL_ONLY', formal_candidate='BANK_SOURCE_REPLAY_REQUIRED',
                                           reason='BANK_REQUIRES_FORMAL_SOURCE_AND_BROWSER_AUDIT')
+    if sector in ('trust','financial_group') and not needs:
+        plan['automatic_delivery']=dict(status='FORMAL_ONLY',formal_candidate='FINANCIAL_SCOPE_REPLAY_REQUIRED')
     if sector=='futures' and not needs:
         plan['automatic_delivery']=dict(status='FORMAL_ONLY',formal_candidate='FUTURES_SOURCE_REPLAY_REQUIRED')
     if mixed_subsidiary:

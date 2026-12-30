@@ -16,6 +16,11 @@ def verify_statements(ledger, doc):
     result = se.extract(doc, fi.rows_on_page, fi.squash)
     if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):
         raise ValueError('FUTURES_SOURCE_FORMAT_DRIFT')
+    if ledger.get('financial_scope'):
+        from financial_scope import verify
+        if result['format']!=issuer['statement_format']:
+            raise ValueError('FINANCIAL_FORMAT_DRIFT')
+        verify(ledger,doc)
     if result['format']=='futures':
         from futures_candidate import note_rows, note_facts
         if note_rows(doc,ledger)!=ledger.get('futures_notes'):
@@ -152,12 +157,16 @@ def check_questions(ledger, brief):
             'Q5': {'nii', 'fin_interest_expense', 'fin_interest_income', 'average_earning_assets'},
             'Q6': {'loans', 'deposits'}, 'Q7': {'equity', 'capital_adequacy', 'risk_weighted_assets'}}
     anchors_by_sector = {'bank':bank,'industrial':industrial}
-    if brief['sector_route']=='futures':
-        from futures_candidate import QUESTIONS
-        for i,(_,keys) in enumerate(QUESTIONS,1):
+    if brief['sector_route'] in ('trust','financial_group','futures'):
+        if brief['sector_route']=='futures':
+            from futures_candidate import QUESTIONS as questions
+        else:
+            from financial_scope import questions as scope_questions
+            questions=scope_questions(ledger)
+        for i,(_,keys) in enumerate(questions,1):
             row=brief['question_review'][f'Q{i}']
             if row['decision']=='C' or not set(keys)<=set(row['source_fact_keys']):
-                raise ValueError('FUTURES_QUESTION_BASIS')
+                raise ValueError(brief['sector_route'].upper()+'_QUESTION_BASIS')
         return
     for qid, anchors in anchors_by_sector[brief['sector_route']].items():
         row = brief['question_review'][qid]

@@ -716,6 +716,14 @@ def cmd_auto(a) -> None:
         from research_capabilities import adopt_financial_subsidiary_cash
         adopt_financial_subsidiary_cash(ledger)
         annotate_if_current(ledger)
+        if ledger['issuer'].get('offline_candidate'):
+            from financial_scope import identify
+            pages = {p.number+1:p.get_text() for p in doc} if result['format']=='bank' else {}
+            scope = identify(ledger, pages)
+            if scope:
+                ledger['financial_scope'] = scope
+            else:
+                ledger.pop('financial_scope',None)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
@@ -928,7 +936,7 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
             issues.append("V2_NO_TREND_EXHIBIT: add quarterly columns, a margin dumbbell or growth bars")
     else:
         if (capabilities.get("schema") != "financials.research_capabilities.v1"
-                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE", "FUTURES_FORMAL_CANDIDATE")):
+                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE", "FUTURES_FORMAL_CANDIDATE", "FINANCIAL_SCOPE_CANDIDATE")):
             issues.append("V2_UNVERIFIED_SECTOR_OR_SOURCE_CAPABILITY")
         status = {v["family"]: v["status"] for v in capabilities.get("visual_candidates", [])}
         for f in figs:

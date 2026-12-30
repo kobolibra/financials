@@ -900,6 +900,9 @@ def build(ledger, opportunities=None):
         wb['research_route'] = plan['research_route']
     if plan.get('business_signals'):
         wb['business_signals'] = plan['business_signals']
+    if sector in ('trust','financial_group') and not plan['blockers']:
+        from financial_scope import workbook
+        return workbook(ledger,wb)
     if sector=='futures':
         groups = {
             '其他业务差额':[('other_business_rev',1),('other_business_cost',-1)],

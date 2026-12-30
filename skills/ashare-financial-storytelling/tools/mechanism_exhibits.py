@@ -314,6 +314,9 @@ def require_industrial_coverage(ledger, figures):
 
 
 def require_source_coverage(ledger, figures):
+    if ledger.get('financial_scope'):
+        from financial_scope import coverage
+        return coverage(ledger,figures)
     fmt = ledger['issuer'].get('statement_format')
     if fmt == 'bank':
         require_bank_income_sankey(ledger, figures)
