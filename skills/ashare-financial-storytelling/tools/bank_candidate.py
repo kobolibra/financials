@@ -18,7 +18,8 @@ def verify_cells(doc, ledger, keys):
                 row['source_sha256'] != ledger['source']['original_bytes_sha256']):
             raise ValueError('BANK_SOURCE_SCOPE '+key)
         cell, = row['source_cells']
-        page = doc[row['page']-1]
+        from statement_pages import printed_page
+        page = printed_page(doc[row['page']-1])
         prefix = squash(page.get_textbox((0, 0, page.rect.width, cell['bbox'][1])))
         if row['table'] not in prefix or not row['table'].startswith('合并'):
             raise ValueError('BANK_TABLE_HEADER '+key)
@@ -29,7 +30,7 @@ def verify_cells(doc, ledger, keys):
             raise ValueError('BANK_SCALE '+key)
         amount = read_cell(page, cell) * D(cell.get('unit_scale','1'))
         if cell.get('sign_flipped'):
-            if key.removesuffix('_prior') not in EXPENSE_KEYS or amount > 0:
+            if key.removesuffix('_prior') not in EXPENSE_KEYS or (amount > 0 and key.removesuffix('_prior') != 'income_tax'):
                 raise ValueError('BANK_SIGN '+key)
             amount = -amount
         if amount != D(row['yuan']):

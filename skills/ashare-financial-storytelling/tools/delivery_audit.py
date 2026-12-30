@@ -42,7 +42,7 @@ def money(text):
 def read_cell(page, cell):
     box = pymupdf.Rect(cell['bbox'])
     tokens = [
-        w for w in page.get_text('words') if box.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
+        w for w in page.get_text('words') if not re.fullmatch(r'_{3,}', w[4]) and box.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
     ]
     token = squash(''.join(w[4] for w in tokens))
     need(token == squash(cell['printed']), 'PDF_CELL_DRIFT ' + token)

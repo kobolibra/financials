@@ -685,7 +685,11 @@ def validate(ledger,story,root=ROOT):
             cells=f.get('source_cells',[])
             if not cells:raise ValueError('DOSSIER_PHYSICAL_SOURCE_CELLS_REQUIRED '+k)
             for cell in cells:
-                region=fact_doc[f['page']-1].get_textbox(pymupdf.Rect(cell['bbox'])+(-.5,-.5,.5,.5)).replace(',','')
+                cell_page=fact_doc[f['page']-1]
+                if issuer.get('physical_statement_pages') and f['page'] in issuer['physical_statement_pages']:
+                    from statement_pages import printed_page
+                    cell_page=printed_page(cell_page)
+                region=cell_page.get_textbox(pymupdf.Rect(cell['bbox'])+(-.5,-.5,.5,.5)).replace(',','')
                 if cell.get('wrapped_number') is True:region=re.sub(r'\s+','',region)
                 if offline:
                     from fin_intake import to_decimal

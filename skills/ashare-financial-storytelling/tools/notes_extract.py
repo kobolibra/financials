@@ -29,8 +29,8 @@ from decimal import Decimal as D, ROUND_HALF_UP
 DIMS = [
     ('product', r'(分产品|按(商品|产品)(类型|类别)?|商品类型|产品类型|产品类别)'),
     ('industry', r'(分行业|按行业|行业类型)'),
-    ('region', r'(分地区|按(经营)?地区|经营地区|地区信息|国家或地区|地区分布)'),
-    ('channel', r'(分销售模式|按销售(渠道|模式)|销售渠道|销售模式)'),
+    ('region', r'(分地区|按(?:经营|销售)?(?:地区|区域)|分区域|经营地区|地区信息|国家或地区|地区分布)'),
+    ('channel', r'(分销售模式|按(?:销售)?(?:渠道|模式)|分渠道|销售渠道|销售模式)'),
     ('unlabelled', r'(市场信息|按市场|分市场|客户类型)'),
 ]
 DIM_RE = [(k, re.compile(p)) for k, p in DIMS]
@@ -524,6 +524,43 @@ def reconciliation(doc, rows_on_page, squash, unit_of, facts, norm):
 
 
 # ---------------------------------------------------------------- key figures (扣非)
+def continued_adjusted(doc, p, raw, i, anchor, amounts, rows_on_page, squash):
+    """Only a split label, never amounts carried from the next page."""
+    row = raw[i]
+    prefix = squash(row['label'])
+    if not re.fullmatch(r'归属于上市公司股东的扣除', prefix):
+        return None
+    if not anchor or anchor[1] is None or p >= len(doc) or anchor[4] != p:
+        return None
+    footer = re.compile(r'(?:第?\d+(?:页|[/／]\d+)?|[-—]\d+[-—])')
+    def page_number(r):
+        return footer.fullmatch(squash(r['label']+''.join(n['printed'] for n in r['numbers'])))
+    if any(not page_number(r) and (r['numbers'] or squash(r['label'])) for r in raw[i+1:]):
+        return None
+    prev = doc[p-1]
+    nxt = doc[p]
+    if row['y'] < prev.rect.height * .65 or len(amounts)!=len(anchor[5]):
+        return None
+    if any(abs(a['bbox'][2]-b['bbox'][2])>8 for a,b in zip(amounts,anchor[5])):
+        return None
+    if not re.search(r'主要(?:会计数据|财务指标|财务数据)',squash(prev.get_text())):
+        return None
+    for part in rows_on_page(nxt):
+        label=squash(part['label'])
+        if page_number(part) or not label and not part['numbers']:
+            continue
+        if part['y']>nxt.rect.height*.25 or part['numbers']:
+            return None
+        if re.fullmatch(r'非经常性损益的净利润[（(](?:人民币)?(百万元|千元|万元|元)[）)]',label):
+            words=[w for w in nxt.get_text('words') if w[1]<=part['y']<=w[3]]
+            if not words or max(w[2] for w in words)>amounts[0]['bbox'][0]+8:
+                return None
+            return prefix+label
+        if label not in squash(prev.get_text()) or not re.fullmatch(r'.*20\d\d年(?:半年度|年度|第[一三]季度)报告(?:全文)?',label):
+            return None
+    return None
+
+
 def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
     """扣非归母净利润 from the key-figures table (主要会计数据).
 
@@ -580,11 +617,17 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                     ci = vals.index(PN)
                     pj = next((j for j in range(ci + 1, len(vals)) if vals[j] == PNp), None) if PNp is not None else None
                     if PNp is None or pj is not None:
-                        pn = (ci, pj, len(amts), unit)
+                        pn = (ci, pj, len(amts), unit, p, amts)
                 continue
             anchor, pn = pn, None
+            continuation = continued_adjusted(doc,p,raw,i,anchor,amts,rows_on_page,squash)
+            if continuation:
+                labs = [clean(continuation)]
+                unit = labs[0][1]
+                if unit is None or unit!=anchor[3]:
+                    continue
             if anchor and any(ADJ_RX.fullmatch(l) for l, _ in labs) and len(amts) == anchor[2] and unit == anchor[3]:
-                ci, pj, _, unit = anchor
+                ci, pj, _, unit = anchor[:4]
                 fy, cp = facts['parent_net']['period'], facts.get('parent_net_prior', {}).get('period')
                 out = {'adjusted_parent': _fact(amts[ci], unit, '扣非归母净利润', p, fy, False, r['label'])}
                 if pj is not None and cp:
@@ -593,6 +636,8 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                 printed = max((l for l, _ in labs if ADJ_RX.fullmatch(l)), key=len)
                 for f in out.values():
                     f['printed_row'] = printed
+                    if continuation:
+                        f['label_pages'] = [p,p+1]
                 return out
         carried, last_p = pn, p
     return {}

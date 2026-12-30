@@ -59,6 +59,7 @@ def norm(label: str) -> str:
         # trailing loss hint on a gain line: 投资收益(损失) / 信用减值利得(损失) mean the line prints gains
         # positive and losses negative, exactly like the CAS general format; the hint is not part of the name
         s = re.sub(r'(收益|利得|损益)[（(](损失|亏损)[)）]$', r'\1', s)
+        s = re.sub(r'^公允价值变动净[（(]损失[)）]/收益$', '公允价值变动损益', s)
         # sign hints: 财务(费用)/收入, 公允价值变动收益/(损失), 资产处置(损失)/收益
         s = re.sub(r'[（(](费用|损失|收益|亏损|收入)[)）]', r'\1', s)
         s = re.sub(r'/(费用|损失|收益|亏损|收入)$', '', s)
@@ -279,9 +280,11 @@ def segments(doc, rows_on_page, squash):
 
     A statement can start mid-page under the end of the previous one (e.g. the parent-company
     balance sheet), so the context switches at the title ROW, not at the page."""
+    from statement_pages import printed_page
     titles = []
     cache = {}
     for i, page in enumerate(doc):
+        page = printed_page(page)
         if not re.search(r'(资产负债表|利润表|现金流量表|权益变动表)', squash(page.get_text())):
             continue  # cheap text filter: row geometry only for pages that can hold a statement title
         rows = rows_on_page(page)
@@ -299,7 +302,7 @@ def segments(doc, rows_on_page, squash):
     out, ctx, done, units, printed = {}, None, set(), {}, {}
     header_open = False
     for p in range(start, min(len(doc), stop + 3) + 1):
-        rows = cache.get(p) or rows_on_page(doc[p - 1])
+        rows = cache.get(p) or rows_on_page(printed_page(doc[p - 1]))
         for r in rows:
             m = TITLE.match(squash(r['label'])) if not contents_entry(r) else None
             parent = PARENT_UNAUDITED_TITLE.fullmatch(squash(r['label']))
@@ -757,6 +760,9 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                                                            and r['label']==candidate['label'])]
     aliases.extend(alias_total_revenue(fmt, facts, unmapped))
     probe = [value(facts[k]['current']['printed']) for k in ('cogs', 'opex_total', 'total_cost', 'admin_fin', 'income_tax') if k in facts and facts[k]['current']]
+    # A tax benefit is a reversal, not evidence that operating expenses changed convention.
+    if fmt == 'bank' and all(k in facts and facts[k]['current'] for k in ('opex_total','admin_fin')):
+        probe = [value(facts[k]['current']['printed']) for k in ('opex_total','admin_fin')]
     convention = 'expenses_negative' if probe and all(v < 0 for v in probe) else 'expenses_positive'
     return {'format': fmt, 'convention': convention, 'pages': pages, 'facts': facts, 'unmapped': unmapped, 'notes': notes,
             'aliases': aliases, 'unit_missing': unit_missing, 'unit_source': unit_source}

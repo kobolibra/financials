@@ -695,6 +695,9 @@ def cmd_auto(a) -> None:
             sys.exit("AUTO_NOT_WRITTEN: identities must close first (or pass --allow-residual and record why)")
         ledger["facts"].update({k: f for k, f in facts.items() if k not in ledger["facts"]})
         ledger["issuer"]["statement_format"] = result["format"]
+        physical = sorted(n+1 for n,v in getattr(doc,'_statement_layers',{}).items() if v)
+        if physical:
+            ledger["issuer"]["physical_statement_pages"] = physical
         if ledger["issuer"].get("offline_candidate"):
             keys = (notes_report.get('cash_reconciliation') or {}).get('current_keys')
             if keys:
