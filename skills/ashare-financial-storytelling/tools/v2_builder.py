@@ -729,6 +729,10 @@ def cmd_apply(a):
             elif calc=='futures_notes':
                 from futures_candidate import note_copy
                 quotes.update(note_copy(ledger))
+            elif calc=='daily_interest':
+                from economic_evidence import bank_copy
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    quotes.update(bank_copy(ledger,pdf))
             elif calc=='profit_notes':
                 from material_notes import profit_notes
                 lines,tax,tax_pages = profit_notes(ledger, include_pages=True)

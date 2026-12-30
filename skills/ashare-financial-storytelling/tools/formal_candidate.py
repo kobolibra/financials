@@ -311,6 +311,7 @@ def compile_article(ledger, brief, story):
             fig.update(analysis=drivers['segments'],counter='主营与其他业务按业务口径划分，地区按销售范围划分，不能跨维度相加。',
                        trend='下期复核各地区同口径增量，若抵消关系改变，重新判断增长来源。')
         if key == 'margin-transmission':
+            fig['question']='每百元收入能留下多少毛利？'
             fig['analysis'] = '每百元收入留下 [r:gm] 元毛利。销售结构、售价与单位成本均会改变这一比例，不能仅凭毛利率判断单品提价。'
         if key == 'gross-profit-change':
             fig.update(gross_caption(ledger))
@@ -341,6 +342,7 @@ def compile_article(ledger, brief, story):
                        'balance-structure','cash-reinvestment') else 'reference')
         figures.append(fig)
     if lead['mode']=='gross':
+        focus['question']='两期收入和成本的规模如何变化？'
         focus['analysis'] += '按同一收入、成本口径对照，营业收入减营业成本得到营业毛利。'
         if 'split' in panels:
             focus['trend'] = '[quote:gross_split]。规模效应含售价、销量及组合，不能当成纯销量。'
@@ -430,10 +432,32 @@ def stage(base, ledger, brief, story):
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
     from decimal import Decimal
-    notes,tax = profit_notes(ledger)
+    evidence=set()
+    notes,tax = profit_notes(ledger,evidence=evidence)
     if notes:
         article = draft['article']
         article.setdefault('calculations', []).append('profit_notes')
+        # Reserve a counterfactual chart for evidence that actually changes the sign.
+        from economic_evidence import delta
+        if 'credit_impairment' in evidence:
+            change=delta(ledger,'operating_profit')
+            effect=delta(ledger,'credit_impairment')
+            if change*(change-effect)<0:
+                pair=[['operating_profit',1],['credit_impairment',-1]]
+                prior=[[k+'_prior',sign] for k,sign in pair]
+                ident='operating-credit-test'
+                sensitivity=dict(id=ident,nav='减值反证',family='comparison',common_scale=True,
+                    periods=[ledger['issuer'][k] for k in ('comparative_period','fiscal_period')],
+                    pairs=[['营业利润','operating_profit_prior','operating_profit'],
+                           ['扣除减值影响',prior,pair]],
+                    eyebrow='合并口径 · 单因素测算',question='信用减值损益不变，营业利润还会同向变化吗？',
+                    takeaway='固定减值后，营业利润同比'+('由增转降。' if change>0 else '由降转增。'),
+                    analysis='两期营业利润各减去当期有符号的信用减值损益。两列的差额等于将减值固定在上期时的利润变动。',
+                    counter='该测算仅隔离会计影响，不代表没有信用风险，也不等同实际收款。',
+                    trend='下期对照应收账款账龄和转回金额，检查利润变化是否仍由减值驱动。')
+                draft['new_figures'].insert(2,sensitivity)
+                draft['roles'][ident]='secondary'
+                draft['order'].insert(2,ident)
         article['essays'].append(dict(id='tax-notes', eyebrow='合并附注',title='哪些损益变动需要单独核对？',
             paragraphs=[f'[quote:profit_note_{i}]' for i in range(len(notes))]))
     article=draft['article']

@@ -372,6 +372,10 @@ def compile_bank(ledger, wb, doc):
     title='净利息收入为何'+direction+'？'
     answer='净利息收入'+direction+'，'+label+('上升' if delta(key)>0 else '下降')+'的影响更大。'
     rival=other+'变化也会改变净额，但其绝对贡献小于'+label+'。仍需平均余额与分项利率区分规模和定价。'
+    daily=ledger.get('table_evidence',{}).get('daily')
+    if daily:
+        rival=other+'的变化有抵消作用。' if delta(key)*delta(alt)>0 else other+'也同向影响净额。'
+        rival+='日均余额可以拆出规模影响，剩余部分仍包含客户结构和计息天数变化。'
     limit='利息收入减利息支出逐期核对。支出变动取反，净额占收息比不能替代净息差。'
     suffix={'Q1':'H1','H1':'9M','9M':'FY','FY':'Q1'}[period[4:]]
     future=str(int(period[:4])+int(suffix=='Q1'))+suffix
@@ -452,6 +456,16 @@ def compile_bank(ledger, wb, doc):
         draft['article']['essays'][0]['paragraphs'].append(
             '公司对资产质量的说明为[quote:quality]。这是期末时点比率。信用减值损益覆盖整个期间及贷款以外资产，'
             '还需核查不良生成、核销与拨备转回，不能将减值变化全部归给贷款质量。')
+    if daily:
+        from economic_evidence import bank_copy
+        copy=bank_copy(ledger,doc)
+        article=draft['article']
+        article.setdefault('calculations',[]).append('daily_interest')
+        article['essays'][1]['paragraphs'][:0]=['[quote:daily_volume]','[quote:daily_rate]']
+        if copy['daily_risk']:
+            article['essays'][1]['paragraphs'].insert(2,'[quote:daily_risk]')
+        bridge=next(f for f in figures if f['id']=='nii-change')
+        bridge['trend']='下期若'+label+'的贡献换向、被另一项超过或与其并列，就不能沿用当前唯一主因。'
     attach_funding_evidence(doc, draft, issuer, values)
     return brief,draft
 

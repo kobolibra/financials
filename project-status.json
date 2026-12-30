@@ -2,7 +2,8 @@
   "schema_version": 1,
   "updated_date": "2026-12-30",
   "fin6_r14_local_candidate": {
-    "rejected_base": "dc98673f74f81e8b4cc8c594678dd472f3188471",
+    "rejected_base": "8cf91b4b806f452e69b4b73bdaff77a9ffa3438a",
+    "economic_tests": "skills/ashare-financial-storytelling/tools/test_economic_evidence.py",
     "scope_tests": "skills/ashare-financial-storytelling/tools/test_financial_scope.py",
     "evidence_tests": "skills/ashare-financial-storytelling/tools/test_fin6_r14b.py",
     "reader_history": "site/qa_reader_history.py",

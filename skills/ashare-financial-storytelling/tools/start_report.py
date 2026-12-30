@@ -178,6 +178,9 @@ def main(argv=None, *, require_source_coverage=True):
 
 
 def prepare(args, require_source_coverage):
+    if args.deliver:
+        from image_evidence import check_scan
+        check_scan(args.pdf, intake.ROOT / args.work_root)
     code, name, period = identity(args.pdf, args.code, args.name)
     dossier = Namespace(code=code, period=period, name=name, short=args.short or name,
                         pdf=args.pdf, url=args.url, candidate=True, route=None, force=False,
