@@ -178,8 +178,12 @@
     enhance(document);
     return;
   }
-  function read(href){
-    if(!dialog.open && location.protocol!=='file:')history.pushState({edition:href},'',location.href);
+  function read(href,restore=false){
+    const tracked=location.protocol!=='file:';
+    if(!dialog.open && tracked && !restore){
+      dialog.dispatchEvent(new Event('beforeedition'));
+      history.pushState({edition:href},'',location.href);
+    }
     const page=document.createElement('object');
     page.type='text/html';page.data=href;page.setAttribute('aria-label','完整财报研究');
     const original=dialog.querySelector('a');
@@ -189,7 +193,24 @@
       // Pages redirects an HTML file to the same path without its suffix.
       if(!doc || doc.location.origin!==location.origin)return;
       const path=doc.location.pathname;
-      if(path===href || path+'.html'===href)enhance(doc);
+      if(path!==href && path+'.html'!==href)return;
+      enhance(doc);
+      if(!tracked)return;
+      if(history.state?.chapter)position(doc,history.state.chapter);
+      // Keep chapter traversal on the same history owner as the dialog.
+      doc.addEventListener('click',event=>{
+        const link=event.target.closest('a[href^="#"]');
+        if(!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+           event.shiftKey || event.altKey || link.target || link.hasAttribute('download'))return;
+        const id=decodeURIComponent(link.hash.slice(1));
+        const target=doc.getElementById(id);
+        if(!target || history.state?.edition!==href)return;
+        event.preventDefault();
+        if(history.state.chapter!==id){
+          history.pushState({edition:href,chapter:id,depth:(history.state.depth||0)+1},'',location.href);
+        }
+        position(doc,id);
+      });
     };
     dialog.querySelector('.pages').replaceChildren(page);
     dialog.showModal();
@@ -202,10 +223,35 @@
       read(link.getAttribute('href'));
     });
   });
-  window.addEventListener('popstate',()=>{if(dialog.open)dialog.close()});
-  dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.onclose=()=>{
-    dialog.querySelector('.pages').replaceChildren();
-    if(history.state?.edition)history.back();
-  };
+  function position(doc,id){
+    const target=id && doc.getElementById(id);
+    if(!target){doc.defaultView.scrollTo({top:0,behavior:'instant'});return}
+    for(let el=target;el;el=el.parentElement)if(el.matches('details'))el.open=true;
+    target.scrollIntoView({behavior:'instant'});
+  }
+  window.addEventListener('popstate',event=>{
+    const state=event.state;
+    if(!state?.edition){
+      if(dialog.open)dialog.close();
+      return;
+    }
+    const doc=dialog.querySelector('object')?.contentDocument;
+    if(!dialog.open){
+      const link=Array.from(document.querySelectorAll('#company-cards article a,#read'))
+        .find(a=>a.getAttribute('href')===state.edition);
+      if(link)read(state.edition,true);
+    }else if(doc){
+      // Native scroll restoration finishes after popstate.
+      requestAnimationFrame(()=>{if(dialog.open)position(doc,state.chapter)});
+    }
+  });
+  function dismiss(){
+    const state=history.state;
+    if(state?.edition)history.go(-1-(state.depth||0));
+    else dialog.close();
+  }
+  dialog.querySelector('button').onclick=dismiss;
+  dialog.oncancel=event=>{event.preventDefault();dismiss()};
+  // A history-driven close has already traversed; it must not back up again.
+  dialog.onclose=()=>{if(!dialog.open)dialog.querySelector('.pages').replaceChildren()};
 })();

@@ -10,16 +10,17 @@
   const state = new URLSearchParams(location.search);
   const initial = $('#read').getAttribute('href');
   const put = (key, value) => value ? state.set(key, value) : state.delete(key);
-  let lastHistory=-1000, pendingHistory;
-  function save(hash = location.hash) {
+  let lastHistory=-1000, pendingHistory, pendingHash;
+  function save(hash = location.hash, flush = false) {
     if (location.protocol === 'file:') return;
     const params = state.toString();
     const dest=location.pathname+(params?'?'+params:'')+hash;
     clearTimeout(pendingHistory);
+    pendingHash=null;
     if(location.pathname+location.search+location.hash===dest)return;
-    const commit=()=>{history.replaceState(null,'',dest);lastHistory=performance.now()};
+    const commit=()=>{pendingHash=null;history.replaceState(history.state,'',dest);lastHistory=performance.now()};
     const delay=160-(performance.now()-lastHistory);
-    if(delay<=0)commit();else pendingHistory=setTimeout(commit,delay);
+    if(flush || delay<=0)commit();else {pendingHash=hash;pendingHistory=setTimeout(commit,delay)}
   }
   // Amounts, deltas and scenarios are computed in exact yuan by the compiler.
   // Only plotting coordinates and abbreviated labels use floating point.
@@ -201,6 +202,8 @@
     put('period',period.value);
   }
   function filter() {refresh(); save('#companies')}
+  // A queued filter belongs to the catalog entry, never to a reader pushed above it.
+  $('#edition').addEventListener('beforeedition',()=>{if(pendingHash!=null)save(pendingHash,true)});
   query.oninput=period.onchange=filter;
   filters.forEach(b=>b.onclick=()=>{sector=b.dataset.filter; filter()});
   $('#reset').onclick=$('#clear').onclick=()=>{query.value=period.value='';sector='all';filter();query.focus()};
