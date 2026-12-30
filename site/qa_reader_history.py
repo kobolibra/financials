@@ -36,7 +36,7 @@ def exercise(browser, url, width, output, delay, action):
           !!document.querySelector('#edition[open]'),document.querySelector('object')?.contentDocument?.location.hash,
           document.querySelector('.query')?.value,document.querySelectorAll('article:not([hidden])').length]""")
         print(width,delay,action,tag,state,flush=True)
-        if action=='back':
+        if action in ('back','escape'):
             page.screenshot(path=output/f'{width}-{delay}-{tag}.png')
         return state
     try:
@@ -44,13 +44,10 @@ def exercise(browser, url, width, output, delay, action):
         page.click('a')
         page.wait_for_selector('.query')
         page.fill('.query','000-invalid')
+        page.fill('.query','002410')
         if delay:
-            page.fill('.query','002410')
             page.wait_for_timeout(delay)
-            page.click('article:visible h3')
-        else:
-            page.evaluate("""() => {const q=document.querySelector('.query');q.value='002410';
-                q.dispatchEvent(new Event('input'));document.querySelector('article:not([hidden]) a').click()}""")
+        page.click('article:visible h3')
         page.wait_for_function("""() => document.querySelector('#edition object')?.contentDocument?.body?.dataset.readingEdition==='v3'""")
         page.wait_for_timeout(210)
         snap('open')
@@ -62,7 +59,19 @@ def exercise(browser, url, width, output, delay, action):
             assert pop.url.endswith('002410.html')
             pop.close()
         if action in ('back','close','history','escape'):
-            page.evaluate("""() => document.querySelector('object').contentDocument.querySelector('a[href="#effects"]').click()""")
+            # Real hit testing is required to move focus into the nested document.
+            point=page.evaluate("""() => {
+                const obj=document.querySelector('#edition object'), d=obj.contentDocument;
+                const link=d.querySelector('a[href="#effects"]');
+                link.scrollIntoView({block:'center',behavior:'instant'});
+                const b=obj.getBoundingClientRect(), r=link.getBoundingClientRect();
+                return [b.x+obj.clientLeft+r.x+r.width/2,b.y+obj.clientTop+r.y+r.height/2];
+            }""")
+            page.mouse.click(*point)
+            focus=page.evaluate("document.activeElement.tagName")
+            print('focus',focus,flush=True)
+            assert focus=='OBJECT',focus
+            assert page.evaluate("history.state?.chapter")=='effects'
             page.wait_for_timeout(800)
             assert page.evaluate("""() => {let doc=document.querySelector('object').contentDocument;let r=doc.querySelector('#effects').getBoundingClientRect();return r.top<doc.defaultView.innerHeight && r.bottom>0}""")
             snap('chapter')

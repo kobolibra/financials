@@ -874,6 +874,13 @@ body:has(#edition[open]){overflow:hidden}
       const path=doc.location.pathname;
       if(path!==href && path+'.html'!==href)return;
       enhance(doc);
+      // Keyboard events inside the same-origin object do not bubble to the dialog.
+      doc.addEventListener('keydown',event=>{
+        if(event.key!=='Escape' || event.defaultPrevented || event.isComposing ||
+           !dialog.open || !page.isConnected || page.contentDocument!==doc)return;
+        event.preventDefault();
+        if(!event.repeat)dismiss();
+      });
       if(!tracked)return;
       if(history.state?.chapter)position(doc,history.state.chapter);
       // Keep chapter traversal on the same history owner as the dialog.
