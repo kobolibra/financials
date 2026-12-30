@@ -34,6 +34,8 @@ def verify_statements(ledger, doc):
     replay = se.to_ledger_facts(result, issuer)
     import notes_extract as ne
     notes, _, _, report = ne.extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
+    if ledger.get('segment_conflicts') != report.get('segment_conflicts'):
+        raise ValueError('SEGMENT_CONFLICT_EVIDENCE_DRIFT')
     if result['format'] == 'bank':
         notes.update(ne.bank_average_balances(doc, fi.rows_on_page, fi.squash, replay))
     notes.update(ne.quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay))

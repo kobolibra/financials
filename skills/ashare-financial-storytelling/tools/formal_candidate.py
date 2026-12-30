@@ -145,6 +145,14 @@ def segment_changes(ledger,claims):
                      change('other_move',[('other_business_rev',1)])+' 亿元。')
         if move('rev')*move('main_rev')<0:
             parts.append('其他业务变动超过合并收入净变动，主营方向与合计相反。')
+        if closes(['main_cost','other_business_cost'],'cogs'):
+            results=[]
+            for key,label in (('main','主营'),('other_business','其他业务')):
+                terms=[(key+'_rev',1),(key+'_cost',-1)]
+                results.append(move(key+'_rev')-move(key+'_cost'))
+                parts.append(label+'毛利同比 '+change(key+'_gross_move',terms)+' 亿元。')
+            if results[0]*results[1]<0:
+                parts.append('两块业务的毛利贡献方向相反，合计掩盖了抵消。')
     bases=sorted(k[:-4] for k in facts if re.fullmatch('region[0-9]+_rev',k))
     if len(bases)>=2:
         rev=[b+'_rev' for b in bases]
@@ -152,7 +160,7 @@ def segment_changes(ledger,claims):
         for scope,rt,ct in [('合并','rev','cogs'),('主营','main_rev','main_cost')]:
             if not closes(rev,rt):
                 continue
-            gross=closes(cost,ct)
+            gross=not ledger.get('segment_conflicts') and closes(cost,ct)
             items=[]
             moves=[]
             for b in bases:
@@ -168,6 +176,8 @@ def segment_changes(ledger,claims):
             if not gross:
                 parts.append('分区成本缺少可核的两期对照，不据此拆分毛利变化。')
             break
+    if ledger.get('segment_conflicts'):
+        parts.append('[quote:region_conflict]。只按闭合表对比收入，不将另一表的比较期成本拼接成毛利。')
     if parts:
         parts.append('销量须按相同单位和并表范围比较，未分离收购影响时不据此推算单价或内生增长。')
     return ''.join(parts)
@@ -185,8 +195,10 @@ def compile_article(ledger, brief, story):
     issuer = ledger['issuer']
     if story['sha256'] != ledger['source']['original_bytes_sha256'] or story['peers']:
         raise ValueError('FORMAL_SOURCE_SCOPE')
-    draft = vb.offline_draft(ledger, vb.rc.assess(ledger))
     claims = {}
+    from disclosure_drivers import research
+    drivers = research(ledger,claims,segment_changes(ledger,claims))
+    draft = vb.offline_draft(ledger, vb.rc.assess(ledger))
     def token(m):
         key = m[1]
         value = story['values'][key]
@@ -295,11 +307,9 @@ def compile_article(ledger, brief, story):
             fig.update(analysis='两项收付之差还需计入人工、税费及其他经营收付，才能核对经营净额 [y:cfo] 亿元。',
                        counter='销售收现可能来自前期应收或客户预付，采购付现也受结算时点影响，不能据此认定当期毛利变化。',
                        trend='下期对照销售收现与收入、采购付现与成本的变动，若方向背离，再查回款与付款周期。')
-        if key == 'disclosed-business-economics':
-            analysis=segment_changes(ledger,claims)
-            if analysis:
-                fig.update(analysis=analysis,counter='主营与其他业务按业务口径划分，地区按销售范围划分，不能跨维度相加。',
-                           trend='下期复核各地区同口径增量，若抵消关系改变，重新判断增长来源。')
+        if key == 'disclosed-business-economics' and drivers['segments']:
+            fig.update(analysis=drivers['segments'],counter='主营与其他业务按业务口径划分，地区按销售范围划分，不能跨维度相加。',
+                       trend='下期复核各地区同口径增量，若抵消关系改变，重新判断增长来源。')
         if key == 'margin-transmission':
             fig['analysis'] = '每百元收入留下 [r:gm] 元毛利。销售结构、售价与单位成本均会改变这一比例，不能仅凭毛利率判断单品提价。'
         if key == 'gross-profit-change':
@@ -337,10 +347,22 @@ def compile_article(ledger, brief, story):
     if focus['family']=='signed_bridge' and 'cash-formation' in roles:
         roles['cash-formation']='reference'
     figures.insert(1, focus)
+    for f in reversed(drivers['figures']):
+        roles[f['id']]='secondary'
+        figures.insert(2,f)
     draft.update(order=[f['id'] for f in figures], new_figures=figures, roles=roles,
                  glance=[s[1].split('。')[0]+'。' for s in sections])
     essays = [dict(id='section-'+str(i),eyebrow='合并报表',title=s[0],paragraphs=s[1:])
               for i,s in enumerate(sections)]
+    detail=list(drivers['structure'])
+    if drivers['segments'] and 'disclosed-business-economics' not in candidates:
+        detail.insert(0,drivers['segments'])
+    if detail:
+        essays.append(dict(id='business-drivers',eyebrow='合并附注',title='哪些业务在抵消，哪些结构只能看本期？',
+                           paragraphs=detail+['各维度单独核对，不能相加。下期用同一并表范围复核各项贡献方向。']))
+    if drivers['expense']:
+        essays.append(dict(id='selling-detail',eyebrow='经营反证',title='销售费用的变化来自哪里？',
+                           paragraphs=drivers['expense']))
     essays.append(dict(id='challenge',eyebrow='下一期验证',title='替代解释与下一期检验',
                        paragraphs=['替代解释。'+lead['rival'],answers[7]]))
     for t in tests:
@@ -360,6 +382,8 @@ def compile_article(ledger, brief, story):
                       context='上期 [y:'+k+'_prior] 亿元') for k in ('rev','parent_net','cfo')],
         accounting_identities=[dict(name='资产负债表',left='assets',right=[['liabilities',1],['equity',1]]),
                                dict(name='税后利润',left='net_profit',right=[['pretax',1],['income_tax',-1]])])
+    if ledger.get('segment_conflicts'):
+        draft['article'].setdefault('calculations',[]).append('region_conflict')
     if (lead['mode']=='gross' and 'split' in panels) or any('[quote:gross_split]' in f['analysis'] for f in figures):
         draft['article'].setdefault('calculations',[]).append('gross_split')
 
@@ -397,10 +421,12 @@ def stage(base, ledger, brief, story):
     revised,draft=compile_article(ledger,brief,story)
     if story['lead']['mode']=='gross':
         gross_evidence(ledger,draft)
-    elif story['lead']['mode']=='conversion':
-        import fin_intake as fi
-        with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+    import fin_intake as fi
+    from disclosure_drivers import vertical_volumes
+    with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+        if story['lead']['mode']=='conversion':
             conversion_volumes(doc,ledger,draft['article'])
+        vertical_volumes(doc,draft['article'],ledger['issuer'])
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
     from decimal import Decimal

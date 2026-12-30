@@ -699,6 +699,10 @@ def cmd_auto(a) -> None:
         if physical:
             ledger["issuer"]["physical_statement_pages"] = physical
         if ledger["issuer"].get("offline_candidate"):
+            if notes_report.get('segment_conflicts'):
+                ledger['segment_conflicts']=notes_report['segment_conflicts']
+            else:
+                ledger.pop('segment_conflicts',None)
             keys = (notes_report.get('cash_reconciliation') or {}).get('current_keys')
             if keys:
                 ledger['cash_reconciliation_keys'] = keys

@@ -736,6 +736,9 @@ def cmd_apply(a):
                     quotes['tax_driver']=tax
                 for i,line in enumerate(lines):
                     quotes[f'profit_note_{i}']=line
+            elif calc=='region_conflict':
+                from disclosure_drivers import conflict_copy
+                quotes[calc]=conflict_copy(ledger)
             elif calc=='acquisition':
                 from acquisition_evidence import calculate
                 for i,line in enumerate(calculate(ledger)):

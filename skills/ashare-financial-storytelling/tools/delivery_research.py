@@ -337,6 +337,8 @@ def build(ledger, wb, notes):
             + best['label']
             + '贡献毛利最多，为{segment_profit}。本期规模不能替代增长归因。'
         )
+    elif any(k.startswith(('region','channel','main_')) and k.endswith('_rev') for k in facts):
+        business += '分别核对业务、地区与渠道的已披露列。只有两期范围与成本都闭合，才能解释该维度的毛利变化。'
     else:
         business += '未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。'
     operating = '营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。'
@@ -371,7 +373,8 @@ def build(ledger, wb, notes):
         value('exception', [['parent_net', 1], ['adjusted_parent', -1]])
         quality += '扣非归母{adjusted_parent}，两者相差{exception}。'
         if has('d_adjusted_parent'):
-            quality += '扣非同比变动{d_adjusted_parent}，' + (
+            value('exception_prior', [['parent_net_prior',1],['adjusted_parent_prior',-1]])
+            quality += '上期归母减扣非为{exception_prior}。扣非同比变动{d_adjusted_parent}，' + (
                 '与归母方向相反，归母变化不能代表经常性盈利。'
                 if num('d_adjusted_parent') * num('d_parent_net') < 0
                 else '需区分经营结果与非经常损益的幅度。'
