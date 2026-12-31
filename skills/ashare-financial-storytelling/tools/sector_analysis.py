@@ -135,12 +135,15 @@ def analyse(ledger, blockers):
     return [evaluate(model, read) for model in models]
 
 
-def bank_revenue(book):
-    """Only independently disclosed components can close the two revenue levels."""
-    lines = [('nii', '净利息收入'), ('fee_net', '手续费及佣金净收入'),
+BANK_LINES = [('nii', '净利息收入'), ('fee_net', '手续费及佣金净收入'),
              ('investment_income', '投资收益'), ('fair_value', '公允价值变动损益'),
              ('fx_gain', '汇兑损益'), ('other_business_rev', '其他业务收入'),
              ('asset_disposal', '资产处置收益'), ('other_income', '其他收益')]
+
+
+def bank_revenue(book):
+    """Only independently disclosed components can close the two revenue levels."""
+    lines = BANK_LINES
     facts = book.facts
     required = ['rev', 'nii', 'fee_net', 'fin_interest_income', 'fin_interest_expense']
     present = [k for k, _ in lines if k in facts or k + '_prior' in facts]
@@ -148,14 +151,56 @@ def bank_revenue(book):
     missing = [k for k, pair in pairs.items() if not pair or any(
         facts[n].get('classification') != 'DISCLOSED' or not facts[n].get('page')
         for n in (k, k + '_prior'))]
+    partition = book.ledger.get('table_evidence',{}).get('income_partition')
     if missing:
-        return dict(status='INPUT_MISSING', keys=missing)
+        # A partial pair is eligible only for the independently printed aggregate.
+        # A rejected pair (wrong basis, period, source or unit) is never a missing cell.
+        absent = [k+s for k in missing for s in ('', '_prior') if k+s not in facts]
+        if (len(missing)!=1 or len(absent)!=1 or missing[0] in required+['investment_income','fair_value']
+                or not partition or partition.get('unresolved') != absent
+                or partition.get('dash',{}).get('printed') not in ('-', '—', '–')):
+            return dict(status='INPUT_MISSING', keys=missing)
+        from table_evidence import SCALES
+        from statement_extract import value, AMOUNT
+        cells = partition.get('cells', [])
+        if (partition.get('unit') not in SCALES or not partition.get('page') or not book.basis
+                or partition.get('periods') != [book.basis['flow_current'], book.basis['flow_prior']]
+                or len(cells)!=3 or any(len(pair)!=2 or not all(AMOUNT.fullmatch(c.get('printed',''))
+                                              for c in pair) for pair in cells)):
+            return dict(status='INPUT_MISSING', keys=missing)
+        digest = book.ledger['source']['original_bytes_sha256']
+        for k in pairs:
+            for s,period in zip(('', '_prior'), partition['periods']):
+                if k+s in facts:
+                    row = facts[k+s]
+                    if (row.get('source_sha256')!=digest or not row.get('page') or
+                            book._ok(k+s, 'flow', period) is None):
+                        return dict(status='INPUT_MISSING', keys=[k+s])
     for i in (0, 1):
         if pairs['fin_interest_income'][i] - pairs['fin_interest_expense'][i] != pairs['nii'][i]:
             return dict(status='IDENTITY_MISMATCH', key='nii', column=i)
-        if sum(pairs[k][i] for k in present) != pairs['rev'][i]:
+        if missing:
+            side = ("","_prior")[i]
+            rev, nii, other = [value(pair[i]["printed"])*SCALES[partition["unit"]] for pair in cells]
+            known = [facts[k+side] for k in present if k!="nii" and k+side in facts]
+            if (rev!=pairs["rev"][i] or nii!=pairs["nii"][i] or nii+other!=rev or
+                    sum(D(f["yuan"]) for f in known)!=other or
+                    any(f.get("period")!=partition["periods"][i] or f.get("scope")!="consolidated"
+                        or f.get("classification")!="DISCLOSED" for f in known)):
+                return dict(status="IDENTITY_MISMATCH",key="noninterest",column=i)
+        elif sum(pairs[k][i] for k in present) != pairs['rev'][i]:
             return dict(status='IDENTITY_MISMATCH', key='rev', column=i)
     rows = []
+    if missing:
+        # This bridge uses only the two independently disclosed subtotals.
+        p = partition["page"]
+        a,b = [value(c["printed"])*SCALES[partition["unit"]] for c in partition["cells"][2]]
+        for k,label,x,y,pg in (("nii","净利息收入",*pairs["nii"],facts["nii"]["page"]),
+                              ("noninterest","非利息净收入",a,b,p),
+                              ("rev","营业收入",*pairs["rev"],facts["rev"]["page"])):
+            rows.append(dict(key=k,label=label,current=str(x),prior=str(y),change=str(x-y),pages=[pg,pg]))
+        return dict(status="EXACT",basis="DISCLOSED_PARTITION",rows=rows,
+                    unresolved=partition["unresolved"],verified_pairs=[k for k in present if pairs[k]])
     for key, label in lines + [('rev', '营业收入')]:
         if key in pairs:
             now, old = pairs[key]

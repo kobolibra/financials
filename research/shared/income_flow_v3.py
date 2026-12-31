@@ -429,7 +429,7 @@ def disclosed_checkpoint_label(bundle):
             + ' · 合并净利润 ' + yi(amount(bundle, stages['net']['terms'])))
 
 
-def render(bundle, mobile=False, *, separate_gains=False):
+def render(bundle, mobile=False, *, separate_gains=False, gain_key=False):
     if mobile:
         return render_phone(bundle)
     yi = figure_formatter(bundle)
@@ -485,6 +485,13 @@ def render(bundle, mobile=False, *, separate_gains=False):
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'
                    f'<title>{H(n["label"])}：{n["value"]}元</title></rect>')
+    # Narrow positive adjustments get a keyed label outside the dense exit ports.
+    additions = [k for k,n in nodes.items() if n['role']=='gain'] if gain_key else []
+    if additions:
+        for idx, k in enumerate(additions,1):
+            n=nodes[k]
+            text(24+(idx-1)*480, height-22, f'{chr(0x245f+idx)}  加：{n["label"]}  {yi(n["value"])}', 14, 'start', COL['gain'][0], 700)
+        height += 40
     # labels
     for n in nodes.values():
         lines = notes[n['id']]['lines']
@@ -522,6 +529,9 @@ def render(bundle, mobile=False, *, separate_gains=False):
                 text(x, y + 9, yi(n['value']) + ('　' + lines[0] if lines else ''), 12, 'end', MUTED, 500)
         elif n['role'] == 'gain':
             x = n['x'] - 8
+            if n['id'] in additions:
+                text(x, n['y']+n['h']/2+5, chr(0x2460+additions.index(n['id'])), 14, 'end', COL['gain'][0], 700)
+                continue
             if separate_gains:
                 text(x, n['y'] - 22, '加：' + n['label'], 12, 'end', COL['gain'][0], 700)
                 text(x, n['y'] - 6, yi(n['value']), 12, 'end', COL['gain'][0], 700)

@@ -360,7 +360,13 @@ def build(ledger, wb, notes):
             operating += '其余税前损益合计变动{below_gp}，' + offset(gp_delta, other)
         if has('d_fx_gain'):
             operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
-        if has('d_other_income'):
+        from profit_drivers import rank
+        ranked = rank(ledger) if has('d_operating_profit') else []
+        if ranked:
+            top = next((r for r in ranked if r['flip']),ranked[0])
+            value('material_move',[[k+s,c*m] for k,c in top['terms'] for s,m in (('',1),('_prior',-1))])
+            operating += '营业利润同比变动{d_operating_profit}，其中'+top['label']+'贡献{material_move}。'
+        elif has('d_other_income'):
             operating += '其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。'
     else:
         operating += '收入同比变动{d_rev}。成本的比较基础未单独证实，不拆同比毛利。'

@@ -1,4 +1,8 @@
-# ACTIVE PROJECT STATE — 2026-12-30 · FIN-6 R14 本地候选
+# ACTIVE PROJECT STATE — 2026-12-31 · FIN-6 R14 本地候选
+
+对照 4870fbfe，修正[附注列与双期金额定位](skills/ashare-financial-storytelling/tools/statement_extract.py)，按[合并营业利润的有符号贡献](skills/ashare-financial-storytelling/tools/profit_drivers.py)排序并复算附注。[反例](skills/ashare-financial-storytelling/tools/test_profit_drivers.py)覆盖列错位、单位、缺列、错期和合计污染。只做已知样本回归，四份私有稿均未签发。线上 21 家 24 期未变，独立复验及当前候选 CI 尚未进行。
+
+## 2026-12-30 · FIN-6 R14 本地候选
 
 第四批对照基线 8cf91b4b。补充[日均余额、跨页损益与固定因素检验](skills/ashare-financial-storytelling/tools/test_economic_evidence.py)。新增[合并金融范围测试](skills/ashare-financial-storytelling/tools/test_financial_scope.py)、[跨页与驱动核对](skills/ashare-financial-storytelling/tools/test_fin6_r14b.py)及[阅读器后退复现](site/qa_reader_history.py)。仅本地候审，独立复验和发布均未完成。目录仍为 21 家、24 期，既有正文保持原字节。
 

@@ -146,7 +146,7 @@ def bank_copy(ledger, doc):
     )
 
 
-def loss_table(doc, ledger):
+def paired_note(doc, ledger, key, title):
     """Current/prior disclosure with a printed subtotal, possibly after a page break."""
     from fin_intake import rows_on_page, squash
     from notes_extract import num, AMT
@@ -156,30 +156,37 @@ def loss_table(doc, ledger):
     facts = ledger["facts"]
     if not all(
         k + s in facts
-        for k in ("operating_profit", "credit_impairment")
+        for k in ("operating_profit", key)
         for s in ("", "_prior")
     ):
         return None
-    expected = [D(facts["credit_impairment" + s]["yuan"]) for s in ("", "_prior")]
+    expected = [D(facts[key + s]["yuan"]) for s in ("", "_prior")]
     found = []
     for p, page in enumerate(doc):
         text = squash(page.get_text())
-        if "母公司财务报表主要项目" in text:
+        if re.search("母公司财务报表(?:主要项目|附注)|母公司报表项目",text):
             break
-        if "信用减值损失" not in text or "本期发生额" not in text:
+        if title not in text or "本期发生额" not in text:
             continue
         rows = rows_on_page(page)
         for i, row in enumerate(rows[:-2]):
             if not re.fullmatch(
-                r"(?:[（(]?[一二三四五六七八九十\d]+[、.．）)])?信用减值损失",
+                r"(?:[（(]?[一二三四五六七八九十\d]+[、.．）)])?" + re.escape(title),
                 squash(row["label"]),
             ):
                 continue
+            j = i+1
+            while j < len(rows)-1 and re.fullmatch(
+                r"(?:[（(]\d+[)）][.．]?)?" + re.escape(title) + r"情况|√适用□不适用", squash(rows[j]["label"])
+            ) and not rows[j]["numbers"]:
+                j += 1
+            if j>=len(rows)-1:
+                continue
             unit = re.fullmatch(
-                r"单位[：:](?:人民币)?(百万元|万元|千元|元)",
-                squash(rows[i + 1]["label"]),
+                r"单位[：:](?:人民币)?(百万元|万元|千元|元)(?:币种[：:]人民币)?",
+                squash(rows[j]["label"]),
             )
-            heading = rows[i + 2]
+            heading = rows[j + 1]
             if not unit or squash(heading["label"]) != "项目本期发生额上期发生额":
                 continue
             anchors = [
@@ -191,12 +198,12 @@ def loss_table(doc, ledger):
                 continue
             block = [
                 (p + 1, r)
-                for r in rows[i + 3 :]
+                for r in rows[j + 2 :]
                 if not (
                     r["y"] > 0.90 * page.rect.height
-                    and not r["label"]
-                    and len(r["numbers"]) == 1
-                    and r["numbers"][0]["printed"].isdigit()
+                    and ((not r["label"] and len(r["numbers"]) == 1
+                          and r["numbers"][0]["printed"].isdigit())
+                         or (r["label"]=="/" and [c["printed"] for c in r["numbers"]]==[str(p+1),str(len(doc))]))
                 )
             ]
             if (
@@ -216,12 +223,25 @@ def loss_table(doc, ledger):
                     block.extend((p + 2, r) for r in nxt)
             items = []
             boxes = None
-            for n, r in block:
+            trace = []
+            skip = 0
+            for idx,(n, r) in enumerate(block):
+                if skip:
+                    skip -= 1
+                    continue
                 name = squash(r["label"])
                 cells = r["numbers"]
+                if not cells and idx+2<len(block):
+                    pn, middle = block[idx+1]
+                    qn, tail = block[idx+2]
+                    if (n==pn==qn and not middle["label"] and not tail["numbers"]
+                            and tail["y"]-r["y"]<=18 and not re.search("附注|单位|合计|母公司",name+tail["label"])):
+                        name += squash(tail["label"])
+                        cells = middle["numbers"]
+                        skip = 2
                 if (
                     len(cells) != 2
-                    or not all(AMT.fullmatch(c["printed"]) for c in cells)
+                    or not all(AMT.fullmatch(c["printed"]) or re.fullmatch(r"-?\d{1,3}",c["printed"]) for c in cells)
                     or boxes
                     and not aligned(cells, boxes)
                 ):
@@ -236,6 +256,7 @@ def loss_table(doc, ledger):
                     ):
                         break
                 values = [num(c["printed"]) * SCALES[unit[1]] for c in cells]
+                trace.append(dict(page=n,label=name,cells=cells))
                 if name == "合计":
                     if (
                         items
@@ -243,15 +264,25 @@ def loss_table(doc, ledger):
                         and values == expected
                         and [sum(x[j] for x in items) for j in (1, 2)] == expected
                     ):
-                        found.append((p + 1, n, items))
+                        found.append((p + 1, n, items, trace, unit[1]))
                     break
                 name = re.sub(r"^[一二三四五六七八九十]+、", "", name)
-                if not re.fullmatch(r"[\u4e00-\u9fff]+(?:损失|准备)", name):
+                pattern = (r"[\u4e00-\u9fff，、]+(?:收益|利得|收入)|其他" if key=="investment_income"
+                           else r"[\u4e00-\u9fff]+(?:损失|准备)")
+                if not re.fullmatch(pattern, name):
                     break
                 items.append((name, *values))
     if len(found) != 1:
         return None
-    start, end, items = found[0]
+    return found[0]
+
+
+def loss_table(doc, ledger):
+    result = paired_note(doc,ledger,"credit_impairment","信用减值损失")
+    if not result:
+        return None
+    expected = [D(ledger["facts"]["credit_impairment"+s]["yuan"]) for s in ("","_prior")]
+    start, end, items, _, _ = result
     pages = str(start) if start == end else f"{start}–{end}"
     changes = "，".join(
         k + amount(a - b) for k, a, b in sorted(items, key=lambda x: -abs(x[1] - x[2]))

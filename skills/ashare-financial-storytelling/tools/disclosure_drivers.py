@@ -158,18 +158,117 @@ def research(ledger, claims, segments):
     return tree
 
 
-def vertical_volumes(doc, article, issuer):
+QUANTITY_UNIT = r"(?:(?:亿|万|千|百)?(?:立方米|平方米|千瓦时|千瓦|公斤|吨|件|台|套|辆|只|片|箱|升|米|支|个|条|双|瓶|头|颗|张|块|卷|册|部|根|组|包)|(?:kg|m[²³23]?|[GTKM]Wh))"
+
+
+def product_volumes(page, rows, unit, year):
+    """Read a merged left cell over each sales/production/stock triple."""
+    from notes_extract import close_pct, num
+    words = page.get_text("words")
+    group = []
+    active = False
+    for i,row in enumerate(rows):
+        heading = "".join(w[4] for w in sorted(words,key=lambda w:w[0]) if w[1]<=row["y"]<=w[3])
+        if "项目单位" in heading:
+            active = bool(re.search(fr"(?:行业分类|产品分类|分产品)项目单位{year}年{year-1}年",heading))
+            continue
+        if not active or not row["numbers"]:
+            continue
+        m = re.search(r"(销售量|生产量|库存量)("+unit+r")$",row["label"])
+        if not m:
+            active=False
+            continue
+        if m[1] == "销售量":
+            group=[]
+        if len(group)>2 or m[1]!=("销售量","生产量","库存量")[len(group)]:
+            group=[]
+            continue
+        group.append((row,m[2]))
+        if len(group)!=3:
+            continue
+        sales,production,stock=[item for item,u in group]
+        if len({u for item,u in group})!=1:
+            continue
+        anchors=[w for w in words if w[4]=="销售量" and w[1]<=sales["y"]<=w[3]]
+        if len(anchors)!=1:
+            continue
+        left=sorted((w for w in words if w[2]<anchors[0][0] and
+                     sales["y"]-2 <= (w[1]+w[3])/2 <= stock["y"]+2),key=lambda w:(w[1],w[0]))
+        if not left or len({w[5] for w in left})!=1:
+            continue
+        name="".join(w[4] for w in left)
+        cells=[item["numbers"] for item,u in group]
+        if not all(len(cs)==3 and all(re.fullmatch(r"\d[\d,]*(?:\.\d+)?",c["printed"]) for c in cs[:2])
+                   and cs[2]["printed"].endswith("%") and num(cs[1]["printed"])>0
+                   and close_pct((num(cs[0]["printed"])/num(cs[1]["printed"])-1)*100,cs[2]["printed"])
+                   for cs in cells):
+            continue
+        from table_evidence import aligned
+        if not all(aligned(cs,[c["bbox"] for c in cells[0]]) for cs in cells):
+            continue
+        yield dict(name=name,unit=m[2],page=page.number+1,labels=[list(w[:5]) for w in left],cells=cells)
+
+
+def volume_copy(doc,ledger):
+    from fin_intake import rows_on_page, squash
+    from notes_extract import close_pct, num
+    data=ledger.get("revenue_partition",{})
+    if data.get("axis")!="disclosed_product_axis":
+        return {},[]
+    year=int(ledger["issuer"]["fiscal_period"][:4])
+    unit=QUANTITY_UNIT
+    sections=[]
+    proof=[]
+    for page in doc:
+        text=squash(page.get_text())
+        if "库存量" not in text or "销售量" not in text:
+            continue
+        for group in product_volumes(page,rows_on_page(page),unit,year):
+            name=group["name"]
+            sales,_,stock=group["cells"]
+            def measure(label,cells):
+                pct=num(cells[2]["printed"])
+                return f"{label}{cells[0]['printed']}{group['unit']}（同比{pct:+.2f}%）"
+            line=f"{name}，"+measure("销售量",sales)+"，"+measure("库存量",stock)+"。"
+            matching=[row for row in data["rows"] if row["label"]==name]
+            if len(matching)==1:
+                f=ledger["facts"][matching[0]["rev"]]
+                pg=doc[f["page"]-1]
+                if "分产品" in squash(pg.get_text()) and "毛利率" in squash(pg.get_text()):
+                    margins=[r["numbers"] for r in rows_on_page(pg) if r["label"]==name and len(r["numbers"])==6]
+                    if len(margins)==1:
+                        c=margins[0]
+                        if (all(x["printed"].endswith("%") for x in c[2:])
+                            and num(c[0]["printed"])==D(f["yuan"])>0
+                            and close_pct(100*(1-num(c[1]["printed"])/D(f["yuan"])),c[2]["printed"])):
+                            group["margin"] = dict(page=f["page"],cells=c)
+                            line+=f"第{f['page']}页同名产品毛利率{c[2]['printed']}，同比{num(c[5]['printed']):+.2f}个百分点。"
+            sections.append(f"第{group['page']}页，"+line)
+            proof.append(group)
+    return {f"product_volume_{i}":s for i,s in enumerate(sections)},proof
+
+
+def vertical_volumes(doc, article, issuer, ledger=None):
     """Keep row units, measurement, and dates together. Do not aggregate unlike quantities."""
     import fin_intake as fi
 
     year = int(issuer["fiscal_period"][:4])
-    unit = r"(?:(?:亿|万|千|百)?(?:立方米|平方米|千瓦时|千瓦|公斤|吨|件|台|套|辆|只|片|箱|升|米|支|个|条|双|瓶|头|颗|张|块|卷|册|部|根|组|包)|(?:kg|m[²³23]?|[GTKM]Wh))"
+    unit = QUANTITY_UNIT
+    handled=set()
+    if ledger:
+        copy,observations=volume_copy(doc,ledger)
+        if observations:
+            handled={item["page"] for item in observations}
+            article["product_sources"]=observations
+            article.setdefault("calculations",[]).append("product_volume")
+            article["essays"].append(dict(id="sales-stock",eyebrow="实物量",title="库存和销量是否同步？",
+                paragraphs=["[quote:"+key+"]" for key in copy]+["按原表产品和单位分列。期末存量与全年销售量不可相加，未披露分配依据时不能认定哪类产品形成减值。"]))
     measure = r"销售量|生产量|库存量"
     number = r"-?\d[\d,]*(?:\.\d+)?"
     for p, page in enumerate(doc, 1):
         text = " ".join(page.get_text().split())
         compact = fi.squash(text)
-        if "销售量" not in compact or "生产量" not in compact:
+        if p in handled or "销售量" not in compact or "生产量" not in compact:
             continue
         rows = fi.rows_on_page(page)
         page_words = page.get_text("words")
@@ -217,7 +316,7 @@ def vertical_volumes(doc, article, issuer):
                 continue
             groups.setdefault(m["unit"], []).append((m["kind"], dict(page=p, text=source.group())))
         for u, entries in groups.items():
-            if "销售量" not in {k for k, _ in entries}:
+            if sum(k=="销售量" for k, _ in entries)!=1:
                 continue
             quotes = article.setdefault("source_quotes", {})
             refs = []

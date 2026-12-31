@@ -417,6 +417,11 @@ def attach_contract_note(ledger, draft):
 
 
 def stage(base, ledger, brief, story):
+    revised, draft = compose(ledger, brief, story)
+    return stage_draft(base,ledger,revised,draft)
+
+
+def compose(ledger, brief, story):
     if (story['issuer'], story['period']) != (ledger['issuer']['code'],ledger['issuer']['fiscal_period']):
         raise ValueError('FORMAL_ISSUER_PERIOD_MISMATCH')
     ledger['issuer']['flow_display']='RAW_YI_V1'
@@ -428,7 +433,7 @@ def stage(base, ledger, brief, story):
     with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
         if story['lead']['mode']=='conversion':
             conversion_volumes(doc,ledger,draft['article'])
-        vertical_volumes(doc,draft['article'],ledger['issuer'])
+        vertical_volumes(doc,draft['article'],ledger['issuer'],ledger)
     attach_contract_note(ledger,draft)
     from material_notes import profit_notes
     from decimal import Decimal
@@ -475,6 +480,9 @@ def stage(base, ledger, brief, story):
                          '归母净利 [y:parent_net] 亿元，归属口径与合并净利分开。','经营净额 [y:cfo] 亿元，递延税项不等于当期收现。']
         if tax:
             ledger['issuer']['tax_note_contract']='PAIRED_EXPENSE_V1'
+            focus = next(f for f in draft['new_figures'] if f['id']=='effects')
+            focus['display_unit']='万元'
+            focus['rows'][2][0]='现税与递延合计'
         draft['new_figures'][1]['analysis']=article['deck']
     if ledger['issuer'].get('cash_driver_contract')=='TWO_BASIS_CHANGE_V1':
         article['metrics']=[]
@@ -493,10 +501,21 @@ def stage(base, ledger, brief, story):
                          '购建付款 [y:cash_capex] 亿元，两种口径各扣一次。']
     from acquisition_evidence import attach
     attach(ledger,draft)
-    return stage_draft(base,ledger,revised,draft)
+    from profit_drivers import attach as attach_profit
+    with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as doc:
+        attach_profit(ledger,draft,doc)
+    return revised,draft
 
 
 def stage_draft(base, ledger, revised, draft):
+    out = render_draft(base, ledger, revised, draft)
+    capture(out)
+    print('FORMAL_CANDIDATE_PENDING_REVIEW',out)
+    return out
+
+
+def render_draft(base, ledger, revised, draft):
+    """Build the article independently of screenshot capture and review."""
     import v2_builder as vb
     from source_publication import publish
     code, period = ledger['issuer']['code'],ledger['issuer']['fiscal_period']
@@ -521,8 +540,6 @@ def stage_draft(base, ledger, revised, draft):
             os.environ.pop('FINANCIALS_DOSSIER_ROOT',None)
         else:
             os.environ['FINANCIALS_DOSSIER_ROOT'] = old
-    capture(out)
-    print('FORMAL_CANDIDATE_PENDING_REVIEW',out)
     return out
 
 

@@ -66,7 +66,7 @@ def check_identity(issuer,period,pdf_sha256,title):
 BRIDGE_LABEL_CLEARANCE='BRIDGE_LABEL_CLEARANCE_V1'
 
 
-def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False):
+def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False,display_unit=None):
     """``layout=BRIDGE_LABEL_CLEARANCE_V1`` (opt-in; historical SVG bytes unchanged): connectors are drawn
     beneath the labels and every label carries a paper-coloured halo, so a dashed connector that runs
     through the right-aligned phone amount column can no longer strike through a number."""
@@ -88,6 +88,13 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     low=min([D(0)]+[min(r[4],r[5]) for r in values]);high=max([D(0)]+[max(r[4],r[5]) for r in values])
     span=high-low;scale=span/(right-left) if span else None
     def x(v):return left+(v-low)/scale if scale else left
+    if display_unit not in (None,'万元'):
+        raise ValueError('INVALID_BRIDGE_DISPLAY_UNIT')
+    def show(v):
+        if display_unit is None:
+            return money(v)
+        units=number(v)/10000
+        return f'{units:,.2f} 万元' if not units or abs(units)>=D('0.01') else f'{units:,.6f} 万元'
     def f(v):return format(number(v),'f')
     halo=' stroke="#FFFEFB" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' if clear else ''
     def text(xx,yy,label,size=13,anchor='start',color=None):
@@ -106,7 +113,7 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
         else:
             for j,label_line in enumerate(wrapped[i]):
                 out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
-        shown=('+' if kind=='step' and value>0 else '')+money(value)
+        shown=('+' if kind=='step' and value>0 else '')+show(value)
         if direct_labels:
             if i or not origin:
                 if kind=='step' and abs(value)<D(20000000):shown=f'{value/D(100000000):+.5f}亿'
@@ -125,9 +132,9 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
             previous_bar=bar_y
         out.append(f'<rect class="editorial-bridge-money" x="{f(x(min(before,after)))}" y="{bar_y}" width="{f(abs(after-before)/scale if scale else 0)}" height="16" fill="{color}" data-step="{i}" data-kind="{kind}" data-signed-yuan="{value}" data-before-yuan="{before}" data-after-yuan="{after}" data-cumulative-yuan="{cumulative}" data-scale-yuan-per-unit="{scale if scale else "ZERO_ONLY"}" data-source-reference="{E(source,quote=True)}"><title>{E(label)}；{value}元；{E(source)}</title></rect>')
         if direct_labels:
-            if kind=='step':out.append(text(16 if mobile else 330,yy+41+extra if mobile else yy+37,'累计 '+money(cumulative),12,color=P['muted']))
+            if kind=='step':out.append(text(16 if mobile else 330,yy+41+extra if mobile else yy+37,'累计 '+show(cumulative),12,color=P['muted']))
         else:
-            out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+money(cumulative),12,color=P['muted']))
+            out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+show(cumulative),12,color=P['muted']))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_SIGNED_BRIDGE_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-period="{E(period,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 

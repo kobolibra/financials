@@ -1,8 +1,11 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-30",
+  "updated_date": "2026-12-31",
   "fin6_r14_local_candidate": {
-    "rejected_base": "8cf91b4b806f452e69b4b73bdaff77a9ffa3438a",
+    "rejected_base": "4870fbfee59670f8305c1f1f796d908a92b6a94f",
+    "driver_tests": "skills/ashare-financial-storytelling/tools/test_profit_drivers.py",
+    "sample_scope": "known failure regression only",
+    "reviewed_for_publication": false,
     "economic_tests": "skills/ashare-financial-storytelling/tools/test_economic_evidence.py",
     "scope_tests": "skills/ashare-financial-storytelling/tools/test_financial_scope.py",
     "evidence_tests": "skills/ashare-financial-storytelling/tools/test_fin6_r14b.py",

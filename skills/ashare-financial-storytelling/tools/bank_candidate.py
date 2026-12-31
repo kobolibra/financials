@@ -338,7 +338,7 @@ def compile_bank(ledger, wb, doc):
     specs = {f['id']:f for f in draft['figure_candidates']}
     if not {'bank-profit-flow','nii-change','balances','performance'} <= specs.keys():
         raise ValueError('BANK_REQUIRED_EXHIBITS')
-    keys = {r['key'] for r in proof['rows']} | {
+    keys = ({r['key'] for r in proof['rows']} - {'noninterest'}) | set(proof.get('verified_pairs',[])) | {
         'fin_interest_income','fin_interest_expense','credit_impairment','opex_total','admin_fin',
         'operating_profit','nonop_income','nonop_expense','pretax','income_tax','net_profit',
         'parent_net','loans','deposits','assets','liabilities','equity'}
@@ -356,6 +356,10 @@ def compile_bank(ledger, wb, doc):
             raise ValueError('BANK_PROFIT_OR_BALANCE_IDENTITY')
     support = sorted(keys | {k+'_prior' for k in keys})
     verify_cells(doc, ledger, support)
+    if proof.get("basis")=="DISCLOSED_PARTITION":
+        from table_evidence import noninterest_total
+        if noninterest_total(doc,ledger)!=ledger['table_evidence']['income_partition']:
+            raise ValueError("BANK_PARTITION_DRIFT")
     evidence=expense_evidence(doc,ledger)
     if evidence:
         ledger['bank_expense_evidence']=evidence
@@ -467,6 +471,8 @@ def compile_bank(ledger, wb, doc):
         bridge=next(f for f in figures if f['id']=='nii-change')
         bridge['trend']='下期若'+label+'的贡献换向、被另一项超过或与其并列，就不能沿用当前唯一主因。'
     attach_funding_evidence(doc, draft, issuer, values)
+    from profit_drivers import attach
+    attach(ledger,draft,doc,brief)
     return brief,draft
 
 

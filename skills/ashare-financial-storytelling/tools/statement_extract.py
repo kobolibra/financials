@@ -639,6 +639,54 @@ def futures_columns(doc, pages, squash):
     return refs
 
 
+def separate_references(page, rows, cols, number, previous=None):
+    """Separate a labelled note lane from account wording and the two amount lanes."""
+    words = page.get_text('words')
+    headers = [w for w in words if w[4] == '附注' and w[2] < cols[0][0]
+               and any('附注' in row['label'] and w[1] <= row['y'] <= w[3]
+                       and ('项目' in row['label'] or '本期' in row['label'] or '年' in row['label'])
+                       for row in rows)]
+    edges = [(a+b)/2 for a,b in cols]
+    if len(headers) == 1:
+        h = headers[0]
+        lane = dict(header_page=number, header_box=list(h[:4]), edges=edges)
+    elif (not headers and previous and previous['page']==number-1
+          and all(abs(a-b)<=8 for a,b in zip(previous['edges'],edges))
+          and not any(re.search('母公司(?:利润表|现金流量表|资产负债表)|单位[:：]|项目附注',x['label']) for x in rows)):
+        lane = dict(previous)
+    else:
+        return rows, None
+    lane['page'] = number
+    h = lane['header_box']
+    center = (h[0]+h[2])/2
+    radius = (edges[0]-center)/3
+    out = []
+    for i,row in enumerate(rows):
+        if number == lane['header_page'] and row['y'] <= h[3]:
+            out.append(row)
+            continue
+        candidates = [w for w in words if w[1]<=row['y']<=w[3]
+                      and abs((w[0]+w[2])/2-center)<radius
+                      and re.fullmatch(r'(?:附注)?[一二三四五六七八九十百]+[-－—–.、．]\d+(?:[（(]\d+[）)])?',w[4])]
+        if len(candidates)!=1 or not row['label'].endswith(candidates[0][4]):
+            out.append(row)
+            continue
+        note = candidates[0]
+        # A number embedded in the name is not a separate reference.
+        left = [w for w in words if w[1]<=row['y']<=w[3] and w[2]<=note[0]]
+        if left and note[0]-max(w[2] for w in left)<(h[3]-h[1])/2:
+            out.append(row)
+            continue
+        proof=dict(lane, text=note[4], bbox=list(note[:4]))
+        out.append(dict(row,label=row['label'][:-len(note[4])],note_column=proof))
+    for i,row in enumerate(out[:-1]):
+        nxt = out[i+1]
+        if (row.get('note_column') and not row['numbers'] and nxt['numbers']
+                and not nxt['label'] and 0<nxt['y']-row['y']<=10):
+            out[i+1]=dict(nxt,note_column=row['note_column'])
+    return out,lane
+
+
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
     units = segs.pop('_units', {})
@@ -654,6 +702,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
             notes.append('STATEMENT_NOT_FOUND ' + st)
             continue
         used, last = set(), None
+        lane = None
         column_indices = (0, 1)
         for p in sorted(segs[st]):
             rows = segs[st][p]
@@ -691,6 +740,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 cols = amount_columns(rows_on_page(doc[p - 1]), column_indices)
             if cols is None:
                 continue
+            from statement_pages import printed_page
+            rows,lane=separate_references(printed_page(doc[p-1]),rows,cols,p,lane)
             rows = align_statement_cells(rows, cols, st, segs[st].get(p + 1, []))
             for r in labelled_rows(rows, st):
                 cells = [None, None]
@@ -739,6 +790,9 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 last = key
                 facts[key] = {'statement': st, 'page': p, 'label': lab, 'raw_label': r['label'], 'scale': scale,
                               'current': cells[0], 'prior': cells[1], 'table': titles.get(st)}
+                if r.get('note_column'):
+                    facts[key]['note_column']=r['note_column']
+                    facts[key]['raw_label'] += r['note_column']['text']
     # A 营业成本 line means the general format, even when a finance subsidiary adds 利息收入 / 吸收存款 lines.
     fmt = 'general'
     if 'cogs' not in facts:
@@ -950,6 +1004,8 @@ def to_ledger_facts(result, issuer):
                     'source_cells': [{'bbox': c['bbox'], 'printed': c['printed'], 'wrapped_number': bool(c.get('wrapped'))}],
                     'source_row_label': f['raw_label'], 'source_column': '本期/期末' if side == 'current' else '上期/期初',
                     'extraction': 'STATEMENT_EXTRACT_CANON_V1'}
+            if f.get('note_column'):
+                fact['note_column'] = f['note_column']
             if f.get('table'):
                 fact.update(table=f['table'], table_title_basis='PRINTED_TITLE')
             if f['scale'] != 1 or flipped(result, k):

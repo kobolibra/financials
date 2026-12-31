@@ -207,7 +207,7 @@ def resolve_candidate(figure, candidates):
     # Source operands and presentation groups come from the current ledger.
     # An author can choose the visual, its name, placement and interpretation.
     editable = {'id', 'nav', 'chapter', 'eyebrow', 'question', 'takeaway', 'analysis',
-                'trend', 'counter', 'identity', 'from_candidate', 'adaptive_layout'}  # presentation-only opt-ins
+                'trend', 'counter', 'identity', 'from_candidate', 'adaptive_layout', 'gain_key'}  # presentation-only opt-ins
     if figure.keys() - editable:
         raise ValueError('EXHIBIT_SOURCE_OVERRIDE ' + str(candidate_id))
     resolved = {k: v for k, v in candidates[candidate_id].items() if v not in (TODO, 'TODO？')}
@@ -733,6 +733,20 @@ def cmd_apply(a):
                 from economic_evidence import bank_copy
                 with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
                     quotes.update(bank_copy(ledger,pdf))
+            elif calc=='product_volume':
+                from disclosure_drivers import volume_copy
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    lines,proof = volume_copy(pdf,ledger)
+                    if proof!=article['product_sources']:
+                        raise ValueError("PRODUCT_ROW_EVIDENCE_DRIFT")
+                    quotes.update(lines)
+            elif calc=='profit_sensitivity':
+                from profit_drivers import explain, rank
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    moves, sources = explain(ledger,pdf,rank(ledger))
+                    if sources != article["sensitivity_sources"]:
+                        raise ValueError("PROFIT_NOTE_EVIDENCE_DRIFT")
+                    quotes.update(moves)
             elif calc=='profit_notes':
                 from material_notes import profit_notes
                 lines,tax,tax_pages = profit_notes(ledger, include_pages=True)

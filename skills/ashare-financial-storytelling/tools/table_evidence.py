@@ -14,17 +14,18 @@ def aligned(cells, boxes):
 
 
 def statement_link(doc, ledger, row, prefix):
-    """A continued two-column P&L must preserve both group columns and the preceding table."""
+    """A continued two-column statement must preserve both group columns and the preceding table."""
     from fin_intake import rows_on_page, squash
     from bank_candidate import paired_header
     from statement_pages import printed_page
 
-    if row["table"] != "合并利润表" or row["page"] < 2:
+    stock = row["table"] == "合并资产负债表"
+    if row["table"] not in ("合并利润表","合并资产负债表") or row["page"] < 2:
         return None
     prev = printed_page(doc[row["page"] - 2])
     page = printed_page(doc[row["page"] - 1])
     facts = ledger["facts"]
-    pair = [facts.get("rev" + s, {}) for s in ("", "_prior")]
+    pair = [facts.get(("assets" if stock else "rev") + s, {}) for s in ("", "_prior")]
     if any(
         f.get("page") != row["page"] - 1
         or f.get("table") != row["table"]
@@ -33,6 +34,9 @@ def statement_link(doc, ledger, row, prefix):
     ):
         return None
     periods = [ledger["issuer"][k] for k in ("fiscal_period", "comparative_period")]
+    if stock:
+        from statement_extract import stock_dates
+        periods = [stock_dates(periods[0])[side] for side in ("current","prior")]
     if any(
         f["period"] != period or f["scope"] != "consolidated"
         for f, period in zip(pair, periods)
@@ -41,14 +45,20 @@ def statement_link(doc, ledger, row, prefix):
     boxes = [a["source_cells"][0]["bbox"] for a in pair]
     heading = squash(prev.get_textbox((0, 0, prev.rect.width, boxes[0][1])))
     period = ledger["issuer"]["fiscal_period"]
+    if stock:
+        stamps = ["%d年%d月%d日" % tuple(map(int,p.split("-"))) for p in periods]
+        if not re.search(".*?".join(stamps),heading.split(row["table"])[-1]):
+            return None
     if (
         row["table"] not in heading
-        or not paired_header(heading, period, False)
+        or (not stock and not paired_header(heading, period, False))
         or abs(prev.rect.width - page.rect.width) > 2
     ):
         return None
     end = squash(prev.get_text()).split(row["table"])[-1]
-    prefix = re.sub(r"归属于母公司(?:股东|所有者)", "归属", prefix)
+    prefix = re.sub(r"归属于?母公司(?:股东|所有者)", "归属", prefix)
+    if stock:
+        prefix = prefix.replace("归属于母公司所有者权益", "归属权益")
     if re.search(
         "母公司|现金流量表|资产负债表|每股收益|综合收益总额|附注[:：]", end + prefix
     ):
@@ -68,6 +78,9 @@ def statement_link(doc, ledger, row, prefix):
     if re.search("公司|集团|银行|项目|附注", prefix):
         return None
     old = [x for x in rows_on_page(prev) if len(x["numbers"]) >= 2]
+    if (old and old[-1]["label"] == "/" and old[-1]["y"] > .9*prev.rect.height
+            and [c["printed"] for c in old[-1]["numbers"]]==[str(row["page"]-1),str(len(doc))]):
+        old.pop()
     new = [x for x in rows_on_page(page) if x["numbers"]]
     if (
         not old
@@ -115,8 +128,8 @@ def collect(doc, ledger):
     if "rev" in facts and facts["rev"].get("page"):
         for key, row in facts.items():
             if (
-                row.get("table") != "合并利润表"
-                or row.get("page") != facts["rev"]["page"] + 1
+                row.get("table") not in ("合并利润表","合并资产负债表")
+                or row.get("page") != (facts.get("assets" if row["table"]=="合并资产负债表" else "rev",{}).get("page") or 0) + 1
                 or row.get("extraction") != "STATEMENT_EXTRACT_CANON_V1"
             ):
                 continue
@@ -127,7 +140,7 @@ def collect(doc, ledger):
                 link = statement_link(doc, ledger, row, prefix)
                 if link:
                     links[key] = link
-                elif ledger.get("financial_scope", {}).get("model") == "trust":
+                elif row["table"]=="合并利润表" and ledger.get("financial_scope", {}).get("model") == "trust":
                     raise ValueError("BANK_TABLE_HEADER " + key)
     result = dict(
         version=1,
@@ -137,6 +150,10 @@ def collect(doc, ledger):
     )
     if "fin_interest_income" in facts and "fin_interest_expense" in facts:
         result["daily"] = daily_pairs(doc, facts, ledger["issuer"])
+        if ledger["issuer"].get("statement_format") == "bank" and not ledger.get("financial_scope"):
+            evidence = noninterest_total(doc, ledger)
+            if evidence:
+                result["income_partition"] = evidence
     return result
 
 
@@ -233,3 +250,73 @@ def daily_pairs(doc, facts, issuer):
                         adjacent=cells[2 * i + 1],
                     )
     return found if len(found) == 8 else {}
+
+
+def noninterest_total(doc, ledger):
+    """Alternative *printed* partition. Do not derive any missing component."""
+    from fin_intake import rows_on_page, squash
+    from statement_extract import value, AMOUNT
+    from sector_analysis import BANK_LINES
+
+    facts, issuer = ledger["facts"], ledger["issuer"]
+    periods = [issuer[k] for k in ("fiscal_period", "comparative_period")]
+    suffixes = ("", "_prior")
+    absent = [k+s for k,_ in BANK_LINES for s in suffixes
+              if (k in facts or k+"_prior" in facts) and k+s not in facts]
+    months = {"Q1":3, "H1":6, "9M":9, "FY":12}
+    end = months.get(periods[0][4:])
+    if (len(absent) != 1 or not end or periods[0][4:] != periods[1][4:]
+            or not all(k+s in facts for k in ("rev","nii") for s in suffixes)):
+        return None
+    key = absent[0].removesuffix("_prior")
+    if key in ("nii", "fee_net", "investment_income", "fair_value"):
+        return None
+    peer = facts[key if absent[0].endswith("_prior") else key+"_prior"]
+    if peer.get("table") != "合并利润表":
+        return None
+    page = peer["page"]
+    anchor = facts["rev" + ("_prior" if absent[0].endswith("_prior") else "")]
+    if (page != anchor["page"] or anchor.get("table")!=peer["table"]
+            or anchor.get("source_unit")!=peer.get("source_unit")):
+        return None
+    lines = [row for row in rows_on_page(doc[page-1])
+             if any(c["bbox"] == peer["source_cells"][0]["bbox"] for c in row["numbers"])]
+    if len(lines) != 1:
+        return None
+    dash = [c for c in lines[0]["numbers"] if c["printed"] in ("-","—","–")
+            and abs(c["bbox"][2] - anchor["source_cells"][0]["bbox"][2]) <= 8]
+    if len(dash) != 1:
+        return None
+    matches = []
+    for n in range(page-1):
+        pg = doc[n]
+        text = squash(pg.get_text())
+        if "非利息净收入" not in text or issuer["name"] not in text:
+            continue
+        rows = rows_on_page(pg)
+        for i, row in enumerate(rows):
+            if i < 3 or squash(row["label"]) != "非利息净收入":
+                continue
+            block = rows[i-2:i+1]
+            if [squash(x["label"]) for x in block[:2]] not in (
+                    ["营业收入","其中：利息净收入"],["营业收入","其中：净利息收入"]):
+                continue
+            prefix = squash(pg.get_textbox((0,0,pg.rect.width,block[0]["y"]-4)))
+            header = prefix.rsplit("单位",1)[-1]
+            unit = re.match(r"[:：](?:人民币)?(百万元|万元|千元|元)",header)
+            if (not unit or "母公司" in header or "本行" in header or
+                    re.findall(r"(20\d\d)年1[-—至](\d{1,2})月", header) != [(p[:4],str(end)) for p in periods]):
+                continue
+            cells = [x["numbers"][:2] for x in block]
+            if not all(len(pair)==2 and all(AMOUNT.fullmatch(c["printed"]) for c in pair)
+                       and aligned(pair,[a["bbox"] for a in cells[0]]) for pair in cells):
+                continue
+            for j,s in enumerate(suffixes):
+                rev, nii, other = [value(pair[j]["printed"])*SCALES[unit[1]] for pair in cells]
+                if (rev != nii+other or any(
+                        facts[k+s]["scope"]!="consolidated" or facts[k+s]["period"]!=periods[j]
+                        or D(facts[k+s]["yuan"])!=v for k,v in (("nii",nii),("rev",rev)))):
+                    raise ValueError("BANK_PARTITION_CONFLICT")
+            matches.append(dict(page=n+1, header=header, unit=unit[1], cells=cells,
+                                periods=periods, unresolved=absent, dash=dash[0]))
+    return matches[0] if len(matches)==1 else None

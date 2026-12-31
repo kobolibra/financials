@@ -7,6 +7,8 @@ description: Research A-share periodic reports from original PDFs, reconcile sou
 
 Contract version: 10.14.0
 
+独立附注列按表头、坐标和金额列识别，保留原标签、附注编号和原格。合并营业利润按双期有符号贡献排序，追查足以改变方向的明细。总项和子项分别固定，禁止叠加。销量、库存和毛利率必须绑定产品及单位，缺乏产品减值分配证据时只提示风险。
+
 新原件先按 [Playbook 07](playbooks/07_EVIDENCE_TO_EDITORIAL.md) 保存跨页表段及单位证据。重大反向因素按两期同一算式做敏感性分析，分开核实单项与整体。图像封面识别不等于核验报表数字。
 
 ### 跨行业证据图册

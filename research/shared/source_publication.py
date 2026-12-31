@@ -741,7 +741,7 @@ def base_chart(ledger,figure,mobile):
         return markup
     if family=='income_flow_v3':
         from income_flow_v3 import render
-        return render(build_profit_chain(ledger), mobile=mobile, separate_gains=figure.get('separate_gains') is True).replace(
+        return render(build_profit_chain(ledger), mobile=mobile, separate_gains=figure.get('separate_gains') is True, gain_key=figure.get('gain_key') is True).replace(
             '<svg ', '<svg data-dossier-profit-chain="true" ', 1)
     if family=='signed_bridge':
         rows = presentation_rows(figure)
@@ -756,7 +756,7 @@ def base_chart(ledger,figure,mobile):
             rows = [['同比起点', prior+reverse, 'start'], *rows[1:-1],
                     ['合计变动', current+reverse, 'total']]
         return render_bridge([(l,v(e),role,reference(e)) for l,e,role in rows],title,
-                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),direct_labels=figure.get('direct_labels',False),**kw)
+                             period=figure.get('period',period),layout=figure.get('adaptive_layout'),direct_labels=figure.get('direct_labels',False),display_unit=figure.get('display_unit'),**kw)
     if family=='comparison':
         def caption(label, prior, current):
             mode = figure.get('show_change')
