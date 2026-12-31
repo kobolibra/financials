@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-31",
+  "updated_date": "2027-01-01",
   "fin6_r14_local_candidate": {
-    "rejected_base": "4870fbfee59670f8305c1f1f796d908a92b6a94f",
+    "rejected_base": "0276efd74d901907d36b33735acb25f5e8028933",
+    "carry_tests": "skills/ashare-financial-storytelling/tools/test_carry_notes.py",
     "driver_tests": "skills/ashare-financial-storytelling/tools/test_profit_drivers.py",
     "sample_scope": "known failure regression only",
     "reviewed_for_publication": false,

@@ -715,6 +715,7 @@ def cmd_apply(a):
             story['evidence_spread']='SOURCE_BOUND_V1'
     C = Claims(story, ledger['facts'], ledger if offline else None)
     tax_pages=[]
+    verified_notes = {}
     quotes = source_quotes(a.code, a.period, article.get('source_quotes', {})) if offline else {}
 
     if offline:
@@ -746,6 +747,7 @@ def cmd_apply(a):
                     moves, sources = explain(ledger,pdf,rank(ledger))
                     if sources != article["sensitivity_sources"]:
                         raise ValueError("PROFIT_NOTE_EVIDENCE_DRIFT")
+                    verified_notes = sources
                     quotes.update(moves)
             elif calc=='profit_notes':
                 from material_notes import profit_notes
@@ -791,6 +793,15 @@ def cmd_apply(a):
         templates = {f['id']: f for f in offline_figures(ledger, capability_plan)}
     for fg in draft['new_figures']:
         fg = resolve_candidate(fg, templates)
+        # Append only pages replayed against the PDF. Never let the draft
+        # override the source fields of a ledger-derived exhibit.
+        if verified_notes:
+            cited = {q for field in TEXT for q in SOURCE_QUOTE.findall(fg.get(field, ''))}
+            for quote, key in [('profit_interest','nii'), ('profit_tax','income_tax'), ('profit_gap','summary'), ('profit_margin','margin')]:
+                if quote in cited:
+                    note = verified_notes[key]
+                    fg['note_pages'] = sorted(set(fg.get('note_pages', [])) |
+                                              set(range(note['start'], note['end']+1)))
         if offline and fg['id']=='disclosed-business-economics' and any(k.endswith('_move') for k in article.get('quantified_claims',{})):
             fg['note_pages']=sorted({ledger['facts'][k]['page'] for name,c in article['quantified_claims'].items()
                                      if name.endswith('_move') for k,_ in c['expression']})

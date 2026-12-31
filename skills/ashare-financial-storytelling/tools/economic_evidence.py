@@ -146,7 +146,7 @@ def bank_copy(ledger, doc):
     )
 
 
-def paired_note(doc, ledger, key, title):
+def paired_note(doc, ledger, key, title, *, sparse=False):
     """Current/prior disclosure with a printed subtotal, possibly after a page break."""
     from fin_intake import rows_on_page, squash
     from notes_extract import num, AMT
@@ -187,7 +187,10 @@ def paired_note(doc, ledger, key, title):
                 squash(rows[j]["label"]),
             )
             heading = rows[j + 1]
-            if not unit or squash(heading["label"]) != "项目本期发生额上期发生额":
+            allowed = {"项目本期发生额上期发生额"}
+            if key == "fair_value":
+                allowed.add("产生公允价值变动收益的来源本期发生额上期发生额")
+            if not unit or squash(heading["label"]) not in allowed:
                 continue
             anchors = [
                 w
@@ -221,8 +224,19 @@ def paired_note(doc, ledger, key, title):
                     nxt = nxt[1:]
                 if nxt and nxt[0]["y"] < 0.30 * doc[p + 1].rect.height:
                     block.extend((p + 2, r) for r in nxt)
+            # Bind one-sided disclosures to the right edges of the printed
+            # subtotal, never to the first nonempty cell in a row.
             items = []
             boxes = None
+            if sparse:
+                total = next((r for _, r in block if squash(r["label"]) == "合计"), None)
+                if not total or len(total["numbers"]) != 2:
+                    continue
+                boxes = [c["bbox"] for c in total["numbers"]]
+                mid = (anchors[0][2] + anchors[1][0]) / 2
+                if not (anchors[0][0] < boxes[0][2] < mid < boxes[1][0]
+                        and anchors[1][0] < boxes[1][2]):
+                    continue
             trace = []
             skip = 0
             for idx,(n, r) in enumerate(block):
@@ -239,6 +253,17 @@ def paired_note(doc, ledger, key, title):
                         name += squash(tail["label"])
                         cells = middle["numbers"]
                         skip = 2
+                if sparse and len(cells) == 1 and name != "合计":
+                    slots = [j for j, b in enumerate(boxes) if abs(b[2]-cells[0]["bbox"][2]) <= 10]
+                    if len(slots) != 1 or not AMT.fullmatch(cells[0]["printed"]):
+                        break
+                    pair = [None, None]
+                    pair[slots[0]] = num(cells[0]["printed"]) * SCALES[unit[1]]
+                    if not re.fullmatch(r"[一-龥]+(?:损益|收益|费用|损失)", name):
+                        break
+                    items.append((name, *pair))
+                    trace.append(dict(page=n, label=name, cells=cells, side=slots[0]))
+                    continue
                 if (
                     len(cells) != 2
                     or not all(AMT.fullmatch(c["printed"]) or re.fullmatch(r"-?\d{1,3}",c["printed"]) for c in cells)
@@ -262,13 +287,22 @@ def paired_note(doc, ledger, key, title):
                         items
                         and len(set(x[0] for x in items)) == len(items)
                         and values == expected
-                        and [sum(x[j] for x in items) for j in (1, 2)] == expected
+                        and all(any(x[j] is not None for x in items) for j in (1,2))
+                        and [sum(x[j] for x in items if x[j] is not None) for j in (1, 2)] == expected
                     ):
                         found.append((p + 1, n, items, trace, unit[1]))
                     break
                 name = re.sub(r"^[一二三四五六七八九十]+、", "", name)
                 pattern = (r"[\u4e00-\u9fff，、]+(?:收益|利得|收入)|其他" if key=="investment_income"
                            else r"[\u4e00-\u9fff]+(?:损失|准备)")
+                if key == "finance":
+                    pattern = r"利息支出|利息收入|汇兑(?:损益|损失|收益|净损失)|手续费|其他"
+                elif key == "fair_value":
+                    pattern = r"[一-龥]+(?:损益|收益|损失)"
+                elif key == "income_tax":
+                    pattern = r"(?:当期|递延)所得税费用"
+                elif sparse and key == "investment_income":
+                    pattern = r"[一-龥，、]+(?:收益|利得|收入|损益)|其他"
                 if not re.fullmatch(pattern, name):
                     break
                 items.append((name, *values))

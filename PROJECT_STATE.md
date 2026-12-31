@@ -1,4 +1,8 @@
-# ACTIVE PROJECT STATE — 2026-12-31 · FIN-6 R14 本地候选
+# ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
+
+对照 0276efd，修复[合并报表单位及承转行](skills/ashare-financial-storytelling/tools/statement_extract.py)，补充[附注与现金流分歧核对](skills/ashare-financial-storytelling/tools/disclosure_checks.py)及[反例](skills/ashare-financial-storytelling/tools/test_carry_notes.py)。两份已知原件均生成候审稿，七张桌面导出图已核数。24 期已发布正文与目录未变。未取得新候选独立验收或 CI 结果，未发布。
+
+## 2026-12-31 · FIN-6 R14 上轮候选
 
 对照 4870fbfe，修正[附注列与双期金额定位](skills/ashare-financial-storytelling/tools/statement_extract.py)，按[合并营业利润的有符号贡献](skills/ashare-financial-storytelling/tools/profit_drivers.py)排序并复算附注。[反例](skills/ashare-financial-storytelling/tools/test_profit_drivers.py)覆盖列错位、单位、缺列、错期和合计污染。只做已知样本回归，四份私有稿均未签发。线上 21 家 24 期未变，独立复验及当前候选 CI 尚未进行。
 

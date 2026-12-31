@@ -262,6 +262,7 @@ def explain(ledger, doc, lines):
         )
         else {}
     )
+    expand_notes(doc, ledger, by_key, quotes, evidence)
     return quotes, evidence
 
 
@@ -282,9 +283,10 @@ def attach(ledger, draft, doc, brief=None):
         return "[quote:profit_" + k + "]"
 
     if not any(x["flip"] for x in named):
+        apply_disclosures(ledger, draft, quotes)
         # A useful offset need not reverse the result. Keep the existing lead chart.
         discussion = [quote("balance"), quote("test")]
-        if detail:
+        if quotes.get("profit_detail"):
             discussion.extend([quote("detail"), quote("breakdown")])
         article.setdefault("essays", []).append(
             dict(
@@ -437,7 +439,7 @@ def attach(ledger, draft, doc, brief=None):
     paragraphs = [
         quote(k)
         for k in ("breakdown", "context")
-        if quotes.get("profit_" + k) and detail
+        if quotes.get("profit_" + k) and quotes.get("profit_detail")
     ]
     if paragraphs:
         article["essays"].insert(
@@ -468,10 +470,10 @@ def attach(ledger, draft, doc, brief=None):
         rows=rows,
         question="哪些项目改变了营业利润的方向？",
         takeaway=quote("balance"),
-        analysis=quote("detail") if detail else quote("test"),
+        analysis=quote("detail") if quotes.get("profit_detail") else quote("test"),
         counter=(
             quote("test")
-            if detail
+            if quotes.get("profit_detail")
             else (
                 quote("context")
                 if quotes["profit_context"]
@@ -482,15 +484,30 @@ def attach(ledger, draft, doc, brief=None):
         note_pages=sorted(
             {
                 n
-                for info in detail.values()
+                for key,info in detail.items() if key not in ("income_tax","summary","margin")
                 for n in range(info["start"], info["end"] + 1)
             }
         ),
     )
+    if quotes.get("profit_expense"):
+        chart["analysis"] = quote("expense")
+        chart["counter"] = quote("test") + "两项为独立敏感性测算，不能相加。"
+        # Keep the headline to one result. Note-level comparisons belong
+        # directly below the bridge, not in its one-sentence heading.
+        chart["takeaway"] = "营业利润变动 {{profit_delta}} 亿元，财务费用贡献 {{finance_effect}} 亿元。"
+        for key, sign, alias in (("operating_profit",1,"profit_delta"), ("finance",-1,"finance_effect")):
+            article["quantified_claims"][alias] = dict(
+                expression=[[key, sign], [key+"_prior", -sign]], scale=100000000, decimals=2, signed=True
+            )
+    elif bank and quotes.get("profit_investment") and not quotes.get("profit_detail"):
+        chart["counter"] = "投资收益已包含在非息变动中，信用减值也已计入营业支出。不能把它们再加到合计上。"
+    elif bank and main["key"] == "nii":
+        chart["counter"] = "净利息收入同时受收息、付息和资产负债规模影响，增量不能直接解释为利差扩大。"
     if any(0 < abs(x["change"]) < 1000000 for x in lines):
         chart["display_unit"] = "万元"
     index = 1 if bank else 2
     figures.insert(index, chart)
+    apply_disclosures(ledger, draft, quotes)
     draft["roles"][ident] = "secondary"
     for supporting in ("parent-profit-change", "cash-formation", "gross-profit-change"):
         if supporting in draft["roles"] and draft["roles"][supporting] != "primary":
@@ -506,10 +523,7 @@ def attach(ledger, draft, doc, brief=None):
     if (
         duplicate in draft["order"]
         and duplicate not in draft["required_relationships"]
-        and any(
-            f["id"] == "gross-profit-change" and "[quote:gross_split]" in f["analysis"]
-            for f in figures
-        )
+        and any(f["id"] == "gross-profit-change" and "[quote:gross_split]" in f["analysis"] for f in figures)
     ):
         draft["order"].remove(duplicate)
         draft["roles"].pop(duplicate)
@@ -520,17 +534,246 @@ def cash_summary(ledger):
     change = delta(ledger, "cfo") - delta(ledger, "cash_capex")
     capex = -delta(ledger, "cash_capex")
     f = ledger["facts"]
-    if (
-        not change
-        or change * capex <= 0
-        or any(D(f["cash_capex" + s]["yuan"]) < 0 for s in ("", "_prior"))
-    ):
+    if not change or change * capex <= 0 or any(D(f["cash_capex" + s]["yuan"]) < 0 for s in ("", "_prior")):
         return {}
-    old, now = [
-        D(f["cfo" + s]["yuan"]) - D(f["cash_capex" + s]["yuan"]) for s in ("_prior", "")
-    ]
+    old, now = [D(f["cfo" + s]["yuan"]) - D(f["cash_capex" + s]["yuan"]) for s in ("_prior", "")]
     return {
         "profit_cash": f"经营现金扣除购建付现后，余量从{amount(old)}变为{amount(now)}。"
         f"购建{'少付' if capex>0 else '多付'}{abs(capex)/10000:,.2f}万元，占余量变动的{capex/change:.2%}。"
         f"经营现金净额贡献{amount(change-capex)}。"
     }
+
+
+def note_effect(rows, key, op):
+    """For an expense subtract its signed change. Never synthesize the missing side."""
+    sign = -1 if key == "finance" else 1
+    return sorted(
+        [
+            (label, sign * (a - b), op - sign * (a - b))
+            for label, a, b in rows
+            if a is not None and b is not None
+        ],
+        key=lambda x: -abs(x[1]),
+    )
+
+
+def billions(v):
+    return f"{v/10**8:+,.2f}亿元" if abs(v) >= 1000000 else amount(v)
+
+
+def expand_notes(doc, ledger, by_key, quotes, evidence):
+    from disclosure_checks import bank_note, summary_cash, reported_margin
+
+    op = delta(ledger, "operating_profit")
+    if ledger["issuer"]["statement_format"] == "bank":
+        if "nii" not in by_key:
+            return
+        margin = reported_margin(doc, ledger)
+        if margin:
+            quotes["profit_margin"], evidence["margin"] = margin
+        for key, title in (
+            ("nii", "利息净收入"),
+            ("investment_income", "投资收益"),
+            ("income_tax", "所得税费用"),
+        ):
+            if key not in ledger["facts"] or key + "_prior" not in ledger["facts"]:
+                continue
+            note = bank_note(doc, ledger, key, title)
+            if not note:
+                continue
+            groups, source = note
+            evidence[key] = source
+            page = source["start"]
+
+            def top(group):
+                moves = sorted(((name, a - b) for name, a, b in group[0]), key=lambda x: -abs(x[1]))
+                return "、".join(name + billions(v) for name, v in moves[:2])
+
+            if key == "nii":
+                inc = delta(ledger, "fin_interest_income")
+                saving = -delta(ledger, "fin_interest_expense")
+                if inc + saving != by_key[key]["change"]:
+                    raise ValueError("INTEREST_CONTRIBUTION_DRIFT")
+                quotes["profit_interest"] = (
+                    f"第{page}页，收息贡献{billions(inc)}，其中{top(groups[0])}。"
+                    f"付息变动对净额的贡献为{billions(saving)}，其中{top(groups[1])}。"
+                )
+            elif key == "investment_income":
+                quotes["profit_investment"] = (
+                    f"第{page}页，投资收益同比{billions(delta(ledger,key))}，变动最大的两项为{top(groups[0])}。"
+                    "这部分和金融投资收息分列，不能合并解释净息差。"
+                )
+            elif {r[0] for r in groups[0][0]} == {"当期所得税费用", "递延所得税费用"}:
+                quotes["profit_tax"] = (
+                    f"第{page}页，税费同比变化为{top(groups[0])}，合计税费同比{billions(delta(ledger,key))}。"
+                    "税费影响合并净利，不影响营业利润，递延部分也不能等同于缴税现金。"
+                )
+        return
+
+    summary = summary_cash(doc, ledger)
+    if summary:
+        quotes["profit_gap"], quotes["profit_reason"], evidence["summary"] = summary
+    # Check material totals and their offsets. A settled derivative belongs to
+    # investment income, not to floating P&L, even if the instrument is the same.
+    for key, title in (
+        ("finance", "财务费用"),
+        ("fair_value", "公允价值变动收益"),
+        ("investment_income", "投资收益"),
+        ("income_tax", "所得税费用表"),
+    ):
+        if key not in by_key and key != "income_tax":
+            continue
+        if key == "income_tax" and key + "_prior" not in ledger["facts"]:
+            continue
+        result = paired_note(doc, ledger, key, title, sparse=True)
+        if not result:
+            continue
+        delta(ledger, key)
+        p, q, items, trace, unit = result
+        evidence[key] = dict(start=p, end=q, unit=unit, rows=trace)
+        pages = str(p) if p == q else f"{p}–{q}"
+        if key == "income_tax":
+            if {x[0] for x in items} == {"当期所得税费用", "递延所得税费用"} and all(
+                a is not None and b is not None for _, a, b in items
+            ):
+                quotes["profit_tax"] = (
+                    f"第{pages}页，税费同比变化为"
+                    + "、".join(k + amount(a - b) for k, a, b in items)
+                    + f"。合计对合并净利润的影响为{billions(-delta(ledger,key))}，不计入营业利润。"
+                )
+            continue
+        moves = note_effect(items, key, op)
+        if key == "finance" and moves:
+            name, v, remaining = moves[0]
+            if not (op * remaining < 0 or by_key[key]["flip"]):
+                continue
+            a, b = next((a, b) for k, a, b in items if k == name)
+            quotes["profit_expense"] = (
+                f"第{pages}页，财务费用中的{name}从{amount(b)}变为{amount(a)}，对营业利润贡献{amount(v)}。"
+                f"仅将{name}固定在上期，营业利润同比{fixed(op,v)}。"
+                f"其余财务费用合计贡献{amount(by_key[key]['change']-v)}。"
+            )
+            if "汇兑" in name:
+                quotes["profit_watch"] = (
+                    "下期分别核对汇兑损益、衍生工具估值和实际结算。"
+                    "若固定汇兑后利润仍下降，需重新检查主营毛利和费用。"
+                    if op < 0 and remaining > 0
+                    else "下期分别核对汇兑损益、衍生工具估值和实际结算。"
+                )
+        elif key in ("fair_value", "investment_income"):
+            paired = [name + billions(v) for name, v, _ in moves if "衍生" in name]
+            single = [
+                f"{name}仅披露" + ("本期" + billions(a) if b is None else "上期" + billions(b))
+                for name, a, b in items
+                if a is None or b is None
+            ]
+            if paired or single:
+                quotes["profit_" + key] = (
+                    f"第{pages}页，{title}同比{billions(by_key[key]['change'])}。"
+                    + ("其中" + "、".join(paired) + "。" if paired else "")
+                    + ("，".join(single) + "，不推算单项同比。" if single else "")
+                )
+
+
+def apply_disclosures(ledger, draft, quotes):
+    article = draft["article"]
+    figures = {f["id"]: f for f in draft["new_figures"]}
+    if "profit_interest" in quotes and "nii-change" in figures:
+        f = figures["nii-change"]
+        f["analysis"] = "利息收入同比贡献 {{interest_in}} 亿元，付息变化贡献 {{interest_out}} 亿元，净利息同比变动 {{nii}} 亿元。"
+        for key, sign, alias in (("fin_interest_income",1,"interest_in"), ("fin_interest_expense",-1,"interest_out")):
+            article["quantified_claims"][alias] = dict(
+                expression=[[key,sign],[key+"_prior",-sign]], scale=100000000, decimals=2, signed=True
+            )
+        article["essays"].append(dict(id="interest-sources",after="nii-change",eyebrow="利息收支附注",
+            title="哪些资产和负债改变了净利息？",paragraphs=["[quote:profit_interest]"]))
+        if "profit_margin" in quotes:
+            f["counter"] = (
+                "[quote:profit_margin]利息净额衡量金额，净息差衡量单位生息资产的收益。金额增长不能证明息差扩大。"
+            )
+        f["trend"] = "下期分开看收息和付息。业务余额和利率共同影响收息，不能由收息增加推出利差扩大。"
+
+        if "profit_investment" in quotes and "净利息" in quotes.get("profit_title", ""):
+            article["thesis"] = dict(
+                title="哪些因素抵消了净息增长？" if delta(ledger, "nii") > 0 else "利息之外的影响",
+                body="[quote:profit_investment]" + "[quote:profit_risk]",
+            )
+    if "profit_tax" in quotes:
+        f = figures.get("performance") or figures.get("profit-formation")
+        if f:
+            f["counter"] = "[quote:profit_tax]"
+
+    focus = figures.get("effects")
+    claims = article.get("quantified_claims", {})
+    if (
+        focus
+        and {"conversion_wc", "conversion_profit", "conversion_total", "conversion_share"} <= claims.keys()
+    ):
+        from delivery_research import WC
+
+        total = delta(ledger, "cfo")
+        moves = sorted(((k, delta(ledger, k)) for k in WC), key=lambda x: -abs(x[1]))
+        key, v = moves[0]
+        if v and total > 0 and abs(v) > abs(moves[1][1]) and not ledger.get("facts", {}).get("cfo_ex_fin"):
+            metrics = []
+            for k, label in (
+                ("conversion_total", "经营现金净增量"),
+                ("conversion_wc", "营运资金贡献"),
+                ("conversion_profit", "合并净利贡献"),
+            ):
+                claims["lead_" + k] = dict(claims[k], decimals=2)
+                metrics.append(dict(label=label, value="{{lead_" + k + "}} 亿元", context="较上年同期"))
+            article["metrics"] = metrics
+            article["deck"] = (
+                "经营现金同比变动 {{lead_conversion_total}} 亿元，三项营运资金调节合计贡献 "
+                "{{lead_conversion_wc}} 亿元，占增量的 {{conversion_share}}%。"
+                "合并净利润贡献 {{lead_conversion_profit}} 亿元。"
+            )
+            claims["lead_driver"] = dict(
+                expression=[[key, 1], [key + "_prior", -1]], scale=100000000, decimals=2, signed=True
+            )
+            claims["lead_excluding"] = dict(
+                expression=[["cfo", 1], ["cfo_prior", -1], [key, -1], [key + "_prior", 1]],
+                scale=100000000,
+                decimals=2,
+                signed=True,
+            )
+            article["thesis"] = dict(
+                title="营运资金中哪一项影响最大？",
+                body=WC[key] + "同比贡献 {{lead_driver}} 亿元。若仅这一项保持上年同期水平，经营现金同比变动 "
+                "{{lead_excluding}} 亿元。" + focus["counter"],
+            )
+            focus["takeaway"] = (
+                WC[key]
+                + "同比贡献 {{lead_driver}} 亿元。固定该项后，经营现金同比变动 {{lead_excluding}} 亿元。"
+            )
+    if focus and quotes.get("profit_gap"):
+        focus["counter"] = "[quote:profit_gap]"
+
+    if "profit_expense" in quotes or quotes.get("profit_fair_value"):
+        discussion = [
+            "[quote:" + k + "]" for k in ("profit_reason", "profit_fair_value", "profit_investment_income") if quotes.get(k)
+        ]
+        if discussion:
+            article.setdefault("essays", []).insert(
+                1,
+                dict(
+                    id="financial-detail", after="operating-drivers" if "operating-drivers" in figures else "end",
+                    eyebrow="财务费用与投资损益",
+                    title="估值、结算与汇兑如何区分？",
+                    paragraphs=discussion
+                    + [
+                        "浮动损益反映估值变动，结算另列投资收益。未核对被套期项目、时点及敞口，不能据此判断套保成效。"
+                    ] if quotes.get("profit_investment_income") else discussion,
+                ),
+            )
+    # Once one section is anchored the renderer expects an anchor for every
+    # essay. Keep the cash and earnings tests beside their corresponding chart.
+    essays = article.get("essays", [])
+    if any(x.get("after") for x in essays):
+        targets = {"section-0":"profit-formation", "section-2":"effects", "section-3":"cash-reinvestment",
+                   "section-1":"profit-quality", "tax-notes":"operating-drivers", "income":"operating-drivers",
+                   "business-drivers":"margin-transmission", "funding":"balances"}
+        for essay in essays:
+            target = targets.get(essay["id"])
+            essay.setdefault("after", target if target in figures else "end")

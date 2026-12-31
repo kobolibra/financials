@@ -74,6 +74,14 @@ def paired_header(header, period, joint):
     if re.search('上期(?:发生额|金额|数)?本期',header) and not joint:
         return False
     column_text=re.split(r'集团.*?本(?:银行|行)',header,maxsplit=1)[-1] if joint else header
+    # Compare complete printed date ranges, not just the two last year tokens
+    # (both tokens can belong to the comparison column).
+    ranges = re.findall(r'自?(20\d\d)年(\d+)月(\d+)日至(20\d\d)年(\d+)月(\d+)日', column_text)
+    if not joint and len(ranges) >= 2:
+        end = {'H1':(6,30), 'FY':(12,31), 'Q1':(3,31), '9M':(9,30)}.get(period[4:])
+        return bool(end and all(a == b == y and (int(m), int(d)) == (1,1)
+                                and (int(em), int(ed)) == end
+                                for (a,m,d,b,em,ed),y in zip(ranges[-2:], years)))
     if re.findall(r'20[0-9]{2}(?=年)',column_text)[-4 if joint else -2:]==years*(2 if joint else 1):
         return True
     pair=r'本期(?:发生额|金额|数)?上期(?:发生额|金额|数)?'

@@ -101,11 +101,11 @@ CANON = [
     ('other_income', 'is', r'^其他收益$', None),
     ('investment_income', 'is', r'^投资收益$', None),
     ('associate_income', 'is', r'^对联营企业和合营企业的投资收益$', None),
-    ('fx_gain', 'is', r'^汇兑(净)?(收益|损益)$', None),
+    ('fx_gain', 'is', r'^汇兑(净)?(收益|损益|损失)$', None),
     ('hedge_gain', 'is', r'^净敞口套期(收益|损益)$', None),
     ('fair_value', 'is', r'^公允价值变动(收益|损益)$', None),
     ('credit_impairment', 'is', r'^信用减值(损失(?:/转回)?|利得)$', None),  # 信用减值利得(损失): same sign convention
-    ('asset_impairment', 'is', r'^(资产减值(损失|利得)|其他资产减值损失)$', None),
+    ('asset_impairment', 'is', r'^(资产减值(损失|利得)|其他资产减值损失(?:/转回)?)$', None),
     ('asset_disposal', 'is', r'^资产处置(收益|损益|损失)$', None),
     ('operating_profit', 'is', r'^营业利润$', None),
     ('nonop_income', 'is', r'^营业外收入$', None),
@@ -301,9 +301,10 @@ def segments(doc, rows_on_page, squash):
     stop = max(t[0] for t in titles if t[0] >= start and t[3] != 'eq')
     out, ctx, done, units, printed = {}, None, set(), {}, {}
     header_open = False
+    headers = {}
     for p in range(start, min(len(doc), stop + 3) + 1):
         rows = cache.get(p) or rows_on_page(printed_page(doc[p - 1]))
-        for r in rows:
+        for idx, r in enumerate(rows):
             m = TITLE.match(squash(r['label'])) if not contents_entry(r) else None
             parent = PARENT_UNAUDITED_TITLE.fullmatch(squash(r['label']))
             if parent and ctx and ctx[0] == '合并' and STATEMENTS[parent.group(1)] == ctx[1]:
@@ -320,6 +321,10 @@ def segments(doc, rows_on_page, squash):
                 units.setdefault(st, None)
                 header_open = True
                 if scope == '合并':
+                    prev = squash(rows[idx-1]['label']) if idx else ''
+                    owner = prev if re.fullmatch(r'.+有限公司', prev) else ''
+                    header = dict(page=p, title=squash(r['label']), entity=owner, period=[], units=[])
+                    headers.setdefault(st, {})[p] = header
                     printed.setdefault(st, re.sub(r'^(?:[0-9一二三四五六七八九十]+[、.．]|[（(][0-9一二三四五六七八九十]+[)）])', '',
                                                   re.sub(r'(?:（续）|\(续\)|[-－—]续)$', '', squash(r['label']))))
                 continue
@@ -329,8 +334,17 @@ def segments(doc, rows_on_page, squash):
                 # A header row may also carry a year ("2026年6月30日 人民币千元").
                 if header_open and any(is_amount_cell(n['printed']) for n in r['numbers']):
                     header_open = False
-                if units.get(ctx[1]) is None and header_open:
-                    units[ctx[1]] = header_unit(squash(r['label']))
+                if header_open:
+                    label = squash(r['label'])
+                    if re.search(r'20\d\d年|本期|上期|上年同期', label):
+                        header['period'].append(label)
+                    scale = header_unit(label)
+                    if scale is not None:
+                        if units.get(ctx[1]) not in (None, scale):
+                            raise ValueError('STATEMENT_HEADER_UNIT_CONFLICT ' + ctx[1])
+                        units[ctx[1]] = scale
+                        header['units'].append(dict(text=label, y=r['y'], scale=str(scale)))
+    out['_headers'] = headers
     out['_units'] = {k: v for k, v in units.items() if v is not None}
     out['_titles'] = printed
     return out
@@ -357,6 +371,13 @@ def header_unit(text):
     Accepts the labelled forms (单位：千元 / 金额单位：人民币百万元), a bare unit cell (（人民币元）)
     and a header row that ends with the currency unit (“截至2026年6月30日止六个月期间 人民币千元”).
     """
+    if re.search(r'每股|母公司|本行单体|其他表格', text):
+        return None
+    narrative = re.fullmatch(
+        r'[（(]?(?:除另有(?:标明|说明|注明|指明)外[，,]?)?(?:所有|各项|以下)?金额(?:均)?以(?:人民币|RMB)'
+        r'(百万元|千元|万元|元)(?:为单位)?(?:列示|表示|呈列|披露)[。]?[)）]?', re.sub(r'\s+', '', text))
+    if narrative:
+        return dict(UNITS)[narrative[1]]
     found = unit_of(text, strict=False)
     if found is not None:
         return found
@@ -474,6 +495,7 @@ def labelled_rows(rows, statement=None):
     patterns = [rx for _, st, rx, _ in CANON_RE if statement in (None, st)]
 
     def canonical(label):
+        label = re.sub(r'[（(](转下页|承上页)[）)]$', '', label)
         return any(rx.fullmatch(label) for rx in patterns)
 
     rows = merge_split_cells(rows, canonical)
@@ -687,11 +709,28 @@ def separate_references(page, rows, cols, number, previous=None):
     return out,lane
 
 
+def validate_carry(before, after):
+    """Both physical rows must prove the same pair before consuming the second."""
+    from table_evidence import aligned
+
+    if not before or after['page'] != before['page'] + 1 or any(
+            before[k] != after[k] for k in ('table', 'label', 'scale')):
+        raise ValueError('STATEMENT_CARRY_SCOPE')
+    a, b = before['header'], after['header']
+    if (not a or not b or not a['period'] or a['period'] != b['period']
+            or not a['entity'] or a['entity'] != b['entity']
+            or len(before['cells']) != 2 or len(after['cells']) != 2):
+        raise ValueError('STATEMENT_CARRY_HEADER')
+    if not aligned(after['cells'], [c['bbox'] for c in before['cells']]) or any(
+            value(x['printed']) != value(y['printed']) for x, y in zip(before['cells'], after['cells'])):
+        raise ValueError('STATEMENT_CARRY_CONFLICT ' + before['label'])
+
+
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
     segs = segments(doc, rows_on_page, squash)
-    units = segs.pop('_units', {})
+    segs.pop('_units', None)
     titles = segs.pop('_titles', {})
-    doc_unit = next(iter(units.values()), None)
+    headers = segs.pop('_headers', {})
     facts, unmapped, notes, aliases = {}, [], [], []
     financial_totals = {}
     unit_missing, unit_source = [], {}
@@ -703,6 +742,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
             continue
         used, last = set(), None
         lane = None
+        pending = None
+        unit_header = None
         column_indices = (0, 1)
         for p in sorted(segs[st]):
             rows = segs[st][p]
@@ -710,14 +751,22 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
             # continuation pages; a page-level text search would pick up a neighbouring note's unit.
             # Nothing found is never silently 元: the statement is flagged and must be proven by the
             # summary table's declared unit (summary_unit_check) before any fact is written.
-            scale = units.get(st) or doc_unit or explicit_unit(squash(doc[p - 1].get_text()))
+            page_header = headers.get(st, {}).get(p)
+            if page_header:
+                if unit_header and unit_header['entity'] and page_header['entity'] and (
+                        unit_header['entity'] != page_header['entity']):
+                    raise ValueError('STATEMENT_HEADER_ENTITY ' + st)
+                if page_header['units']:
+                    unit_header = page_header
+                elif unit_header and not re.search('续',page_header['title']):
+                    unit_header = None
+            scale = D(unit_header['units'][0]['scale']) if unit_header else None
             if scale is None:
                 scale = D(1)
                 if st not in unit_missing:
                     unit_missing.append(st)
                     notes.append('STATEMENT_UNIT_NOT_PRINTED ' + st)
-            unit_source.setdefault(st, 'header' if units.get(st) else 'sibling_header' if doc_unit
-                                   else 'page_label' if st not in unit_missing else 'not_found')
+            unit_source.setdefault(st, 'header' if unit_header else 'not_found')
             # Combined statements can be ordered by entity (group 2 periods,
             # company 2 periods) or by period (group and company within each).
             for row in rows:
@@ -759,7 +808,32 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                     matches = [w for w in refs[p] if w[1]<=r['y']<=w[3] and squash(raw).endswith(w[4])]
                     if len(matches)==1:
                         raw = squash(raw).removesuffix(matches[0][4])
-                lab = norm(raw)
+                marker = re.search(r'[（(](转下页|承上页)[）)]$', squash(raw))
+                lab = norm(squash(raw)[:marker.start()] if marker else raw)
+                if marker:
+                    if not page_header and pending and marker[1]=='承上页':
+                        # Untitled continuation must start with the matching carry.
+                        # A new currency, period or entity cancels inheritance.
+                        prefix = ''.join(squash(x['label']) for x in rows if x['y'] < r['y'])
+                        prefix = prefix.replace(pending['header']['entity'], '').replace(squash(raw), '')
+                        if re.search(r'公司|集团|母行|单位|人民币|20\d\d年|上期|本期|报表|利润表', prefix):
+                            raise ValueError('STATEMENT_CARRY_HEADER')
+                        page_header = dict(pending['header'], page=p, inherited=pending['page'])
+                    if not all(cells) or not unit_header or not page_header:
+                        raise ValueError('STATEMENT_CARRY_INCOMPLETE ' + lab)
+                    source = dict(page=p, label=lab, raw=raw, cells=cells, header=page_header,
+                                  scale=str(scale), table=titles.get(st))
+                    if marker[1] == '承上页':
+                        validate_carry(pending, source)
+                        if last in facts and facts[last].get('carry_out') == pending:
+                            facts[last]['carry_in'] = source
+                        pending = None
+                        continue
+                    if pending or any(f['label']==lab and f['statement']==st for f in facts.values()):
+                        raise ValueError('STATEMENT_CARRY_DUPLICATE ' + lab)
+                    pending = source
+                elif pending and any(c and is_amount_cell(c['printed']) for c in cells):
+                    raise ValueError('STATEMENT_CARRY_INTERRUPTED ' + lab)
                 if re.search(r'(年度|季度)报告', lab):  # running footer with the page number
                     continue
                 if legacy_bank_labels and lab in ('其他业务支出', '归属于本行股东权益合计', '现金及现金等价物净（减少）/增加额'):
@@ -790,9 +864,15 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 last = key
                 facts[key] = {'statement': st, 'page': p, 'label': lab, 'raw_label': r['label'], 'scale': scale,
                               'current': cells[0], 'prior': cells[1], 'table': titles.get(st)}
+                if marker:
+                    facts[key]['carry_out'] = pending
+                if unit_header and any('金额' in u['text'] and '以人民币' in u['text'] for u in unit_header['units']):
+                    facts[key]['unit_header'] = unit_header
                 if r.get('note_column'):
                     facts[key]['note_column']=r['note_column']
                     facts[key]['raw_label'] += r['note_column']['text']
+        if pending:
+            raise ValueError('STATEMENT_CARRY_UNPAIRED ' + pending['label'])
     # A 营业成本 line means the general format, even when a finance subsidiary adds 利息收入 / 吸收存款 lines.
     fmt = 'general'
     if 'cogs' not in facts:
@@ -1004,6 +1084,12 @@ def to_ledger_facts(result, issuer):
                     'source_cells': [{'bbox': c['bbox'], 'printed': c['printed'], 'wrapped_number': bool(c.get('wrapped'))}],
                     'source_row_label': f['raw_label'], 'source_column': '本期/期末' if side == 'current' else '上期/期初',
                     'extraction': 'STATEMENT_EXTRACT_CANON_V1'}
+            if 'unit_header' in f and f['unit_header']['entity'] and issuer.get('name') and (
+                    re.sub(r'\s+', '', issuer['name']) != f['unit_header']['entity']):
+                raise ValueError('STATEMENT_HEADER_ENTITY ' + k)
+            for field in ('carry_out', 'carry_in', 'unit_header'):
+                if field in f:
+                    fact[field] = f[field]
             if f.get('note_column'):
                 fact['note_column'] = f['note_column']
             if f.get('table'):
