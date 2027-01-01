@@ -305,6 +305,10 @@ def validate(plan, data):
         or len({plan[k] for k in ("answer", "alternative", "test")}) != 3
     ):
         raise ValueError("AUTHOR_ARGUMENT")
+    if "weight_boundary" in data.get("quotes", {}) and not any(
+        "[quote:evidence_weight_boundary]" in line for note in plan["discussion"] for line in note["body"]
+    ):
+        raise ValueError("AUTHOR_WEIGHT_CONFLICT_UNDISCLOSED")
     component_review(plan, data)
     used = [k for group in plan["panels"].values() for k in group]
     extra = set(plan.get("comparisons", {}))

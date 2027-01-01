@@ -63,7 +63,7 @@ def sections(rows, basis):
                     for j in ix:
                         if sub["text"][j : j + 2] not in (
                             ["并表", "非并表"],
-                            ["集团", "本行"],
+                            ["集团", "本行"], ["集团", "银行"],
                             ["合并", "母公司"],
                         ):
                             raise ValueError("AUTHOR_GROUP_LANE")
@@ -271,6 +271,11 @@ def build(doc, l):
     parts = income_components.discover(doc, l)
     for part in parts.values():
         part["dates"] = basis["flow"]
+    if l.get("source_review"):
+        import source_review
+        source_review.replay(doc,l)
+        trace["source_map"]=l["source_review"]
+        source_review.render(l["source_review"],l,panels,quotes)
     history = {}
     labels = {
         seg["label"] for seg in l.get("segments", []) if seg.get("dimension") == "disclosed_product_axis"
@@ -327,6 +332,12 @@ def build(doc, l):
             if re.search("母公司口径|本行单体|本行口径|母公司报表|外币", pre[-90:]):
                 continue
             unit = money_header(pre)
+            # Merged rule cells may cover multiple rows. The selected physical
+            # row map has already been checked for this exact stock table.
+            if l.get("source_review") and source_review.mapped_grid(
+                l["source_review"], i + 1, rows
+            ):
+                continue
             if (
                 bank
                 and unit
@@ -455,7 +466,11 @@ def build(doc, l):
                     f"信用风险加权资产增加{(data['信用风险加权资产'][0]-data['信用风险加权资产'][1])/E:.2f}亿元，风险加权资产合计变动{(data['风险加权资产'][0]-data['风险加权资产'][1])/E:+.2f}亿元。"
                 )
     else:
-        part = products(l, history, operating_mix(doc, l))
+        mixes = operating_mix(doc, l)
+        if "利润结构" in panels and source_review.same_margin(l["source_review"], mixes):
+            # The full operating table already shows cost and the change in points.
+            del panels["利润结构"]
+        part = products(l, history, mixes)
         if part:
             panels["产品经济性"], words, order = part
             trace["products"] = history

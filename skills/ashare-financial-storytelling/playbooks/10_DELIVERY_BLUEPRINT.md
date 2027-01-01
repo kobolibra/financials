@@ -9,10 +9,16 @@
 
 ```sh
 tool=skills/ashare-financial-storytelling/tools/start_report.py
-python "$tool" filing.pdf --work-root work/discovery --discover-author
+python "$tool" filing.pdf --work-root work/pages --discover-source
+# 在 work/pages/source-review 逐页核对，从 mapping.draft.json 另存 work/map.json
+python "$tool" filing.pdf --work-root work/discovery --discover-author --source-map work/map.json
 # 读原件后按 templates/author-plan.schema.json 撰写 work/plan.json
-python "$tool" filing.pdf --work-root work/authored --deliver --formal --author-plan work/plan.json
+python "$tool" filing.pdf --work-root work/authored --deliver --formal --source-map work/map.json --author-plan work/plan.json
 ```
+
+**先读原件。** `source-review/index.json` 指向逐页文本、候选表头、字框和行框。页号从一开始，页内行号、网格及列号从零开始。无文本层须回看原图，缺少可回放原格不能签发。自动行业或分部识别失败仍保留索引。先查 `automatic` 和 `issues`，再查原页。可选表格几何歧义只移除受影响表格，金额冲突、缺少核心披露或无法闭合仍须阻断。
+
+**定位与复算。** 依 [原格定位合同](../templates/source-map.schema.json) 选择原行。`header` 为首尾行号，`rows` 每项依次为物理页、行号、原行名。按表头写列角色，`income` 为集团当期、同期再到母行当期、同期，`stock` 为期末集团、母行再到上年末集团、母行，`risk` 为所报时点对照。不可用累计代替单季。收入构成 `sales` 选择独立维度的双期金额、占比和增速，续页须同主体同期间并且列连续。`margin` 按 table_evidence.ruled 的网格、表头列与轴名选取披露了成本的项目。不同断行仅在原列横坐标一致时拼接。双期金额勾稽、成本与毛利率原格复算后，覆盖不足只谈所列业务，占比尾差须在正文说明。复算结果在 `source-ledger.json` 的 `source_review` 内，与作者蓝图共同绑定。变更映射须重新发现并重新绑定。没有匹配的表型时可以不用映射，不能用假字段、人工金额或空值占位。
 
 **如何从原件决定文章。** 发现阶段输出研究工作簿、未映射重要行、源账本、定位到表头与列的证据及初稿。按页审读关键经营讨论、主表、附注和反证，尤其回查跨页表。每项 reading 绑定 PDF 物理页、原文连续摘录、要回答的问题、发现和可证边界。先写主问题、备选解释和下次足以改变判断的条件，再选最能区分它们的图。不能沿用上一家公司的标题、图序或结论。逐项复核原研究简报的 HIGH 线索和显著未入账披露。对 author-options 的每项 priorities 选择一个原表 anchor，在 reading 查证该页，逐项填写 decision 和独立的 reason。将主线标为 thesis，其他线索分别说明支持、因证据缺失暂缓、或按金额不重要的理由。不得沿用机器的默认取舍。
 

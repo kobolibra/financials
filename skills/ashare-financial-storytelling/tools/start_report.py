@@ -162,16 +162,24 @@ def main(argv=None, *, require_source_coverage=True):
     parser.add_argument('--formal', action='store_true', help='Also compile a V2 candidate for strict review')
     parser.add_argument('--deliver', action='store_true', help='Build and verify an offline article in an empty work root')
     parser.add_argument('--author-plan',type=Path,help='Apply a source-bound AI research plan before V2 review')
+    parser.add_argument('--discover-source',action='store_true',help='Index physical PDF pages before any automatic adapter')
+    parser.add_argument('--source-map',type=Path,help='Replay author-selected physical tables; no supplied amounts')
     parser.add_argument('--discover-author',action='store_true',help='Prepare the evidence and decision sheets without rendering a candidate')
     args = parser.parse_args(argv)
-    if (args.author_plan and not args.formal) or (args.discover_author and (args.deliver or args.formal or args.author_plan)):
-        parser.error('Use --discover-author alone or --author-plan with --deliver --formal')
-    if args.discover_author:
+    if args.discover_source or args.discover_author:
         from delivery import clean_root
+        from source_review import discover
+        if args.deliver or args.formal or args.author_plan or (args.discover_source and (args.discover_author or args.source_map)):
+            parser.error("Choose independent source review or author discovery")
         clean_root(args.work_root,args)
+        root=intake.ROOT/args.work_root
         args.deliver=args.formal=True
         os.environ['FINANCIALS_DOSSIER_ROOT']=args.work_root
-        return prepare(args,require_source_coverage)
+        return discover(args.pdf,root,None if args.discover_source else lambda:prepare(args,require_source_coverage))
+    if args.author_plan and not args.formal:
+        parser.error('--author-plan requires --deliver --formal')
+    if args.source_map and not args.formal:
+        parser.error('--source-map requires discovery or formal delivery')
     if args.formal and not args.deliver:
         parser.error('--formal requires --deliver')
     if args.deliver:
@@ -206,6 +214,12 @@ def prepare(args, require_source_coverage):
     if not require_source_coverage:
         ledger['issuer'].pop('fact_schema', None)  # frozen pre-contract replays stay legacy ledgers
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
+    if getattr(args,'source_map',None):
+        from source_review import read_map
+        with intake.pymupdf().open(args.pdf) as doc:
+            mapping=json.loads(args.source_map.read_text())
+            ledger['source_review']=read_map(doc,mapping,ledger['issuer'])
+        (base/'source-ledger.json').write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+'\n')
     extracted = False
     try:
         intake.cmd_auto(dossier)
@@ -232,6 +246,10 @@ def prepare(args, require_source_coverage):
             with intake.pymupdf().open(intake.ROOT/ledger['source']['source_path']) as doc:
                 ledger['financial_scope']=securities_scope(ledger, doc)
             (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        if extracted and ledger.get('source_review'):
+            from source_review import check_map
+            check_map(ledger['source_review'],ledger)
+            (base/'source-ledger.json').write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+'\n')
         plan = builder.rc.assess(ledger)
         opportunities = discovery.build_index(base, plan, ledger['source']['physical_pages_observed'])
         (base / discovery.INDEX_FILE).write_text(

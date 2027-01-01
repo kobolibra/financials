@@ -115,6 +115,8 @@ def deliver(base, ledger, opportunities, *, formal=False, author_plan=None, disc
             issuer['operating_evidence_version'] = 1
         if formal and 'cfo_ex_fin' in ledger['facts']:
             issuer['cash_basis_version']=2
+        from source_review import replay
+        replay(doc,ledger)
         bind(ledger, doc)
         notes = extract(doc, ledger)
         from economic_tables import read_tables

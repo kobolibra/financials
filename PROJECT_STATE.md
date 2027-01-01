@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+基于 94cf14fe，[原件索引与语义映射](skills/ashare-financial-storytelling/tools/source_review.py)允许直接查看原始页、表头和原格坐标。交付时按[映射合同](skills/ashare-financial-storytelling/templates/source-map.schema.json)从原件重新读取金额，并按主体、期间、单位和合计核对。[定向反例](skills/ashare-financial-storytelling/tools/test_source_review.py)覆盖双期错列和分部表头跨行。两份已知失败样本均生成离线候审稿，作者评分和独审未完成，公开目录不变。
+
+## 2027-01-01 · 上轮独验退回
+
 基于 4f01dcb2，[重大未映射损益行](skills/ashare-financial-storytelling/tools/income_components.py)保留原始锚点，按实表缩进与金额列绑定父项。双期金额匹配后才能引用原因。作者须在图旁解释或披露边界，不重复加总。仅本地回归，待独立验收。
 
 ## 2027-01-01 · 上轮独验退回

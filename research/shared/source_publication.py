@@ -1016,6 +1016,8 @@ def parent_risk_chart(grid):
 def publish(folder,out=None,*,catalog_report=False):
     folder=Path(folder);ledger=read(folder/'source-ledger.json');story=read(folder/'publication.json');qa=validate(ledger,story);story=expand_claims(story,ledger);issuer=ledger['issuer'];code=issuer['code'];source=ledger['source'];parts=[];briefs=[]
     offline = story.get('composition') == 'OFFLINE_RESEARCH_CANDIDATE_V1'
+    stack_author = bool(story.get('author_research',{}).get('components') or
+                        (ledger.get('source_review') and story.get('author_panels')))
     if story.get('author_research') or any(f.get('author_panels') for f in story['figures']):
         replay_panels(ledger,story)
     if catalog_report and not offline:
@@ -1058,7 +1060,7 @@ def publish(folder,out=None,*,catalog_report=False):
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
             if issuer.get('operating_evidence_version'):
-                stack=bool(story.get('author_research',{}).get('components'))
+                stack=stack_author
                 support=''.join(evidence_panel(g,stack=stack) for g in f.get('author_panels',[]))
                 for grid in f.get('operating_tables',[]):
                     cols=''.join('<th scope="col">'+H(label)+'</th>' for label in grid['labels'])
@@ -1130,7 +1132,7 @@ def publish(folder,out=None,*,catalog_report=False):
         style_v2+='.economics{margin-bottom:18px}.economics caption{text-align:left;font-weight:650;color:#155855;padding:5px 8px}.economics th,.economics td{font-size:14px;white-space:nowrap;text-align:right}.economics th:first-child{text-align:left}.economics thead{background:#F0F5F4}.economics th:first-child{position:sticky;left:0;background:#F6F9F8}.economics table{margin-top:0}figure.v2 figcaption p{max-width:58em}'
     # On narrow screens a sticky account label can hide every numeric column.
     # Keep period headings and signed bars on one shared three-column grid.
-    if story.get('author_research',{}).get('components'):
+    if stack_author:
         style_v2+="""
 @media(max-width:680px){
 .author-panel .stacked-pair{display:block;width:100%;min-width:0}
@@ -1140,6 +1142,17 @@ def publish(folder,out=None,*,catalog_report=False):
 .stacked-pair tr>:first-child{grid-column:1/-1;position:static;white-space:normal}
 .stacked-pair tr>:is(td,th){padding:6px 4px;font-size:13px;font-variant-numeric:tabular-nums}
 .stacked-pair tr>td>div{max-width:100%;margin-left:auto}
+}
+"""
+    if stack_author and any(t['basis']=='margin' for t in ledger.get('source_review',{}).get('tables',[])):
+        style_v2+="""
+@media(max-width:680px){
+#margin-transmission .economics:not(.author-panel) table{display:block;width:100%;min-width:0}
+#margin-transmission .economics:not(.author-panel) :is(caption,thead,tbody){display:block;width:100%;box-sizing:border-box}
+#margin-transmission .economics caption{white-space:normal;overflow-wrap:anywhere}
+#margin-transmission .economics:not(.author-panel) tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-width:310px}
+#margin-transmission .economics:not(.author-panel) tr>:first-child{position:static;grid-column:1/-1}
+#margin-transmission .economics:not(.author-panel) :is(th,td){font-size:12px;padding:6px 2px;white-space:normal;font-variant-numeric:tabular-nums}
 }
 """
     html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(issuer['short']+'｜'+story['title'])+'</title><style>'+(style_v2 if story.get('design')=='EDITORIAL_V2' else style)+'</style><body data-issuer="'+code+'" data-period="'+issuer['fiscal_period']+'"><header><a href="/#companies">← 返回公司研究目录</a><span>FINANCIALS IN VISUALS</span></header><main><div class="eyebrow">'+H(issuer['short']+' / '+code+' / '+issuer.get('period_label',issuer['fiscal_period']))+'</div><h1>'+title_markup(story)+'</h1><p class="deck">'+H(story['deck'])+'</p><p class="status">来源限定研究 · '+H({'NOT_DETERMINED':'审计状态未在原件中确认'}.get(issuer['audit'],issuer['audit']))+' · 原始披露、管理层解释和研究计算分列 · 独立人类二审尚未完成。</p><div class="metrics">'+metrics+'</div>'+(('<section class="glance" aria-label="本期一览"><h2>本期一览</h2><ul>'+glance+'</ul></section>') if glance else '')+'<nav aria-label="报告章节">'+nav+'<a href="#research">研究判断</a><a href="#notes">重大附注</a></nav><aside class="thesis"><h2>'+H(story['thesis']['title'])+'</h2><p>'+H(story['thesis']['body'])+'</p></aside>'+(body+''.join(parts[2:]) if body is not None else ''.join(p+''.join(placed.get(fid,[])) for p,fid in zip(parts,figure_ids))+''.join(placed.get('end',[])))+'<section id="notes"><div class="eyebrow">SOURCE NOTES / COUNTEREVIDENCE</div><h2>重大附注：哪些事实会改变判断？</h2><p>逐项阅读范围及计算边界如下。源金额校验不等于审计意见或独立人类二审。</p><div class="table-scroll"><table><tr><th>主题</th><th>核查发现</th><th>影响与边界</th><th>原件</th></tr>'+notes+'</table></div></section><footer><a href="'+source['official_announcement']+'">完整原始报告 ↗</a><p>归档原件 SHA256：'+source['original_bytes_sha256']+'</p><p>本报告不提供未经来源支持的估值目标、价格预测、销量归因或行业认证，不构成投资建议。</p><a href="/#companies">返回同一公司研究目录</a></footer></main><script type="application/json" id="ledger-data">'+json.dumps(embedded_ledger,ensure_ascii=False).replace('</','<\\/')+'</script><script>'+scripts+'</script></body></html>'

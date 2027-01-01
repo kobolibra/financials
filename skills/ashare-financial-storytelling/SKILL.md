@@ -47,10 +47,10 @@ Contract version: 10.14.0
 
 用户要财报分析或完整研究稿时，当前会话先做证据发现，再实际读原件、撰写作者蓝图、逐图检查正式候审稿。不要把自动候审稿直接当作作者成稿。沿用本次会话的判断能力，无需另调模型或付费服务。仅当明确要求机械核数或回归时，可单用 `--deliver` 生成离线基线，或用 `--deliver --formal` 检查候选能力。这些命令不代表完成研究和独审。
 
-1. 对完整原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/discovery --discover-author`。进入输出的代码和期间目录，打开 `research-exhibits.html`、`analysis-workbook.md`、`research-brief.draft.json` 和 `author-evidence.json`，交叉检查未映射的重大行。逐项处理 `author-options.json` 的 `components`，在主表复核换行和从属关系，在原因表复核同一项目的双期金额。分项只解释父项内部变化。发现阶段没有成稿或签发资格。
+1. 先用 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/pages --discover-source` 获取不依赖行业路由的原件索引。按 [原格定位合同](templates/source-map.schema.json) 在工作目录另存 `map.json`，只给出页、行列、主体、单位与期段依据。用新目录运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/discovery --discover-author --source-map work/map.json`。先核对 `source-review/index.json` 的原件指纹、自动结果和缺项。自动路径受阻时仍可继续逐页研究，不能拿发现完成当作正式候审成功。有可用底稿时进入代码和期间目录，打开 `research-exhibits.html`、`analysis-workbook.md`、`research-brief.draft.json` 和 `author-evidence.json`，交叉检查未映射的重大行。逐项处理 `author-options.json` 的 `components`，在主表复核换行和从属关系，在原因表复核同一项目的双期金额。分项只解释父项内部变化。发现阶段没有成稿或签发资格。
 2. 亲自查阅原页和图表。以收入、毛利、利润、现金或监管资本等核心结果的变动额排序，追溯重大正负项目到闭合附注。把真实的产品、经营方式和资金约束与最强相反解释并置。记录哪些条件能推翻主判断。证据不足时缩小结论或停止，禁止让极小业务的比率极值主导标题。
 3. 根据 [作者蓝图合同](templates/author-plan.schema.json) 将 `author-plan.draft.json` 另存到工作目录，写明 `reading`、论证、选图、表格归属和验证条件。用 `author-options.json` 和两份 `*.baseline.json` 选择现有组件。可从同口径源格自由组成新变动量和对照，不能手填数值或评审。按 [交付蓝图](playbooks/10_DELIVERY_BLUEPRINT.md#offline) 逐项核实。
-4. 对同一原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/authored --deliver --formal --author-plan work/plan.json`。两个根目录必须分别为空。以生成的内层稿和严格回执为准，检查每项标题、数据、原页、真实显示和导出。作者负责实际自评，独立财经和视觉审核由非作者完成。不因候审或同行不足自行签发。
+4. 对同一原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/authored --deliver --formal --source-map work/map.json --author-plan work/plan.json`。每步使用空输出目录。无需补充表格的研究可在发现及正式阶段同时省略 `--source-map`。以生成的内层稿和严格回执为准，检查每项标题、数据、原页、真实显示和导出。作者负责实际自评，独立财经和视觉审核由非作者完成。不因候审或同行不足自行签发。
 
 新档案按 [交付蓝图 §3.3](playbooks/10_DELIVERY_BLUEPRINT.md#33-原件到反证) 执行 SOURCE_BOUND_V1。先核本期与比较期各自的合并表，再排出金额最大的相反证据。单看变动闭合会漏掉两期等额错账。研究门禁回读原件的自动源格。只有可区分且可量化的主张才进入成稿，缺证则停留在工作底稿。
 

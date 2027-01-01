@@ -103,7 +103,7 @@ CANON = [
     ('associate_income', 'is', r'^对联营企业和合营企业的投资收益$', None),
     ('fx_gain', 'is', r'^汇兑(净)?(收益|损益|损失)$', None),
     ('hedge_gain', 'is', r'^净敞口套期(收益|损益)$', None),
-    ('fair_value', 'is', r'^公允价值变动(收益|损益)$', None),
+    ('fair_value', 'is', r'^公允价值变动(收益|损益|损失收益|收益损失)$', None),
     ('credit_impairment', 'is', r'^信用减值(损失(?:/转回)?|利得)$', None),  # 信用减值利得(损失): same sign convention
     ('asset_impairment', 'is', r'^(资产减值(损失|利得)|其他资产减值损失(?:/转回)?)$', None),
     ('asset_disposal', 'is', r'^资产处置(收益|损益|损失)$', None),
@@ -115,7 +115,7 @@ CANON = [
     ('net_profit', 'is', r'^净利润$', None),
     ('continuing_profit', 'is', r'^持续经营净利润$', None),
     ('parent_net', 'is', r'^(归属于)?(母公司|本行|本公司)(股东|所有者)(的)?净利润(?:不适用不适用)?$', None),
-    ('nci', 'is', r'^(少数股东损益|少数股东的净利润)(?:不适用不适用)?$', None),
+    ('nci', 'is', r'^(?:归属于)?(少数股东损益|少数股东的净利润)(?:不适用不适用)?$', None),
     ('oci_net', 'is', r'^其他综合收益的税后净额$', None),
     ('comprehensive', 'is', r'^综合收益总额$', None),
     # 金融企业格式（银行 / 证券 / 保险）
@@ -399,6 +399,54 @@ def explicit_unit(text):
     """A labelled unit (单位：…) on a page, or None; never a default."""
     m = re.search(r'(?:单位|金额单位|货币单位)[^。]{0,8}?(?:人民币)?(百万元|千元|万元|元)', text)
     return dict(UNITS)[m.group(1)] if m else None
+
+
+def group_lanes(rows, header):
+    """Use repeated year labels on joint flow statements, never serial-number density."""
+    if not header or '合并' not in header['title']:
+        return
+    labels = [re.sub(r'\s+', '', r['label']) for r in rows]
+    group = r'本?集团'
+    solo = r'(?:本?银行|本行|母公司|本公司)'
+    order = next((x for x in labels if re.fullmatch(
+        rf'(?:{group}{solo}|{solo}{group}){{1,2}}', x)), None)
+    if not order:
+        return
+    for row in rows:
+        years = [n for n in row['numbers'] if re.fullmatch('20[0-9]{2}', n['printed'])]
+        if row['label'].count('年') != 4:
+            continue
+        if len(years) != 4:
+            raise ValueError('JOINT_PERIOD_COLUMNS')
+        names = re.findall(group+'|'+solo, order)
+        names = [x for k in names for x in (k,k)] if len(names)==2 else names
+        current = max(int(y['printed']) for y in years)
+        expected = [str(current), str(current-1)]
+        if not header.get('period') or any(str(current)+'年' not in p for p in header['period']):
+            raise ValueError('JOINT_PERIOD_HEADER')
+        xs = [n['bbox'][2] for n in years]
+        choice = [i for i,x in enumerate(names) if '集团' in x]
+        for indexes in (choice,[i for i in range(4) if i not in choice]):
+            if [years[i]['printed'] for i in indexes] != expected:
+                raise ValueError('JOINT_PERIOD_COLUMNS')
+        # Each right edge belongs to its nearest printed year. Require four
+        # header lanes and both selected amounts on a common baseline.
+        gap = min(b-a for a,b in zip(xs,xs[1:]))
+        if gap <= 0:
+            raise ValueError('JOINT_COLUMN_ORDER')
+        samples = [[] for _ in xs]
+        for line in rows:
+            if line['y'] <= row['y']:
+                continue
+            aligned = [[n['bbox'][2] for n in line['numbers']
+                        if AMOUNT.fullmatch(n['printed']) and abs(n['bbox'][2]-x)<gap/2]
+                       for x in xs]
+            if all(len(aligned[i])==1 for i in choice):
+                for bucket, hit in zip(samples, aligned):
+                    bucket.extend(hit)
+        if not all(samples[i] for i in choice):
+            raise ValueError('JOINT_AMOUNT_LANES')
+        return [(min(samples[i])-4,max(samples[i])+4) for i in choice]
 
 
 def amount_columns(rows, column_indices=(0, 1)):
@@ -784,7 +832,8 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if re.search(r'(本集团|合并)(本行|公司|母公司)(本集团|合并)(本行|公司|母公司)', header):
                     column_indices = (0, 2)
                     break
-            cols = amount_columns(rows, column_indices)
+            joint = group_lanes(rows, page_header) if st=='is' else None
+            cols = joint or amount_columns(rows, column_indices)
             if cols is None and not legacy_shared_page:
                 # Short statement fragment below a different table. Prefer the
                 # adjacent page of THIS statement if both columns are witnessed.
@@ -870,6 +919,17 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if st == 'is' and income_rows is not None:
                     income_rows.append(dict(key=key, page=p, y=r['y'], label=lab,
                                             cells=cells, header=unit_header, columns=cols))
+                if joint and key is None and raw.endswith(('(续)', '（续）')):
+                    matched = [f for f in facts.values() if f['statement']==st and f['label']==lab]
+                    if matched:
+                        if len(matched) != 1:
+                            raise ValueError('JOINT_CARRY_AMBIGUOUS '+lab)
+                        old, = matched
+                        if (old['scale']!=scale or not all(cells) or
+                                any(not old[k] or value(old[k]['printed'])!=value(c['printed'])
+                                    for c,k in zip(cells,('current','prior')))):
+                            raise ValueError('JOINT_CARRY_CONFLICT '+lab)
+                        continue
                 if key is None:
                     unmapped.append({'statement': st, 'page': p, 'label': lab, 'y': r['y'], 'after': last,
                                      'current': cells[0]['printed'] if cells[0] else None,

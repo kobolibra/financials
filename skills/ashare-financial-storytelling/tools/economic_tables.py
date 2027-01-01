@@ -163,21 +163,29 @@ def read_tables(doc, ledger):
     return panels
 
 
-def mix_grid(rows, unit, ledger):
+def mix_header(rows):
     """Identify columns by their headers, including the printed change in points."""
     header = list(rows[0]['text'])
     # A wrapped YoY heading may be split by a horizontal rule. Only join
     # matching vertical lanes and keep the original cells for replay.
     head = rows[0]
-    if len(rows)>1 and any(x.endswith('比上') for x in header):
+    if len(rows)>1 and any('比上' in x and not x.endswith('增减') for x in header):
         lower=rows[1]
-        for i,part in enumerate(lower['text']):
+        seen=set()
+        for j,part in enumerate(lower['text']):
             if not part:
                 continue
-            if not (header[i].endswith('比上') and part.startswith('年') and
-                    lower['boxes'][i][::2]==head['boxes'][i][::2]):
+            box=lower['boxes'][j]
+            lanes=[i for i,b in enumerate(head['boxes']) if b and box and b[::2]==box[::2]]
+            if len(lanes)!=1 or lanes[0] in seen:
                 raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+            i=lanes[0]
+            if not re.fullmatch(r'(?:营业收入|营业成本|毛利率)比上年同期增减',header[i]+part):
+                raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+            seen.add(i)
             header[i]+=part
+        if any('比上' in x and not x.endswith('增减') for x in header):
+            raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
         head=dict(head, continuation=lower)
         rows=[head,*rows[2:]]
     columns = {}
@@ -193,6 +201,12 @@ def mix_grid(rows, unit, ledger):
                 if key in columns:
                     raise ValueError('MIX_DUPLICATE_COLUMN')
                 columns[key] = j
+    return head,rows[1:],columns
+
+
+def mix_grid(rows, unit, ledger):
+    head,body,columns=mix_header(rows)
+    rows=[head,*body]
     if not {'rev', 'cost', 'rate'} <= columns.keys() or not unit:
         return []
     scale = D(unit['scale'])
@@ -319,7 +333,16 @@ def operating_mix(doc, ledger):
                 continue
             if re.search(r'20\d\d年', prefix) and issuer['fiscal_period'][:4] + '年' not in prefix:
                 continue
-            for grid in mix_grid(rows, unit, ledger):
+            try:
+                grids=mix_grid(rows,unit,ledger)
+            except ValueError as error:
+                if str(error) not in {"MIX_WRAPPED_HEADER_DRIFT","MIX_AMBIGUOUS_LANE","MIX_MERGED_AMOUNT","MIX_DUPLICATE_COLUMN"}:
+                    raise
+                issue=dict(page=i+1,code=str(error),omitted="operating_mix")
+                if issue not in ledger.setdefault("optional_issues",[]):
+                    ledger["optional_issues"].append(issue)
+                continue
+            for grid in grids:
                 if any(m['axis'] == grid['axis'] for m in mixes):
                     raise ValueError('MIX_AMBIGUOUS_TABLE')
                 mixes.append(grid)

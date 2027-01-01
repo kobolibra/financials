@@ -29,6 +29,8 @@ def verify_statements(ledger, doc):
         from table_evidence import collect
         if collect(doc,ledger)!=ledger.get('table_evidence'):
             raise ValueError('TABLE_EVIDENCE_DRIFT')
+    from source_review import replay as verify_source_map
+    verify_source_map(doc,ledger)
     verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
     result = se.extract(doc, fi.rows_on_page, fi.squash)
     if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):

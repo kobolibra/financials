@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PDF 原格定位。仅允许坐标、语义及原行标签，禁止提供金额",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "pdf", "tables"],
+  "properties": {
+    "schema": {"const":"source-map.v1"},
+    "pdf": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "tables": {"type":"array","minItems":1,"items":{"oneOf":[{"$ref":"#/$defs/physical"},{"$ref":"#/$defs/margin"}]}}
+  },
+  "$defs": {
+    "page":{"type":"integer","minimum":1},
+    "index":{"type":"integer","minimum":0},
+    "money":{"enum":["元","千元","万元","百万元"]},
+    "name":{"type":"string","minLength":1},
+    "physical":{
+      "type":"object","additionalProperties":false,
+      "required":["basis","page","header","unit","columns","rows"],
+      "properties":{
+        "basis":{"enum":["income","stock","risk","sales"]},
+        "page":{"$ref":"#/$defs/page"},
+        "header":{"type":"array","items":{"$ref":"#/$defs/index"},"minItems":2,"maxItems":2},
+        "unit":{"oneOf":[{"$ref":"#/$defs/money"},{"const":"%"}]},
+        "columns":{"type":"array","minItems":2,"maxItems":5,"uniqueItems":true,"items":{"enum":["group.current","group.prior","parent.current","parent.prior","reported.current","reported.prior","weight.current","weight.prior","growth"]}},
+        "rows":{"type":"array","minItems":1,"items":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"$ref":"#/$defs/page"},{"$ref":"#/$defs/index"},{"$ref":"#/$defs/name"}]}}
+      }
+    },
+    "margin":{
+      "type":"object","additionalProperties":false,
+      "required":["basis","page","unit","columns","grid","axis","labels"],
+      "properties":{
+        "basis":{"const":"margin"},
+        "page":{"$ref":"#/$defs/page"},
+        "unit":{"$ref":"#/$defs/money"},
+        "grid":{"$ref":"#/$defs/index"},
+        "axis":{"$ref":"#/$defs/name"},
+        "labels":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/name"}},
+        "columns":{"type":"object","required":["rev","cost","rate","points"],"propertyNames":{"enum":["rev","cost","rate","growth","points"]},"additionalProperties":{"$ref":"#/$defs/index"}}
+      }
+    }
+  }
+}

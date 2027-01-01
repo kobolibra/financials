@@ -2,7 +2,9 @@
   "schema_version": 1,
   "updated_date": "2027-01-01",
   "fin6_r14_local_candidate": {
-    "rejected_base": "4f01dcb2a31b9d8baca39716802e2e7f95e172e6",
+    "rejected_base": "94cf14fe891699f4ca79a243ddb5e757e89dedf1",
+    "source_review_tests": "skills/ashare-financial-storytelling/tools/test_source_review.py",
+    "source_map": "skills/ashare-financial-storytelling/templates/source-map.schema.json",
     "component_tests": "skills/ashare-financial-storytelling/tools/test_income_components.py",
     "author_tests": "skills/ashare-financial-storytelling/tools/test_author_research.py",
     "operating_tests": "skills/ashare-financial-storytelling/tools/test_operating_evidence.py",
