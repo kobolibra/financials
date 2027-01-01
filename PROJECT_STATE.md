@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+基于 e20cf3a5，[同比桥](research/shared/bridge_basis.py)按合并双期账本核对指标、期间和贡献，营业收入小计与营业利润终点分列。作者可就近引用同页季度与累计利率、风险指标和筹资毛额。[错配反例](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)及两份原件仅用于本地回归。未签发，待非作者验收。
+
+## 2027-01-01 · 上轮原件映射
+
 基于 94cf14fe，[原件索引与语义映射](skills/ashare-financial-storytelling/tools/source_review.py)允许直接查看原始页、表头和原格坐标。交付时按[映射合同](skills/ashare-financial-storytelling/templates/source-map.schema.json)从原件重新读取金额，并按主体、期间、单位和合计核对。[定向反例](skills/ashare-financial-storytelling/tools/test_source_review.py)覆盖双期错列和分部表头跨行。两份已知失败样本均生成离线候审稿，作者评分和独审未完成，公开目录不变。
 
 ## 2027-01-01 · 上轮独验退回

@@ -419,6 +419,11 @@ def bind(ledger, brief, draft, plan, data):
             if (n, raw) in seen:
                 raise ValueError("AUTHOR_READING_DUPLICATE")
             seen.add((n, raw))
+            # Use only author-selected passages; never accept replacement numbers.
+            for mode in ("passage", "quarterly_rate"):
+                key = f"{mode}_{i}"
+                if any(f"[quote:{key}]" in v for f in plan["figures"].values() for v in f.values()):
+                    article.setdefault("source_quotes", {})[key] = dict(page=n, text=raw, mode=mode)
             article["notes"].append(
                 dict(
                     theme=prose(note["question"]),
@@ -539,3 +544,40 @@ def apply(base, ledger, brief, draft, path):
     write(base / "author-evidence.json", data)
     write(base / "author-plan.json", plan)
     write(base / "research-brief.json", brief)
+
+
+def quarterly_rate(text, excerpt, period):
+    """Read a percent row under explicit quarter/YTD headers with signed BP changes."""
+    year, suffix = period[:4], period[4:]
+    end = {"H1": 6, "9M": 9, "FY": 12}.get(suffix)
+    row = fi.squash(excerpt)
+    source = fi.squash(text)
+    header = (f"{year}年{end-2}-{end}月本报告期较上年同期增减（%）"
+              f"{year}年1-{end}月年初至报告期末较上年同期增减（%）") if end else ""
+    match = re.fullmatch(r"([一-鿿]+)(\d+\.\d+)(上升|下降)(\d+)BP(\d+\.\d+)(上升|下降)(\d+)BP", row)
+    before = source.partition(row)[0]
+    if (not header or not match or source.count(row) != 1 or before.count(header) != 1
+            or "盈利能力指标（%）" not in before.split(header)[1]):
+        raise ValueError("AUTHOR_RATE_PERIOD_OR_UNIT")
+    label, q, qdir, qbp, cumulative, cdir, cbp = match.groups()
+    return (f"{year}年1至{end}月{label}{cumulative}%，同比{cdir}{cbp}个基点；"
+            f"其中第{end//3}季度单季{q}%，同比{qdir}{qbp}个基点")
+
+
+def financing_offset(ledger):
+    """Gross cash flows, not debt-stock changes. Never assume absent lines are zero."""
+    from author_evidence import pair
+
+    keys = ("borrow_cash", "debt_repay", "equity_raise_cash", "dividend_interest",
+            "other_fin_pay", "fin_inflow", "fin_outflow", "cff")
+    loan, repay, equity, dist, other, incoming, outgoing, net = (pair(ledger, k)[0] for k in keys)
+    if (min(loan, repay, equity, dist, other) < 0 or loan + equity != incoming
+            or repay + dist + other != outgoing or incoming - outgoing != net):
+        raise ValueError("AUTHOR_FINANCING_GROSS_DRIFT")
+    pages = sorted({ledger["facts"][k]["page"] for k in keys})
+    unit = 100000000
+    return (f"筹资流入{incoming/unit:.2f}亿元，流出{outgoing/unit:.2f}亿元。"
+            f"借款{loan/unit:.2f}亿减去还本{repay/unit:.2f}亿，净借入{(loan-repay)/unit:.2f}亿。"
+            f"吸收投资{equity/unit:.4f}亿，分配股利、利润或偿付利息支付{dist/unit:.4f}亿，"
+            f"两项相抵为{(equity-dist)/unit:+.4f}亿，另有其他筹资支付{other/unit:.4f}亿。"
+            f"筹资净额为{net/unit:.2f}亿元（原件第{'、'.join(map(str, pages))}页）。"), pages

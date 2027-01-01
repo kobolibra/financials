@@ -717,7 +717,14 @@ def validate(ledger,story,root=ROOT):
     ids=[f['id'] for f in story['figures']]
     for f in story['figures']:
         if f['family']=='signed_bridge':
-            presentation_rows(f)
+            rows = presentation_rows(f)
+            if story.get('author_research') or 'bridge_basis' in f:
+                from bridge_basis import basis_for, check_question
+                basis = basis_for(ledger, rows)
+                if basis != f.get('bridge_basis'):
+                    raise ValueError('BRIDGE_BASIS_DRIFT')
+                if basis:
+                    check_question(f['question'], basis)
             signed_bridge_checkpoints(ledger, f)
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z][a-z0-9-]*',i) for i in ids):raise ValueError('DOSSIER_DUPLICATE_OR_UNSAFE_FIGURE')
     return {'status':'PASS','facts':len(ledger['facts']),'accounting_identities':len(story['accounting_identities']),'pdf_sha256':source['original_bytes_sha256'],'source_cells':'EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT'}
@@ -758,7 +765,15 @@ def base_chart(ledger,figure,mobile):
         old, now = rows[0][1], rows[-1][1]
         prior = [[old,1]] if isinstance(old,str) else old
         current = [[now,1]] if isinstance(now,str) else now
-        if (figure.get('_change_axis') and prior == [[k+'_prior',s] for k,s in current]
+        basis = figure.get('bridge_basis')
+        if basis:
+            from bridge_basis import basis_for, change_rows, check_question
+            if basis != basis_for(ledger, rows):
+                raise ValueError('BRIDGE_BASIS_DRIFT')
+            check_question(title, basis)
+            rows = change_rows(rows, basis)
+            kw['caption'] = basis['caption']
+        elif (figure.get('_change_axis') and prior == [[k+'_prior',s] for k,s in current]
                 and all(row[2]=='step' for row in rows[1:-1])):
             # Keep source levels in the caption. Bind plotted checkpoints to
             # signed expressions so the exact-money audit can replay the axis.
@@ -824,8 +839,11 @@ def cited(figure):
         return [key for _, revenue, cost in figure['products'] for key in (revenue, cost)]
     if figure.get('family') == 'volume_rate':
         return [key for k in (figure['flow'], figure['average_balance']) for key in (k, k + '_prior')]
-    if 'facts' in figure:return figure['facts']
+    subtotal = figure.get('bridge_basis', {}).get('subtotal')
+    extra = [subtotal, subtotal + '_prior'] if subtotal else []
+    if 'facts' in figure:return figure['facts'] + extra
     expr=[k for _,terms in figure.get('signed_panel',{}).get('items',[]) for k,_ in terms]
+    expr.extend(extra)
     expr.extend(key for _,old,new in figure.get('capital_panel',[]) for key in (old,new))
     for _, terms in figure.get('change_table', []):
         for key, _ in terms:

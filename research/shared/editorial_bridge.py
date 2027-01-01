@@ -66,7 +66,7 @@ def check_identity(issuer,period,pdf_sha256,title):
 BRIDGE_LABEL_CLEARANCE='BRIDGE_LABEL_CLEARANCE_V1'
 
 
-def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False,display_unit=None):
+def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False,display_unit=None,caption=None):
     """``layout=BRIDGE_LABEL_CLEARANCE_V1`` (opt-in; historical SVG bytes unchanged): connectors are drawn
     beneath the labels and every label carries a paper-coloured halo, so a dashed connector that runs
     through the right-aligned phone amount column can no longer strike through a number."""
@@ -99,7 +99,7 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     halo=' stroke="#FFFEFB" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' if clear else ''
     def text(xx,yy,label,size=13,anchor='start',color=None):
         return f'<text x="{f(xx)}" y="{yy}" text-anchor="{anchor}" fill="{color or P["ink"]}" font-size="{size}" style="font-size:{size}px" font-weight="600" font-family="Noto Sans CJK SC,PingFang SC,Arial,sans-serif"{halo}>{E(label)}</text>'
-    out=[text(16 if mobile else 32,24,'同一金额轴 · 有符号累计桥',14),text(16 if mobile else 32,48,'合计不重复加总；小额不放大',12,color=P['muted'])]
+    out=[text(16 if mobile else 32,24,caption or '同一金额轴 · 有符号累计桥',14),text(16 if mobile else 32,48,'合计不重复加总；小额不放大',12,color=P['muted'])]
     if scale:out.append(f'<path d="M{f(x(0))},64 V{h-12}" stroke="{P["rule"]}" stroke-dasharray="4 5" data-zero-axis="0"/>')
     else:out.append(text(16 if mobile else 32,70,'全部原始金额为零；不绘制虚构比例尺',12,color=P['muted']))
     offset=0;previous_bar=None
@@ -113,7 +113,7 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
         else:
             for j,label_line in enumerate(wrapped[i]):
                 out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
-        shown=('+' if kind=='step' and value>0 else '')+show(value)
+        shown=('+' if (kind=='step' or caption and kind=='total') and value>0 else '')+show(value)
         if direct_labels:
             if i or not origin:
                 if kind=='step' and abs(value)<D(20000000):shown=f'{value/D(100000000):+.5f}亿'

@@ -667,6 +667,16 @@ def source_quotes(code, period, specs):
             if type(page) is not int or not 1 <= page <= len(document):
                 raise ValueError('SOURCE_QUOTE_INVALID_PAGE ' + key)
             original = ' '.join(document[page - 1].get_text().split())
+            if spec.get("mode") in ("passage", "quarterly_rate"):
+                from author_research import quarterly_rate
+                from fin_intake import squash
+                excerpt = squash(excerpt)
+                if len(excerpt) < 12 or squash(original).count(excerpt) != 1:
+                    raise ValueError('SOURCE_QUOTE_NOT_UNIQUE ' + key)
+                if spec["mode"] == "quarterly_rate":
+                    excerpt = quarterly_rate(original, excerpt, period)
+                quotes[key] = f'{excerpt}（原件第{page}页）'
+                continue
             if len(excerpt) < 12 or excerpt not in original:
                 raise ValueError('SOURCE_QUOTE_NOT_IN_ORIGINAL ' + key)
             quotes[key] = f'「{excerpt}」（原件第 {page} 页）'
@@ -941,6 +951,14 @@ def cmd_apply(a):
             from signed_panel import cash_bases
             fg.update(cash_bases(ledger))
         if authored:
+            refs = {q for field in TEXT for q in SOURCE_QUOTE.findall(fg.get(field, ''))}
+            pages = {spec['page'] for k, spec in article.get('source_quotes', {}).items() if k in refs}
+            if 'financing_offset' in refs:
+                from author_research import financing_offset
+                quotes['financing_offset'], cash_pages = financing_offset(ledger)
+                pages.update(cash_pages)
+            if pages:
+                fg['note_pages'] = sorted(set(fg.get('note_pages', [])) | pages)
             panels=[authored['panels'][k] for k in story['author_panels'].get(fg['id'],[])]
             if panels:
                 fg['author_panels']=panels
@@ -951,6 +969,20 @@ def cmd_apply(a):
         for k in TEXT:
             if k in fg:
                 fg[k] = walk(fg[k])
+        if authored and fg['family'] == 'signed_bridge':
+            from bridge_basis import basis_for, check_question
+            from source_publication import presentation_rows
+            basis = basis_for(ledger, presentation_rows(fg))
+            if basis:
+                overrides = draft['author_plan']['figures'].get(fg['id'], {})
+                if 'question' not in overrides and basis['metric'] not in fg['question']:
+                    fg['question'] = '哪些项目影响了' + basis['metric'] + '的同比变动？'
+                check_question(fg['question'], basis)
+                fg['bridge_basis'] = basis
+                fg['nav'] = basis['metric'] + '变动'
+                if basis.get('subtotal'):
+                    fg['eyebrow'] = '收入分项按贡献绝对值排序 · 再扣营业支出'
+                    fg['identity'] = '营业收入变动小计减营业支出变动等于营业利润变动，小计不重复计入。'
         if 'identity' not in fg:
             fg['identity'] = {'comparison': '按图例所列期间核对相同项目。',
                                    'signed_bridge': '起点加有符号变动等于终点。',
