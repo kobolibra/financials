@@ -896,6 +896,8 @@ def cmd_apply(a):
         quotes.update({'evidence_'+k:v for k,v in authored['quotes'].items()})
         story['author_research']={k:v for k,v in brief['author_research'].items() if k!='reading'}
         story['author_panels']=draft['author_plan']['panels']
+        if 'reader_lens' in draft['author_plan']:
+            story['reader_lens'] = draft['author_plan']['reader_lens']
         story['author_comparisons']=draft['author_plan'].get('comparisons',{})
 
     def walk(value):
@@ -959,6 +961,8 @@ def cmd_apply(a):
                 pages.update(cash_pages)
             if pages:
                 fg['note_pages'] = sorted(set(fg.get('note_pages', [])) | pages)
+            if fg['id'] in draft['author_plan'].get('evidence_first',{}):
+                fg['evidence_first']=draft['author_plan']['evidence_first'][fg['id']]
             panels=[authored['panels'][k] for k in story['author_panels'].get(fg['id'],[])]
             if panels:
                 fg['author_panels']=panels

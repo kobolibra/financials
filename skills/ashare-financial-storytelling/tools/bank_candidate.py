@@ -406,7 +406,7 @@ def compile_bank(ledger, wb, doc):
     claims['credit_impairment']['expression']=aw.bank_credit_calc(book)['terms']
     claims.update({c['id']:dict(expression=c['terms'],scale=100000000,decimals=4,signed=True) for c in calculations})
     questions=[
-        (['nii','fee_net'],'净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。'),
+        (['nii','fee_net'],'本期合并净利息收入 [y:nii] 亿元、手续费及佣金净收入 [y:fee_net] 亿元。其余净收入为营业收入扣除两项之差，不是同比增量。'),
         (['rev','parent_net'],'营业收入变动 {{rev}} 亿元，归母利润变动 {{parent_net}} 亿元。投资收益和估值变化不能外推为稳定息差。'),
         (['opex_total','income_tax'],'营业支出同比变动 {{opex_total}} 亿元，所得税变动 {{income_tax}} 亿元。两项在利润桥中均按减项处理。'),
         (['credit_impairment','loans'],'信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。'),

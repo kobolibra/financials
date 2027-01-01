@@ -1,4 +1,8 @@
-# ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
+# ACTIVE PROJECT STATE — 2027-01-01 · 原件研究预览已交付，未签发
+
+[可复现蓝图与原件](research/quality/source-first-cases/README.md) · [实测记录](research/quality/source-first-cases/acceptance.json)。两个经济机制不同的已知样本已由正式入口生成；逐图作者复核、四个阅读宽度、原件页码与同业校准已完成。两稿都只剩独立复核未绑定；未检验新的陌生格式，未改变公开网站。
+
+## 上一版：FIN-6 R14 本地候选
 
 基于 ab13b950，[同比金额桥](research/shared/bridge_basis.py)逐句核对前提和终点，拒绝反向收入、变动率及无法从同口径双期账本验证的前提。[定向回归](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)包含互换期间和零变动。两份原稿在展示层复建后逐字节一致。本地修复待非作者复核，未签发。
 

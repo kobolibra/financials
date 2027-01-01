@@ -326,6 +326,72 @@
           }
         }
       }
+    },
+    "reader_lens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headline",
+        "boundary",
+        "keys"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string"
+        },
+        "boundary": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence_first": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "author",
+              "operating"
+            ]
+          },
+          "match": {
+            "type": "string",
+            "minLength": 1
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "match",
+          "columns",
+          "label",
+          "reference"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

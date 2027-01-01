@@ -1,0 +1,293 @@
+{
+  "schema": "financials.author_plan.v1",
+  "pdf": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+  "evidence": "5950ed2d1d0adc52e327802402d33b90522118448cafd678045a7d8df76739d4",
+  "author": "AI",
+  "components": {
+    "1b6a64efce130d21aadf66e1": {
+      "decision": "explain",
+      "figure": "operating-drivers",
+      "reason": "终止确认收益占投资收益增量过半，须与同期估值变动区分。"
+    }
+  },
+  "priorities": {
+    "credit-cost": {
+      "anchor": "credit_impairment",
+      "reason": "信用减值的变动足以改变营业利润增减方向。",
+      "decision": "support"
+    },
+    "nii-vs-revenue": {
+      "anchor": "nii",
+      "reason": "关联非息损益的增量要与净利息缺口比较。",
+      "decision": "thesis"
+    }
+  },
+  "question": "投资收益增加，归母利润为何反降？",
+  "answer": "前三季度投资收益同比增加[D:investment_income]亿元，公允价值变动损益和汇兑收益却都回落。三项合计只多出{{author_linked}}亿元，而净利息收入减少[D:nii]亿元。信用减值损益同比减少[D:credit_impairment]亿元，费用化的损失比去年同期更高。",
+  "mechanism": "投资收益增加[D:investment_income]亿元，但公允价值变动损益减少[D:fair_value]亿元，汇兑收益也减少[D:fx_gain]亿元。公司将这些项目关联列示，单看投资收益会高估非息业务的改善。",
+  "alternative": "利润的压力还来自信用成本。若只把信用减值损益固定在同期水平，营业利润同比变动为{{author_hold}}亿元，方向由降转升。",
+  "test": "下期若公允价值损益同比不再下降，或投资增量与估值损失一起收窄，需重算关联净额并与净利息降幅比较。若信用减值压力缓解后营业利润仍下降，转查息差和手续费。",
+  "lead": "operating-drivers",
+  "tradeoff": "先解释关联损益，再回到整条损益表，避免把终止确认收益重复计入营收。",
+  "challenge": "若投资收益增加已经覆盖净利息下滑，为什么净收入没有同步大增？",
+  "order": [
+    "bank-profit-flow",
+    "operating-drivers",
+    "nii-change",
+    "parent-profit-change",
+    "performance",
+    "balances"
+  ],
+  "movements": {
+    "author_hold": [
+      [
+        "operating_profit",
+        1
+      ],
+      [
+        "credit_impairment",
+        -1
+      ]
+    ],
+    "author_linked": [
+      [
+        "investment_income",
+        1
+      ],
+      [
+        "fair_value",
+        1
+      ],
+      [
+        "fx_gain",
+        1
+      ]
+    ],
+    "author_interest": [
+      [
+        "nii",
+        1
+      ]
+    ]
+  },
+  "comparisons": {},
+  "roles": {},
+  "answers": {},
+  "driver": "driver",
+  "rival": "rival",
+  "glance": [
+    "集团前三季度净利息收入同比变动[d:nii]亿元。公司将资产利率下行与业务结构变化列为主要影响因素。",
+    "关注贷款率上升，拨备覆盖率下降。不良率持平不足以确认风险压力减轻。"
+  ],
+  "metrics": [
+    [
+      "关联损益增量",
+      "{{author_linked}} 亿元",
+      "投资、估值及汇兑合计"
+    ],
+    [
+      "信用减值影响",
+      "[d:credit_impairment] 亿元",
+      "合并利润表同比"
+    ],
+    [
+      "归母净利润",
+      "[y:parent_net] 亿元",
+      "前三季度同比 [d:parent_net] 亿元"
+    ]
+  ],
+  "reading": [
+    {
+      "page": 15,
+      "excerpt": "以摊余成本计量的金融资产终止确认产生的收益12,2677,10212,2337,072",
+      "question": "投资增量来自哪里？",
+      "why": "终止确认收益已计入投资收益。",
+      "boundary": "仅使用集团累计列，不推断交易动机。"
+    },
+    {
+      "page": 4,
+      "excerpt": "此三个报表项目存在较高关联度，合并后整体损益309.33亿元，同比增长5",
+      "question": "估值为何要合看？",
+      "why": "按公司说明合看投资、估值与汇兑。",
+      "boundary": "未披露逐笔套保对应关系。"
+    },
+    {
+      "page": 4,
+      "excerpt": "不良贷款率1.081.08持平拨备覆盖率222.68228.41下降5.",
+      "question": "风险缓冲有何变化？",
+      "why": "不良率持平而拨备覆盖率下降。",
+      "boundary": "期末比率不能替代当期减值计提。"
+    },
+    {
+      "page": 5,
+      "excerpt": "核心一级资本充足率（%）9.528.939.709.10一级资本充足率（",
+      "question": "资本改善落在哪一层？",
+      "why": "集团和母行两组资本指标分开比较。",
+      "boundary": "不得以母行替换集团。"
+    },
+    {
+      "page": 16,
+      "excerpt": "归属于母公司股东的净利润60,69163,08357,08458,830",
+      "question": "归属口径如何确认？",
+      "why": "集团前列累计归母金额与摘要核对。",
+      "boundary": "不使用母行净利润。"
+    },
+    {
+      "page": 2,
+      "excerpt": "归属于母公司股东的净利润19,560(1.92)60,691(3.79)",
+      "question": "单季能否代替累计？",
+      "why": "单季降幅和年初至报告期末降幅不同。",
+      "boundary": "下文采用年初至报告期末数。"
+    },
+    {
+      "page": 7,
+      "excerpt": "主要受资产利率下行和业务结构变动等因素影响，对此，公司持续优化资产负债结",
+      "question": "负债成本下降为何仍有压力？",
+      "why": "公司将净利息收入下滑联系到资产利率和业务结构。",
+      "boundary": "缺少匹配的双期日均规模，不拆纯价差。"
+    },
+    {
+      "page": 7,
+      "excerpt": "主要是财富销售中间业务收入和托管中间业务收入分别同比增长8.11%、10",
+      "question": "中收能否缓冲？",
+      "why": "财富销售及托管为披露的手续费增长因素。",
+      "boundary": "不将分项增速当作金额贡献。"
+    },
+    {
+      "page": 8,
+      "excerpt": "关注贷款率1.77%，较上年末上升0.08个百分点",
+      "question": "不良率之外看什么？",
+      "why": "关注贷款率较上年末抬升。",
+      "boundary": "贷款分类迁徙还需跟踪。"
+    },
+    {
+      "page": 4,
+      "excerpt": "发行永续债300亿元其他综合收益(1,047)(129.74)计入其他综",
+      "question": "如何理解资本层级分化？",
+      "why": "公司将其他权益工具增长联系到永续债发行。",
+      "boundary": "发行额不能等同监管资本净增额。"
+    },
+    {
+      "page": 2,
+      "excerpt": "净息差1.59下降9BP1.60下降12BP",
+      "question": "单季息差能否代表累计水平？",
+      "why": "单季和累计净息差都低于上年同期，降幅不同。",
+      "boundary": "单季同比降幅小于累计降幅，不能据此认定环比回升。"
+    },
+    {
+      "page": 7,
+      "excerpt": "存款付息率1.40%，同比下降31个基点",
+      "question": "存款成本的下降有何依据？",
+      "why": "报告明确披露存款付息率下降，负债成本有所缓解。",
+      "boundary": "存款只是一类计息负债，不能把全部利息支出变动归给存款定价。"
+    }
+  ],
+  "panels": {
+    "operating-drivers": [
+      "关联损益",
+      "投资收益分解 · 以摊余成本计量的金融资产终止确认产生的收益"
+    ],
+    "performance": [
+      "资产质量"
+    ],
+    "balances": [
+      "集团资本",
+      "母行资本"
+    ]
+  },
+  "limits": {},
+  "figures": {
+    "operating-drivers": {
+      "question": "营业收入微增，营业利润为何下降？",
+      "analysis": "投资收益同比增加[D:investment_income]亿元。[quote:evidence_linked][quote:evidence_detail_1b6a64efce130d21aadf66e1]",
+      "takeaway": "集团前三季度营业收入同比变动[d:rev]亿元，营业支出增加[D:opex_total]亿元，营业利润同比变动[d:operating_profit]亿元。",
+      "counter": "三项存在关联，但原表未提供逐笔交易匹配，不能把所有估值亏损视作已实现收益的转回。",
+      "trend": "若估值回升但实现收益收缩，比较三项净额与净利息缺口。"
+    },
+    "nii-change": {
+      "question": "利息支出下降，净利息收入为何仍减少？",
+      "analysis": "集团利息收入同比减少[D:fin_interest_income]亿元，利息支出同比减少[D:fin_interest_expense]亿元，未能完全抵消。[quote:quarterly_rate_10]。同期[quote:passage_11]。存款只覆盖部分计息负债，不能由收付金额倒推平均余额或重定价贡献。",
+      "takeaway": "净利息收入同比变动[d:nii]亿元，负债端只抵消了部分压力。",
+      "counter": "存款付息率走低不等于息差同比走阔，资产端也在重定价。",
+      "trend": "跟踪净息差和生息资产日均规模，区分规模与定价。"
+    },
+    "parent-profit-change": {
+      "question": "营业利润回落，归母净利润如何变化？",
+      "analysis": "营业利润变动[d:operating_profit]亿元。只将信用减值损益固定在同期，营业利润增量变为{{author_hold}}亿元。",
+      "takeaway": "集团营业利润减少[D:operating_profit]亿元，归母净利润减少[D:parent_net]亿元。两者并非一比一变动。",
+      "counter": "固定减值是税前敏感性，不能直接套到归母净利润上。",
+      "trend": "若减值同比回落而盈利未修复，再核净息差和费用。"
+    },
+    "performance": {
+      "question": "不良率持平，能否说明信用压力没有加重？",
+      "analysis": "信用减值损益同比变动[d:credit_impairment]亿元。期末[quote:passage_8]。关注类贷款尚未全部转为不良，不能把占比上升直接折算成新增损失。[quote:evidence_reported_rates]",
+      "takeaway": "关注贷款率走高，表面稳定的不良率需结合拨备看。",
+      "counter": "集团信用减值涵盖贷款以外资产，不能用贷款不良率解释全部变化。",
+      "trend": "继续跟踪关注类迁徙、核销与拨备变动。"
+    },
+    "balances": {
+      "question": "总资本充足率回升，为什么核心资本率仍下降？",
+      "analysis": "合并负债较年初变动[d:liabilities]亿元。监管资本充足率以风险加权资产为分母，不能用负债规模代替。[quote:evidence_group_rates][quote:evidence_parent_rates]",
+      "takeaway": "两个口径均出现总资本充足率上升而核心一级资本充足率下降。",
+      "counter": "集团和母行有合并范围差异，不能相加或相减估算子公司资本。",
+      "trend": "下期对读资本净额与风险加权资产，检验核心资本的内生补充。"
+    },
+    "bank-profit-flow": {
+      "analysis": "集团净利息收入减少[D:nii]亿元，手续费及佣金净收入的增加只能弥补部分缺口。其他非息收入在下一图拆开。",
+      "question": "本期收入中，多少在信用成本和其他支出后留下？",
+      "takeaway": "集团前三季度营业收入[y:rev]亿元，营业支出[y:opex_total]亿元，留下营业利润[y:operating_profit]亿元。这张图看本期金额，下一张解释同比增减。"
+    }
+  },
+  "discussion": [
+    {
+      "after": "operating-drivers",
+      "title": "实现收益之外，还要扣掉估值与汇兑回落",
+      "body": [
+        "公司把投资、估值和汇兑放在一起解释。三项合计多赚{{author_linked}}亿元，仍少于利息净收入的降幅。终止确认收益已经包含在投资收益内，不再单列相加。",
+        "手续费增长提供了另一层缓冲。公司点名财富销售与托管业务，未披露各自完整金额贡献，不能把增幅直接换算为份额。"
+      ]
+    },
+    {
+      "after": "balances",
+      "title": "资本约束取决于层级",
+      "body": [
+        "公司披露永续债发行，同时核心一级资本充足率回落。补充其他层级的资本有助于理解总量与核心指标的分化；单凭发行额无法拆出资本净额与风险加权资产各自贡献。"
+      ]
+    }
+  ],
+  "reader_lens": {
+    "headline": "投资收益跳升，估值和汇兑抵消了大半增量",
+    "keys": [
+      "investment_income",
+      "fair_value",
+      "fx_gain"
+    ],
+    "boundary": "这三项按集团在财报中的关联口径对读。终止确认收益已包括在投资收益中，不能再加；估值变化也不等于同一笔资产的实际亏损。"
+  },
+  "evidence_first": {
+    "performance": {
+      "source": "author",
+      "match": "资产质量 ·",
+      "columns": [
+        "项目",
+        "上年末",
+        "期末",
+        "变化"
+      ],
+      "label": "集团资产质量 · 变动以百分点计",
+      "reference": "收入与利润表金额对照 · 不是风险比率"
+    },
+    "balances": {
+      "source": "author",
+      "match": "资本 ·",
+      "columns": [
+        "项目",
+        "上年末",
+        "期末",
+        "变化"
+      ],
+      "label": "同类资本指标，对照集团与母行 · 变动以百分点计",
+      "reference": "集团贷款与存款的期初、期末账面金额"
+    }
+  }
+}

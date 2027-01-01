@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "updated_date": "2027-01-01",
+  "fin6_source_first_takeover": {"acceptance": "research/quality/source-first-cases/acceptance.json", "scope": "2 repaired real original PDFs, not blind", "public_routes_changed": 0, "remaining_gate": "INDEPENDENT_REVIEW_UNBOUND", "human_review": "NOT_CHECKED"},
   "fin6_r14_local_candidate": {
     "rejected_base": "ab13b95062f238888967405ec6dd27b9e02e3d3c",
     "bridge_basis_tests": "skills/ashare-financial-storytelling/tools/test_bridge_basis.py",

@@ -184,6 +184,12 @@ def expand_claims(story,ledger):
         if not value.is_finite():raise ValueError('DOSSIER_NONFINITE_QUANTIFIED_CLAIM')
         places=spec.get('decimals',2)
         if type(places) is not int or not 0<=places<=6:raise ValueError('DOSSIER_INVALID_CLAIM_PRECISION')
+        # Reader-facing CNY amount, not raw evidence: show only meaningful precision.
+        # Preserve a small nonzero amount if two decimals would erase it; never round inputs.
+        if (story.get('reader_lens') and places > 2 and scale == D(10**8)
+                and multiplier == 1 and spec.get('denominator') is None
+                and (not value or abs(value) >= D('.005'))):
+            places = 2
         if 'signed' in spec and type(spec['signed']) is not bool:raise ValueError('DOSSIER_INVALID_CLAIM_SIGN')
         return format(value,('+' if spec.get('signed') else '')+(',' if spec.get('grouping') else '')+'.'+str(places)+'f')
     def walk(value):
@@ -729,6 +735,9 @@ def validate(ledger,story,root=ROOT):
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z][a-z0-9-]*',i) for i in ids):raise ValueError('DOSSIER_DUPLICATE_OR_UNSAFE_FIGURE')
     return {'status':'PASS','facts':len(ledger['facts']),'accounting_identities':len(story['accounting_identities']),'pdf_sha256':source['original_bytes_sha256'],'source_cells':'EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT'}
 def chart(ledger,figure,mobile):
+    if figure.get('evidence_first'):
+        # The exported SVG is the supplementary view, not the primary evidence table.
+        figure = dict(figure, question=figure['evidence_first']['reference'].split(' · ')[0])
     from signed_panel import panel
     from capital_panel import panel as capital
     return capital(ledger,figure,mobile,panel(base_chart(ledger,figure,mobile),ledger,figure,mobile))
@@ -1077,9 +1086,14 @@ def publish(folder,out=None,*,catalog_report=False):
         if v2:
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
+            primary = ""
             if issuer.get('operating_evidence_version'):
                 stack=stack_author
-                support=''.join(evidence_panel(g,stack=stack) for g in f.get('author_panels',[]))
+                focus=f.get("evidence_first")
+                if focus:
+                    from reader_lens import primary_evidence
+                    primary = primary_evidence(f,focus,source.get('official_announcement'))
+                support=''.join(evidence_panel(g,stack=stack) for g in f.get('author_panels',[]) if not (focus and focus['source']=='author' and focus['match'] in g['title'] and focus['columns']==g['labels']))
                 for grid in f.get('operating_tables',[]):
                     cols=''.join('<th scope="col">'+H(label)+'</th>' for label in grid['labels'])
                     cells=''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join(
@@ -1091,7 +1105,7 @@ def publish(folder,out=None,*,catalog_report=False):
             else:
                 trend=('<p><b>趋势</b>'+H(f['trend'])+'</p>') if f.get('trend') else ''
                 caption=trend+'<p><b>重点</b>'+H(f['analysis'])+'</p><p><b>反证</b>'+H(f['counter'])+'</p>'
-            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{caption}<span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
+            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div>{primary}<div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{caption}<span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
         else:parts.append(f'<figure id="{f["id"]}"><div class="figure-head"><span>FIGURE / {i+1:02d} · {H(f["eyebrow"])}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p><button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption><b>读图结论</b> / {H(f["analysis"])}<br><b>反证与边界</b> / {H(f["counter"])}<br><span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。</span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
@@ -1132,7 +1146,9 @@ def publish(folder,out=None,*,catalog_report=False):
         nav = ''.join('<a href="#' + f['id'] + '">' + H(f['nav']) + '</a>' for f in visible)
         first_ref = next(f['id'] for f, role in zip(story['figures'], roles) if role == 'reference')
         nav += '<a href="#ref-' + first_ref + '">财务对账</a>'
-    metrics=''.join('<div><span>'+H(m['label'])+'</span><strong>'+H(m['value'])+'</strong><small>'+H(m['context'])+'</small></div>' for m in story['metrics'])
+    from reader_lens import compact_metric
+    shown_value = compact_metric if story.get('reader_lens') else lambda text: text
+    metrics=''.join('<div><span>' +H(m['label'])+'</span><strong>'+H(shown_value(m['value']))+'</strong><small>'+H(m['context'])+'</small></div>' for m in story['metrics'])
     glance=''.join('<li>'+H(g)+'</li>' for g in story.get('glance',[]))
     style_v2='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#FFFFFF;color:#1D2B33;font:17px/1.8 "Noto Sans CJK SC","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}header{border-bottom:1px solid #E3E6E8;padding:16px 5vw;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;color:#5E6B73}main{max-width:1120px;margin:auto;padding:56px 28px}h1,h2{font-family:"Noto Serif CJK SC","Songti SC",serif;font-weight:700;line-height:1.35;letter-spacing:-.01em}h1{font-size:clamp(34px,4.6vw,56px);margin:14px 0 18px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:#16824A}.deck{font-size:21px;line-height:1.75;max-width:900px;color:#33434C}.status{font-size:13px;color:#5E6B73}.glance{margin:34px 0;padding:22px 26px;background:#F6F7F8;border-radius:12px}.glance h2{font-size:20px;margin:0 0 8px}.glance ul{margin:0;padding-left:20px;columns:2;column-gap:40px}.glance li{break-inside:avoid;margin:4px 0;font-size:15px}.metrics{display:none}nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}nav a{font-size:13px;text-decoration:none;padding:6px 12px;border:1px solid #E3E6E8;border-radius:999px;color:#33434C}nav a:hover{border-color:#16824A;color:#16824A}.thesis{border-left:4px solid #16824A;padding:6px 0 6px 22px;margin:36px 0}.thesis h2{font-size:24px;margin:0 0 8px}.chapter{margin:84px 0 6px;padding-top:26px;border-top:2px solid #1D2B33}.chapter span{font-size:12px;letter-spacing:.14em;font-weight:700;color:#16824A}.chapter h2{font-size:34px;margin:8px 0}.chapter p{font-size:18px;color:#33434C;max-width:860px;margin:0}figure.v2{margin:40px 0 56px}figure.v2 .figure-head span{font-size:12px;font-weight:700;letter-spacing:.12em;color:#5E6B73}figure.v2 .figure-head h2{font-size:26px;margin:6px 0 6px}figure.v2 .figure-head p{font-size:17px;color:#33434C;margin:0 0 14px;max-width:920px}svg{display:block;width:100%;height:auto}.desktop-art{padding:8px 0}.native-art{display:none}figure.v2 figcaption{font-size:15px;line-height:1.85;color:#33434C;padding:12px 0 0;border-top:1px solid #E3E6E8}figure.v2 figcaption p{margin:6px 0}figure.v2 figcaption b{display:inline-block;min-width:44px;color:#1D2B33;margin-right:6px}figure.v2 figcaption span{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#5E6B73;font-size:12px;margin-top:10px}button{background:transparent;border:1px solid #CFD5D9;color:#33434C;padding:7px 12px;font:inherit;font-size:12px;border-radius:999px;cursor:pointer;white-space:nowrap}details{border-top:1px solid #E3E6E8;padding:12px 0;font-size:13px}summary{cursor:pointer;color:#16824A}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border-bottom:1px solid #E3E6E8;padding:10px 8px;text-align:left;vertical-align:top}td.number{font-variant-numeric:tabular-nums;white-space:nowrap}.essay{max-width:860px;margin:48px 0;padding:24px 28px;background:#F6F7F8;border-radius:12px}.essay h2{font-size:24px;margin:6px 0 6px}.essay p{margin:12px 0;font-size:16px}#notes{margin-top:80px}#notes table{min-width:650px}footer{overflow-wrap:anywhere;border-top:1px solid #E3E6E8;margin-top:60px;padding:28px 0;color:#5E6B73;font-size:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #16824A;outline-offset:3px}@media(max-width:850px){main{padding:30px 18px}.desktop-art{display:none}.native-art{display:block}h1{font-size:34px}.deck{font-size:18px}.glance{padding:16px 18px}.glance ul{columns:1}.chapter{margin-top:56px}.chapter h2{font-size:27px}.chapter p{font-size:16px}figure.v2 .figure-head h2{font-size:22px}figure.v2 .figure-head p{font-size:15px}figure.v2 figcaption span{flex-direction:column;align-items:flex-start}.essay{padding:18px}}'''
     style='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7f6f1;color:#17393d;font:16px/1.85 "Noto Sans CJK SC","PingFang SC",sans-serif}a{color:inherit}header{border-bottom:1px solid #ced8cf;padding:18px 5vw;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em}main{max-width:1180px;margin:auto;padding:50px 28px}h1,h2{font-family:"Noto Serif CJK SC","Songti SC",serif;font-weight:550;line-height:1.4}h1{font-size:clamp(34px,4.5vw,62px);max-width:1000px;margin:22px 0}h2{font-size:30px}.eyebrow,.figure-head>span{font-size:11px;letter-spacing:.15em;font-weight:700;color:#087f68}.deck{font-size:21px;max-width:900px}.status{font-size:13px;color:#617875;max-width:950px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid #cbd8ce;border-bottom:1px solid #cbd8ce;padding:28px 0;margin:38px 0}.metrics span,.metrics small{display:block;font-size:13px;color:#617875}.metrics strong{font-size:36px;font-weight:500}nav{display:flex;flex-wrap:wrap;gap:12px 22px;padding:0 0 35px;font-size:13px}.essay{max-width:860px;margin:55px 0}.essay p{margin:18px 0}.thesis{border-left:3px solid #087f68;padding:20px 28px;background:#eeeee6;margin:40px 0}.thesis h2{font-size:25px;margin-top:0}figure{margin:65px 0 90px;background:#fffefb;border-top:1px solid #b7cac0}.figure-head{padding:28px 30px 12px}.figure-head h2{font-size:29px;margin:12px 0}.figure-head p{max-width:930px;color:#536e6b}button{background:transparent;border:1px solid #b9cec2;color:#087f68;padding:10px 15px;font:inherit;font-size:12px;cursor:pointer}svg{display:block;width:100%;height:auto}.desktop-art{padding:12px 20px}.native-art{display:none}figcaption{padding:24px 30px;font-size:14px;border-top:1px solid #e2e7df}figcaption span{display:block;color:#647c73;font-size:12px;margin-top:12px}details{border-top:1px solid #d5dfd5;padding:16px 30px;font-size:13px}summary{cursor:pointer;color:#087f68}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:20px;font-size:12px}th,td{border-bottom:1px solid #d8e0d5;padding:12px 10px;text-align:left;vertical-align:top}td.number{font-variant-numeric:tabular-nums;white-space:nowrap}footer{overflow-wrap:anywhere;border-top:1px solid #becfc3;margin-top:65px;padding:30px 0;color:#617875;font-size:12px}#notes table{min-width:650px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #087f68;outline-offset:3px}@media(max-width:850px){main{padding:35px 18px}.desktop-art{display:none}.native-art{display:block;padding:20px 0}h1{font-size:36px}.deck{font-size:18px}.metrics{gap:12px}.metrics strong{font-size:25px}.metrics span,.metrics small{font-size:11px}.figure-head,figcaption,details{padding-left:16px;padding-right:16px}.figure-head h2{font-size:25px}.thesis{padding:18px}h2{font-size:27px}}'''
@@ -1265,6 +1281,12 @@ def publish(folder,out=None,*,catalog_report=False):
             # WebKit reserves the hidden inner table height in nested details.
             html = html.replace('</style>', 'details.source-reference[open]{display:block}'
                                 'details.source-reference[open] figure.v2{display:flow-root;margin:0;padding:0}</style>', 1)
+    if story.get('reader_lens'):
+        from reader_lens import CSS, render
+        if html.count('<nav aria-label="报告章节">') != 1:
+            raise ValueError('LENS_READER_POSITION')
+        html = html.replace('<nav aria-label="报告章节">', render(ledger, story['reader_lens']) + '<nav aria-label="报告章节">', 1)
+        html = html.replace('</style>', CSS + '</style>', 1)
     target.write_text(html)
     (folder/'figure-briefs.json').write_text(json.dumps({'issuer':code,'report':issuer['fiscal_period'],'source_sha256':source['original_bytes_sha256'],'figure_briefs':briefs},ensure_ascii=False,indent=2)+'\n')
     qa.update(html_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),figures=len(briefs) + (0 if offline else 1));(folder/'qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2)+'\n');print('SOURCE_DOSSIER_PUBLISHED',code,len(briefs),qa['html_sha256']);return target

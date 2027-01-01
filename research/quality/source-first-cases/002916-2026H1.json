@@ -1,0 +1,383 @@
+{
+  "schema": "financials.author_plan.v1",
+  "pdf": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "evidence": "dc3116901b23944844e530c821ed99ee1323badfaea7c4a3fd5585186c0fa4c0",
+  "author": "AI",
+  "components": {},
+  "priorities": {
+    "leverage-shift": {
+      "anchor": "liabilities",
+      "reason": "负债中包含经营性往来，以筹资收支另核借款净流入。",
+      "decision": "defer"
+    },
+    "capex-vs-cfo": {
+      "anchor": "cfo",
+      "reason": "经营净流入未能覆盖购建长期资产现金支出。",
+      "decision": "thesis"
+    },
+    "working-capital": {
+      "anchor": "inventory",
+      "reason": "资产负债表看期末余额，现金主桥使用补充资料调节额。",
+      "decision": "defer"
+    },
+    "profit-vs-revenue": {
+      "anchor": "parent_net",
+      "reason": "归母利润改善需要与集团经营现金分开对照。",
+      "decision": "support"
+    },
+    "margin-shift": {
+      "anchor": "cogs",
+      "reason": "产品毛利率变化解释利润率上行的结构差异。",
+      "decision": "support"
+    }
+  },
+  "question": "封装基板毛利率跃升，为什么经营现金几乎没增长？",
+  "answer": "上半年，合并净利润同比增加[D:net_profit]亿元，经营现金净流入却只增加[D:cfo]亿元。存货和经营性应收占用更多现金；经营性应付的调节额同比增加[D:operating_ap_change]亿元，抵消了部分占用。",
+  "mechanism": "电路板贡献最大一块新增收入，封装基板的毛利率改善更突出。利润转为现金却要等备货、交付和回款。经营现金净额扣除购建长期资产付现后为{{surplus}}亿元。",
+  "alternative": "若只看销售收现，会高估内部资金的改善。单独固定经营性应付的现金调节额，经营现金同比变动为{{author_hold}}亿元。",
+  "test": "下期若应付调节贡献转弱，存货和经营应收占用却同时收窄，经营现金仍快于利润增长，则应付对现金的支撑已减弱。若回款不及扩产进度，跟踪借款、到期偿付和可动用现金。",
+  "lead": "effects",
+  "tradeoff": "用现金同比调节桥先回答增利未增现，再以产品增量和扩产现金缺口解释经营约束。",
+  "challenge": "增长主要落在哪些产品，扩产由谁提供资金？",
+  "order": [
+    "profit-formation",
+    "effects",
+    "gross-profit-change",
+    "margin-transmission",
+    "operating-drivers",
+    "profit-quality",
+    "operating-cash-direct",
+    "cash-formation",
+    "working-capital",
+    "cash-reinvestment",
+    "balance-structure",
+    "cash-close"
+  ],
+  "movements": {
+    "author_hold": [
+      [
+        "cfo",
+        1
+      ],
+      [
+        "operating_ap_change",
+        -1
+      ]
+    ],
+    "author_trade": [
+      [
+        "sales_cash",
+        1
+      ],
+      [
+        "purchase_cash",
+        -1
+      ]
+    ],
+    "author_gross": [
+      [
+        "rev",
+        1
+      ],
+      [
+        "cogs",
+        -1
+      ]
+    ],
+    "author_owner": [
+      [
+        "parent_net",
+        1
+      ]
+    ]
+  },
+  "comparisons": {
+    "融资与购建": [
+      "cfo",
+      "cash_capex",
+      "borrow_cash",
+      "debt_repay",
+      "equity_raise_cash",
+      "dividend_interest",
+      "other_fin_pay",
+      "fin_inflow",
+      "fin_outflow",
+      "cff"
+    ]
+  },
+  "roles": {},
+  "answers": {},
+  "driver": "line_1",
+  "rival": "line_0",
+  "glance": [
+    "[quote:evidence_business_0]",
+    "[quote:evidence_business_1]",
+    "借款流入[y:borrow_cash]亿元，同期还债[y:debt_repay]亿元。筹资净额还含股权和分配等现金收支。"
+  ],
+  "metrics": [
+    [
+      "合并净利润增量",
+      "[d:net_profit] 亿元",
+      "上半年同比"
+    ],
+    [
+      "经营现金增量",
+      "[d:cfo] 亿元",
+      "上半年同比"
+    ],
+    [
+      "购建后余量",
+      "{{surplus}} 亿元",
+      "经营净流入减购建付现"
+    ]
+  ],
+  "reading": [
+    {
+      "page": 13,
+      "excerpt": "公司相关订单收入突破20亿元，同比实现大幅增长，成为PCB业务增长关键动",
+      "question": "电路板增长来自哪些应用？",
+      "why": "公司把数据中心需求列为电路板的增长动力。",
+      "boundary": "该业务未披露完整同期金额，不拆价格和销量。"
+    },
+    {
+      "page": 13,
+      "excerpt": "充分把握存储、PMIC、FC-BGA相关市场机遇，实现订单同比快速增长。",
+      "question": "基板增长有何依据？",
+      "why": "公司提及存储和电源管理芯片等需求，封装基板订单增长。",
+      "boundary": "订单与确认收入有时间差，订单不是利润。"
+    },
+    {
+      "page": 13,
+      "excerpt": "对紧缺物料加大力度备货、拓展多元化供应渠道等举措有力保障了供应稳定；另一",
+      "question": "库存增加是否意味着滞销？",
+      "why": "公司披露紧缺物料备货以保障交付。",
+      "boundary": "不足以认定所有存货增加均为主动备货。"
+    },
+    {
+      "page": 15,
+      "excerpt": "主要为业务订单增加影响营业成本10,552,208,603.637,70",
+      "question": "增长贡献如何衡量？",
+      "why": "营业收入按金额而非占比变化计算产品贡献。",
+      "boundary": "舍入后的占比不作为收入基数。"
+    },
+    {
+      "page": 16,
+      "excerpt": "印制电路板8,552,259,081.135,400,395,625.7",
+      "question": "产品毛利覆盖哪些收入？",
+      "why": "同列核对披露成本和毛利率变动。",
+      "boundary": "其他业务收入未列在产品毛利表中。"
+    },
+    {
+      "page": 44,
+      "excerpt": "存货7,817,302,215.855,139,701,550.07其中",
+      "question": "存货如何影响资金？",
+      "why": "期末存货高于年初。",
+      "boundary": "余额净变动不能冒充经营现金调节额。"
+    },
+    {
+      "page": 46,
+      "excerpt": "负债合计22,678,949,393.9413,402,402,061.",
+      "question": "负债增量是否全是融资？",
+      "why": "合并负债规模扩大。",
+      "boundary": "负债也含供应商往来，不能全算借款。"
+    },
+    {
+      "page": 49,
+      "excerpt": "营业成本10,552,208,603.637,705,828,659.3",
+      "question": "综合毛利怎样复核？",
+      "why": "成本增长慢于营业收入。",
+      "boundary": "集团口径包含其他业务。"
+    },
+    {
+      "page": 50,
+      "excerpt": "归属于母公司股东的净利润（净亏损以“—”号填列）2,251,458,83",
+      "question": "现金桥以何种利润起算？",
+      "why": "归母利润与合并净利润分开核对。",
+      "boundary": "现金桥从合并净利润起算。"
+    },
+    {
+      "page": 52,
+      "excerpt": "经营活动产生的现金流量净额1,501,855,888.161,495,5",
+      "question": "直接法是否支持现金判断？",
+      "why": "经营净流入与补充资料结尾相符。",
+      "boundary": "销售收现需扣采购和其他经营支出。"
+    },
+    {
+      "page": 53,
+      "excerpt": "购建固定资产、无形资产和其他长期资产支付的现金4,678,636,816",
+      "question": "现金投入如何界定？",
+      "why": "购建支出按现金流量表原行读取。",
+      "boundary": "包含无形资产等，不能只称厂房设备。"
+    },
+    {
+      "page": 15,
+      "excerpt": "主要为新工厂投资建设影响筹资活动产生的现金流量净额4,399,391,3",
+      "question": "投资为何增加？",
+      "why": "公司将投资净流出扩大与新厂建设联系起来。",
+      "boundary": "现金用途未逐笔对应借款。"
+    },
+    {
+      "page": 15,
+      "excerpt": "主要为取得银行贷款增加及收到股票激励对象缴纳的认股款影响现金及现金等价物",
+      "question": "资金补充来自哪里？",
+      "why": "公司说明银行贷款及认股款影响筹资净额。",
+      "boundary": "不能把筹资净流入全算新增贷款。"
+    },
+    {
+      "page": 133,
+      "excerpt": "存货的减少（增加以“－”号填列）-2,883,904,023.78-79",
+      "question": "利润为何未同步变现？",
+      "why": "存货和经营应收的调节额均更负。",
+      "boundary": "两者不可再叠加直接法付现。"
+    },
+    {
+      "page": 133,
+      "excerpt": "经营性应付项目的增加（减少以“－”号填列）2,409,006,955.0",
+      "question": "应付起了多大作用？",
+      "why": "经营性应付增加抵消部分占用。",
+      "boundary": "调节项涵盖经营性应付项目，不能只指供应商账款。"
+    }
+  ],
+  "panels": {
+    "margin-transmission": [
+      "增收来源"
+    ],
+    "balance-structure": [
+      "融资与购建"
+    ]
+  },
+  "limits": {},
+  "figures": {
+    "balance-structure": {
+      "question": "新厂建设期，融资净流入主要来自哪里？",
+      "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，购建后余量为{{surplus}}亿元。[quote:financing_offset]",
+      "takeaway": "吸收投资与分配、付息支出几乎相抵，净借款构成筹资净流入的主要来源。",
+      "counter": "现金流量表只能比较资金规模，不能把借款逐笔对应到扩产项目，也不能将分配及利息全部当作股利。",
+      "trend": "若经营现金未跟上新增产能，核对债务期限和资本开支承诺。"
+    },
+    "effects": {
+      "question": "营运资金如何影响经营现金净额？",
+      "analysis": "按对经营现金同比增量的影响，存货调节项减少[D:inventory_release]亿元，经营性应收调节项减少[D:operating_ar_change]亿元，经营性应付调节项增加[D:operating_ap_change]亿元。",
+      "takeaway": "若应付调节额与上年同期相同，经营现金净额同比变动{{author_hold}}亿元。",
+      "counter": "这是固定单项的敏感性。补充资料还含折旧、减值等调节，不能只加营运资金和净利润。",
+      "trend": "若应付支持回落，重点看存货周转和销售回款能否接力。"
+    },
+    "gross-profit-change": {
+      "question": "收入与成本增量对毛利影响有多大？",
+      "analysis": "营业收入同比变动[d:rev]亿元，扣除成本增量后毛利增加{{author_gross}}亿元。[quote:evidence_business_0][quote:evidence_business_1]",
+      "takeaway": "印制电路板贡献的新增收入最多，毛利率改善幅度更大的却是封装基板。",
+      "counter": "金额贡献以合并营业收入增量为分母，不能用毛利率升幅给收入贡献排序。",
+      "trend": "跟踪数据中心交付和存储需求，留意产能爬坡及材料供应。"
+    },
+    "margin-transmission": {
+      "question": "哪条产品线的毛利率改善最突出？",
+      "analysis": "集团营业成本增加[D:cogs]亿元，增速低于收入。封装基板的毛利率涨幅最突出，但水平仍低于电路板。境内销售的毛利率改善也高于境外。产品和地区是同一收入的两种切法，不能相加。",
+      "takeaway": "印制电路板贡献最多新增收入，封装基板的每百元收入留利改善更大。",
+      "counter": "产品表只覆盖披露了成本的业务。其他业务收入参与收入核对，未按舍入后的毛利率倒推成本。",
+      "trend": "区分高端产品放量、良率与材料成本，缺单位量价时不认定提价。"
+    },
+    "operating-cash-direct": {
+      "question": "销售收现增加，采购付现多用多少？",
+      "analysis": "销售收现同比变动[d:sales_cash]亿元，采购付现同比变动[d:purchase_cash]亿元。两者相抵后的增量为{{author_trade}}亿元。",
+      "takeaway": "销售收现同比增加[D:sales_cash]亿元，采购付现增加[D:purchase_cash]亿元；两者净增{{author_trade}}亿元，未直接转成等额的经营现金增量。",
+      "counter": "直接法与间接法解释的是同一笔现金流，不可相加。",
+      "trend": "若订单增速放缓而付款继续加快，观察采购节奏与库存。"
+    },
+    "cash-reinvestment": {
+      "question": "新厂建设能靠经营净流入覆盖吗？",
+      "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，差额{{surplus}}亿元。同期筹资净流入[y:cff]亿元。",
+      "takeaway": "购建长期资产付现由[y:cash_capex_prior]亿元升至[y:cash_capex]亿元，已超过同期经营现金净额[y:cfo]亿元。",
+      "counter": "购建后余量不含其他投资收付，不能等同现金余额变动，亦不能认定每笔贷款用途。",
+      "trend": "看新增产能能否转为收现，同时跟踪到期债务和购建节奏。"
+    },
+    "profit-formation": {
+      "analysis": "合并收入同比增加[D:rev]亿元。毛利增加{{author_gross}}亿元，扣除期间费用、减值与税项等影响后，归母利润增加[D:parent_net]亿元。",
+      "question": "两条产品线拉动毛利，多少落到归母利润？",
+      "takeaway": "合并营业收入[y:rev]亿元，归母净利润[y:parent_net]亿元。先看本期利润流向，再分辨增量来自哪里。"
+    },
+    "operating-drivers": {
+      "analysis": "毛利增加{{author_gross}}亿元。管理费用增加[D:admin]亿元，研发费用增加[D:rd_expense]亿元。营业利润增加[D:operating_profit]亿元。",
+      "takeaway": "新增毛利{{author_gross}}亿元，营业利润增加[D:operating_profit]亿元。管理费用与研发费用的增加吸收了部分增量。"
+    },
+    "working-capital": {
+      "question": "备货和赊销占用增加，供应商账款提供了多少缓冲？",
+      "takeaway": "期末应收账款比年初增加[D:ar]亿元，存货增加[D:inventory]亿元，同期应付账款增加[D:ap]亿元。",
+      "analysis": "应收账款与存货的增加额合计超过应付账款增量。后者缓解了部分资金占用；如果回款和库存周转没有改善，延后付款本身不能替代收现。",
+      "counter": "这里比较年初、期末的资产负债表余额，不是现金流量表的经营性应收、应付调节额。付款周期是否延长，尚需应付周转和结算条款佐证。"
+    },
+    "profit-quality": {
+      "question": "利润增长靠经常性经营还是一次性损益？",
+      "takeaway": "本期归母与扣非归母相差{{exception}}亿元；扣非归母同比增加[D:adjusted_parent]亿元，超过归母增量。",
+      "analysis": "扣非归母由[y:adjusted_parent_prior]亿元增至[y:adjusted_parent]亿元；非经常性损益对归母的净贡献比上年同期小。它没有放大本期归母增幅。"
+    },
+    "cash-formation": {
+      "question": "本期利润有多少已经转成经营净现金？",
+      "takeaway": "本期合并净利润[y:net_profit]亿元；扣除占用、加回非现金项目后，经营净流入[y:cfo]亿元。",
+      "analysis": "本期利润高于经营净流入；摊销折旧等非现金费用能增加调节后的现金额，却不能直接支付新厂建设款。应与后面的购建支出对读。"
+    },
+    "cash-close": {
+      "question": "尽管购建付现高于经营净流入，现金余额如何收尾？",
+      "takeaway": "经营净流入与筹资净流入共同缓冲了投资净流出。本期期末现金及现金等价物为{{cash_close}}亿元。"
+    }
+  },
+  "discussion": [
+    {
+      "after": "effects",
+      "title": "备货能缓解断供，也会占用现金",
+      "body": [
+        "公司披露电路板业务在供应紧张时加大备货，保障交付。存货余额和现金流调节方向与这一解释相符，但不能从合并余额判定所有新增库存都有订单覆盖。若交期变长而库存周转继续放慢，就要重估备货的回收风险。"
+      ]
+    },
+    {
+      "after": "margin-transmission",
+      "title": "两条增长路径，不能用同一个增速解释",
+      "body": [
+        "电路板的增量有数据中心订单支撑，同时面临材料短缺和产能负荷压力。封装基板则受益于存储和电源管理需求，客户验证及稳定交付决定新增订单能否持续兑现。没有可比分产品销量、单价和良率，无法区分提价与产品组合的各自影响。",
+        "[quote:evidence_weight_boundary]占比尾差不改变两条业务线的增量排序。"
+      ]
+    },
+    {
+      "after": "balance-structure",
+      "title": "融资填补建设期的现金缺口",
+      "body": [
+        "公司把投资净流出扩大归于新厂建设，并披露银行贷款和激励对象认股款增加。若投产后库存与应收仍居高位，借款期限与回款周期的匹配，比期末现金是否增加更值得跟踪。"
+      ]
+    }
+  ],
+  "metric": "经营性应付项目调节额同比变动",
+  "reader_lens": {
+    "headline": "经营净现金没有跟上利润，购建付现增长更快",
+    "keys": [
+      "net_profit",
+      "cfo",
+      "cash_capex"
+    ],
+    "boundary": "三项分别是合并利润、经营净现金和购建长期资产付现。它们不是一座可以相加的利润桥；购建款只覆盖一类投资活动。"
+  },
+  "evidence_first": {
+    "margin-transmission": {
+      "source": "operating",
+      "match": "按产品 ·",
+      "columns": [
+        "产品",
+        "毛利（亿）",
+        "毛利率",
+        "同比（百分点）"
+      ],
+      "label": "分产品毛利及毛利率变动",
+      "reference": "集团综合利润率 · 不是分产品毛利率"
+    },
+    "balance-structure": {
+      "source": "author",
+      "match": "融资与购建 ·",
+      "columns": [
+        "项目",
+        "上期",
+        "本期",
+        "同比变动"
+      ],
+      "label": "融资与购建现金流量 · 亿元",
+      "reference": "期末资产、负债与权益 · 余额不是融资现金流"
+    }
+  }
+}

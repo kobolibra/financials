@@ -258,7 +258,7 @@ def validate(plan, data):
     required = set(
         "schema pdf evidence author question challenge answer mechanism alternative test tradeoff lead driver rival priorities metrics order glance reading panels figures discussion".split()
     )
-    optional = set("metric roles movements comparisons limits answers components".split())
+    optional = set("metric roles movements comparisons limits answers components reader_lens evidence_first".split())
     if not required <= plan.keys() or plan.keys() - required - optional:
         raise ValueError("AUTHOR_PLAN_FIELDS")
     if (
@@ -400,10 +400,22 @@ def bind(ledger, brief, draft, plan, data):
         or set(plan["figures"]) - figures.keys()
     ):
         raise ValueError("AUTHOR_EXHIBIT_COVERAGE")
+    for fid, v in plan.get("evidence_first", {}).items():
+        if (fid not in figures or not isinstance(v, dict) or set(v) != {"source","match","columns","label","reference"} or
+            v["source"] not in {"author","operating"} or not isinstance(v["columns"],list)
+            or len(set(v["columns"])) != len(v["columns"]) or len(v["columns"]) < 2 or not v["match"].strip()):
+            raise ValueError("AUTHOR_PRIMARY_EVIDENCE_SHAPE")
+        for field in ("reference","label"):
+            prose(v[field])
     draft["order"] = order
     if any(not x.get("body") or x["after"] not in order + ["end"] for x in plan["discussion"]):
         raise ValueError("AUTHOR_DISCUSSION_ANCHOR")
     comparisons(ledger, plan.get("comparisons", {}))
+    if "reader_lens" in plan:
+        from reader_lens import values
+        values(ledger, plan["reader_lens"])
+        for field in ("headline", "boundary"):
+            prose(plan["reader_lens"][field])
     article = draft["article"]
     seen = set()
     with fi.pymupdf().open(fi.ROOT / ledger["source"]["source_path"]) as doc:

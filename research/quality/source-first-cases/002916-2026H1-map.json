@@ -1,0 +1,69 @@
+{
+  "schema": "source-map.v1",
+  "pdf": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "tables": [
+    {
+      "basis": "sales",
+      "page": 15,
+      "header": [
+        40,
+        44
+      ],
+      "unit": "元",
+      "columns": [
+        "reported.current",
+        "weight.current",
+        "reported.prior",
+        "weight.prior",
+        "growth"
+      ],
+      "rows": [
+        [
+          15,
+          50,
+          "印制电路板"
+        ],
+        [
+          15,
+          51,
+          "电子装联"
+        ],
+        [
+          15,
+          52,
+          "封装基板"
+        ],
+        [
+          16,
+          1,
+          "其他产品"
+        ],
+        [
+          16,
+          2,
+          "其他业务收入"
+        ]
+      ]
+    },
+    {
+      "basis": "margin",
+      "page": 16,
+      "grid": 1,
+      "axis": "产品",
+      "unit": "元",
+      "columns": {
+        "rev": 2,
+        "cost": 3,
+        "rate": 4,
+        "growth": 6,
+        "points": 12
+      },
+      "labels": [
+        "印制电路板",
+        "电子装联",
+        "封装基板",
+        "其他产品"
+      ]
+    }
+  ]
+}

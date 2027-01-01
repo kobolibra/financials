@@ -1,0 +1,51 @@
+{
+  "scope": "Two previously encountered regression cases; not a prospective unfamiliar-company pass, generalization guarantee or issuance.",
+  "reports": [
+    {
+      "issuer": "002916",
+      "period": "2026H1",
+      "pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+      "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+      "author_review_sha256": "f85054c065d754bf638b3bed14d3b49b921f66865bc244cc67441592c30d9545",
+      "views": [
+        "Chromium 1440",
+        "Chromium 768",
+        "Chromium 390",
+        "WebKit 375"
+      ],
+      "figures": 12,
+      "source_coverage": [
+        6,
+        6
+      ],
+      "issues": [
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "independent_human_review": "NOT_CHECKED",
+      "public": false
+    },
+    {
+      "issuer": "601166",
+      "period": "20269M",
+      "pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+      "html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+      "author_review_sha256": "a461892b9b654cb5a8b94736dcaf6ae4a696ab330b5aa40ae2bfd34f4f591081",
+      "views": [
+        "Chromium 1440",
+        "Chromium 768",
+        "Chromium 390",
+        "WebKit 375"
+      ],
+      "figures": 6,
+      "source_coverage": [
+        3,
+        3
+      ],
+      "issues": [
+        "INDEPENDENT_REVIEW_UNBOUND"
+      ],
+      "independent_human_review": "NOT_CHECKED",
+      "public": false
+    }
+  ]
+}
