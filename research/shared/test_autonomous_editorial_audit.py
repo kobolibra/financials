@@ -34,6 +34,16 @@ def codes(report):
 
 
 class AutonomousEditorialAuditTest(unittest.TestCase):
+    def test_catalog_source_first_archive_cannot_relax_strict_or_redirect_evidence(self):
+        from autonomous_editorial_audit import audit_dossier
+        folder=ROOT/'research/issuers/002916'
+        record=json.loads((folder/'release-gates.json').read_text())
+        proof=folder/'source-first-review'
+        common=dict(independent_receipt=proof/'bound-ai.json',trusted_receipt_sha256=record['source_first_review']['bound_receipt_sha256'],catalog_record=record)
+        for strict,path,extra in [(False,proof,{}),(True,folder,{}),(True,proof,{'trusted_receipt_sha256':'0'*64})]:
+            with self.assertRaisesRegex(ValueError,'DOSSIER_INVALID_CATALOG_SOURCE_FIRST_ARCHIVE'):
+                audit_dossier(ROOT,path,path/'report.html',strict=strict,**dict(common,**extra))
+
     def test_quarterly_direct_cash_cannot_substitute_an_available_indirect_note(self):
         required = {"sales_cash", "purchase_cash", "employee_cash", "tax_paid", "cfo"}
         ledger = {"issuer": {"statement_format": "general"},

@@ -5,7 +5,7 @@
   "model": "gpt-6.2-astra",
   "decision": "PASS",
   "p0": false,
-  "manifest_sha256": "c1a7a8b06b5a6cb2456f2bb2974df52a2d6ff59b72dc79303d116065698833e0",
+  "manifest_sha256": "fe87ddffb7a22d4a4d3f670d473426094382433718e17757686185070879f8d5",
   "figures": {
     "bank-profit-flow": {
       "evidence": "第15页集团前三季度以百万元计：净息1085.31亿+净手续费209.21亿+其余321.30亿=营收1615.82亿；扣营业支出900.91亿=营业利润714.91亿。第7页对净息、手续费、非息作同口径解释。",
@@ -79,5 +79,13 @@
         "R5": 3
       }
     }
+  },
+  "rebind_evidence": {
+    "previous_review_sha256": "c2be1cd6b54708c726912abdce9578cd82160ad61f569fa04a933dd996e94a08",
+    "previous_manifest_sha256": "c1a7a8b06b5a6cb2456f2bb2974df52a2d6ff59b72dc79303d116065698833e0",
+    "old_html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+    "new_html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
+    "assessment": "Direct byte comparison of source, brief, editorial manifest, figure data, figure images and SVG; HTML only changes top/bottom return-to-catalog links. Prior source evidence and R scores remain applicable; no new human attestation.",
+    "unchanged_figure_files": 48
   }
 }

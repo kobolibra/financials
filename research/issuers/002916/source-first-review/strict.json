@@ -3,7 +3,7 @@
   "issuer": "002916",
   "period": "2026H1",
   "original_pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
-  "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+  "html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
   "source_topics": [
     {
       "topic": "profit-formation",
@@ -228,10 +228,10 @@
   "review_binding": {
     "files": {
       "source-ledger.json": "2857d61a913d418aa1ae4ba0b8ef065f3577c7eab9dfbad1a31f861e19a0d3ff",
-      "publication.json": "e32fcb1d1b6be21c15d3579f7ac9b138ba1a66bd0a3574e3a9e73daa889f603c",
+      "publication.json": "e98911e8c552ac4891f0e13a5ff900d273fd44e5365fe774d5edcaeabf8f826c",
       "research-brief.json": "f28eee030be417ff014ceadd53639c32143564202ba5d6b1e1078bbfa389ac0c",
       "editorial-manifest.json": "28d9dbbf0be2fc895e6ab0f7e81c73412a4e42e0842caee40e9bcfc896be2db9",
-      "report.html": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+      "report.html": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
       "original.pdf": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
       "visual-qa/chromium/1440-balance-structure.png": "1c9162b00cdc27dad9889cb6373213bb48ff74f24c3cddae7588c40e61806fc9",
       "visual-qa/chromium/1440-balance-structure.svg": "f44896539b265f57b67d78b1cd2a282ae11f97cc3beaea2df4cc005c616f8b00",
@@ -243,7 +243,7 @@
       "visual-qa/chromium/1440-cash-reinvestment.svg": "7d3aa986eb70bbf4a9bdbfe84a4e76862539a1a5456c249dcea048bfe4d845ea",
       "visual-qa/chromium/1440-effects.png": "72019d77d76182d18929c5e06b0477d992314c68f0cff2c9770d324c54e57e61",
       "visual-qa/chromium/1440-effects.svg": "fbc8d6352cd1d3e96d7d5e0ba35763779948d37ae07ac7ff4fc070a68f497919",
-      "visual-qa/chromium/1440-full.png": "b220a9ad6bac6a9adff5dace244242932ccc7da28972c4fd04f97f3e4c3283fa",
+      "visual-qa/chromium/1440-full.png": "2735a8be912293ad1316b271e3ca37a40797309bdc977e736c33720191b929f1",
       "visual-qa/chromium/1440-gross-profit-change.png": "d62fa21aaa8c10c6ebc5e4f9bb211cffad8c3c51fcf859483cbe804e34439834",
       "visual-qa/chromium/1440-gross-profit-change.svg": "a10f275c2512b24cafb1e648fc1cb8d23d4a6f7fcc37189ce603a4348093b4e2",
       "visual-qa/chromium/1440-margin-transmission.png": "85bafe66bf6a280cc4056245f0c9780b4d9615db1b2960a2bf8e8b90f30f996b",
@@ -268,7 +268,7 @@
       "visual-qa/chromium/390-cash-reinvestment.svg": "9c6118a103a59dfaca74645ab9dfe18873c6c5c5433590df510294f2a16b7964",
       "visual-qa/chromium/390-effects.png": "0ca3df6d451fadb42780e6e4ae9c52a8b8249615ff85a8aa4373afda69959de4",
       "visual-qa/chromium/390-effects.svg": "3526cc95823d3a031ef9198beb825e40d9687165c11ab8adbe02da12b54f4e67",
-      "visual-qa/chromium/390-full.png": "c54a34ea9d41fd944eaffd01149db07b7b523ff642efece2da158c04e6af84d6",
+      "visual-qa/chromium/390-full.png": "1e2c3136e116fff443de9c84eb1abe15d6140e6899cf28b5c589e3b72c7e5d05",
       "visual-qa/chromium/390-gross-profit-change.png": "81696b82e3beb78faf9a42aebe664a12549de6835f059cc801787a0abc724239",
       "visual-qa/chromium/390-gross-profit-change.svg": "32ecff6eb033966d978ce614effe7c68216fc622aa4d1e9824c26f06e996a0ab",
       "visual-qa/chromium/390-margin-transmission.png": "100e9d1457995545cb2c651523d375803e084702466ae88ce7ee5d8fa47f1faf",
@@ -293,7 +293,7 @@
       "visual-qa/chromium/768-cash-reinvestment.svg": "9c6118a103a59dfaca74645ab9dfe18873c6c5c5433590df510294f2a16b7964",
       "visual-qa/chromium/768-effects.png": "634ba638c1bcc658467e26d1328649d4b2928db48b59a7195e423913228f3f2a",
       "visual-qa/chromium/768-effects.svg": "3526cc95823d3a031ef9198beb825e40d9687165c11ab8adbe02da12b54f4e67",
-      "visual-qa/chromium/768-full.png": "ff249236be93b413e0b48a90cc53ce9532e1f07924112cab824794492c81ba5a",
+      "visual-qa/chromium/768-full.png": "46971d0f3ce7c9ee1ad1d69a382f5127aedf2d14c713c295d950d9ff599dc896",
       "visual-qa/chromium/768-gross-profit-change.png": "80833eba3bb9c3aa23515b55c1d452657821e31d27bd1b19e4faa365337c440e",
       "visual-qa/chromium/768-gross-profit-change.svg": "32ecff6eb033966d978ce614effe7c68216fc622aa4d1e9824c26f06e996a0ab",
       "visual-qa/chromium/768-margin-transmission.png": "7359a38b1e4517fdcc6a9c50019232abb1fe5c8e0f1a1c9f17b7f70ddcba903e",
@@ -308,7 +308,7 @@
       "visual-qa/chromium/768-profit-quality.svg": "4781174d92e52e0eaaa0499aab9422150385c6a157e881e0884a35253479ffe7",
       "visual-qa/chromium/768-working-capital.png": "c019474f1de57ae4a5c6ecb2a115788cdf624f4320d021b3d68fbbafe18b9147",
       "visual-qa/chromium/768-working-capital.svg": "c629d2b73ddbeb08f085f7c08de095e095dee541db7179182e85cbd1d2f9f8b2",
-      "visual-qa/chromium/browser.json": "8afbeb2b49218fe23de9da97d0118a33433f796100ef2214a285cd2dfead175f",
+      "visual-qa/chromium/browser.json": "5067eb715d856081be76e49f5bb8236f13000a494a503cf04c60f671dcc0e72c",
       "visual-qa/webkit/375-balance-structure.png": "5185f6888c2ea1df139987554d951153219bc8cc0f699cf2347307419cdff166",
       "visual-qa/webkit/375-balance-structure.svg": "9eaa2b74942270703165d62c970bd35c2cc5dd47fa142a9cd88042a2bca2c56d",
       "visual-qa/webkit/375-cash-close.png": "583745e97bb77c9eb2d9b6bbca5a055986a850dba4a3e84c4a01f772463ded40",
@@ -319,7 +319,7 @@
       "visual-qa/webkit/375-cash-reinvestment.svg": "9c6118a103a59dfaca74645ab9dfe18873c6c5c5433590df510294f2a16b7964",
       "visual-qa/webkit/375-effects.png": "28920986a9147c34da80de03f7c77b3c82f6b3f73613bc328dc612f09f290404",
       "visual-qa/webkit/375-effects.svg": "3526cc95823d3a031ef9198beb825e40d9687165c11ab8adbe02da12b54f4e67",
-      "visual-qa/webkit/375-full.png": "9cea4d87451c37cb968901b87917cf6ac3170844074cac7383f4dd22475589ff",
+      "visual-qa/webkit/375-full.png": "3cb079ff96c73c35e93f5b43644ffff03ae64a313cb5150e166c8ca389ee5143",
       "visual-qa/webkit/375-gross-profit-change.png": "45f2286ba4de7772fbeeb8660679c17ecede84d7c0d1aaf66e88bb68249af089",
       "visual-qa/webkit/375-gross-profit-change.svg": "32ecff6eb033966d978ce614effe7c68216fc622aa4d1e9824c26f06e996a0ab",
       "visual-qa/webkit/375-margin-transmission.png": "3a18b5ed5e694a89dd597b09158f61701bcc72fe6024a71277e4e609913b9804",
@@ -334,7 +334,7 @@
       "visual-qa/webkit/375-profit-quality.svg": "4781174d92e52e0eaaa0499aab9422150385c6a157e881e0884a35253479ffe7",
       "visual-qa/webkit/375-working-capital.png": "563cbed6327e03ce3ee9c44ede13d1b0494281e670da21fc2a779b3fcada02ba",
       "visual-qa/webkit/375-working-capital.svg": "c629d2b73ddbeb08f085f7c08de095e095dee541db7179182e85cbd1d2f9f8b2",
-      "visual-qa/webkit/browser.json": "e522e8087cdb404d5ef415452a9416e969a33d39d8c57c6fb4e417d4d74c89ca"
+      "visual-qa/webkit/browser.json": "a2226e86d12d0c0cff1c1f4769b070af6daebda864f82120f9fe1269c767de34"
     },
     "source": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
     "figures": [

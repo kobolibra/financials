@@ -5,7 +5,7 @@
   "model": "Dot root AI (model identifier not exposed)",
   "decision": "PASS",
   "p0": false,
-  "manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+  "manifest_sha256": "898ee0b36e18fdad69b418a4d072e2efa774d2ec930557ee43cb1f56046cf172",
   "figures": {
     "profit-formation": {
       "evidence": "桌面完整利润桑基直接标出152.96亿营收、47.44亿毛利、22.51亿归母，收入与成本均有分项；375竖向流与费用图保留实际金额。",
@@ -163,5 +163,14 @@
         "V6": 3
       }
     }
+  },
+  "navigation_delta_review": {
+    "prior_actual_visual_receipt_sha256": "96972ef27558beb3d856a380c1d52ad729babfe04d8ce5bb31ce9610e3229f9a",
+    "old_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "new_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+    "figure_png_exact_matches": 48,
+    "figure_svg_exact_matches": 48,
+    "reviewed_header_footer_1440_chromium_375_webkit": true,
+    "scope": "在原已逐图独立视觉审核基础上，仅精确重审真实新导航改动：顶栏和原件页脚返回链接清晰完整，手机与桌面实际显示无碰撞；逆向还原两个链接后完整HTML逐字节相同，所有图证与原件研究稿逐字节相同。"
   }
 }

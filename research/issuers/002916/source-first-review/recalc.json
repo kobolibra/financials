@@ -1,5 +1,5 @@
 {
-  "report_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+  "report_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
   "original_pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
   "mapping_replay": "MATCH",
   "source_pages_replayed": [
@@ -48,7 +48,7 @@
     "accounting_identities": 2,
     "pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
     "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
-    "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
     "figures": 12
   },
   "claim": "Author replay; reviewers must independently examine material numbers."

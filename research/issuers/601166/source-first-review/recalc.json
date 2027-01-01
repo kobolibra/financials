@@ -1,5 +1,5 @@
 {
-  "report_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+  "report_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
   "original_pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
   "mapping_replay": "MATCH",
   "source_pages_replayed": [
@@ -50,7 +50,7 @@
     "accounting_identities": 2,
     "pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
     "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
-    "html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+    "html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
     "figures": 6
   },
   "claim": "Author replay; reviewers must independently examine material numbers."

@@ -731,8 +731,24 @@ def audit_issuer(root, code, *, strict=False):
     review_path = folder / "editorial-self-review.json"
     review = _json(review_path) if review_path.is_file() else {}
     html = root / "public" / issuer["href"].lstrip("/")
-    result = audit(root, issuer, record, ledger, pub, brief, review, catalog,
-                   strict=strict, html_sha=sha256(html.read_bytes()).hexdigest())
+    if record.get("source_first_review"):
+        import sys
+        sys.path.insert(0, str(root / "scripts"))
+        from check_release_contract import validate_source_first_review, checked_path
+        # Verify every archived hash and both independent receipts first.
+        # The same strict audit independently replays the original PDF,
+        # reviewed article, and all actual browser evidence under that archive.
+        problems=validate_source_first_review(root,record,ledger)
+        if problems:
+            raise ValueError("; ".join(problems))
+        proof=checked_path(root,record["source_first_review"]["path"])
+        result=audit_dossier(root,proof,proof/"report.html",strict=True,
+            independent_receipt=proof/"bound-ai.json",
+            trusted_receipt_sha256=record["source_first_review"]["bound_receipt_sha256"],
+            catalog_record=record)
+    else:
+        result = audit(root, issuer, record, ledger, pub, brief, review, catalog,
+                       strict=strict, html_sha=sha256(html.read_bytes()).hexdigest())
     result["issuer_period"] = record.get("code", code.split("@", 1)[0]) + "@" + str(record.get("period"))
     return result
 
@@ -840,16 +856,28 @@ def author_template(folder,report,figure_ids,offline=True):
     return template
 
 
-def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None, trusted_receipt_sha256=None):
+def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None, trusted_receipt_sha256=None, catalog_record=None):
     """Review an offline draft before it has a catalog entry or public URL."""
     from shutil import copyfile
     from tempfile import TemporaryDirectory
     from source_publication import publish, expand_claims, validate_figure_copy
 
-    if (not dossier.is_relative_to(root / "work") or not html.is_relative_to(dossier)
-            or html.suffix != ".html"):
-        raise ValueError("DOSSIER_AUDIT_REQUIRES_HTML_IN_WORK_DOSSIER")
-    ledger = _json(dossier / "source-ledger.json")
+    if catalog_record is not None:
+        import sys
+        sys.path.insert(0,str(root/'scripts'))
+        from check_release_contract import validate_source_first_review, checked_path
+        ledger=_json(checked_path(root,catalog_record['ledger_file']))
+        proof=checked_path(root,catalog_record['source_first_review']['path'])
+        if (dossier!=proof or html!=proof/'report.html' or not strict or
+            independent_receipt!=proof/'bound-ai.json' or
+            trusted_receipt_sha256!=catalog_record['source_first_review']['bound_receipt_sha256'] or
+            validate_source_first_review(root,catalog_record,ledger)):
+            raise ValueError('DOSSIER_INVALID_CATALOG_SOURCE_FIRST_ARCHIVE')
+    else:
+        if (not dossier.is_relative_to(root / "work") or not html.is_relative_to(dossier)
+                or html.suffix != ".html"):
+            raise ValueError("DOSSIER_AUDIT_REQUIRES_HTML_IN_WORK_DOSSIER")
+        ledger = _json(dossier / "source-ledger.json")
     issuer = ledger["issuer"]
     publication = _json(dossier / "publication.json")
     review_path = dossier / "editorial-self-review.json"
@@ -880,6 +908,11 @@ def audit_dossier(root, dossier, html, *, strict=False, independent_receipt=None
             rebuild = Path(temporary)
             for name in ("source-ledger.json", "publication.json", "editorial-manifest.json"):
                 copyfile(dossier / name, rebuild / name)
+            if catalog_record is not None:
+                # The immutable sealed ledger may name the old work PDF. The
+                # validated canonical ledger differs only in that locator;
+                # the real archive must exist even on a fresh CI checkout.
+                (rebuild/'source-ledger.json').write_text(json.dumps(ledger,ensure_ascii=False))
             candidate = publish(rebuild, rebuild / "report.html")
             if sha256(candidate.read_bytes()).hexdigest() != result["html_sha256"]:
                 raise ValueError("DOSSIER_RENDERED_HTML_DIFFERS_FROM_CURRENT_PUBLICATION")

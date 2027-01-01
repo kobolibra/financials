@@ -5,7 +5,7 @@
   "model": "Dot root AI (model identifier not exposed)",
   "decision": "PASS",
   "p0": false,
-  "manifest_sha256": "c1a7a8b06b5a6cb2456f2bb2974df52a2d6ff59b72dc79303d116065698833e0",
+  "manifest_sha256": "fe87ddffb7a22d4a4d3f670d473426094382433718e17757686185070879f8d5",
   "figures": {
     "bank-profit-flow": {
       "evidence": "集团本期1615.82亿流入，经营费430.16、信用减值450.89、其他支出19.86、714.91营业利润按面积呈现，手机有上下金额表。",
@@ -85,5 +85,14 @@
         "V6": 2
       }
     }
+  },
+  "navigation_delta_review": {
+    "prior_actual_visual_receipt_sha256": "dfff570258925cd09902d993523520b52ea7618463ae7360869f6c34b9c586ba",
+    "old_html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+    "new_html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
+    "figure_png_exact_matches": 24,
+    "figure_svg_exact_matches": 24,
+    "reviewed_header_footer_1440_chromium_375_webkit": true,
+    "scope": "在原已逐图独立视觉审核基础上，仅精确重审真实新导航改动：顶栏和原件页脚返回链接清晰完整，手机与桌面实际显示无碰撞；逆向还原两个链接后完整HTML逐字节相同，所有图证与原件研究稿逐字节相同。"
   }
 }

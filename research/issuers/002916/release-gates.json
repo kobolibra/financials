@@ -23,7 +23,7 @@
     "proof": "research/issuers/002916/figure-briefs.json",
     "scope": "源格绑定本期合并收入及实际损益分支，全图金额闭合；非产品净利润分摊或现金流。"
   },
-  "published_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+  "published_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
   "gates": {
     "PDF_BYTES": {
       "status": "PASS",
@@ -98,11 +98,20 @@
   },
   "source_first_review": {
     "path": "research/issuers/002916/source-first-review",
-    "manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
-    "bound_receipt_sha256": "4402c151e077bcd10c374e69b4b8645a58a3db9ebfdeff6c77ea6294dce2e67d",
-    "strict_ai_sha256": "37351aa1c2314b92c91858989055049fd9885278efbfa158ed2720e1fedd43fb",
+    "manifest_sha256": "898ee0b36e18fdad69b418a4d072e2efa774d2ec930557ee43cb1f56046cf172",
+    "bound_receipt_sha256": "3bec5dcaf5575d219a12c8f69e9cc9c8402bb802b4c937c80002d73df8b9de11",
+    "strict_ai_sha256": "ec5349a2b28b15277a5c2d71fd3a7ca6b3112ae5d4ea9735ee8c2496b9e9d821",
     "status": "AI_FINANCE_AND_VISUAL_PASS_HUMAN_NOT_CHECKED",
-    "reviewed_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "reviewed_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
     "route_qa": "research/issuers/002916/route-qa.json"
+  },
+  "navigation_revision": {
+    "previous_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "previous_manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+    "change": "Only existing canonical return anchors restored in header and footer. All audited body markup and figures remain identical.",
+    "individual_figure_pngs": 48,
+    "individual_figure_svgs": 48,
+    "local_return_proof": "research/issuers/002916/route-qa.json",
+    "review_status": "CURRENT_INDEPENDENT_AI_FINANCE_AND_VISUAL_REBOUND"
   }
 }

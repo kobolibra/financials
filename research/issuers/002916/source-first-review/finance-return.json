@@ -5,7 +5,7 @@
   "model": "gpt-6.2-astra",
   "decision": "PASS",
   "p0": false,
-  "manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+  "manifest_sha256": "898ee0b36e18fdad69b418a4d072e2efa774d2ec930557ee43cb1f56046cf172",
   "figures": {
     "profit-formation": {
       "evidence": "原件15–16、49–50页：五类收入拼回152.9636亿元；减成本105.5221亿元为毛利47.4415亿元；营业利润25.4443亿元，经营业外与税项为合并22.5442亿元，再减少数股东0.0296亿元，归母22.5146亿元。",
@@ -151,5 +151,13 @@
         "R5": 3
       }
     }
+  },
+  "rebind_evidence": {
+    "previous_review_sha256": "05ca7711909b9c05c6eb02de0729c2a173ab29612212d8e91ebc4f9a47c4dac1",
+    "previous_manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+    "old_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "new_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+    "assessment": "Direct byte comparison of source, brief, editorial manifest, figure data, figure images and SVG; HTML only changes top/bottom return-to-catalog links. Prior source evidence and R scores remain applicable; no new human attestation.",
+    "unchanged_figure_files": 96
   }
 }

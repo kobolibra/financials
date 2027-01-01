@@ -1,7 +1,7 @@
 {
   "browser": "chromium",
   "version": "140.0.7339.16",
-  "sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+  "sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
   "viewports": [
     {
       "width": 1440,
