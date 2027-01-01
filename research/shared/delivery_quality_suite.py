@@ -72,6 +72,27 @@ def source_preview_evidence_errors(issuer, html_sha, record, receipt, *, engine=
                 break
     return errors
 
+def source_preview_browser_file(root, dossier, record):
+    """Locate the actual archived receipt, not a historical visual placeholder.
+
+    The source-first release contract independently verifies the whole packet
+    and both reviewers; this reader additionally rejects cross-issuer paths.
+    """
+    if 'source_first_review' not in record:
+        return dossier / 'visual-qa/result.json'
+    desc = record['source_first_review']
+    rel = desc.get('path') if isinstance(desc, dict) else None
+    if not isinstance(rel, str) or not rel or Path(rel).is_absolute():
+        raise ValueError('NEW_SOURCE_PREVIEW_BROWSER_PATH_INVALID')
+    proof = (root / rel).resolve()
+    if proof.parent != dossier.resolve() or not proof.is_relative_to(root.resolve()):
+        raise ValueError('NEW_SOURCE_PREVIEW_BROWSER_PATH_INVALID')
+    browser = (proof / 'visual-qa/chromium/browser.json').resolve()
+    if not browser.is_relative_to(proof):
+        raise ValueError('NEW_SOURCE_PREVIEW_BROWSER_PATH_INVALID')
+    return browser
+
+
 def run(out):
     # Rebuild the four V10 articles from independently re-downloaded original
     # bytes as part of this existing source/browser job, not a static receipt.
@@ -127,10 +148,12 @@ def run(out):
             continue
         dossier=ROOT/'research/issuers'/code
         gate_file=dossier/'release-gates.json'
-        browser_file=dossier/'visual-qa/result.json'
-        if not gate_file.is_file() or not browser_file.is_file():
+        if not gate_file.is_file():
             raise ValueError('NEW_ISSUER_WITHOUT_CURRENT_SOURCE_PREVIEW_EVIDENCE '+code)
         record=json.loads(gate_file.read_text(encoding='utf8'))
+        browser_file=source_preview_browser_file(ROOT,dossier,record)
+        if not browser_file.is_file():
+            raise ValueError('NEW_ISSUER_WITHOUT_CURRENT_SOURCE_PREVIEW_EVIDENCE '+code)
         receipt=json.loads(browser_file.read_text(encoding='utf8'))
         errors=validate_release(ROOT,issuer,record)
         errors+=source_preview_evidence_errors(issuer,html_sha,record,receipt)
