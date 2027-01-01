@@ -56,7 +56,7 @@ Contract version: 10.14.0
 3. 根据 [作者蓝图合同](templates/author-plan.schema.json) 将 `author-plan.draft.json` 另存到工作目录，写明 `reading`、论证、选图、表格归属和验证条件。用 `author-options.json` 和两份 `*.baseline.json` 选择现有组件。可从同口径源格自由组成新变动量和对照，不能手填数值或评审。按 [交付蓝图](playbooks/10_DELIVERY_BLUEPRINT.md#offline) 逐项核实。
 4. 对同一原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/authored --deliver --formal --source-map work/map.json --author-plan work/plan.json`。每步使用空输出目录。无需补充表格的研究可在发现及正式阶段同时省略 `--source-map`。以生成的内层稿和严格回执为准，检查每项标题、数据、原页、真实显示和导出。作者负责实际自评，独立财经和视觉审核由非作者完成。不因候审或同行不足自行签发。
 
-遇到行业特有的非货币经营数据、单季与累计摘要、独立列报的存量项目，而自动合并报表账本未覆盖时，用 `source-map.v1` 的 `disclosure` 表补充原件证据。定位 `[物理页,表格,行]`、实际表头、两数据列、原行及必要父级、原文单位与期间, 不填数值。`cumulative_growth` 区分增长百分比与指标百分点；如只报告当期与同比，不倒推上年精确值。`partial_money` 单季与累计分列，`stock_money` 期末与年初分列；同期间金额勾稽可指定无常数的 `identities`，逐列复算。将表交给相关图的 `panels`；不把不同单位、经营量或余额当作金额桥的可加和分项。原件未支持的经营归因仍写明限制。
+遇到行业特有的非货币经营数据、单季与累计摘要、独立列报的存量项目，而自动合并报表账本未覆盖时，用 `source-map.v1` 的 `disclosure` 表补充原件证据。定位 `[物理页,表格,行]`（该通道的表格序号由 `selected_disclosures.disclosure_grids(page)` 给出，只计含标签及至少两独立物理数据列的表）、实际表头、两数据列、原行及必要父级、原文单位与期间, 不填数值。`cumulative_growth` 区分增长百分比与指标百分点；如只报告当期与同比，不倒推上年精确值。`partial_money` 单季与累计分列，`stock_money` 期末与年初分列；同期间金额勾稽可指定无常数的 `identities`，逐列复算。将表交给相关图的 `panels`；不把不同单位、经营量或余额当作金额桥的可加和分项。原件未支持的经营归因仍写明限制。
 
 作者改写同比金额桥时，每个前提须有同口径双期证据，末句要问到实际终点。例如“营业收入微增，营业利润为何下降？”要求营收小计为正、营业利润变动为负。费用按原表金额判断升降。金额桥不回答变动率或占比，不在图题手写数值。无法核实前提时用“营业利润如何变化？”等中性问题，具体推断放入带出处的正文。主体和比较期由合并账本生成。跨到营业利润且扣除营业支出合计时，先分别核对两期收入分项，再显示营收变动小计。若只问营收，应选择止于营收的桥。不得用营业利润合计回答营收问题。
 

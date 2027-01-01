@@ -17,6 +17,21 @@ def check(ok, label):
         raise ValueError('DISCLOSURE_' + label)
 
 
+def disclosure_grids(page):
+    """Index only grids that can express the mandatory two distinct values.
+
+    A parser version may also surface a physically unrelated two-column
+    continuation fragment. It cannot satisfy a disclosure map (one label and
+    two independent value columns). Such grids do not occupy an index in
+    this mapping lane; all usable physical rows and their boxes are retained.
+    """
+    def eligible(row):
+        boxes = [box for box in row["boxes"] if box and box[0] < box[2]]
+        return len(boxes) >= 3 and all(a[2] <= b[0] for a, b in zip(boxes, boxes[1:]))
+
+    return [(prefix, rows) for prefix, rows in ruled(page) if any(eligible(row) for row in rows)]
+
+
 def read(doc, spec, issuer):
     check(set(spec) in ({'basis','id','title','kind','rows'},{'basis','id','title','kind','rows','identities'}) and
           spec['kind'] in {'cumulative_growth','partial_money','stock_money'} and
@@ -27,7 +42,7 @@ def read(doc, spec, issuer):
     def ref(loc):
         p,g,r=loc
         check(all(type(i) is int for i in loc) and 1<=p<=len(doc) and g>=0 and r>=0,'REF')
-        if p not in cache:cache[p]=ruled(doc[p-1])
+        if p not in cache:cache[p]=disclosure_grids(doc[p-1])
         pre,rows=cache[p][g]
         check(r<len(rows),'ROW')
         return pre, rows[r], rows
