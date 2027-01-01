@@ -103,6 +103,14 @@ class Review(unittest.TestCase):
             bad["facts"]["other" + s]["yuan"] = "0.01"
             with self.assertRaisesRegex(ValueError, "CONVERSION_COLUMNS"):
                 cash_conversion(bad, {})
+        offset = deepcopy(l)
+        offset["facts"]["net_profit"]["yuan"] = "0"
+        offset["facts"]["cfo"]["yuan"] = "110"
+        claims = {}
+        chart = cash_conversion(offset, claims)
+        self.assertNotIn("conversion_share", claims)
+        self.assertNotIn("%", chart["analysis"])
+        self.assertEqual(amount(offset, claims["conversion_wc"]["expression"]), 36)
         l["cash_reconciliation_keys"].append(keys[0])
         with self.assertRaisesRegex(ValueError, "CONVERSION_BASIS"):
             cash_conversion(l, {})

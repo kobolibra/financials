@@ -158,7 +158,7 @@ def select(ledger, book, notes):
         )
         if can_split and max(abs(delta(k)) for k in WC) >= abs(delta('net_profit')):
             mode, target = 'conversion', 'cfo'
-            question = '现金变化，利润和营运资金各占多少？'
+            question = '经营现金为何与利润反向变化？' if delta('net_profit') * delta('cfo') < 0 else '利润与营运资金怎样影响经营现金？'
             rows = [line('net_profit'), *[line(k) for k in WC]]
             others = [[k, 1] for k in keys if k not in WC]
             if others:
@@ -231,7 +231,9 @@ def select(ledger, book, notes):
         rival_text = '若税前经营变化占主导，利润总额的变动就应更大。实际税费变动的绝对额超过了税前变动。'
     if mode == 'conversion':
         rival_text += (
-            '若利润增长足以解释全部变化，营运资金项应当次要。实际须把应收、应付及存货逐项剔出再判断。'
+            '净利润与经营现金变化方向相反。应收、应付及存货的调节能改变当期现金表现，不能据此推断盈利改善。'
+            if delta('net_profit') * delta('cfo') < 0 else
+            '逐项固定应收、应付及存货调节，检验经营现金的变化是否主要来自利润。'
             if abs(delta('net_profit')) < abs(impact(driver))
             else '利润贡献也应与三项营运资金净影响比较。'
         )

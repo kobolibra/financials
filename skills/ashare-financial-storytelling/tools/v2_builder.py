@@ -695,8 +695,8 @@ def operating_tables(notes, ident):
     def yi(n):
         return f"{D(n)/10**8:,.2f}"
 
-    if ident=='attribution' and 'broker_risk' in notes:
-        tables.append(notes['broker_risk'])
+    if ident=='cash-boundary' and 'broker_flows' in notes:
+        tables.append(notes['broker_flows'])
     if ident == 'margin-transmission':
         for grid in notes.get('mix', []):
             if len(grid['rows']) < 2:
@@ -831,7 +831,8 @@ def cmd_apply(a):
                 from financial_scope import broker_notes,verify
                 with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
                     verify(ledger,pdf)
-                lines,grid=broker_notes(ledger)
+                lines,grid,flows=broker_notes(ledger)
+                verified_notes['broker_flows']=flows
                 quotes.update(lines)
                 verified_notes['broker_risk']=grid
             elif calc=='futures_notes':
@@ -967,6 +968,8 @@ def cmd_apply(a):
             require_source_coverage(ledger, story['figures'])
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
+    if offline and 'broker_risk' in verified_notes:
+        story['parent_risk']=verified_notes['broker_risk']
     story['design'] = 'EDITORIAL_V2'
     story['capability_plan'] = capability_plan  # verified from the ledger, NOT the editable draft
     story['research_evidence_gate'] = {

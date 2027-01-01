@@ -127,6 +127,8 @@ def research(ledger, claims, segments):
     if reversal:
         challenge += "由增转降。" if profit > 0 else "由降转增。"
     test = (
+        "下期若薪酬节约收窄，检验毛利改善能否抵消这部分支撑的减弱。"
+        if pay < 0 and profit <= 0 else
         "下期若薪酬节约减少，复核其他项目能否独立支撑营业利润增长。"
         if pay < 0
         else "下期若薪酬增量缩小，复核营业利润能否随之改善。"

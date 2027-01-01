@@ -166,8 +166,8 @@ class ProductAndBrokerEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'COVERAGE_DRIFT'):
             capital_rows(rows,D(1000),'母公司净资本及风险控制指标')
 
-    def test_securities_parent_and_period_pollution(self):
-        from financial_scope import securities_components, RISKS
+    def broker(self):
+        from financial_scope import RISKS
         from test_fin6_generalization import fact,SHA
         ledger=dict(source=dict(original_bytes_sha256=SHA),
                     issuer=dict(statement_format='securities',filing_sha256=SHA,
@@ -179,15 +179,27 @@ class ProductAndBrokerEvidence(unittest.TestCase):
             for i,(key,v) in enumerate(dict(total_rev=100,nii=20,fin_interest_income=25,
                     fin_interest_expense=5,fee_net=60,brokerage_fee=28,underwriting_fee=12,
                     asset_management_fee=10,investment_income=30,fair_value=-10,opex_total=40,
-                    admin_fin=35,operating_profit=60,pretax=60,net_profit=54,parent_net=54,cfo=80).items()):
+                    admin_fin=35,operating_profit=60,nonop_income=2,nonop_expense=2,pretax=60,
+                    income_tax=6,net_profit=54,parent_net=54,nci=0,other_op_in=90,op_inflow=90,
+                    fincf_margin_financing_out=10,op_outflow=10,cfo=80).items()):
                 entry=f[key+suffix]=fact(v,period,7)
-                entry['table']='合并现金流量表' if key=='cfo' else '合并利润表'
+                entry['table']='合并现金流量表' if key in ('other_op_in','op_inflow','fincf_margin_financing_out','op_outflow','cfo') else '合并利润表'
                 entry['source_cells'][0]['bbox'][1]=i
+        return ledger
+
+    def test_securities_parent_and_period_pollution(self):
+        from financial_scope import securities_components
+        ledger=self.broker()
+        f=ledger['facts']
         total,parts=securities_components(ledger)
         self.assertEqual(total,'total_rev')
         self.assertEqual({k for k,_,_ in parts},{'fee_net','nii','investment_income','fair_value'})
         for k,field,bad in [('fee_net','period','2025Q3'),('brokerage_fee','scope','parent'),
-                            ('fair_value_prior','yuan','10'),('underwriting_fee','table','母公司利润表')]:
+                            ('fair_value_prior','yuan','10'),('underwriting_fee','table','母公司利润表'),
+                            ('nonop_expense_prior','yuan','2.01'),('income_tax','yuan','6.01'),
+                            ('nci_prior','yuan','1'),('op_outflow_prior','yuan','9.99'),
+                            ('fincf_margin_financing_out','scope','parent'),
+                            ('fincf_margin_financing_out_prior','period','2024Q3')]:
             with self.subTest(k=k):
                 before=f[k][field]
                 f[k][field]=bad
@@ -197,6 +209,63 @@ class ProductAndBrokerEvidence(unittest.TestCase):
         f['brokerage_fee']['source_cells'][0]['bbox'][1]=1
         with self.assertRaisesRegex(ValueError,'HIERARCHY'):
             securities_components(ledger)
+
+    def test_margin_financing_is_not_interbank_lending(self):
+        from statement_extract import CANON_RE, norm
+        def keys(label):
+            return [k for k,stmt,rx,_ in CANON_RE if stmt=='cf' and rx.match(norm(label))]
+        self.assertEqual(keys('融出资金净增加额'),['fincf_margin_financing_out'])
+        self.assertEqual(keys('拆出资金净增加额'),['fincf_lent_funds_out'])
+        self.assertEqual(keys('融出资金净减少额'),['fincf_margin_financing_in'])
+        self.assertEqual(keys('拆入资金净减少额'),['fincf_borrowed_funds_out'])
+        for text in ('融出资金','融出资金净增加额减少所致','其中：融出资金净增加额同比变化'):
+            self.assertEqual(keys(text),[])
+
+    def test_cash_direction_and_one_sided_disclosure(self):
+        from financial_scope import cash_breakdown, cash_grid, securities_components
+        from copy import deepcopy
+        l=self.broker()
+        f=l['facts']
+        f['fincf_margin_financing_out']['label']='融出资金净增加额'
+        f['other_op_in']['label']='其他经营流入'
+        for k in ('fincf_margin_financing_out','op_outflow'):
+            f[k]['yuan']='3'
+        f['cfo']['yuan']='87'
+        securities_components(l)
+        self.assertEqual(cash_breakdown(l)[0][0], ('fincf_margin_financing_out',-1,7))
+        f['fincf_borrowed_funds_out_prior']=deepcopy(f['fincf_margin_financing_out_prior'])
+        f['fincf_borrowed_funds_out_prior'].update(label='拆入资金净减少额（比较期）',yuan='6')
+        f['fincf_margin_financing_out_prior']['yuan']='4'
+        paired,rest=cash_breakdown(l)
+        self.assertEqual(paired[0][2],1)
+        self.assertEqual(rest,[(-1,[0,6],[[],['fincf_borrowed_funds_out_prior']])])
+        self.assertNotIn('fincf_borrowed_funds_out',f)
+        self.assertIn('拆入资金净减少额',cash_grid(l)['rows'][-2][0])
+        f['fincf_borrowed_funds_out_prior']['yuan']='6.01'
+        with self.assertRaisesRegex(ValueError,'CASH_UNMAPPED'):
+            securities_components(l)
+        del f['fincf_borrowed_funds_out_prior']
+        with self.assertRaisesRegex(ValueError,'CASH_UNMAPPED'):
+            securities_components(l)
+
+    def test_counterfactual_follows_winning_line_and_direction(self):
+        from financial_scope import revenue_test, parent_bridge, securities_components
+        from source_publication import amount
+        l=self.broker()
+        _,rows=securities_components(l)
+        f=l['facts']
+        for mark,fee,expected,word in [(8,-3,'fair_value','增长'),(3,-11,'fee_net','下降'),
+                                        (7,7,'fee_net','并列'),(3,-3,'fee_net','抵消')]:
+            for k,change in [('fair_value',mark),('fee_net',fee),('total_rev',mark+fee)]:
+                f[k]['yuan']=str(D(f[k+'_prior']['yuan'])+change)
+            lead,name,impact,held,title=revenue_test(l,rows)
+            self.assertEqual(lead,expected)
+            self.assertEqual(held,mark+fee-impact)
+            self.assertIn(word,title)
+        for k,d in [('total_rev',30),('opex_total',12),('nonop_income',2),('nonop_expense',3),
+                    ('income_tax',5),('nci',1)]:
+            f[k]['yuan']=str(D(f[k+'_prior']['yuan'])+d)
+        self.assertEqual([amount(l,row[1]) for row in parent_bridge()[1:-1]], [30,-12,-1,-5,-1])
 
     def test_measured_long_label_preserves_name(self):
         from income_flow_v3 import source_lines

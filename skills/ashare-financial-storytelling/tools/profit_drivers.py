@@ -708,7 +708,7 @@ def apply_disclosures(ledger, draft, quotes):
     claims = article.get("quantified_claims", {})
     if (
         focus
-        and {"conversion_wc", "conversion_profit", "conversion_total", "conversion_share"} <= claims.keys()
+        and {"conversion_wc", "conversion_profit", "conversion_total"} <= claims.keys()
     ):
         from delivery_research import WC
 
@@ -727,8 +727,9 @@ def apply_disclosures(ledger, draft, quotes):
             article["metrics"] = metrics
             article["deck"] = (
                 "经营现金同比变动 {{lead_conversion_total}} 亿元，三项营运资金调节合计贡献 "
-                "{{lead_conversion_wc}} 亿元，占增量的 {{conversion_share}}%。"
-                "合并净利润贡献 {{lead_conversion_profit}} 亿元。"
+                "{{lead_conversion_wc}} 亿元"
+                + ("，占增量的 {{conversion_share}}%。" if "conversion_share" in claims else "。")
+                + "合并净利润贡献 {{lead_conversion_profit}} 亿元。"
             )
             claims["lead_driver"] = dict(
                 expression=[[key, 1], [key + "_prior", -1]], scale=100000000, decimals=2, signed=True

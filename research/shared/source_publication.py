@@ -915,6 +915,29 @@ def validate_figure_copy(story):
             raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
 
 
+def parent_risk_chart(grid):
+    """Render a separate stock comparison. Ratios never share the amount axis."""
+    amounts=[[D(x) for x in pair] for pair in grid['amount_bars']]
+    peak=max(max(pair) for pair in amounts)
+    if peak<=0 or any(v<0 for pair in amounts for v in pair):
+        raise ValueError('PARENT_RISK_BAR_DOMAIN')
+    bars=[]
+    for row,pair in zip(grid['rows'],amounts):
+        bars.append('<h3>'+H(row[0])+'</h3>')
+        for date,value,amount,color in zip(grid['labels'][1:],row[1:],pair,('#8596a4','#106960')):
+            bars.append(f'<div style="display:grid;grid-template-columns:6em 1fr 5em;gap:.5em;align-items:center;font:14px/2 system-ui">'
+                        f'<span>{H(date)}</span><div style="background:#e0e8eb"><div style="height:12px;background:{color};width:{amount*100/peak:.6f}%"></div></div>'
+                        f'<strong style="text-align:right">{H(value)}</strong></div>')
+    headers=''.join('<th scope="col">'+H(x)+'</th>' for x in grid['labels'])
+    ratios=''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join(
+        '<td class="number">'+H(x)+'</td>' for x in row[1:])+'</tr>' for row in grid['rows'][2:])
+    return ('<section id="parent-risk" class="essay"><div class="eyebrow">'+H(grid['title'])+
+            '</div><h2>净资本与风险资本准备，哪项变化更快？</h2>'+''.join(bars)+
+            '<p>'+H(grid['comment'])+'</p><div class="table-scroll economics"><table><thead><tr>'+headers+
+            '</tr></thead><tbody>'+ratios+'</tbody></table></div><small>报告第'+str(grid['pages'][0])+
+            '页 · 两项金额共用零起点和比例。风险覆盖率为净资本除以各项风险资本准备之和。</small></section>')
+
+
 def publish(folder,out=None,*,catalog_report=False):
     folder=Path(folder);ledger=read(folder/'source-ledger.json');story=read(folder/'publication.json');qa=validate(ledger,story);story=expand_claims(story,ledger);issuer=ledger['issuer'];code=issuer['code'];source=ledger['source'];parts=[];briefs=[]
     offline = story.get('composition') == 'OFFLINE_RESEARCH_CANDIDATE_V1'
@@ -999,6 +1022,11 @@ def publish(folder,out=None,*,catalog_report=False):
     for s in story['essays']:
         if s.get('after'):placed.setdefault(s['after'],[]).append(essay(s))
     body=''.join(parts[:2])+sections if not placed else None
+    if story.get('parent_risk'):
+        from financial_scope import broker_notes
+        if story['parent_risk']!=broker_notes(ledger)[1]:
+            raise ValueError('PARENT_RISK_CHART_DRIFT')
+        parts[-1]+=parent_risk_chart(story['parent_risk'])
     notes=''.join('<tr><th>'+H(n['theme'])+'</th><td>'+H(n['finding'])+'</td><td>'+H(n['boundary'])+'</td><td>'+''.join('<a href="'+source['official_announcement']+'#page='+str(p)+'">p.'+str(p)+'</a> ' for p in n['pages'])+'</td></tr>' for n in story['notes'])
     nav=''.join('<a href="#'+f['id']+'">'+H(f['nav'])+'</a>' for f in story['figures'])
     if offline and 'reference' in roles:

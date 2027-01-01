@@ -115,7 +115,10 @@ def cash_conversion(ledger,claims):
         claim('conversion_rest',rest)
         detail+='其余已列调节合计 {{conversion_rest}} 亿元。'
     detail+='经营净额合计变化 {{conversion_total}} 亿元。'
-    if level('cfo')>level('cfo','_prior'):
+    net=level('cfo')-level('cfo','_prior')
+    working=sum(level(k)-level(k,'_prior') for k in WC)
+    # A net contribution larger than the total reflects offsets, not a share.
+    if 0 < working <= net:
         claims['conversion_share']=dict(expression=terms(WC),denominator=terms(['cfo']),scale=1,multiplier=100,decimals=1)
         detail+='三项营运资金净贡献占变动的 {{conversion_share}}%。'
     return dict(id='effects',family='signed_bridge',nav='经营现金变动',question='利润与营运资金各贡献多少经营现金变动？',

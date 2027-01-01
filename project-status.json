@@ -2,7 +2,7 @@
   "schema_version": 1,
   "updated_date": "2027-01-01",
   "fin6_r14_local_candidate": {
-    "rejected_base": "6b536eeb52fe8d0d13b5c65612fb0849209be79a",
+    "rejected_base": "ef4513456aeea9a544f955bfd232007c197bd037",
     "operating_tests": "skills/ashare-financial-storytelling/tools/test_operating_evidence.py",
     "carry_tests": "skills/ashare-financial-storytelling/tools/test_carry_notes.py",
     "driver_tests": "skills/ashare-financial-storytelling/tools/test_profit_drivers.py",
