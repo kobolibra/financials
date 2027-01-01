@@ -18,11 +18,20 @@
         6,
         6
       ],
-      "issues": [
-        "INDEPENDENT_REVIEW_UNBOUND"
-      ],
+      "issues": [],
       "independent_human_review": "NOT_CHECKED",
-      "public": false
+      "public": false,
+      "bound_ai_review": {
+        "finance": "PASS",
+        "visual": "PASS",
+        "verdict": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+        "manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+        "bound_receipt_sha256": "4402c151e077bcd10c374e69b4b8645a58a3db9ebfdeff6c77ea6294dce2e67d",
+        "strict_ai_sha256": "37351aa1c2314b92c91858989055049fd9885278efbfa158ed2720e1fedd43fb",
+        "blockers": 0,
+        "revisions": 0,
+        "publication_authorized": false
+      }
     },
     {
       "issuer": "601166",
@@ -41,11 +50,20 @@
         3,
         3
       ],
-      "issues": [
-        "INDEPENDENT_REVIEW_UNBOUND"
-      ],
+      "issues": [],
       "independent_human_review": "NOT_CHECKED",
-      "public": false
+      "public": false,
+      "bound_ai_review": {
+        "finance": "PASS",
+        "visual": "PASS",
+        "verdict": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+        "manifest_sha256": "c1a7a8b06b5a6cb2456f2bb2974df52a2d6ff59b72dc79303d116065698833e0",
+        "bound_receipt_sha256": "fb02df965bdb80ec6717bf26366c941570d20eacff57fe4bbad523f99533ac2c",
+        "strict_ai_sha256": "c5ae118966f39e58e9c840e685d258d2af65a4f8c0637b183938b74aa57ce45e",
+        "blockers": 0,
+        "revisions": 0,
+        "publication_authorized": false
+      }
     }
   ]
 }
