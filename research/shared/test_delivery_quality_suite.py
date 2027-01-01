@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-from delivery_quality_suite import ROOT, source_preview_evidence_errors
+from delivery_quality_suite import ROOT, source_preview_evidence_errors, source_preview_browser_file
 
 
 def current_source_preview():
@@ -57,6 +57,26 @@ class NewSourcePreviewFigureContractTests(unittest.TestCase):
         record["unmerged_candidate"]["promotion_status"] = "LIVE"
         self.assertIn("NEW_SOURCE_PREVIEW_STALE_HTML_SHA",
                       source_preview_evidence_errors(issuer, sha, record, receipt))
+
+    def test_source_first_actual_receipts_are_selected_not_old_placeholders(self):
+        catalog=json.loads((ROOT/'site/research_catalog.json').read_text(encoding='utf8'))
+        for issuer in catalog['issuers']:
+            folder=ROOT/'research/issuers'/issuer['code']
+            gate=folder/'release-gates.json'
+            if not gate.exists():
+                continue
+            record=json.loads(gate.read_text(encoding='utf8'))
+            if 'source_first_review' not in record:
+                continue
+            sha=hashlib.sha256((ROOT/'public'/issuer['href'].lstrip('/')).read_bytes()).hexdigest()
+            with self.subTest(issuer=issuer['code']):
+                path=source_preview_browser_file(ROOT,folder,record)
+                self.assertEqual(source_preview_evidence_errors(issuer,sha,record,json.loads(path.read_text())),[])
+                for poison in ('/tmp', 'research/issuers/other/source-first-review'):
+                    hostile=copy.deepcopy(record)
+                    hostile['source_first_review']['path']=poison
+                    with self.assertRaisesRegex(ValueError,'NEW_SOURCE_PREVIEW_BROWSER_PATH_INVALID'):
+                        source_preview_browser_file(ROOT,folder,hostile)
 
     def test_fresh_browser_must_match_its_own_engine_and_widths(self):
         issuer,sha,record,receipt=current_source_preview()

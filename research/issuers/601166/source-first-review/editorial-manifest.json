@@ -1,0 +1,65 @@
+{
+  "editorial": {
+    "figures": [
+      {
+        "index": 0,
+        "id": "bank-profit-flow",
+        "title": "本期收入中，多少在信用成本和其他支出后留下？",
+        "role": "primary",
+        "rationale": "EDITORIAL_V2 图族：银行利润桑基",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 1,
+        "id": "operating-drivers",
+        "title": "营业收入微增，营业利润为何下降？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：营业利润变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
+        "id": "nii-change",
+        "title": "利息支出下降，净利息收入为何仍减少？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：净利息收入变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 3,
+        "id": "parent-profit-change",
+        "title": "营业利润回落，归母净利润如何变化？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：归母净利润变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 4,
+        "id": "performance",
+        "title": "不良率持平，能否说明信用压力没有加重？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：损益与盈利",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
+        "id": "balances",
+        "title": "总资本充足率回升，为什么核心资本率仍下降？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：期末余额",
+        "summary": false,
+        "focus": []
+      }
+    ],
+    "hero_position": "first"
+  },
+  "issuer": "601166",
+  "period": "20269M",
+  "source_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+  "schema": "financials.offline_editorial.v1"
+}

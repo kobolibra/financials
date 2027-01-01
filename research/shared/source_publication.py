@@ -1278,7 +1278,7 @@ def publish(folder,out=None,*,catalog_report=False):
                     # The portal already enhances its embedded document once.
                     reader = 'if (window.top === window) {\n' + reader + '\n}'
                 html = html.replace('</body>', '<script>'+reader+'</script></body>', 1)
-        if not catalog_report:
+        if not catalog_report and story.get('publication_navigation') != 'CATALOG_RETURN_V1':
             html = html.replace('<a href="/#companies">← 返回公司研究目录</a>', '<a href="#notes">核对原始披露</a>')
             html = html.replace('<a href="/#companies">返回同一公司研究目录</a>', '')
         html = html.replace('<footer>', '<footer id="original-source">', 1)

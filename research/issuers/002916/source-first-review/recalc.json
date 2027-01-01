@@ -1,0 +1,55 @@
+{
+  "report_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+  "original_pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "mapping_replay": "MATCH",
+  "source_pages_replayed": [
+    15,
+    16
+  ],
+  "tested_accounting_identities": [
+    {
+      "identity": "资产负债表",
+      "left": "assets",
+      "right": [
+        [
+          "liabilities",
+          1
+        ],
+        [
+          "equity",
+          1
+        ]
+      ],
+      "computed_left": "40741762317.93",
+      "computed_right": "40741762317.93",
+      "difference": "0.00"
+    },
+    {
+      "identity": "税后利润",
+      "left": "net_profit",
+      "right": [
+        [
+          "pretax",
+          1
+        ],
+        [
+          "income_tax",
+          -1
+        ]
+      ],
+      "computed_left": "2254422604.80",
+      "computed_right": "2254422604.80",
+      "difference": "0.00"
+    }
+  ],
+  "author_output": {
+    "status": "PASS",
+    "facts": 262,
+    "accounting_identities": 2,
+    "pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+    "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
+    "html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+    "figures": 12
+  },
+  "claim": "Author replay; reviewers must independently examine material numbers."
+}

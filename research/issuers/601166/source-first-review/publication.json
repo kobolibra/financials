@@ -1,0 +1,1753 @@
+{
+  "figures": [
+    {
+      "question": "本期收入中，多少在信用成本和其他支出后留下？",
+      "id": "bank-profit-flow",
+      "family": "bank_income_sankey",
+      "nav": "银行利润桑基",
+      "eyebrow": "本期合并利润表",
+      "takeaway": "集团前三季度营业收入{{v2y_rev}}亿元，营业支出{{v2y_opex_total}}亿元，留下营业利润{{v2y_operating_profit}}亿元。这张图看本期金额，下一张解释同比增减。",
+      "analysis": "集团净利息收入减少{{v2d_nii_abs}}亿元，手续费及佣金净收入的增加只能弥补部分缺口。其他非息收入在下一图拆开。",
+      "counter": "投资收益可能来自处置，也可能来自持有，不能把两类收益都当成稳定利息。",
+      "trend": "下一期比较净利息和非息收入对增量的贡献，再看营业支出吸收了多少收入。",
+      "identity": "净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。"
+    },
+    {
+      "id": "operating-drivers",
+      "nav": "营业利润变动",
+      "family": "signed_bridge",
+      "eyebrow": "收入分项按贡献绝对值排序 · 再扣营业支出",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
+      "rows": [
+        [
+          "上期营业利润",
+          "operating_profit_prior",
+          "start"
+        ],
+        [
+          "投资收益",
+          [
+            [
+              "investment_income",
+              1
+            ],
+            [
+              "investment_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "公允价值变动损益",
+          [
+            [
+              "fair_value",
+              1
+            ],
+            [
+              "fair_value_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业支出",
+          [
+            [
+              "opex_total",
+              -1
+            ],
+            [
+              "opex_total_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "净利息收入",
+          [
+            [
+              "nii",
+              1
+            ],
+            [
+              "nii_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "手续费及佣金净收入",
+          [
+            [
+              "fee_net",
+              1
+            ],
+            [
+              "fee_net_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "汇兑损益",
+          [
+            [
+              "fx_gain",
+              1
+            ],
+            [
+              "fx_gain_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其他业务收入",
+          [
+            [
+              "other_business_rev",
+              1
+            ],
+            [
+              "other_business_rev_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其他收益",
+          [
+            [
+              "other_income",
+              1
+            ],
+            [
+              "other_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "资产处置收益",
+          [
+            [
+              "asset_disposal",
+              1
+            ],
+            [
+              "asset_disposal_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期营业利润",
+          "operating_profit",
+          "total"
+        ]
+      ],
+      "question": "营业收入微增，营业利润为何下降？",
+      "takeaway": "集团前三季度营业收入同比变动{{v2d_rev}}亿元，营业支出增加{{v2d_opex_total_abs}}亿元，营业利润同比变动{{v2d_operating_profit}}亿元。",
+      "analysis": "投资收益同比增加{{v2d_investment_income_abs}}亿元。投资、估值和汇兑合计由293.63亿元变为309.33亿元，同比变动+15.70亿元。第15页，以摊余成本计量的金融资产终止确认产生的收益同比变动+51.65亿元，占投资收益增幅的70.34%。未核实该分项的管理层解释。只将该项固定在上年同期，投资收益同比变动+21.78亿元，营业利润同比变动-73.67亿元。",
+      "counter": "三项存在关联，但原表未提供逐笔交易匹配，不能把所有估值亏损视作已实现收益的转回。",
+      "trend": "若估值回升但实现收益收缩，比较三项净额与净利息缺口。",
+      "note_pages": [
+        15
+      ],
+      "author_panels": [
+        {
+          "title": "合并损益 · 亿元，合计不另计入收入",
+          "labels": [
+            "项目",
+            "上期",
+            "本期",
+            "同比"
+          ],
+          "rows": [
+            [
+              "投资收益",
+              "268.82",
+              "342.25",
+              "+73.43"
+            ],
+            [
+              "公允价值变动损失收益",
+              "14.39",
+              "-37.33",
+              "-51.72"
+            ],
+            [
+              "汇兑收益",
+              "10.42",
+              "4.41",
+              "-6.01"
+            ],
+            [
+              "合计",
+              "293.63",
+              "309.33",
+              "+15.70"
+            ]
+          ],
+          "pages": [
+            15
+          ],
+          "axis": [
+            3
+          ]
+        },
+        {
+          "title": "投资收益分解 · 亿元",
+          "labels": [
+            "项目",
+            "上期",
+            "本期",
+            "同比变动"
+          ],
+          "rows": [
+            [
+              "以摊余成本计量的金融资产终止确认产生的收益",
+              "71.02",
+              "122.67",
+              "+51.65"
+            ],
+            [
+              "其余（差额）",
+              "197.8",
+              "219.58",
+              "+21.78"
+            ],
+            [
+              "投资收益合计",
+              "268.82",
+              "342.25",
+              "+73.43"
+            ]
+          ],
+          "pages": [
+            15
+          ],
+          "axis": [
+            3
+          ]
+        }
+      ],
+      "bridge_basis": {
+        "direction": -1,
+        "metric": "营业利润",
+        "endpoint": [
+          [
+            "operating_profit",
+            1
+          ]
+        ],
+        "scope": "consolidated",
+        "period": "20269M",
+        "comparison": "20259M",
+        "caption": "集团 · 2026年前三季度同比",
+        "expense_index": 3,
+        "subtotal": "rev"
+      },
+      "identity": "营业收入变动小计减营业支出变动等于营业利润变动，小计不重复计入。"
+    },
+    {
+      "question": "利息支出下降，净利息收入为何仍减少？",
+      "id": "nii-change",
+      "family": "signed_bridge",
+      "nav": "净利息收入变动",
+      "eyebrow": "同期收支贡献",
+      "rows": [
+        [
+          "上期净利息收入",
+          "nii_prior",
+          "start"
+        ],
+        [
+          "利息收入变动",
+          [
+            [
+              "fin_interest_income",
+              1
+            ],
+            [
+              "fin_interest_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "利息支出影响",
+          [
+            [
+              "fin_interest_expense",
+              -1
+            ],
+            [
+              "fin_interest_expense_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期净利息收入",
+          "nii",
+          "total"
+        ]
+      ],
+      "takeaway": "净利息收入同比变动{{v2d_nii}}亿元，负债端只抵消了部分压力。",
+      "analysis": "集团利息收入同比减少{{v2d_fin_interest_income_abs}}亿元，利息支出同比减少{{v2d_fin_interest_expense_abs}}亿元，未能完全抵消。2026年1至9月净息差1.60%，同比下降12个基点；其中第3季度单季1.59%，同比下降9个基点（原件第2页）。同期存款付息率1.40%，同比下降31个基点（原件第7页）。存款只覆盖部分计息负债，不能由收付金额倒推平均余额或重定价贡献。",
+      "counter": "存款付息率走低不等于息差同比走阔，资产端也在重定价。",
+      "trend": "跟踪净息差和生息资产日均规模，区分规模与定价。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
+      "note_pages": [
+        2,
+        7
+      ],
+      "bridge_basis": {
+        "direction": -1,
+        "metric": "净利息收入",
+        "endpoint": [
+          [
+            "nii",
+            1
+          ]
+        ],
+        "scope": "consolidated",
+        "period": "20269M",
+        "comparison": "20259M",
+        "caption": "集团 · 2026年前三季度同比"
+      },
+      "identity": "起点加有符号变动等于终点。"
+    },
+    {
+      "question": "营业利润回落，归母净利润如何变化？",
+      "id": "parent-profit-change",
+      "family": "signed_bridge",
+      "nav": "归母净利润变动",
+      "eyebrow": "两期合并利润表",
+      "rows": [
+        [
+          "上期归母净利润",
+          "parent_net_prior",
+          "start"
+        ],
+        [
+          "净利息收入",
+          [
+            [
+              "nii",
+              1
+            ],
+            [
+              "nii_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "手续费及佣金净收入",
+          [
+            [
+              "fee_net",
+              1
+            ],
+            [
+              "fee_net_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其余非息收入",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "nii",
+              -1
+            ],
+            [
+              "fee_net",
+              -1
+            ],
+            [
+              "rev_prior",
+              -1
+            ],
+            [
+              "nii_prior",
+              1
+            ],
+            [
+              "fee_net_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "信用减值损益",
+          [
+            [
+              "credit_impairment",
+              1
+            ],
+            [
+              "credit_impairment_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其余营业支出",
+          [
+            [
+              "opex_total",
+              -1
+            ],
+            [
+              "credit_impairment",
+              -1
+            ],
+            [
+              "opex_total_prior",
+              1
+            ],
+            [
+              "credit_impairment_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业外收支",
+          [
+            [
+              "nonop_income",
+              1
+            ],
+            [
+              "nonop_expense",
+              -1
+            ],
+            [
+              "nonop_income_prior",
+              -1
+            ],
+            [
+              "nonop_expense_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "所得税",
+          [
+            [
+              "income_tax",
+              -1
+            ],
+            [
+              "income_tax_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "少数股东损益",
+          [
+            [
+              "nci",
+              -1
+            ],
+            [
+              "nci_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期归母净利润",
+          "parent_net",
+          "total"
+        ]
+      ],
+      "takeaway": "集团营业利润减少{{v2d_operating_profit_abs}}亿元，归母净利润减少{{v2d_parent_net_abs}}亿元。两者并非一比一变动。",
+      "analysis": "营业利润变动{{v2d_operating_profit}}亿元。只将信用减值损益固定在同期，营业利润增量变为{{author_hold}}亿元。",
+      "counter": "固定减值是税前敏感性，不能直接套到归母净利润上。",
+      "trend": "若减值同比回落而盈利未修复，再核净息差和费用。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
+      "bridge_basis": {
+        "direction": -1,
+        "metric": "归母净利润",
+        "endpoint": [
+          [
+            "parent_net",
+            1
+          ]
+        ],
+        "scope": "consolidated",
+        "period": "20269M",
+        "comparison": "20259M",
+        "caption": "集团 · 2026年前三季度同比"
+      },
+      "identity": "起点加有符号变动等于终点。"
+    },
+    {
+      "id": "performance",
+      "family": "comparison",
+      "nav": "损益与盈利",
+      "eyebrow": "两期对照",
+      "periods": [
+        "20259M",
+        "20269M"
+      ],
+      "pairs": [
+        [
+          "净利息收入",
+          "nii_prior",
+          "nii"
+        ],
+        [
+          "手续费及佣金净收入",
+          "fee_net_prior",
+          "fee_net"
+        ],
+        [
+          "信用减值损益",
+          "credit_impairment_prior",
+          "credit_impairment"
+        ],
+        [
+          "营业收入",
+          "rev_prior",
+          "rev"
+        ],
+        [
+          "归母净利润",
+          "parent_net_prior",
+          "parent_net"
+        ]
+      ],
+      "question": "不良率持平，能否说明信用压力没有加重？",
+      "takeaway": "关注贷款率走高，表面稳定的不良率需结合拨备看。",
+      "analysis": "信用减值损益同比变动{{v2d_credit_impairment}}亿元。期末关注贷款率1.77%，较上年末上升0.08个百分点（原件第8页）。关注类贷款尚未全部转为不良，不能把占比上升直接折算成新增损失。资产质量中，不良贷款率从1.08%到1.08%，拨备覆盖率从228.41%到222.68%，拨贷比从2.47%到2.40%。",
+      "counter": "集团信用减值涵盖贷款以外资产，不能用贷款不良率解释全部变化。",
+      "trend": "继续跟踪关注类迁徙、核销与拨备变动。",
+      "common_scale": true,
+      "note_pages": [
+        4,
+        8
+      ],
+      "evidence_first": {
+        "source": "author",
+        "match": "资产质量 ·",
+        "columns": [
+          "项目",
+          "上年末",
+          "期末",
+          "变化"
+        ],
+        "label": "集团资产质量 · 变动以百分点计",
+        "reference": "收入与利润表金额对照 · 不是风险比率"
+      },
+      "author_panels": [
+        {
+          "title": "资产质量 · 较上年末变动（百分点）",
+          "labels": [
+            "项目",
+            "上年末",
+            "期末",
+            "变化"
+          ],
+          "rows": [
+            [
+              "不良贷款率",
+              "1.08%",
+              "1.08%",
+              "+0.00"
+            ],
+            [
+              "拨备覆盖率",
+              "228.41%",
+              "222.68%",
+              "-5.73"
+            ],
+            [
+              "拨贷比",
+              "2.47%",
+              "2.40%",
+              "-0.07"
+            ]
+          ],
+          "pages": [
+            4
+          ],
+          "axis": [
+            3
+          ]
+        }
+      ],
+      "identity": "按图例所列期间核对相同项目。"
+    },
+    {
+      "id": "balances",
+      "family": "comparison",
+      "nav": "期末余额",
+      "eyebrow": "两期对照",
+      "periods": [
+        "2025-12-31",
+        "2026-09-30"
+      ],
+      "pairs": [
+        [
+          "发放贷款及垫款账面额",
+          "loans_prior",
+          "loans"
+        ],
+        [
+          "吸收存款账面额",
+          "deposits_prior",
+          "deposits"
+        ]
+      ],
+      "question": "总资本充足率回升，为什么核心资本率仍下降？",
+      "takeaway": "两个口径均出现总资本充足率上升而核心一级资本充足率下降。",
+      "analysis": "合并负债较年初变动{{v2d_liabilities}}亿元。监管资本充足率以风险加权资产为分母，不能用负债规模代替。集团资本净额较上年末变动+1,342.54亿元。核心一级资本充足率从9.70%到9.52%，一级资本充足率从10.64%到10.75%，资本充足率从13.56%到14.26%。母行资本净额较上年末变动+1,312.20亿元。核心一级资本充足率从9.10%到8.93%，一级资本充足率从10.10%到10.21%，资本充足率从13.10%到13.86%。",
+      "counter": "集团和母行有合并范围差异，不能相加或相减估算子公司资本。",
+      "trend": "下期对读资本净额与风险加权资产，检验核心资本的内生补充。",
+      "common_scale": true,
+      "evidence_first": {
+        "source": "author",
+        "match": "资本 ·",
+        "columns": [
+          "项目",
+          "上年末",
+          "期末",
+          "变化"
+        ],
+        "label": "同类资本指标，对照集团与母行 · 变动以百分点计",
+        "reference": "集团贷款与存款的期初、期末账面金额"
+      },
+      "author_panels": [
+        {
+          "title": "集团资本 · 较上年末变动（百分点）",
+          "labels": [
+            "项目",
+            "上年末",
+            "期末",
+            "变化"
+          ],
+          "rows": [
+            [
+              "核心一级资本充足率",
+              "9.70%",
+              "9.52%",
+              "-0.18"
+            ],
+            [
+              "一级资本充足率",
+              "10.64%",
+              "10.75%",
+              "+0.11"
+            ],
+            [
+              "资本充足率",
+              "13.56%",
+              "14.26%",
+              "+0.70"
+            ]
+          ],
+          "pages": [
+            5
+          ],
+          "axis": [
+            3
+          ]
+        },
+        {
+          "title": "母行资本 · 较上年末变动（百分点）",
+          "labels": [
+            "项目",
+            "上年末",
+            "期末",
+            "变化"
+          ],
+          "rows": [
+            [
+              "核心一级资本充足率",
+              "9.10%",
+              "8.93%",
+              "-0.17"
+            ],
+            [
+              "一级资本充足率",
+              "10.10%",
+              "10.21%",
+              "+0.11"
+            ],
+            [
+              "资本充足率",
+              "13.10%",
+              "13.86%",
+              "+0.76"
+            ]
+          ],
+          "pages": [
+            5
+          ],
+          "axis": [
+            3
+          ]
+        }
+      ],
+      "note_pages": [
+        5
+      ],
+      "identity": "按图例所列期间核对相同项目。"
+    }
+  ],
+  "composition": "OFFLINE_RESEARCH_CANDIDATE_V1",
+  "quantified_claims": {
+    "nii": {
+      "expression": [
+        [
+          "nii",
+          1
+        ],
+        [
+          "nii_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "rev": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "fee_net": {
+      "expression": [
+        [
+          "fee_net",
+          1
+        ],
+        [
+          "fee_net_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "credit_impairment": {
+      "expression": [
+        [
+          "credit_impairment",
+          1
+        ],
+        [
+          "credit_impairment_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "parent_net": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "opex_total": {
+      "expression": [
+        [
+          "opex_total",
+          1
+        ],
+        [
+          "opex_total_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "income_tax": {
+      "expression": [
+        [
+          "income_tax",
+          1
+        ],
+        [
+          "income_tax_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "driver": {
+      "expression": [
+        [
+          "fin_interest_income",
+          "1"
+        ],
+        [
+          "fin_interest_income_prior",
+          "-1"
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "rival": {
+      "expression": [
+        [
+          "fin_interest_expense",
+          "-1"
+        ],
+        [
+          "fin_interest_expense_prior",
+          "1"
+        ]
+      ],
+      "scale": 100000000,
+      "decimals": 4,
+      "signed": true
+    },
+    "author_hold": {
+      "expression": [
+        [
+          "operating_profit",
+          1
+        ],
+        [
+          "operating_profit_prior",
+          -1
+        ],
+        [
+          "credit_impairment",
+          -1
+        ],
+        [
+          "credit_impairment_prior",
+          1
+        ]
+      ],
+      "scale": 100000000,
+      "signed": true,
+      "decimals": 2
+    },
+    "author_linked": {
+      "expression": [
+        [
+          "investment_income",
+          1
+        ],
+        [
+          "investment_income_prior",
+          -1
+        ],
+        [
+          "fair_value",
+          1
+        ],
+        [
+          "fair_value_prior",
+          -1
+        ],
+        [
+          "fx_gain",
+          1
+        ],
+        [
+          "fx_gain_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "signed": true,
+      "decimals": 2
+    },
+    "author_interest": {
+      "expression": [
+        [
+          "nii",
+          1
+        ],
+        [
+          "nii_prior",
+          -1
+        ]
+      ],
+      "scale": 100000000,
+      "signed": true,
+      "decimals": 2
+    },
+    "v2d_investment_income": {
+      "expression": [
+        [
+          "investment_income",
+          1
+        ],
+        [
+          "investment_income_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_nii": {
+      "expression": [
+        [
+          "nii",
+          1
+        ],
+        [
+          "nii_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_credit_impairment": {
+      "expression": [
+        [
+          "credit_impairment",
+          1
+        ],
+        [
+          "credit_impairment_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_investment_income_abs": {
+      "expression": [
+        [
+          "investment_income",
+          1
+        ],
+        [
+          "investment_income_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_nii_abs": {
+      "expression": [
+        [
+          "nii",
+          1
+        ],
+        [
+          "nii_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_credit_impairment_abs": {
+      "expression": [
+        [
+          "credit_impairment",
+          1
+        ],
+        [
+          "credit_impairment_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_fair_value": {
+      "expression": [
+        [
+          "fair_value",
+          1
+        ],
+        [
+          "fair_value_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_fx_gain": {
+      "expression": [
+        [
+          "fx_gain",
+          1
+        ],
+        [
+          "fx_gain_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_fair_value_abs": {
+      "expression": [
+        [
+          "fair_value",
+          1
+        ],
+        [
+          "fair_value_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_fx_gain_abs": {
+      "expression": [
+        [
+          "fx_gain",
+          1
+        ],
+        [
+          "fx_gain_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2y_parent_net": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2d_parent_net": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2y_nii": {
+      "expression": [
+        [
+          "nii",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_fee_net": {
+      "expression": [
+        [
+          "fee_net",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_loans": {
+      "expression": [
+        [
+          "loans",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_deposits": {
+      "expression": [
+        [
+          "deposits",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_equity": {
+      "expression": [
+        [
+          "equity",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_rev": {
+      "expression": [
+        [
+          "rev",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_opex_total": {
+      "expression": [
+        [
+          "opex_total",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2y_operating_profit": {
+      "expression": [
+        [
+          "operating_profit",
+          1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2
+    },
+    "v2d_rev": {
+      "expression": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "rev_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_opex_total": {
+      "expression": [
+        [
+          "opex_total",
+          1
+        ],
+        [
+          "opex_total_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_operating_profit": {
+      "expression": [
+        [
+          "operating_profit",
+          1
+        ],
+        [
+          "operating_profit_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_opex_total_abs": {
+      "expression": [
+        [
+          "opex_total",
+          1
+        ],
+        [
+          "opex_total_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_fin_interest_income": {
+      "expression": [
+        [
+          "fin_interest_income",
+          1
+        ],
+        [
+          "fin_interest_income_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_fin_interest_expense": {
+      "expression": [
+        [
+          "fin_interest_expense",
+          1
+        ],
+        [
+          "fin_interest_expense_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    },
+    "v2d_fin_interest_income_abs": {
+      "expression": [
+        [
+          "fin_interest_income",
+          1
+        ],
+        [
+          "fin_interest_income_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_fin_interest_expense_abs": {
+      "expression": [
+        [
+          "fin_interest_expense",
+          1
+        ],
+        [
+          "fin_interest_expense_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_operating_profit_abs": {
+      "expression": [
+        [
+          "operating_profit",
+          1
+        ],
+        [
+          "operating_profit_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_parent_net_abs": {
+      "expression": [
+        [
+          "parent_net",
+          1
+        ],
+        [
+          "parent_net_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "absolute": true
+    },
+    "v2d_liabilities": {
+      "expression": [
+        [
+          "liabilities",
+          1
+        ],
+        [
+          "liabilities_prior",
+          -1
+        ]
+      ],
+      "scale": "100000000",
+      "decimals": 2,
+      "signed": true
+    }
+  },
+  "evidence_spread": "SOURCE_BOUND_V1",
+  "author_research": {
+    "schema": "financials.author_plan.v1",
+    "plan_sha256": "1dc9f07bd340dfd36eb10bdd5d839bc087eb0bbbb16e6658b0d54be567f5ce10",
+    "evidence": "5950ed2d1d0adc52e327802402d33b90522118448cafd678045a7d8df76739d4",
+    "components": {
+      "1b6a64efce130d21aadf66e1": {
+        "decision": "explain",
+        "figure": "operating-drivers",
+        "reason": "终止确认收益占投资收益增量过半，须与同期估值变动区分。"
+      }
+    },
+    "draft": "8ad2256a41ac8776849b8edc7d53c76485e5f6a5c97e63ac3ccb9e62212391c9"
+  },
+  "author_panels": {
+    "operating-drivers": [
+      "关联损益",
+      "投资收益分解 · 以摊余成本计量的金融资产终止确认产生的收益"
+    ],
+    "performance": [
+      "资产质量"
+    ],
+    "balances": [
+      "集团资本",
+      "母行资本"
+    ]
+  },
+  "reader_lens": {
+    "headline": "投资收益跳升，估值和汇兑抵消了大半增量",
+    "keys": [
+      "investment_income",
+      "fair_value",
+      "fx_gain"
+    ],
+    "boundary": "这三项按集团在财报中的关联口径对读。终止确认收益已包括在投资收益中，不能再加；估值变化也不等于同一笔资产的实际亏损。"
+  },
+  "author_comparisons": {},
+  "title": "投资收益增加，归母利润为何反降？",
+  "deck": "前三季度投资收益同比增加{{v2d_investment_income_abs}}亿元，公允价值变动损益和汇兑收益却都回落。三项合计只多出{{author_linked}}亿元，而净利息收入减少{{v2d_nii_abs}}亿元。信用减值损益同比减少{{v2d_credit_impairment_abs}}亿元，费用化的损失比去年同期更高。",
+  "thesis": {
+    "title": "若投资收益增加已经覆盖净利息下滑，为什么净收入没有同步大增？",
+    "body": "投资收益增加{{v2d_investment_income_abs}}亿元，但公允价值变动损益减少{{v2d_fair_value_abs}}亿元，汇兑收益也减少{{v2d_fx_gain_abs}}亿元。公司将这些项目关联列示，单看投资收益会高估非息业务的改善。替代解释是，利润的压力还来自信用成本。若只把信用减值损益固定在同期水平，营业利润同比变动为{{author_hold}}亿元，方向由降转升。"
+  },
+  "metrics": [
+    {
+      "label": "关联损益增量",
+      "value": "{{author_linked}} 亿元",
+      "context": "投资、估值及汇兑合计"
+    },
+    {
+      "label": "信用减值影响",
+      "value": "{{v2d_credit_impairment}} 亿元",
+      "context": "合并利润表同比"
+    },
+    {
+      "label": "归母净利润",
+      "value": "{{v2y_parent_net}} 亿元",
+      "context": "前三季度同比 {{v2d_parent_net}} 亿元"
+    }
+  ],
+  "essays": [
+    {
+      "id": "author-0",
+      "eyebrow": "证据与边界",
+      "title": "实现收益之外，还要扣掉估值与汇兑回落",
+      "after": "operating-drivers",
+      "paragraphs": [
+        "公司把投资、估值和汇兑放在一起解释。三项合计多赚{{author_linked}}亿元，仍少于利息净收入的降幅。终止确认收益已经包含在投资收益内，不再单列相加。",
+        "手续费增长提供了另一层缓冲。公司点名财富销售与托管业务，未披露各自完整金额贡献，不能把增幅直接换算为份额。"
+      ]
+    },
+    {
+      "id": "author-1",
+      "eyebrow": "证据与边界",
+      "title": "资本约束取决于层级",
+      "after": "balances",
+      "paragraphs": [
+        "公司披露永续债发行，同时核心一级资本充足率回落。补充其他层级的资本有助于理解总量与核心指标的分化；单凭发行额无法拆出资本净额与风险加权资产各自贡献。"
+      ]
+    },
+    {
+      "id": "challenge",
+      "eyebrow": "下期验证",
+      "title": "下一期，哪些证据会改变结论？",
+      "after": "end",
+      "paragraphs": [
+        "下期若公允价值损益同比不再下降，或投资增量与估值损失一起收窄，需重算关联净额并与净利息降幅比较。若信用减值压力缓解后营业利润仍下降，转查息差和手续费。"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "theme": "净利息和非息各贡献多少收入？",
+      "pages": [
+        15
+      ],
+      "finding": "本期合并净利息收入 {{v2y_nii}} 亿元、手续费及佣金净收入 {{v2y_fee_net}} 亿元。其余净收入为营业收入扣除两项之差，不是同比增量。",
+      "boundary": "投资与估值分别观察，不把交易损益当作稳定息差。"
+    },
+    {
+      "theme": "本期经营结果如何变化？",
+      "pages": [
+        15,
+        16
+      ],
+      "finding": "营业收入变动 {{rev}} 亿元，归母利润变动 {{parent_net}} 亿元。投资收益和估值变化不能外推为稳定息差。",
+      "boundary": "合并营业收入未扣税费和信用成本。"
+    },
+    {
+      "theme": "收入与归母利润为何不同步？",
+      "pages": [
+        15
+      ],
+      "finding": "营业支出同比变动 {{opex_total}} 亿元，所得税变动 {{income_tax}} 亿元。两项在利润桥中均按减项处理。",
+      "boundary": "归母口径还须扣除少数股东损益。"
+    },
+    {
+      "theme": "信用成本如何影响盈利？",
+      "pages": [
+        12,
+        15
+      ],
+      "finding": "信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。",
+      "boundary": "需结合不良生成、核销与拨备变化。"
+    },
+    {
+      "theme": "净利息收入变化来自规模还是利率？",
+      "pages": [
+        15
+      ],
+      "finding": "利息收入减利息支出逐期核对。支出变动取反，净额占收息比不能替代净息差。",
+      "boundary": "利息净额与净息差的分母不同。"
+    },
+    {
+      "theme": "贷款投放和存款来源如何变化？",
+      "pages": [
+        12,
+        13
+      ],
+      "finding": "期末贷款账面额 {{v2y_loans}} 亿元，吸收存款 {{v2y_deposits}} 亿元。年初余额不能代替日均计息余额。",
+      "boundary": "期末账面值不能代替日均余额。"
+    },
+    {
+      "theme": "资本充足性是否约束扩张？",
+      "pages": [
+        12,
+        14
+      ],
+      "finding": "期末权益 {{v2y_equity}} 亿元。账面权益与监管资本有别，仅凭权益未核实风险加权资产变化，不能据此判断扩表余量。",
+      "boundary": "账面权益不能替代监管资本。"
+    },
+    {
+      "theme": "下一次披露看什么？",
+      "pages": [
+        15
+      ],
+      "finding": "下期比较净利息、手续费与投资收益各自的同比贡献。",
+      "boundary": "比较期和合并范围须一致。"
+    },
+    {
+      "theme": "投资增量来自哪里？",
+      "pages": [
+        15
+      ],
+      "finding": "终止确认收益已计入投资收益。",
+      "boundary": "仅使用集团累计列，不推断交易动机。"
+    },
+    {
+      "theme": "估值为何要合看？",
+      "pages": [
+        4
+      ],
+      "finding": "按公司说明合看投资、估值与汇兑。",
+      "boundary": "未披露逐笔套保对应关系。"
+    },
+    {
+      "theme": "风险缓冲有何变化？",
+      "pages": [
+        4
+      ],
+      "finding": "不良率持平而拨备覆盖率下降。",
+      "boundary": "期末比率不能替代当期减值计提。"
+    },
+    {
+      "theme": "资本改善落在哪一层？",
+      "pages": [
+        5
+      ],
+      "finding": "集团和母行两组资本指标分开比较。",
+      "boundary": "不得以母行替换集团。"
+    },
+    {
+      "theme": "归属口径如何确认？",
+      "pages": [
+        16
+      ],
+      "finding": "集团前列累计归母金额与摘要核对。",
+      "boundary": "不使用母行净利润。"
+    },
+    {
+      "theme": "单季能否代替累计？",
+      "pages": [
+        2
+      ],
+      "finding": "单季降幅和年初至报告期末降幅不同。",
+      "boundary": "下文采用年初至报告期末数。"
+    },
+    {
+      "theme": "负债成本下降为何仍有压力？",
+      "pages": [
+        7
+      ],
+      "finding": "公司将净利息收入下滑联系到资产利率和业务结构。",
+      "boundary": "缺少匹配的双期日均规模，不拆纯价差。"
+    },
+    {
+      "theme": "中收能否缓冲？",
+      "pages": [
+        7
+      ],
+      "finding": "财富销售及托管为披露的手续费增长因素。",
+      "boundary": "不将分项增速当作金额贡献。"
+    },
+    {
+      "theme": "不良率之外看什么？",
+      "pages": [
+        8
+      ],
+      "finding": "关注贷款率较上年末抬升。",
+      "boundary": "贷款分类迁徙还需跟踪。"
+    },
+    {
+      "theme": "如何理解资本层级分化？",
+      "pages": [
+        4
+      ],
+      "finding": "公司将其他权益工具增长联系到永续债发行。",
+      "boundary": "发行额不能等同监管资本净增额。"
+    },
+    {
+      "theme": "单季息差能否代表累计水平？",
+      "pages": [
+        2
+      ],
+      "finding": "单季和累计净息差都低于上年同期，降幅不同。",
+      "boundary": "单季同比降幅小于累计降幅，不能据此认定环比回升。"
+    },
+    {
+      "theme": "存款成本的下降有何依据？",
+      "pages": [
+        7
+      ],
+      "finding": "报告明确披露存款付息率下降，负债成本有所缓解。",
+      "boundary": "存款只是一类计息负债，不能把全部利息支出变动归给存款定价。"
+    }
+  ],
+  "accounting_identities": [
+    {
+      "name": "资产负债表",
+      "left": "assets",
+      "right": [
+        [
+          "liabilities",
+          1
+        ],
+        [
+          "equity",
+          1
+        ]
+      ]
+    },
+    {
+      "name": "税后利润",
+      "left": "net_profit",
+      "right": [
+        [
+          "pretax",
+          1
+        ],
+        [
+          "income_tax",
+          -1
+        ]
+      ]
+    }
+  ],
+  "design": "EDITORIAL_V2",
+  "capability_plan": {
+    "schema": "financials.research_capabilities.v1",
+    "issuer": "601166",
+    "fiscal_period": "20269M",
+    "fiscal_period_label": "2026年前三季度",
+    "sector_route": "bank",
+    "period_basis": {
+      "flow_current": "20269M",
+      "flow_prior": "20259M",
+      "stock_current": "2026-09-30",
+      "stock_prior": "2025-12-31",
+      "flow_comparison": "SAME_CUMULATIVE_PERIOD_YOY",
+      "stock_comparison": "REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY"
+    },
+    "source_pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+    "source_gate": "HASH_RECORDED_BYTES_NOT_REVERIFIED",
+    "publication_route": "BANK_V2_AUTHORING_CANDIDATE",
+    "blockers": [],
+    "visual_candidates": [
+      {
+        "family": "comparison",
+        "question": "净利息、非息及信用成本如何分化？",
+        "evidence": [
+          "nii",
+          "rev",
+          "parent_net",
+          "fee_net",
+          "credit_impairment",
+          "admin_fin",
+          "fin_interest_income",
+          "fin_interest_expense",
+          "loans",
+          "deposits",
+          "assets",
+          "equity"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Comparable income periods and separately dated balance snapshots"
+      },
+      {
+        "family": "signed_bridge",
+        "question": "利息收入和支出如何形成净利息收入？",
+        "evidence": [
+          "nii",
+          "rev",
+          "parent_net",
+          "fee_net",
+          "credit_impairment",
+          "admin_fin",
+          "fin_interest_income",
+          "fin_interest_expense"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Source-closed signed bridge with no duplicate interest expense"
+      }
+    ],
+    "research_questions": [
+      {
+        "id": "NET_INTEREST_ECONOMICS",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "nii"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "NII is not interest income; NIM needs average earning assets"
+      },
+      {
+        "id": "ASSET_QUALITY",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "loans"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Nonperforming ratio, provisioning and writeoffs require own disclosures"
+      },
+      {
+        "id": "FUNDING_AND_CAPITAL",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "deposits"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Deposit structure, LCR and regulatory capital require separate disclosure"
+      }
+    ],
+    "independent_financial_and_visual_review": "NOT_CHECKED",
+    "complete_footnote_materiality_review": "NOT_CHECKED",
+    "production_source_byte_and_browser_acceptance": "NOT_CHECKED",
+    "automatic_delivery": {
+      "status": "FORMAL_ONLY",
+      "formal_candidate": "BANK_SOURCE_REPLAY_REQUIRED",
+      "reason": "BANK_REQUIRES_FORMAL_SOURCE_AND_BROWSER_AUDIT"
+    }
+  },
+  "research_evidence_gate": {
+    "status": "PASS_MACHINE_SOURCE_MATH_AND_STRUCTURAL_EVIDENCE_ONLY",
+    "brief_sha256": "464557e23b95fe04c31cca763f228eb87022d752799a0897b14602fb86743731",
+    "source_pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+    "professional_causal_inference": "NOT_CHECKED",
+    "independent_financial_reviewer": "NOT_CHECKED",
+    "independent_visual_editor": "NOT_CHECKED",
+    "release_authorization": "NOT_GRANTED_BY_THIS_GATE"
+  },
+  "glance": [
+    "集团前三季度净利息收入同比变动{{v2d_nii}}亿元。公司将资产利率下行与业务结构变化列为主要影响因素。",
+    "关注贷款率上升，拨备覆盖率下降。不良率持平不足以确认风险压力减轻。"
+  ],
+  "publication_navigation": "CATALOG_RETURN_V1"
+}

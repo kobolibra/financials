@@ -26,6 +26,19 @@ class IssuerReleaseContractTests(unittest.TestCase):
         cls.original = json.loads(
             (ROOT / "research/issuers/688220/release-gates.json").read_text(encoding="utf-8"))
 
+    def test_source_first_previews_bind_reviewed_bytes_and_cannot_inherit_human_review(self):
+        for code in ("002916", "601166"):
+            row = next(x for x in self.catalog["issuers"] if x["code"] == code)
+            rec = mod.read_json(ROOT / "research/issuers" / code / "release-gates.json")
+            self.assertEqual(mod.validate_release(ROOT, row, rec), [])
+            for field in ("manifest_sha256", "bound_receipt_sha256", "strict_ai_sha256", "reviewed_html_sha256"):
+                changed = copy.deepcopy(rec)
+                changed["source_first_review"][field] = "0" * 64
+                self.assertTrue(any(x.startswith("SOURCE_FIRST_REVIEW_INVALID") for x in mod.validate_release(ROOT, row, changed)))
+            changed = copy.deepcopy(rec)
+            changed["gates"]["INDEPENDENT_HUMAN_REVIEW"]["status"] = "PASS"
+            self.assertTrue(any(x.startswith("SOURCE_FIRST_REVIEW_INVALID") for x in mod.validate_release(ROOT, row, changed)))
+
     def poisoned(self, change, *, check_bytes=False):
         value = copy.deepcopy(self.original)
         change(value)

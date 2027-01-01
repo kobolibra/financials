@@ -1,0 +1,5156 @@
+{
+  "required_relationships": [
+    "profit-formation",
+    "gross-profit-change",
+    "profit-quality",
+    "cash-reinvestment",
+    "cash-close",
+    "cash-formation"
+  ],
+  "generation_scope": "EDITORIAL_AUTHORING_CANDIDATE",
+  "capability_plan": {
+    "schema": "financials.research_capabilities.v1",
+    "issuer": "002916",
+    "fiscal_period": "2026H1",
+    "fiscal_period_label": "2026年上半年",
+    "sector_route": "industrial",
+    "period_basis": {
+      "flow_current": "2026H1",
+      "flow_prior": "2025H1",
+      "stock_current": "2026-06-30",
+      "stock_prior": "2025-12-31",
+      "flow_comparison": "SAME_CUMULATIVE_PERIOD_YOY",
+      "stock_comparison": "REPORT_END_VS_PREVIOUS_YEAR_END_NOT_YOY"
+    },
+    "source_pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+    "source_gate": "HASH_RECORDED_BYTES_NOT_REVERIFIED",
+    "publication_route": "INDUSTRIAL_V2_AUTHORING_CANDIDATE",
+    "blockers": [],
+    "visual_candidates": [
+      {
+        "family": "kpi_board",
+        "question": "这一期可比较的核心指标是什么？",
+        "evidence": [
+          "rev",
+          "parent_net"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Both flow years and balance dates must be explicit"
+      },
+      {
+        "family": "income_flow_v3",
+        "question": "法定收入如何逐层形成归母利润？",
+        "evidence": [
+          "rev",
+          "cogs",
+          "operating_profit",
+          "pretax",
+          "net_profit",
+          "parent_net"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "All six consolidated source lines required; V3 can still refuse negative layouts"
+      },
+      {
+        "family": "income",
+        "question": "哪些互斥业务真实留下毛利？",
+        "evidence": [],
+        "status": "OMIT_SOURCE_OR_ADAPTER_LIMITED",
+        "rationale": "No declared exhaustive, same-period consolidated revenue/cost partition"
+      },
+      {
+        "family": "growth_bars",
+        "question": "在同一累计期间，哪些损益项目增速分化？",
+        "evidence": [
+          "rev",
+          "cogs",
+          "operating_profit",
+          "parent_net"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Require comparable positive reference-year flow values; this does not imply a quarterly trend"
+      },
+      {
+        "family": "ratio_dumbbell",
+        "question": "利润率和费用率如何变化？",
+        "evidence": [
+          "rev",
+          "cogs"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Negative ratios must fall back to signed bridges, not positive-only dumbbells"
+      },
+      {
+        "family": "stock_delta",
+        "question": "资产和负债余额相对年初怎样变化？",
+        "evidence": [
+          "ar",
+          "inventory",
+          "ap",
+          "contract_liabilities"
+        ],
+        "status": "ELIGIBLE_PENDING_SOURCE_AND_VISUAL_AUDIT",
+        "rationale": "Balance changes are snapshots, not CFO components or Y/Y flow growth"
+      },
+      {
+        "family": "period_columns",
+        "question": "单季走势是在加速还是放缓？",
+        "evidence": [],
+        "status": "OMIT_SOURCE_OR_ADAPTER_LIMITED",
+        "rationale": "At least three distinct, independently sourced single quarters are needed"
+      }
+    ],
+    "research_questions": [
+      {
+        "id": "BUSINESS_ECONOMICS",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "rev",
+          "cogs"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Product/channel economics: require a proven mutually exclusive partition"
+      },
+      {
+        "id": "PROFIT_QUALITY",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "parent_net",
+          "adjusted_parent"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Reconcile exceptional gains, tax and minority interest"
+      },
+      {
+        "id": "CASH_CONVERSION",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "net_profit",
+          "cfo"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Use full CFO reconciliation if disclosed; never infer causality from stocks"
+      },
+      {
+        "id": "CAPITAL_INTENSITY",
+        "status": "REQUIRES_ANALYST_REVIEW",
+        "available_fact_keys": [
+          "assets",
+          "liabilities"
+        ],
+        "unavailable_fact_keys": [],
+        "source_caveat": "Investigate working capital, capex and restricted cash"
+      }
+    ],
+    "independent_financial_and_visual_review": "NOT_CHECKED",
+    "complete_footnote_materiality_review": "NOT_CHECKED",
+    "production_source_byte_and_browser_acceptance": "NOT_CHECKED",
+    "automatic_delivery": {
+      "status": "SUPPORTED"
+    }
+  },
+  "article": {
+    "title": "封装基板毛利率跃升，为什么经营现金几乎没增长？",
+    "deck": "上半年，合并净利润同比增加[D:net_profit]亿元，经营现金净流入却只增加[D:cfo]亿元。存货和经营性应收占用更多现金；经营性应付的调节额同比增加[D:operating_ap_change]亿元，抵消了部分占用。",
+    "thesis": {
+      "title": "增长主要落在哪些产品，扩产由谁提供资金？",
+      "body": "电路板贡献最大一块新增收入，封装基板的毛利率改善更突出。利润转为现金却要等备货、交付和回款。经营现金净额扣除购建长期资产付现后为{{surplus}}亿元。替代解释是，若只看销售收现，会高估内部资金的改善。单独固定经营性应付的现金调节额，经营现金同比变动为{{author_hold}}亿元。"
+    },
+    "metrics": [
+      {
+        "label": "合并净利润增量",
+        "value": "[d:net_profit] 亿元",
+        "context": "上半年同比"
+      },
+      {
+        "label": "经营现金增量",
+        "value": "[d:cfo] 亿元",
+        "context": "上半年同比"
+      },
+      {
+        "label": "购建后余量",
+        "value": "{{surplus}} 亿元",
+        "context": "经营净流入减购建付现"
+      }
+    ],
+    "essays": [
+      {
+        "id": "author-0",
+        "eyebrow": "证据与边界",
+        "title": "备货能缓解断供，也会占用现金",
+        "after": "effects",
+        "paragraphs": [
+          "公司披露电路板业务在供应紧张时加大备货，保障交付。存货余额和现金流调节方向与这一解释相符，但不能从合并余额判定所有新增库存都有订单覆盖。若交期变长而库存周转继续放慢，就要重估备货的回收风险。"
+        ]
+      },
+      {
+        "id": "author-1",
+        "eyebrow": "证据与边界",
+        "title": "两条增长路径，不能用同一个增速解释",
+        "after": "margin-transmission",
+        "paragraphs": [
+          "电路板的增量有数据中心订单支撑，同时面临材料短缺和产能负荷压力。封装基板则受益于存储和电源管理需求，客户验证及稳定交付决定新增订单能否持续兑现。没有可比分产品销量、单价和良率，无法区分提价与产品组合的各自影响。",
+          "[quote:evidence_weight_boundary]占比尾差不改变两条业务线的增量排序。"
+        ]
+      },
+      {
+        "id": "author-2",
+        "eyebrow": "证据与边界",
+        "title": "融资填补建设期的现金缺口",
+        "after": "balance-structure",
+        "paragraphs": [
+          "公司把投资净流出扩大归于新厂建设，并披露银行贷款和激励对象认股款增加。若投产后库存与应收仍居高位，借款期限与回款周期的匹配，比期末现金是否增加更值得跟踪。"
+        ]
+      },
+      {
+        "id": "challenge",
+        "eyebrow": "下期验证",
+        "title": "下一期，哪些证据会改变结论？",
+        "after": "end",
+        "paragraphs": [
+          "下期若应付调节贡献转弱，存货和经营应收占用却同时收窄，经营现金仍快于利润增长，则应付对现金的支撑已减弱。若回款不及扩产进度，跟踪借款、到期偿付和可动用现金。"
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "theme": "按地区看，哪里的毛利率更高？",
+        "pages": [
+          16
+        ],
+        "finding": "若增长集中在低毛利率一侧，收入扩张也可能伴随综合毛利率下降。只有当期截面，不能量化结构变化的贡献。",
+        "boundary": "下一份同维度明细同时核对收入份额与各自毛利率，区分内部盈利变化与份额迁移。"
+      },
+      {
+        "theme": "规模与毛利率，哪一项更重要？",
+        "pages": [
+          49
+        ],
+        "finding": "规模包含销量、售价和品类组合。若只看收入增减，会漏掉每元收入留下的毛利变化。",
+        "boundary": "下期若毛利仍沿原方向变化，比较按两期平均毛利率计算的规模贡献与实际增量。"
+      },
+      {
+        "theme": "每百元收入，最后能留下多少？",
+        "pages": [
+          49,
+          50
+        ],
+        "finding": "净利率还受税负影响。若税前与税后不同步，不能只从成本解释净利变化。",
+        "boundary": "下一期若净利率改善而税前利润率走低，优先核对税费与递延所得税。"
+      },
+      {
+        "theme": "扣除非经常项目，盈利方向变了吗？",
+        "pages": [
+          8,
+          50
+        ],
+        "finding": "扣非仍包括经营中的价格、费用和减值波动，不等于可稳定重复的利润。",
+        "boundary": "下期若归母与扣非变化方向相反，应复核非经常项目能否延续。"
+      },
+      {
+        "theme": "哪项费用对营业利润影响最大？",
+        "pages": [
+          49
+        ],
+        "finding": "图中只比较可核对的费用项。减值、投资收益和其他损益也会改变营业利润，不能把几项相加当作完整利润桥。",
+        "boundary": "下期比较管理费用与收入的相对变化，检查费用压力是否持续。"
+      },
+      {
+        "theme": "本期利润如何兑现成现金？",
+        "pages": [
+          50,
+          52,
+          133
+        ],
+        "finding": "折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。",
+        "boundary": "下一份补充资料中，对照净利、非现金调节与经营性往来的方向。"
+      },
+      {
+        "theme": "若经营往来的调节不变，现金还会同向吗？",
+        "pages": [
+          52,
+          133
+        ],
+        "finding": "这是现金流量表补充资料中的调节量。经营性应收范围宽于应收账款，不能单独证明客户提前付款。",
+        "boundary": "下一份现金流补充资料若显示存货的贡献反向，复查扣除这些调节后的现金趋势。"
+      },
+      {
+        "theme": "购建支出之后，还剩多少经营现金？",
+        "pages": [
+          52,
+          53
+        ],
+        "finding": "付款节奏可能与投产错开。差额尚未扣除并购、租赁及分红，不能视作可分配现金。",
+        "boundary": "下期若购建恢复而经营现金未跟上，重新核对余量能否覆盖资金需求。"
+      },
+      {
+        "theme": "期末现金的变化来自哪里？",
+        "pages": [
+          52,
+          53
+        ],
+        "finding": "筹资净额包括还本、借款与分配。现金等价物与货币资金的范围不同，期末余额不能直接当作偿债空间。",
+        "boundary": "下期比较不含筹资的现金变化与实际净变化，若前者转负而余额仍上升，须查资金来源。"
+      },
+      {
+        "theme": "负债期限结构哪里变动最大？",
+        "pages": [
+          45,
+          46,
+          53
+        ],
+        "finding": "到期重分类也会改变长短端余额，不能视作等额借款或偿付。这里只列两端都有披露的项目，不代表全部债务。",
+        "boundary": "下期若短端继续增加，同时购建后余量收窄，优先检查偿付安排和现金限制。"
+      },
+      {
+        "theme": "电路板增长来自哪些应用？",
+        "pages": [
+          13
+        ],
+        "finding": "公司把数据中心需求列为电路板的增长动力。",
+        "boundary": "该业务未披露完整同期金额，不拆价格和销量。"
+      },
+      {
+        "theme": "基板增长有何依据？",
+        "pages": [
+          13
+        ],
+        "finding": "公司提及存储和电源管理芯片等需求，封装基板订单增长。",
+        "boundary": "订单与确认收入有时间差，订单不是利润。"
+      },
+      {
+        "theme": "库存增加是否意味着滞销？",
+        "pages": [
+          13
+        ],
+        "finding": "公司披露紧缺物料备货以保障交付。",
+        "boundary": "不足以认定所有存货增加均为主动备货。"
+      },
+      {
+        "theme": "增长贡献如何衡量？",
+        "pages": [
+          15
+        ],
+        "finding": "营业收入按金额而非占比变化计算产品贡献。",
+        "boundary": "舍入后的占比不作为收入基数。"
+      },
+      {
+        "theme": "产品毛利覆盖哪些收入？",
+        "pages": [
+          16
+        ],
+        "finding": "同列核对披露成本和毛利率变动。",
+        "boundary": "其他业务收入未列在产品毛利表中。"
+      },
+      {
+        "theme": "存货如何影响资金？",
+        "pages": [
+          44
+        ],
+        "finding": "期末存货高于年初。",
+        "boundary": "余额净变动不能冒充经营现金调节额。"
+      },
+      {
+        "theme": "负债增量是否全是融资？",
+        "pages": [
+          46
+        ],
+        "finding": "合并负债规模扩大。",
+        "boundary": "负债也含供应商往来，不能全算借款。"
+      },
+      {
+        "theme": "综合毛利怎样复核？",
+        "pages": [
+          49
+        ],
+        "finding": "成本增长慢于营业收入。",
+        "boundary": "集团口径包含其他业务。"
+      },
+      {
+        "theme": "现金桥以何种利润起算？",
+        "pages": [
+          50
+        ],
+        "finding": "归母利润与合并净利润分开核对。",
+        "boundary": "现金桥从合并净利润起算。"
+      },
+      {
+        "theme": "直接法是否支持现金判断？",
+        "pages": [
+          52
+        ],
+        "finding": "经营净流入与补充资料结尾相符。",
+        "boundary": "销售收现需扣采购和其他经营支出。"
+      },
+      {
+        "theme": "现金投入如何界定？",
+        "pages": [
+          53
+        ],
+        "finding": "购建支出按现金流量表原行读取。",
+        "boundary": "包含无形资产等，不能只称厂房设备。"
+      },
+      {
+        "theme": "投资为何增加？",
+        "pages": [
+          15
+        ],
+        "finding": "公司将投资净流出扩大与新厂建设联系起来。",
+        "boundary": "现金用途未逐笔对应借款。"
+      },
+      {
+        "theme": "资金补充来自哪里？",
+        "pages": [
+          15
+        ],
+        "finding": "公司说明银行贷款及认股款影响筹资净额。",
+        "boundary": "不能把筹资净流入全算新增贷款。"
+      },
+      {
+        "theme": "利润为何未同步变现？",
+        "pages": [
+          133
+        ],
+        "finding": "存货和经营应收的调节额均更负。",
+        "boundary": "两者不可再叠加直接法付现。"
+      },
+      {
+        "theme": "应付起了多大作用？",
+        "pages": [
+          133
+        ],
+        "finding": "经营性应付增加抵消部分占用。",
+        "boundary": "调节项涵盖经营性应付项目，不能只指供应商账款。"
+      }
+    ],
+    "accounting_identities": [
+      {
+        "name": "资产负债表",
+        "left": "assets",
+        "right": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "equity",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "税后利润",
+        "left": "net_profit",
+        "right": [
+          [
+            "pretax",
+            1
+          ],
+          [
+            "income_tax",
+            -1
+          ]
+        ]
+      }
+    ],
+    "evidence_spread": "SOURCE_BOUND_V1",
+    "quantified_claims": {
+      "main_move": {
+        "expression": [
+          [
+            "main_rev",
+            1
+          ],
+          [
+            "main_rev_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "other_move": {
+        "expression": [
+          [
+            "other_business_rev",
+            1
+          ],
+          [
+            "other_business_rev_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "main_gross_move": {
+        "expression": [
+          [
+            "main_rev",
+            1
+          ],
+          [
+            "main_rev_prior",
+            -1
+          ],
+          [
+            "main_cost",
+            -1
+          ],
+          [
+            "main_cost_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "other_business_gross_move": {
+        "expression": [
+          [
+            "other_business_rev",
+            1
+          ],
+          [
+            "other_business_rev_prior",
+            -1
+          ],
+          [
+            "other_business_cost",
+            -1
+          ],
+          [
+            "other_business_cost_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "region1_move": {
+        "expression": [
+          [
+            "region1_rev",
+            1
+          ],
+          [
+            "region1_rev_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "region2_move": {
+        "expression": [
+          [
+            "region2_rev",
+            1
+          ],
+          [
+            "region2_rev_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "region3_move": {
+        "expression": [
+          [
+            "region3_rev",
+            1
+          ],
+          [
+            "region3_rev_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "rev": {
+        "expression": [
+          [
+            "rev",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "cogs": {
+        "expression": [
+          [
+            "cogs",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "gp": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "cogs",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "operating_profit": {
+        "expression": [
+          [
+            "operating_profit",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "pretax": {
+        "expression": [
+          [
+            "pretax",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "income_tax": {
+        "expression": [
+          [
+            "income_tax",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "net_profit": {
+        "expression": [
+          [
+            "net_profit",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_rev": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_cogs": {
+        "expression": [
+          [
+            "cogs",
+            1
+          ],
+          [
+            "cogs_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_gp": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "below_gp": {
+        "expression": [
+          [
+            "pretax",
+            1
+          ],
+          [
+            "pretax_prior",
+            -1
+          ],
+          [
+            "rev",
+            -1
+          ],
+          [
+            "rev_prior",
+            1
+          ],
+          [
+            "cogs",
+            1
+          ],
+          [
+            "cogs_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_operating_profit": {
+        "expression": [
+          [
+            "operating_profit",
+            1
+          ],
+          [
+            "operating_profit_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "material_move": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_pretax": {
+        "expression": [
+          [
+            "pretax",
+            1
+          ],
+          [
+            "pretax_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_income_tax": {
+        "expression": [
+          [
+            "income_tax",
+            1
+          ],
+          [
+            "income_tax_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_net_profit": {
+        "expression": [
+          [
+            "net_profit",
+            1
+          ],
+          [
+            "net_profit_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "parent_net": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_parent_net": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ],
+          [
+            "parent_net_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "adjusted_parent": {
+        "expression": [
+          [
+            "adjusted_parent",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "exception": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ],
+          [
+            "adjusted_parent",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "exception_prior": {
+        "expression": [
+          [
+            "parent_net_prior",
+            1
+          ],
+          [
+            "adjusted_parent_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_adjusted_parent": {
+        "expression": [
+          [
+            "adjusted_parent",
+            1
+          ],
+          [
+            "adjusted_parent_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "cfo": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_cfo": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "cash_gap": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "net_profit",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "conversion": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ]
+        ],
+        "denominator": "net_profit",
+        "scale": 1,
+        "multiplier": 100,
+        "decimals": 2
+      },
+      "d_sales_cash": {
+        "expression": [
+          [
+            "sales_cash",
+            1
+          ],
+          [
+            "sales_cash_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_purchase_cash": {
+        "expression": [
+          [
+            "purchase_cash",
+            1
+          ],
+          [
+            "purchase_cash_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "trading": {
+        "expression": [
+          [
+            "sales_cash",
+            1
+          ],
+          [
+            "sales_cash_prior",
+            -1
+          ],
+          [
+            "purchase_cash",
+            -1
+          ],
+          [
+            "purchase_cash_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_inventory_release": {
+        "expression": [
+          [
+            "inventory_release",
+            1
+          ],
+          [
+            "inventory_release_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_operating_ar_change": {
+        "expression": [
+          [
+            "operating_ar_change",
+            1
+          ],
+          [
+            "operating_ar_change_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_operating_ap_change": {
+        "expression": [
+          [
+            "operating_ap_change",
+            1
+          ],
+          [
+            "operating_ap_change_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_ar": {
+        "expression": [
+          [
+            "ar",
+            1
+          ],
+          [
+            "ar_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_inventory": {
+        "expression": [
+          [
+            "inventory",
+            1
+          ],
+          [
+            "inventory_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "without_ar": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ],
+          [
+            "operating_ar_change",
+            -1
+          ],
+          [
+            "operating_ar_change_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "without_ap": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ],
+          [
+            "operating_ap_change",
+            -1
+          ],
+          [
+            "operating_ap_change_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "wc_change": {
+        "expression": [
+          [
+            "inventory_release",
+            1
+          ],
+          [
+            "inventory_release_prior",
+            -1
+          ],
+          [
+            "operating_ar_change",
+            1
+          ],
+          [
+            "operating_ar_change_prior",
+            -1
+          ],
+          [
+            "operating_ap_change",
+            1
+          ],
+          [
+            "operating_ap_change_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "cash_capex": {
+        "expression": [
+          [
+            "cash_capex",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "surplus": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cash_capex",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_cash_capex": {
+        "expression": [
+          [
+            "cash_capex",
+            1
+          ],
+          [
+            "cash_capex_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_surplus": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ],
+          [
+            "cash_capex",
+            -1
+          ],
+          [
+            "cash_capex_prior",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "liabilities": {
+        "expression": [
+          [
+            "liabilities",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "debt_pct": {
+        "expression": [
+          [
+            "liabilities",
+            1
+          ]
+        ],
+        "denominator": "assets",
+        "scale": 1,
+        "multiplier": 100,
+        "decimals": 2
+      },
+      "cff": {
+        "expression": [
+          [
+            "cff",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "cash_close": {
+        "expression": [
+          [
+            "cash_close",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_borrow_cash": {
+        "expression": [
+          [
+            "borrow_cash",
+            1
+          ],
+          [
+            "borrow_cash_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "d_liabilities": {
+        "expression": [
+          [
+            "liabilities",
+            1
+          ],
+          [
+            "liabilities_prior",
+            -1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "lease": {
+        "expression": [
+          [
+            "lease",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "driver": {
+        "expression": [
+          [
+            "operating_ap_change",
+            "1"
+          ],
+          [
+            "operating_ap_change_prior",
+            "-1"
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "challenger": {
+        "expression": [
+          [
+            "inventory_release",
+            "1"
+          ],
+          [
+            "inventory_release_prior",
+            "-1"
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "conversion_profit": {
+        "expression": [
+          [
+            "net_profit",
+            1
+          ],
+          [
+            "net_profit_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "conversion_wc": {
+        "expression": [
+          [
+            "inventory_release",
+            1
+          ],
+          [
+            "inventory_release_prior",
+            -1
+          ],
+          [
+            "operating_ar_change",
+            1
+          ],
+          [
+            "operating_ar_change_prior",
+            -1
+          ],
+          [
+            "operating_ap_change",
+            1
+          ],
+          [
+            "operating_ap_change_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "conversion_total": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "conversion_rest": {
+        "expression": [
+          [
+            "recon_1",
+            1
+          ],
+          [
+            "recon_1_prior",
+            -1
+          ],
+          [
+            "depreciation",
+            1
+          ],
+          [
+            "depreciation_prior",
+            -1
+          ],
+          [
+            "rou_amort",
+            1
+          ],
+          [
+            "rou_amort_prior",
+            -1
+          ],
+          [
+            "intangible_amort",
+            1
+          ],
+          [
+            "intangible_amort_prior",
+            -1
+          ],
+          [
+            "deferred_amort",
+            1
+          ],
+          [
+            "deferred_amort_prior",
+            -1
+          ],
+          [
+            "disposal_loss",
+            1
+          ],
+          [
+            "disposal_loss_prior",
+            -1
+          ],
+          [
+            "scrap_loss",
+            1
+          ],
+          [
+            "scrap_loss_prior",
+            -1
+          ],
+          [
+            "fair_loss",
+            1
+          ],
+          [
+            "fair_loss_prior",
+            -1
+          ],
+          [
+            "finance_adjustment",
+            1
+          ],
+          [
+            "finance_adjustment_prior",
+            -1
+          ],
+          [
+            "investment_loss",
+            1
+          ],
+          [
+            "investment_loss_prior",
+            -1
+          ],
+          [
+            "dta_decrease",
+            1
+          ],
+          [
+            "dta_decrease_prior",
+            -1
+          ],
+          [
+            "dtl_increase",
+            1
+          ],
+          [
+            "dtl_increase_prior",
+            -1
+          ],
+          [
+            "cfo_other",
+            1
+          ],
+          [
+            "cfo_other_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "minority_delta": {
+        "expression": [
+          [
+            "nci",
+            1
+          ],
+          [
+            "nci_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 5,
+        "signed": true
+      },
+      "sales_cash": {
+        "expression": [
+          [
+            "sales_cash",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "purchase_cash": {
+        "expression": [
+          [
+            "purchase_cash",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "stock_change_ar": {
+        "expression": [
+          [
+            "ar",
+            1
+          ],
+          [
+            "ar_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "stock_change_inventory": {
+        "expression": [
+          [
+            "inventory",
+            1
+          ],
+          [
+            "inventory_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "stock_change_ap": {
+        "expression": [
+          [
+            "ap",
+            1
+          ],
+          [
+            "ap_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "stock_change_contract_liabilities": {
+        "expression": [
+          [
+            "contract_liabilities",
+            1
+          ],
+          [
+            "contract_liabilities_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "cash_open": {
+        "expression": [
+          [
+            "cash_open",
+            1
+          ]
+        ],
+        "denominator": null,
+        "scale": 100000000,
+        "multiplier": 1,
+        "decimals": 4
+      },
+      "test_quality": {
+        "expression": [
+          [
+            "parent_net",
+            "1"
+          ],
+          [
+            "parent_net_prior",
+            "-1"
+          ],
+          [
+            "adjusted_parent",
+            "-1"
+          ],
+          [
+            "adjusted_parent_prior",
+            "1"
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "test_reinvestment": {
+        "expression": [
+          [
+            "cfo",
+            "1"
+          ],
+          [
+            "cfo_prior",
+            "-1"
+          ],
+          [
+            "cash_capex",
+            "-1"
+          ],
+          [
+            "cash_capex_prior",
+            "1"
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "test_gross": {
+        "expression": [
+          [
+            "rev",
+            "1"
+          ],
+          [
+            "rev_prior",
+            "-1"
+          ],
+          [
+            "cogs",
+            "-1"
+          ],
+          [
+            "cogs_prior",
+            "1"
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 4,
+        "signed": true
+      },
+      "lead_conversion_total": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "lead_conversion_wc": {
+        "expression": [
+          [
+            "inventory_release",
+            1
+          ],
+          [
+            "inventory_release_prior",
+            -1
+          ],
+          [
+            "operating_ar_change",
+            1
+          ],
+          [
+            "operating_ar_change_prior",
+            -1
+          ],
+          [
+            "operating_ap_change",
+            1
+          ],
+          [
+            "operating_ap_change_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "lead_conversion_profit": {
+        "expression": [
+          [
+            "net_profit",
+            1
+          ],
+          [
+            "net_profit_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "lead_driver": {
+        "expression": [
+          [
+            "inventory_release",
+            1
+          ],
+          [
+            "inventory_release_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "lead_excluding": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ],
+          [
+            "inventory_release",
+            -1
+          ],
+          [
+            "inventory_release_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "gross_move": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "decimals": 2,
+        "signed": true
+      },
+      "author_hold": {
+        "expression": [
+          [
+            "cfo",
+            1
+          ],
+          [
+            "cfo_prior",
+            -1
+          ],
+          [
+            "operating_ap_change",
+            -1
+          ],
+          [
+            "operating_ap_change_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "signed": true,
+        "decimals": 2
+      },
+      "author_trade": {
+        "expression": [
+          [
+            "sales_cash",
+            1
+          ],
+          [
+            "sales_cash_prior",
+            -1
+          ],
+          [
+            "purchase_cash",
+            -1
+          ],
+          [
+            "purchase_cash_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "signed": true,
+        "decimals": 2
+      },
+      "author_gross": {
+        "expression": [
+          [
+            "rev",
+            1
+          ],
+          [
+            "rev_prior",
+            -1
+          ],
+          [
+            "cogs",
+            -1
+          ],
+          [
+            "cogs_prior",
+            1
+          ]
+        ],
+        "scale": 100000000,
+        "signed": true,
+        "decimals": 2
+      },
+      "author_owner": {
+        "expression": [
+          [
+            "parent_net",
+            1
+          ],
+          [
+            "parent_net_prior",
+            -1
+          ]
+        ],
+        "scale": 100000000,
+        "signed": true,
+        "decimals": 2
+      }
+    },
+    "calculations": [
+      "profit_notes",
+      "profit_sensitivity"
+    ],
+    "sensitivity_sources": {
+      "investment_income": {
+        "start": 129,
+        "end": 129,
+        "unit": "元",
+        "rows": [
+          {
+            "page": 129,
+            "label": "权益法核算的长期股权投资收益",
+            "cells": [
+              {
+                "printed": "-117,516.80",
+                "bbox": [
+                  335.1099853515625,
+                  420.43096923828125,
+                  378.3309631347656,
+                  430.39398193359375
+                ],
+                "wrapped": false,
+                "col": 1
+              },
+              {
+                "printed": "-108,360.64",
+                "bbox": [
+                  495.3599853515625,
+                  420.43096923828125,
+                  538.9230346679688,
+                  430.39398193359375
+                ],
+                "wrapped": false,
+                "col": 2
+              }
+            ]
+          },
+          {
+            "page": 129,
+            "label": "处置交易性金融资产取得的投资收益",
+            "cells": [
+              {
+                "printed": "0.00",
+                "bbox": [
+                  362.5899963378906,
+                  436.7709655761719,
+                  378.3489990234375,
+                  446.7339782714844
+                ],
+                "wrapped": false,
+                "col": 1
+              },
+              {
+                "printed": "951,791.17",
+                "bbox": [
+                  498.3599853515625,
+                  436.7709655761719,
+                  538.9320068359375,
+                  446.7339782714844
+                ],
+                "wrapped": false,
+                "col": 2
+              }
+            ]
+          },
+          {
+            "page": 129,
+            "label": "处置衍生金融资产取得的投资收益",
+            "cells": [
+              {
+                "printed": "701,028.29",
+                "bbox": [
+                  337.75,
+                  451.05096435546875,
+                  378.32196044921875,
+                  461.01397705078125
+                ],
+                "wrapped": false,
+                "col": 1
+              },
+              {
+                "printed": "2,446,226.41",
+                "bbox": [
+                  491.6199951171875,
+                  451.05096435546875,
+                  538.9059448242188,
+                  461.01397705078125
+                ],
+                "wrapped": false,
+                "col": 2
+              }
+            ]
+          },
+          {
+            "page": 129,
+            "label": "合计",
+            "cells": [
+              {
+                "printed": "583,511.49",
+                "bbox": [
+                  338.1099853515625,
+                  465.2109680175781,
+                  378.3309631347656,
+                  475.1739807128906
+                ],
+                "wrapped": false,
+                "col": 1
+              },
+              {
+                "printed": "3,289,656.94",
+                "bbox": [
+                  491.6199951171875,
+                  465.2109680175781,
+                  538.9059448242188,
+                  475.1739807128906
+                ],
+                "wrapped": false,
+                "col": 2
+              }
+            ]
+          }
+        ]
+      },
+      "mix": [
+        {
+          "kind": "mix",
+          "axis": "行业",
+          "rows": [
+            {
+              "label": "电子电路",
+              "page": 16,
+              "amounts": [
+                "14631628012.98",
+                "9905508520.62"
+              ],
+              "printed": [
+                "14,631,628,012.98",
+                "9,905,508,520.62"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "电子电路",
+                  "",
+                  "14,631,628,012.98",
+                  "9,905,508,520.62",
+                  "32.30%",
+                  "48.59%",
+                  "",
+                  "",
+                  "38.88%",
+                  "",
+                  "",
+                  "4.74%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    266.42,
+                    131.08,
+                    290.72
+                  ],
+                  null,
+                  [
+                    131.08,
+                    266.42,
+                    199.99,
+                    290.72
+                  ],
+                  [
+                    199.99,
+                    266.42,
+                    268.87,
+                    290.72
+                  ],
+                  [
+                    268.87,
+                    266.42,
+                    337.87,
+                    290.72
+                  ],
+                  [
+                    337.87,
+                    266.42,
+                    406.78,
+                    290.72
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    266.42,
+                    475.55,
+                    290.72
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    266.42,
+                    544.5,
+                    290.72
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "14,631,628,012.98",
+                "cost": "9,905,508,520.62",
+                "rate": "32.30%",
+                "growth": "48.59%",
+                "points": "4.74%"
+              }
+            }
+          ],
+          "unit": "元",
+          "declaration": {
+            "printed": "单位：元",
+            "scale": "1"
+          },
+          "header": 16,
+          "columns": {
+            "rev": 2,
+            "cost": 3,
+            "rate": 4,
+            "growth": 6,
+            "points": 12
+          },
+          "head": {
+            "page": 16,
+            "text": [
+              "",
+              "",
+              "营业收入",
+              "营业成本",
+              "毛利率",
+              "",
+              "营业收入比上",
+              "",
+              "",
+              "营业成本比上",
+              "",
+              "",
+              "毛利率比上年",
+              ""
+            ],
+            "boxes": [
+              [
+                62.24,
+                221.96,
+                131.08,
+                250.05
+              ],
+              null,
+              [
+                131.08,
+                221.96,
+                199.99,
+                250.05
+              ],
+              [
+                199.99,
+                221.96,
+                268.87,
+                250.05
+              ],
+              [
+                268.87,
+                221.96,
+                337.87,
+                250.05
+              ],
+              [
+                337.87,
+                221.96,
+                343.27,
+                250.05
+              ],
+              [
+                343.27,
+                221.96,
+                401.37,
+                236.06
+              ],
+              [
+                401.37,
+                221.96,
+                406.78,
+                250.05
+              ],
+              [
+                406.78,
+                221.96,
+                412.18,
+                250.05
+              ],
+              [
+                412.18,
+                221.96,
+                470.18,
+                236.06
+              ],
+              [
+                470.18,
+                221.96,
+                475.55,
+                250.05
+              ],
+              [
+                475.55,
+                221.96,
+                480.98,
+                250.05
+              ],
+              [
+                480.98,
+                221.96,
+                539.23,
+                236.06
+              ],
+              [
+                539.23,
+                221.96,
+                544.5,
+                250.05
+              ]
+            ],
+            "continuation": {
+              "page": 16,
+              "text": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "同期增减",
+                ""
+              ],
+              "boxes": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  343.27,
+                  236.06,
+                  401.37,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  412.18,
+                  236.06,
+                  470.18,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  480.98,
+                  236.06,
+                  539.23,
+                  250.05
+                ],
+                null
+              ]
+            }
+          },
+          "total": null,
+          "complete": false,
+          "scope": "partial",
+          "period": "2026H1",
+          "sha": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753"
+        },
+        {
+          "kind": "mix",
+          "axis": "产品",
+          "rows": [
+            {
+              "label": "印制电路板",
+              "page": 16,
+              "amounts": [
+                "8552259081.13",
+                "5400395625.78"
+              ],
+              "printed": [
+                "8,552,259,081.13",
+                "5,400,395,625.78"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "印制电路板",
+                  "",
+                  "8,552,259,081.13",
+                  "5,400,395,625.78",
+                  "36.85%",
+                  "36.32%",
+                  "",
+                  "",
+                  "31.26%",
+                  "",
+                  "",
+                  "2.43%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    306.86,
+                    131.08,
+                    331.13
+                  ],
+                  null,
+                  [
+                    131.08,
+                    306.86,
+                    199.99,
+                    331.13
+                  ],
+                  [
+                    199.99,
+                    306.86,
+                    268.87,
+                    331.13
+                  ],
+                  [
+                    268.87,
+                    306.86,
+                    337.87,
+                    331.13
+                  ],
+                  [
+                    337.87,
+                    306.86,
+                    406.78,
+                    331.13
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    306.86,
+                    475.55,
+                    331.13
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    306.86,
+                    544.5,
+                    331.13
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "8,552,259,081.13",
+                "cost": "5,400,395,625.78",
+                "rate": "36.85%",
+                "growth": "36.32%",
+                "points": "2.43%"
+              }
+            },
+            {
+              "label": "电子装联",
+              "page": 16,
+              "amounts": [
+                "1976397283.22",
+                "1634434091.78"
+              ],
+              "printed": [
+                "1,976,397,283.22",
+                "1,634,434,091.78"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "电子装联",
+                  "",
+                  "1,976,397,283.22",
+                  "1,634,434,091.78",
+                  "17.30%",
+                  "33.70%",
+                  "",
+                  "",
+                  "30.05%",
+                  "",
+                  "",
+                  "2.32%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    331.13,
+                    131.08,
+                    355.37
+                  ],
+                  null,
+                  [
+                    131.08,
+                    331.13,
+                    199.99,
+                    355.37
+                  ],
+                  [
+                    199.99,
+                    331.13,
+                    268.87,
+                    355.37
+                  ],
+                  [
+                    268.87,
+                    331.13,
+                    337.87,
+                    355.37
+                  ],
+                  [
+                    337.87,
+                    331.13,
+                    406.78,
+                    355.37
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    331.13,
+                    475.55,
+                    355.37
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    331.13,
+                    544.5,
+                    355.37
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "1,976,397,283.22",
+                "cost": "1,634,434,091.78",
+                "rate": "17.30%",
+                "growth": "33.70%",
+                "points": "2.32%"
+              }
+            },
+            {
+              "label": "封装基板",
+              "page": 16,
+              "amounts": [
+                "3666719085.63",
+                "2517234093.97"
+              ],
+              "printed": [
+                "3,666,719,085.63",
+                "2,517,234,093.97"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "封装基板",
+                  "",
+                  "3,666,719,085.63",
+                  "2,517,234,093.97",
+                  "31.35%",
+                  "110.76%",
+                  "",
+                  "",
+                  "70.51%",
+                  "",
+                  "",
+                  "16.20%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    355.37,
+                    131.08,
+                    379.73
+                  ],
+                  null,
+                  [
+                    131.08,
+                    355.37,
+                    199.99,
+                    379.73
+                  ],
+                  [
+                    199.99,
+                    355.37,
+                    268.87,
+                    379.73
+                  ],
+                  [
+                    268.87,
+                    355.37,
+                    337.87,
+                    379.73
+                  ],
+                  [
+                    337.87,
+                    355.37,
+                    406.78,
+                    379.73
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    355.37,
+                    475.55,
+                    379.73
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    355.37,
+                    544.5,
+                    379.73
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "3,666,719,085.63",
+                "cost": "2,517,234,093.97",
+                "rate": "31.35%",
+                "growth": "110.76%",
+                "points": "16.20%"
+              }
+            },
+            {
+              "label": "其他产品",
+              "page": 16,
+              "amounts": [
+                "436252563.00",
+                "353444709.09"
+              ],
+              "printed": [
+                "436,252,563.00",
+                "353,444,709.09"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "其他产品",
+                  "",
+                  "436,252,563.00",
+                  "353,444,709.09",
+                  "18.98%",
+                  "22.82%",
+                  "",
+                  "",
+                  "23.96%",
+                  "",
+                  "",
+                  "-0.74%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    379.73,
+                    131.08,
+                    392.0
+                  ],
+                  null,
+                  [
+                    131.08,
+                    379.73,
+                    199.99,
+                    392.0
+                  ],
+                  [
+                    199.99,
+                    379.73,
+                    268.87,
+                    392.0
+                  ],
+                  [
+                    268.87,
+                    379.73,
+                    337.87,
+                    392.0
+                  ],
+                  [
+                    337.87,
+                    379.73,
+                    406.78,
+                    392.0
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    379.73,
+                    475.55,
+                    392.0
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    379.73,
+                    544.5,
+                    392.0
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "436,252,563.00",
+                "cost": "353,444,709.09",
+                "rate": "18.98%",
+                "growth": "22.82%",
+                "points": "-0.74%"
+              }
+            }
+          ],
+          "unit": "元",
+          "declaration": {
+            "printed": "单位：元",
+            "scale": "1"
+          },
+          "header": 16,
+          "columns": {
+            "rev": 2,
+            "cost": 3,
+            "rate": 4,
+            "growth": 6,
+            "points": 12
+          },
+          "head": {
+            "page": 16,
+            "text": [
+              "",
+              "",
+              "营业收入",
+              "营业成本",
+              "毛利率",
+              "",
+              "营业收入比上",
+              "",
+              "",
+              "营业成本比上",
+              "",
+              "",
+              "毛利率比上年",
+              ""
+            ],
+            "boxes": [
+              [
+                62.24,
+                221.96,
+                131.08,
+                250.05
+              ],
+              null,
+              [
+                131.08,
+                221.96,
+                199.99,
+                250.05
+              ],
+              [
+                199.99,
+                221.96,
+                268.87,
+                250.05
+              ],
+              [
+                268.87,
+                221.96,
+                337.87,
+                250.05
+              ],
+              [
+                337.87,
+                221.96,
+                343.27,
+                250.05
+              ],
+              [
+                343.27,
+                221.96,
+                401.37,
+                236.06
+              ],
+              [
+                401.37,
+                221.96,
+                406.78,
+                250.05
+              ],
+              [
+                406.78,
+                221.96,
+                412.18,
+                250.05
+              ],
+              [
+                412.18,
+                221.96,
+                470.18,
+                236.06
+              ],
+              [
+                470.18,
+                221.96,
+                475.55,
+                250.05
+              ],
+              [
+                475.55,
+                221.96,
+                480.98,
+                250.05
+              ],
+              [
+                480.98,
+                221.96,
+                539.23,
+                236.06
+              ],
+              [
+                539.23,
+                221.96,
+                544.5,
+                250.05
+              ]
+            ],
+            "continuation": {
+              "page": 16,
+              "text": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "同期增减",
+                ""
+              ],
+              "boxes": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  343.27,
+                  236.06,
+                  401.37,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  412.18,
+                  236.06,
+                  470.18,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  480.98,
+                  236.06,
+                  539.23,
+                  250.05
+                ],
+                null
+              ]
+            }
+          },
+          "total": null,
+          "complete": false,
+          "scope": "partial",
+          "period": "2026H1",
+          "sha": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753"
+        },
+        {
+          "kind": "mix",
+          "axis": "地区",
+          "rows": [
+            {
+              "label": "境内销售",
+              "page": 16,
+              "amounts": [
+                "8879812107.88",
+                "5932539889.52"
+              ],
+              "printed": [
+                "8,879,812,107.88",
+                "5,932,539,889.52"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "境内销售",
+                  "",
+                  "8,879,812,107.88",
+                  "5,932,539,889.52",
+                  "33.19%",
+                  "49.47%",
+                  "",
+                  "",
+                  "34.64%",
+                  "",
+                  "",
+                  "7.36%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    408.14,
+                    131.08,
+                    432.41
+                  ],
+                  null,
+                  [
+                    131.08,
+                    408.14,
+                    199.99,
+                    432.41
+                  ],
+                  [
+                    199.99,
+                    408.14,
+                    268.87,
+                    432.41
+                  ],
+                  [
+                    268.87,
+                    408.14,
+                    337.87,
+                    432.41
+                  ],
+                  [
+                    337.87,
+                    408.14,
+                    406.78,
+                    432.41
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    408.14,
+                    475.55,
+                    432.41
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    408.14,
+                    544.5,
+                    432.41
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "8,879,812,107.88",
+                "cost": "5,932,539,889.52",
+                "rate": "33.19%",
+                "growth": "49.47%",
+                "points": "7.36%"
+              }
+            },
+            {
+              "label": "境外销售",
+              "page": 16,
+              "amounts": [
+                "5751815905.10",
+                "3972968631.10"
+              ],
+              "printed": [
+                "5,751,815,905.10",
+                "3,972,968,631.10"
+              ],
+              "grid": {
+                "page": 16,
+                "text": [
+                  "境外销售",
+                  "",
+                  "5,751,815,905.10",
+                  "3,972,968,631.10",
+                  "30.93%",
+                  "47.27%",
+                  "",
+                  "",
+                  "45.73%",
+                  "",
+                  "",
+                  "0.73%",
+                  "",
+                  ""
+                ],
+                "boxes": [
+                  [
+                    62.24,
+                    432.41,
+                    131.08,
+                    456.68
+                  ],
+                  null,
+                  [
+                    131.08,
+                    432.41,
+                    199.99,
+                    456.68
+                  ],
+                  [
+                    199.99,
+                    432.41,
+                    268.87,
+                    456.68
+                  ],
+                  [
+                    268.87,
+                    432.41,
+                    337.87,
+                    456.68
+                  ],
+                  [
+                    337.87,
+                    432.41,
+                    406.78,
+                    456.68
+                  ],
+                  null,
+                  null,
+                  [
+                    406.78,
+                    432.41,
+                    475.55,
+                    456.68
+                  ],
+                  null,
+                  null,
+                  [
+                    475.55,
+                    432.41,
+                    544.5,
+                    456.68
+                  ],
+                  null,
+                  null
+                ]
+              },
+              "cells": {
+                "rev": "5,751,815,905.10",
+                "cost": "3,972,968,631.10",
+                "rate": "30.93%",
+                "growth": "47.27%",
+                "points": "0.73%"
+              }
+            }
+          ],
+          "unit": "元",
+          "declaration": {
+            "printed": "单位：元",
+            "scale": "1"
+          },
+          "header": 16,
+          "columns": {
+            "rev": 2,
+            "cost": 3,
+            "rate": 4,
+            "growth": 6,
+            "points": 12
+          },
+          "head": {
+            "page": 16,
+            "text": [
+              "",
+              "",
+              "营业收入",
+              "营业成本",
+              "毛利率",
+              "",
+              "营业收入比上",
+              "",
+              "",
+              "营业成本比上",
+              "",
+              "",
+              "毛利率比上年",
+              ""
+            ],
+            "boxes": [
+              [
+                62.24,
+                221.96,
+                131.08,
+                250.05
+              ],
+              null,
+              [
+                131.08,
+                221.96,
+                199.99,
+                250.05
+              ],
+              [
+                199.99,
+                221.96,
+                268.87,
+                250.05
+              ],
+              [
+                268.87,
+                221.96,
+                337.87,
+                250.05
+              ],
+              [
+                337.87,
+                221.96,
+                343.27,
+                250.05
+              ],
+              [
+                343.27,
+                221.96,
+                401.37,
+                236.06
+              ],
+              [
+                401.37,
+                221.96,
+                406.78,
+                250.05
+              ],
+              [
+                406.78,
+                221.96,
+                412.18,
+                250.05
+              ],
+              [
+                412.18,
+                221.96,
+                470.18,
+                236.06
+              ],
+              [
+                470.18,
+                221.96,
+                475.55,
+                250.05
+              ],
+              [
+                475.55,
+                221.96,
+                480.98,
+                250.05
+              ],
+              [
+                480.98,
+                221.96,
+                539.23,
+                236.06
+              ],
+              [
+                539.23,
+                221.96,
+                544.5,
+                250.05
+              ]
+            ],
+            "continuation": {
+              "page": 16,
+              "text": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "年同期增减",
+                "",
+                "",
+                "同期增减",
+                ""
+              ],
+              "boxes": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  343.27,
+                  236.06,
+                  401.37,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  412.18,
+                  236.06,
+                  470.18,
+                  250.05
+                ],
+                null,
+                null,
+                [
+                  480.98,
+                  236.06,
+                  539.23,
+                  250.05
+                ],
+                null
+              ]
+            }
+          },
+          "total": null,
+          "complete": false,
+          "scope": "partial",
+          "period": "2026H1",
+          "sha": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753"
+        }
+      ]
+    }
+  },
+  "glance": [
+    "[quote:evidence_business_0]",
+    "[quote:evidence_business_1]",
+    "借款流入[y:borrow_cash]亿元，同期还债[y:debt_repay]亿元。筹资净额还含股权和分配等现金收支。"
+  ],
+  "figure_candidates": [
+    {
+      "id": "performance",
+      "family": "comparison",
+      "nav": "损益与盈利",
+      "eyebrow": "两期对照",
+      "periods": [
+        "2025H1",
+        "2026H1"
+      ],
+      "pairs": [
+        [
+          "营业收入",
+          "rev_prior",
+          "rev"
+        ],
+        [
+          "营业成本",
+          "cogs_prior",
+          "cogs"
+        ],
+        [
+          "归母净利润",
+          "parent_net_prior",
+          "parent_net"
+        ],
+        [
+          "经营现金净额",
+          "cfo_prior",
+          "cfo"
+        ]
+      ],
+      "question": "TODO？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO"
+    },
+    {
+      "id": "balances",
+      "family": "comparison",
+      "nav": "期末余额",
+      "eyebrow": "两期对照",
+      "periods": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "pairs": [
+        [
+          "应收账款",
+          "ar_prior",
+          "ar"
+        ],
+        [
+          "存货",
+          "inventory_prior",
+          "inventory"
+        ]
+      ],
+      "question": "TODO？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO"
+    },
+    {
+      "question": "营业收入如何成为归母净利润？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "profit-formation",
+      "family": "income_flow_v3",
+      "nav": "完整利润主图",
+      "eyebrow": "本期合并利润表",
+      "facts": [
+        "admin",
+        "asset_disposal",
+        "asset_impairment",
+        "cogs",
+        "credit_impairment",
+        "fair_value",
+        "finance",
+        "income_tax",
+        "investment_income",
+        "nci",
+        "net_profit",
+        "nonop_expense",
+        "nonop_income",
+        "operating_profit",
+        "other_income",
+        "parent_net",
+        "pretax",
+        "rd_expense",
+        "rev",
+        "seg1_rev",
+        "seg2_rev",
+        "seg3_rev",
+        "seg4_rev",
+        "seg5_rev",
+        "selling",
+        "tax_surcharge",
+        "admin_prior",
+        "asset_disposal_prior",
+        "asset_impairment_prior",
+        "cogs_prior",
+        "credit_impairment_prior",
+        "fair_value_prior",
+        "finance_prior",
+        "income_tax_prior",
+        "investment_income_prior",
+        "nci_prior",
+        "net_profit_prior",
+        "nonop_expense_prior",
+        "nonop_income_prior",
+        "operating_profit_prior",
+        "other_income_prior",
+        "parent_net_prior",
+        "pretax_prior",
+        "rd_expense_prior",
+        "rev_prior",
+        "selling_prior",
+        "tax_surcharge_prior",
+        "seg1_rev_prior",
+        "seg2_rev_prior",
+        "seg3_rev_prior",
+        "seg4_rev_prior",
+        "seg5_rev_prior"
+      ]
+    },
+    {
+      "question": "收入与成本各影响了多少毛利？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "gross-profit-change",
+      "family": "signed_bridge",
+      "nav": "毛利变动",
+      "eyebrow": "同期收入与成本",
+      "rows": [
+        [
+          "上期毛利",
+          [
+            [
+              "rev_prior",
+              1
+            ],
+            [
+              "cogs_prior",
+              -1
+            ]
+          ],
+          "start"
+        ],
+        [
+          "收入变化",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "rev_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "成本变化影响",
+          [
+            [
+              "cogs_prior",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期毛利",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "total"
+        ]
+      ]
+    },
+    {
+      "question": "非经常损益给归母利润增减多少？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "profit-quality",
+      "family": "signed_bridge",
+      "nav": "扣非与归母",
+      "eyebrow": "本期法定披露",
+      "rows": [
+        [
+          "扣非归母净利润",
+          "adjusted_parent",
+          "start"
+        ],
+        [
+          "非经常性损益净影响",
+          [
+            [
+              "parent_net",
+              1
+            ],
+            [
+              "adjusted_parent",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "归母净利润",
+          "parent_net",
+          "total"
+        ]
+      ]
+    },
+    {
+      "question": "哪些调节拉开了利润与经营现金？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "cash-formation",
+      "family": "signed_bridge",
+      "nav": "利润兑现",
+      "eyebrow": "现金流补充资料",
+      "rows": [
+        [
+          "合并净利润",
+          "net_profit",
+          "start"
+        ],
+        [
+          "资产及信用减值准备",
+          "recon_1",
+          "step"
+        ],
+        [
+          "固定资产折旧、油气资产折耗、生产性生物资产折旧",
+          "depreciation",
+          "step"
+        ],
+        [
+          "使用权资产折旧",
+          "rou_amort",
+          "step"
+        ],
+        [
+          "无形资产摊销",
+          "intangible_amort",
+          "step"
+        ],
+        [
+          "长期待摊费用摊销",
+          "deferred_amort",
+          "step"
+        ],
+        [
+          "处置固定资产、无形资产和其他长期资产的损失",
+          "disposal_loss",
+          "step"
+        ],
+        [
+          "固定资产报废损失",
+          "scrap_loss",
+          "step"
+        ],
+        [
+          "公允价值变动损失",
+          "fair_loss",
+          "step"
+        ],
+        [
+          "财务费用",
+          "finance_adjustment",
+          "step"
+        ],
+        [
+          "投资损失",
+          "investment_loss",
+          "step"
+        ],
+        [
+          "递延所得税资产减少",
+          "dta_decrease",
+          "step"
+        ],
+        [
+          "递延所得税负债增加",
+          "dtl_increase",
+          "step"
+        ],
+        [
+          "存货的减少",
+          "inventory_release",
+          "step"
+        ],
+        [
+          "经营性应收项目的减少",
+          "operating_ar_change",
+          "step"
+        ],
+        [
+          "经营性应付项目的增加",
+          "operating_ap_change",
+          "step"
+        ],
+        [
+          "其他",
+          "cfo_other",
+          "step"
+        ],
+        [
+          "经营现金净额",
+          "cfo",
+          "total"
+        ]
+      ],
+      "editorial_groups": [
+        {
+          "label": "存货调节",
+          "indices": [
+            13
+          ]
+        },
+        {
+          "label": "经营性应付调节",
+          "indices": [
+            15
+          ]
+        },
+        {
+          "label": "经营性应收调节",
+          "indices": [
+            14
+          ]
+        },
+        {
+          "label": "其余调增",
+          "indices": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            16
+          ]
+        },
+        {
+          "label": "其余调减",
+          "indices": [
+            10,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "question": "哪些收付留成了经营现金？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "operating-cash-direct",
+      "nav": "经营现金收支",
+      "family": "signed_bridge",
+      "eyebrow": "合并现金流量表",
+      "rows": [
+        [
+          "销售商品、提供劳务收到的现金",
+          "sales_cash",
+          "start"
+        ],
+        [
+          "收到的税费返还",
+          [
+            [
+              "tax_refund",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "收到其他与经营活动有关的现金",
+          [
+            [
+              "other_op_in",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "购买商品、接受劳务支付的现金",
+          [
+            [
+              "purchase_cash",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "支付给职工以及为职工支付的现金",
+          [
+            [
+              "employee_cash",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "支付的各项税费",
+          [
+            [
+              "tax_paid",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "支付其他与经营活动有关的现金",
+          [
+            [
+              "other_op_out",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "经营活动产生的现金流量净额",
+          "cfo",
+          "total"
+        ]
+      ]
+    },
+    {
+      "question": "经营、投资和融资如何改变现金余额？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "cash-close",
+      "nav": "现金余额",
+      "family": "signed_bridge",
+      "eyebrow": "合并现金流量表",
+      "rows": [
+        [
+          "期初现金及现金等价物余额",
+          "cash_open",
+          "start"
+        ],
+        [
+          "经营活动产生的现金流量净额",
+          [
+            [
+              "cfo",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "投资活动产生的现金流量净额",
+          [
+            [
+              "cfi",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "筹资活动产生的现金流量净额",
+          [
+            [
+              "cff",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "汇率变动对现金及现金等价物的影响",
+          [
+            [
+              "cash_fx",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "期末现金及现金等价物余额",
+          "cash_close",
+          "total"
+        ]
+      ]
+    },
+    {
+      "question": "经营现金能覆盖多少现金购建支出？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "cash-reinvestment",
+      "nav": "再投资现金",
+      "family": "signed_bridge",
+      "eyebrow": "合并现金流量表",
+      "rows": [
+        [
+          "经营现金净额",
+          "cfo",
+          "start"
+        ],
+        [
+          "现金购建支出",
+          [
+            [
+              "cash_capex",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "购建后现金差额",
+          [
+            [
+              "cfo",
+              1
+            ],
+            [
+              "cash_capex",
+              -1
+            ]
+          ],
+          "total"
+        ]
+      ]
+    },
+    {
+      "question": "毛利率变化传导到了归母端吗？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "margin-transmission",
+      "family": "ratio_dumbbell",
+      "adaptive_layout": "RATIO_POINTS_V2",
+      "nav": "利润率传导",
+      "periods": [
+        "2025H1",
+        "2026H1"
+      ],
+      "eyebrow": "同口径收入分母",
+      "rows": [
+        {
+          "label": "毛利率",
+          "num": [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ]
+          ],
+          "den": "rev",
+          "prior_num": [
+            [
+              "rev_prior",
+              1
+            ],
+            [
+              "cogs_prior",
+              -1
+            ]
+          ],
+          "prior_den": "rev_prior"
+        },
+        {
+          "label": "营业利润率",
+          "num": "operating_profit",
+          "den": "rev",
+          "prior_num": "operating_profit_prior",
+          "prior_den": "rev_prior"
+        },
+        {
+          "label": "归母净利率",
+          "num": "parent_net",
+          "den": "rev",
+          "prior_num": "parent_net_prior",
+          "prior_den": "rev_prior"
+        },
+        {
+          "label": "扣非归母净利率",
+          "num": "adjusted_parent",
+          "den": "rev",
+          "prior_num": "adjusted_parent_prior",
+          "prior_den": "rev_prior"
+        }
+      ]
+    },
+    {
+      "question": "哪些损益项目改变了归母利润？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "parent-profit-change",
+      "family": "signed_bridge",
+      "nav": "归母利润变动",
+      "rows": [
+        [
+          "上期归母净利润",
+          "parent_net_prior",
+          "start"
+        ],
+        [
+          "营业收入",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "rev_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业成本",
+          [
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "管理费用",
+          [
+            [
+              "admin",
+              -1
+            ],
+            [
+              "admin_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "研发费用",
+          [
+            [
+              "rd_expense",
+              -1
+            ],
+            [
+              "rd_expense_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "所得税费用",
+          [
+            [
+              "income_tax",
+              -1
+            ],
+            [
+              "income_tax_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其他收益",
+          [
+            [
+              "other_income",
+              1
+            ],
+            [
+              "other_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "财务费用",
+          [
+            [
+              "finance",
+              -1
+            ],
+            [
+              "finance_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "信用减值损失",
+          [
+            [
+              "credit_impairment",
+              1
+            ],
+            [
+              "credit_impairment_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "资产减值损失",
+          [
+            [
+              "asset_impairment",
+              1
+            ],
+            [
+              "asset_impairment_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "销售费用",
+          [
+            [
+              "selling",
+              -1
+            ],
+            [
+              "selling_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "税金及附加",
+          [
+            [
+              "tax_surcharge",
+              -1
+            ],
+            [
+              "tax_surcharge_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业外收入",
+          [
+            [
+              "nonop_income",
+              1
+            ],
+            [
+              "nonop_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "营业外支出",
+          [
+            [
+              "nonop_expense",
+              -1
+            ],
+            [
+              "nonop_expense_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "公允价值变动收益",
+          [
+            [
+              "fair_value",
+              1
+            ],
+            [
+              "fair_value_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "资产处置收益",
+          [
+            [
+              "asset_disposal",
+              1
+            ],
+            [
+              "asset_disposal_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "投资收益",
+          [
+            [
+              "investment_income",
+              1
+            ],
+            [
+              "investment_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "少数股东损益",
+          [
+            [
+              "nci",
+              -1
+            ],
+            [
+              "nci_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期归母净利润",
+          "parent_net",
+          "total"
+        ]
+      ],
+      "eyebrow": "逐行同比贡献",
+      "editorial_groups": [
+        {
+          "indices": [
+            1
+          ],
+          "label": "营业收入"
+        },
+        {
+          "indices": [
+            2
+          ],
+          "label": "营业成本"
+        },
+        {
+          "indices": [
+            3
+          ],
+          "label": "管理费用"
+        },
+        {
+          "indices": [
+            4
+          ],
+          "label": "研发费用"
+        },
+        {
+          "indices": [
+            5
+          ],
+          "label": "所得税费用"
+        },
+        {
+          "label": "其余增利项",
+          "indices": [
+            12,
+            13,
+            15
+          ]
+        },
+        {
+          "label": "其余减利项",
+          "indices": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            14,
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "question": "期末资产如何由负债与权益支撑？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "balance-structure",
+      "family": "balance",
+      "nav": "资产与资金来源",
+      "eyebrow": "期末与年初",
+      "dates": [
+        [
+          "2025-12-31",
+          "assets_prior",
+          "liabilities_prior",
+          "equity_prior"
+        ],
+        [
+          "2026-06-30",
+          "assets",
+          "liabilities",
+          "equity"
+        ]
+      ]
+    },
+    {
+      "question": "哪些经营余额改变了资金占用？",
+      "takeaway": "TODO",
+      "trend": "TODO",
+      "analysis": "TODO",
+      "counter": "TODO",
+      "id": "working-capital",
+      "family": "stock_delta",
+      "nav": "营运资本占用",
+      "eyebrow": "期末与年初",
+      "dates": [
+        "2025-12-31",
+        "2026-06-30"
+      ],
+      "items": [
+        [
+          "应收账款",
+          "asset",
+          "ar_prior",
+          "ar"
+        ],
+        [
+          "存货",
+          "asset",
+          "inventory_prior",
+          "inventory"
+        ],
+        [
+          "应付账款",
+          "liability",
+          "ap_prior",
+          "ap"
+        ],
+        [
+          "合同负债",
+          "liability",
+          "contract_liabilities_prior",
+          "contract_liabilities"
+        ]
+      ]
+    }
+  ],
+  "new_figures": [
+    {
+      "id": "profit-formation",
+      "from_candidate": "profit-formation",
+      "question": "两条产品线拉动毛利，多少落到归母利润？",
+      "takeaway": "合并营业收入[y:rev]亿元，归母净利润[y:parent_net]亿元。先看本期利润流向，再分辨增量来自哪里。",
+      "analysis": "合并收入同比增加[D:rev]亿元。毛利增加{{author_gross}}亿元，扣除期间费用、减值与税项等影响后，归母利润增加[D:parent_net]亿元。",
+      "counter": "收入增长与盈利变化分开衡量。成本、费用与投资损益按各自列报方向进入营业利润。",
+      "trend": "收入贡献看销售额的增量，盈利能力还要看每百元销售额留下的毛利。",
+      "gain_key": true
+    },
+    {
+      "id": "effects",
+      "family": "signed_bridge",
+      "nav": "经营现金变动",
+      "question": "营运资金如何影响经营现金净额？",
+      "eyebrow": "同比贡献 · 间接法",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
+      "rows": [
+        [
+          "上期经营净额",
+          "cfo_prior",
+          "start"
+        ],
+        [
+          "合并净利",
+          [
+            [
+              "net_profit",
+              1
+            ],
+            [
+              "net_profit_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "存货调节",
+          [
+            [
+              "inventory_release",
+              1
+            ],
+            [
+              "inventory_release_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "经营性应收调节",
+          [
+            [
+              "operating_ar_change",
+              1
+            ],
+            [
+              "operating_ar_change_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "经营性应付调节",
+          [
+            [
+              "operating_ap_change",
+              1
+            ],
+            [
+              "operating_ap_change_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其余调增",
+          [
+            [
+              "recon_1",
+              1
+            ],
+            [
+              "recon_1_prior",
+              -1
+            ],
+            [
+              "depreciation",
+              1
+            ],
+            [
+              "depreciation_prior",
+              -1
+            ],
+            [
+              "rou_amort",
+              1
+            ],
+            [
+              "rou_amort_prior",
+              -1
+            ],
+            [
+              "intangible_amort",
+              1
+            ],
+            [
+              "intangible_amort_prior",
+              -1
+            ],
+            [
+              "deferred_amort",
+              1
+            ],
+            [
+              "deferred_amort_prior",
+              -1
+            ],
+            [
+              "scrap_loss",
+              1
+            ],
+            [
+              "scrap_loss_prior",
+              -1
+            ],
+            [
+              "fair_loss",
+              1
+            ],
+            [
+              "fair_loss_prior",
+              -1
+            ],
+            [
+              "finance_adjustment",
+              1
+            ],
+            [
+              "finance_adjustment_prior",
+              -1
+            ],
+            [
+              "investment_loss",
+              1
+            ],
+            [
+              "investment_loss_prior",
+              -1
+            ],
+            [
+              "dta_decrease",
+              1
+            ],
+            [
+              "dta_decrease_prior",
+              -1
+            ],
+            [
+              "dtl_increase",
+              1
+            ],
+            [
+              "dtl_increase_prior",
+              -1
+            ],
+            [
+              "cfo_other",
+              1
+            ],
+            [
+              "cfo_other_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其余调减",
+          [
+            [
+              "disposal_loss",
+              1
+            ],
+            [
+              "disposal_loss_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期经营净额",
+          "cfo",
+          "total"
+        ]
+      ],
+      "analysis": "按对经营现金同比增量的影响，存货调节项减少[D:inventory_release]亿元，经营性应收调节项减少[D:operating_ar_change]亿元，经营性应付调节项增加[D:operating_ap_change]亿元。",
+      "takeaway": "若应付调节额与上年同期相同，经营现金净额同比变动{{author_hold}}亿元。",
+      "counter": "这是固定单项的敏感性。补充资料还含折旧、减值等调节，不能只加营运资金和净利润。",
+      "trend": "若应付支持回落，重点看存货周转和销售回款能否接力。"
+    },
+    {
+      "id": "operating-drivers",
+      "nav": "营业利润变动",
+      "family": "signed_bridge",
+      "eyebrow": "按绝对贡献排序 · 同比",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1",
+      "rows": [
+        [
+          "上期营业利润",
+          "operating_profit_prior",
+          "start"
+        ],
+        [
+          "毛利",
+          [
+            [
+              "rev",
+              1
+            ],
+            [
+              "cogs",
+              -1
+            ],
+            [
+              "rev_prior",
+              -1
+            ],
+            [
+              "cogs_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "管理费用",
+          [
+            [
+              "admin",
+              -1
+            ],
+            [
+              "admin_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "研发费用",
+          [
+            [
+              "rd_expense",
+              -1
+            ],
+            [
+              "rd_expense_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "其他收益",
+          [
+            [
+              "other_income",
+              1
+            ],
+            [
+              "other_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "财务费用",
+          [
+            [
+              "finance",
+              -1
+            ],
+            [
+              "finance_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "信用减值损失",
+          [
+            [
+              "credit_impairment",
+              1
+            ],
+            [
+              "credit_impairment_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "资产减值损失",
+          [
+            [
+              "asset_impairment",
+              1
+            ],
+            [
+              "asset_impairment_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "销售费用",
+          [
+            [
+              "selling",
+              -1
+            ],
+            [
+              "selling_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "税金及附加",
+          [
+            [
+              "tax_surcharge",
+              -1
+            ],
+            [
+              "tax_surcharge_prior",
+              1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "公允价值变动收益",
+          [
+            [
+              "fair_value",
+              1
+            ],
+            [
+              "fair_value_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "资产处置收益",
+          [
+            [
+              "asset_disposal",
+              1
+            ],
+            [
+              "asset_disposal_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "投资收益",
+          [
+            [
+              "investment_income",
+              1
+            ],
+            [
+              "investment_income_prior",
+              -1
+            ]
+          ],
+          "step"
+        ],
+        [
+          "本期营业利润",
+          "operating_profit",
+          "total"
+        ]
+      ],
+      "question": "哪些项目改变了营业利润的方向？",
+      "takeaway": "新增毛利{{author_gross}}亿元，营业利润增加[D:operating_profit]亿元。管理费用与研发费用的增加吸收了部分增量。",
+      "analysis": "毛利增加{{author_gross}}亿元。管理费用增加[D:admin]亿元，研发费用增加[D:rd_expense]亿元。营业利润增加[D:operating_profit]亿元。",
+      "counter": "各项按原表符号独立计量。固定一项不能推断其他项目也会保持不变。",
+      "trend": "[quote:profit_watch]",
+      "note_pages": [
+        129
+      ]
+    },
+    {
+      "id": "margin-transmission",
+      "from_candidate": "margin-transmission",
+      "question": "哪条产品线的毛利率改善最突出？",
+      "takeaway": "印制电路板贡献最多新增收入，封装基板的每百元收入留利改善更大。",
+      "analysis": "集团营业成本增加[D:cogs]亿元，增速低于收入。封装基板的毛利率涨幅最突出，但水平仍低于电路板。境内销售的毛利率改善也高于境外。产品和地区是同一收入的两种切法，不能相加。",
+      "counter": "产品表只覆盖披露了成本的业务。其他业务收入参与收入核对，未按舍入后的毛利率倒推成本。",
+      "trend": "区分高端产品放量、良率与材料成本，缺单位量价时不认定提价。"
+    },
+    {
+      "id": "gross-profit-change",
+      "from_candidate": "gross-profit-change",
+      "question": "收入与成本增量对毛利影响有多大？",
+      "takeaway": "印制电路板贡献的新增收入最多，毛利率改善幅度更大的却是封装基板。",
+      "analysis": "营业收入同比变动[d:rev]亿元，扣除成本增量后毛利增加{{author_gross}}亿元。[quote:evidence_business_0][quote:evidence_business_1]",
+      "counter": "金额贡献以合并营业收入增量为分母，不能用毛利率升幅给收入贡献排序。",
+      "trend": "跟踪数据中心交付和存储需求，留意产能爬坡及材料供应。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "profit-quality",
+      "from_candidate": "profit-quality",
+      "question": "利润增长靠经常性经营还是一次性损益？",
+      "takeaway": "本期归母与扣非归母相差{{exception}}亿元；扣非归母同比增加[D:adjusted_parent]亿元，超过归母增量。",
+      "analysis": "扣非归母由[y:adjusted_parent_prior]亿元增至[y:adjusted_parent]亿元；非经常性损益对归母的净贡献比上年同期小。它没有放大本期归母增幅。",
+      "counter": "扣非仍包括经营中的价格、费用和减值波动，不等于可稳定重复的利润。",
+      "trend": "下期若归母与扣非变化方向相反，应复核非经常项目能否延续。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "cash-formation",
+      "from_candidate": "cash-formation",
+      "question": "本期利润有多少已经转成经营净现金？",
+      "takeaway": "本期合并净利润[y:net_profit]亿元；扣除占用、加回非现金项目后，经营净流入[y:cfo]亿元。",
+      "analysis": "本期利润高于经营净流入；摊销折旧等非现金费用能增加调节后的现金额，却不能直接支付新厂建设款。应与后面的购建支出对读。",
+      "counter": "折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。",
+      "trend": "下一份补充资料中，对照净利、非现金调节与经营性往来的方向。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "operating-cash-direct",
+      "from_candidate": "operating-cash-direct",
+      "question": "销售收现增加，采购付现多用多少？",
+      "takeaway": "销售收现同比增加[D:sales_cash]亿元，采购付现增加[D:purchase_cash]亿元；两者净增{{author_trade}}亿元，未直接转成等额的经营现金增量。",
+      "analysis": "销售收现同比变动[d:sales_cash]亿元，采购付现同比变动[d:purchase_cash]亿元。两者相抵后的增量为{{author_trade}}亿元。",
+      "counter": "直接法与间接法解释的是同一笔现金流，不可相加。",
+      "trend": "若订单增速放缓而付款继续加快，观察采购节奏与库存。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "working-capital",
+      "from_candidate": "working-capital",
+      "question": "备货和赊销占用增加，供应商账款提供了多少缓冲？",
+      "takeaway": "期末应收账款比年初增加[D:ar]亿元，存货增加[D:inventory]亿元，同期应付账款增加[D:ap]亿元。",
+      "analysis": "应收账款与存货的增加额合计超过应付账款增量。后者缓解了部分资金占用；如果回款和库存周转没有改善，延后付款本身不能替代收现。",
+      "counter": "这里比较年初、期末的资产负债表余额，不是现金流量表的经营性应收、应付调节额。付款周期是否延长，尚需应付周转和结算条款佐证。",
+      "trend": "下期对照余额、回款及付款节奏，核实资金占用是否延续。",
+      "adaptive_layout": "STOCK_SEPARATE_LANES_V1"
+    },
+    {
+      "id": "cash-reinvestment",
+      "from_candidate": "cash-reinvestment",
+      "question": "新厂建设能靠经营净流入覆盖吗？",
+      "takeaway": "购建长期资产付现由[y:cash_capex_prior]亿元升至[y:cash_capex]亿元，已超过同期经营现金净额[y:cfo]亿元。",
+      "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，差额{{surplus}}亿元。同期筹资净流入[y:cff]亿元。",
+      "counter": "购建后余量不含其他投资收付，不能等同现金余额变动，亦不能认定每笔贷款用途。",
+      "trend": "看新增产能能否转为收现，同时跟踪到期债务和购建节奏。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    },
+    {
+      "id": "balance-structure",
+      "from_candidate": "balance-structure",
+      "question": "新厂建设期，融资净流入主要来自哪里？",
+      "takeaway": "吸收投资与分配、付息支出几乎相抵，净借款构成筹资净流入的主要来源。",
+      "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，购建后余量为{{surplus}}亿元。[quote:financing_offset]",
+      "counter": "现金流量表只能比较资金规模，不能把借款逐笔对应到扩产项目，也不能将分配及利息全部当作股利。",
+      "trend": "若经营现金未跟上新增产能，核对债务期限和资本开支承诺。"
+    },
+    {
+      "id": "cash-close",
+      "from_candidate": "cash-close",
+      "question": "尽管购建付现高于经营净流入，现金余额如何收尾？",
+      "takeaway": "经营净流入与筹资净流入共同缓冲了投资净流出。本期期末现金及现金等价物为{{cash_close}}亿元。",
+      "analysis": "法定经营现金 [y:cfo] 亿元、投资现金 [y:cfi] 亿元和筹资现金 [y:cff] 亿元共同影响余额。核对期末数还需计入汇率影响。",
+      "counter": "筹资净额包括还本、借款与分配。现金等价物与货币资金的范围不同，期末余额不能直接当作偿债空间。",
+      "trend": "下期比较不含筹资的现金变化与实际净变化，若前者转负而余额仍上升，须查资金来源。",
+      "adaptive_layout": "BRIDGE_LABEL_CLEARANCE_V1"
+    }
+  ],
+  "order": [
+    "profit-formation",
+    "effects",
+    "gross-profit-change",
+    "margin-transmission",
+    "operating-drivers",
+    "profit-quality",
+    "operating-cash-direct",
+    "cash-formation",
+    "working-capital",
+    "cash-reinvestment",
+    "balance-structure",
+    "cash-close"
+  ],
+  "roles": {
+    "effects": "secondary",
+    "profit-formation": "primary",
+    "margin-transmission": "secondary",
+    "gross-profit-change": "reference",
+    "profit-quality": "reference",
+    "cash-formation": "reference",
+    "operating-cash-direct": "reference",
+    "working-capital": "reference",
+    "cash-reinvestment": "reference",
+    "balance-structure": "secondary",
+    "cash-close": "reference",
+    "operating-drivers": "secondary"
+  },
+  "author_plan": {
+    "schema": "financials.author_plan.v1",
+    "pdf": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+    "evidence": "dc3116901b23944844e530c821ed99ee1323badfaea7c4a3fd5585186c0fa4c0",
+    "author": "AI",
+    "components": {},
+    "priorities": {
+      "leverage-shift": {
+        "anchor": "liabilities",
+        "reason": "负债中包含经营性往来，以筹资收支另核借款净流入。",
+        "decision": "defer"
+      },
+      "capex-vs-cfo": {
+        "anchor": "cfo",
+        "reason": "经营净流入未能覆盖购建长期资产现金支出。",
+        "decision": "thesis"
+      },
+      "working-capital": {
+        "anchor": "inventory",
+        "reason": "资产负债表看期末余额，现金主桥使用补充资料调节额。",
+        "decision": "defer"
+      },
+      "profit-vs-revenue": {
+        "anchor": "parent_net",
+        "reason": "归母利润改善需要与集团经营现金分开对照。",
+        "decision": "support"
+      },
+      "margin-shift": {
+        "anchor": "cogs",
+        "reason": "产品毛利率变化解释利润率上行的结构差异。",
+        "decision": "support"
+      }
+    },
+    "question": "封装基板毛利率跃升，为什么经营现金几乎没增长？",
+    "answer": "上半年，合并净利润同比增加[D:net_profit]亿元，经营现金净流入却只增加[D:cfo]亿元。存货和经营性应收占用更多现金；经营性应付的调节额同比增加[D:operating_ap_change]亿元，抵消了部分占用。",
+    "mechanism": "电路板贡献最大一块新增收入，封装基板的毛利率改善更突出。利润转为现金却要等备货、交付和回款。经营现金净额扣除购建长期资产付现后为{{surplus}}亿元。",
+    "alternative": "若只看销售收现，会高估内部资金的改善。单独固定经营性应付的现金调节额，经营现金同比变动为{{author_hold}}亿元。",
+    "test": "下期若应付调节贡献转弱，存货和经营应收占用却同时收窄，经营现金仍快于利润增长，则应付对现金的支撑已减弱。若回款不及扩产进度，跟踪借款、到期偿付和可动用现金。",
+    "lead": "effects",
+    "tradeoff": "用现金同比调节桥先回答增利未增现，再以产品增量和扩产现金缺口解释经营约束。",
+    "challenge": "增长主要落在哪些产品，扩产由谁提供资金？",
+    "order": [
+      "profit-formation",
+      "effects",
+      "gross-profit-change",
+      "margin-transmission",
+      "operating-drivers",
+      "profit-quality",
+      "operating-cash-direct",
+      "cash-formation",
+      "working-capital",
+      "cash-reinvestment",
+      "balance-structure",
+      "cash-close"
+    ],
+    "movements": {
+      "author_hold": [
+        [
+          "cfo",
+          1
+        ],
+        [
+          "operating_ap_change",
+          -1
+        ]
+      ],
+      "author_trade": [
+        [
+          "sales_cash",
+          1
+        ],
+        [
+          "purchase_cash",
+          -1
+        ]
+      ],
+      "author_gross": [
+        [
+          "rev",
+          1
+        ],
+        [
+          "cogs",
+          -1
+        ]
+      ],
+      "author_owner": [
+        [
+          "parent_net",
+          1
+        ]
+      ]
+    },
+    "comparisons": {
+      "融资与购建": [
+        "cfo",
+        "cash_capex",
+        "borrow_cash",
+        "debt_repay",
+        "equity_raise_cash",
+        "dividend_interest",
+        "other_fin_pay",
+        "fin_inflow",
+        "fin_outflow",
+        "cff"
+      ]
+    },
+    "roles": {},
+    "answers": {},
+    "driver": "line_1",
+    "rival": "line_0",
+    "glance": [
+      "[quote:evidence_business_0]",
+      "[quote:evidence_business_1]",
+      "借款流入[y:borrow_cash]亿元，同期还债[y:debt_repay]亿元。筹资净额还含股权和分配等现金收支。"
+    ],
+    "metrics": [
+      [
+        "合并净利润增量",
+        "[d:net_profit] 亿元",
+        "上半年同比"
+      ],
+      [
+        "经营现金增量",
+        "[d:cfo] 亿元",
+        "上半年同比"
+      ],
+      [
+        "购建后余量",
+        "{{surplus}} 亿元",
+        "经营净流入减购建付现"
+      ]
+    ],
+    "reading": [
+      {
+        "page": 13,
+        "excerpt": "公司相关订单收入突破20亿元，同比实现大幅增长，成为PCB业务增长关键动",
+        "question": "电路板增长来自哪些应用？",
+        "why": "公司把数据中心需求列为电路板的增长动力。",
+        "boundary": "该业务未披露完整同期金额，不拆价格和销量。"
+      },
+      {
+        "page": 13,
+        "excerpt": "充分把握存储、PMIC、FC-BGA相关市场机遇，实现订单同比快速增长。",
+        "question": "基板增长有何依据？",
+        "why": "公司提及存储和电源管理芯片等需求，封装基板订单增长。",
+        "boundary": "订单与确认收入有时间差，订单不是利润。"
+      },
+      {
+        "page": 13,
+        "excerpt": "对紧缺物料加大力度备货、拓展多元化供应渠道等举措有力保障了供应稳定；另一",
+        "question": "库存增加是否意味着滞销？",
+        "why": "公司披露紧缺物料备货以保障交付。",
+        "boundary": "不足以认定所有存货增加均为主动备货。"
+      },
+      {
+        "page": 15,
+        "excerpt": "主要为业务订单增加影响营业成本10,552,208,603.637,70",
+        "question": "增长贡献如何衡量？",
+        "why": "营业收入按金额而非占比变化计算产品贡献。",
+        "boundary": "舍入后的占比不作为收入基数。"
+      },
+      {
+        "page": 16,
+        "excerpt": "印制电路板8,552,259,081.135,400,395,625.7",
+        "question": "产品毛利覆盖哪些收入？",
+        "why": "同列核对披露成本和毛利率变动。",
+        "boundary": "其他业务收入未列在产品毛利表中。"
+      },
+      {
+        "page": 44,
+        "excerpt": "存货7,817,302,215.855,139,701,550.07其中",
+        "question": "存货如何影响资金？",
+        "why": "期末存货高于年初。",
+        "boundary": "余额净变动不能冒充经营现金调节额。"
+      },
+      {
+        "page": 46,
+        "excerpt": "负债合计22,678,949,393.9413,402,402,061.",
+        "question": "负债增量是否全是融资？",
+        "why": "合并负债规模扩大。",
+        "boundary": "负债也含供应商往来，不能全算借款。"
+      },
+      {
+        "page": 49,
+        "excerpt": "营业成本10,552,208,603.637,705,828,659.3",
+        "question": "综合毛利怎样复核？",
+        "why": "成本增长慢于营业收入。",
+        "boundary": "集团口径包含其他业务。"
+      },
+      {
+        "page": 50,
+        "excerpt": "归属于母公司股东的净利润（净亏损以“—”号填列）2,251,458,83",
+        "question": "现金桥以何种利润起算？",
+        "why": "归母利润与合并净利润分开核对。",
+        "boundary": "现金桥从合并净利润起算。"
+      },
+      {
+        "page": 52,
+        "excerpt": "经营活动产生的现金流量净额1,501,855,888.161,495,5",
+        "question": "直接法是否支持现金判断？",
+        "why": "经营净流入与补充资料结尾相符。",
+        "boundary": "销售收现需扣采购和其他经营支出。"
+      },
+      {
+        "page": 53,
+        "excerpt": "购建固定资产、无形资产和其他长期资产支付的现金4,678,636,816",
+        "question": "现金投入如何界定？",
+        "why": "购建支出按现金流量表原行读取。",
+        "boundary": "包含无形资产等，不能只称厂房设备。"
+      },
+      {
+        "page": 15,
+        "excerpt": "主要为新工厂投资建设影响筹资活动产生的现金流量净额4,399,391,3",
+        "question": "投资为何增加？",
+        "why": "公司将投资净流出扩大与新厂建设联系起来。",
+        "boundary": "现金用途未逐笔对应借款。"
+      },
+      {
+        "page": 15,
+        "excerpt": "主要为取得银行贷款增加及收到股票激励对象缴纳的认股款影响现金及现金等价物",
+        "question": "资金补充来自哪里？",
+        "why": "公司说明银行贷款及认股款影响筹资净额。",
+        "boundary": "不能把筹资净流入全算新增贷款。"
+      },
+      {
+        "page": 133,
+        "excerpt": "存货的减少（增加以“－”号填列）-2,883,904,023.78-79",
+        "question": "利润为何未同步变现？",
+        "why": "存货和经营应收的调节额均更负。",
+        "boundary": "两者不可再叠加直接法付现。"
+      },
+      {
+        "page": 133,
+        "excerpt": "经营性应付项目的增加（减少以“－”号填列）2,409,006,955.0",
+        "question": "应付起了多大作用？",
+        "why": "经营性应付增加抵消部分占用。",
+        "boundary": "调节项涵盖经营性应付项目，不能只指供应商账款。"
+      }
+    ],
+    "panels": {
+      "margin-transmission": [
+        "增收来源"
+      ],
+      "balance-structure": [
+        "融资与购建"
+      ]
+    },
+    "limits": {},
+    "figures": {
+      "balance-structure": {
+        "question": "新厂建设期，融资净流入主要来自哪里？",
+        "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，购建后余量为{{surplus}}亿元。[quote:financing_offset]",
+        "takeaway": "吸收投资与分配、付息支出几乎相抵，净借款构成筹资净流入的主要来源。",
+        "counter": "现金流量表只能比较资金规模，不能把借款逐笔对应到扩产项目，也不能将分配及利息全部当作股利。",
+        "trend": "若经营现金未跟上新增产能，核对债务期限和资本开支承诺。"
+      },
+      "effects": {
+        "question": "营运资金如何影响经营现金净额？",
+        "analysis": "按对经营现金同比增量的影响，存货调节项减少[D:inventory_release]亿元，经营性应收调节项减少[D:operating_ar_change]亿元，经营性应付调节项增加[D:operating_ap_change]亿元。",
+        "takeaway": "若应付调节额与上年同期相同，经营现金净额同比变动{{author_hold}}亿元。",
+        "counter": "这是固定单项的敏感性。补充资料还含折旧、减值等调节，不能只加营运资金和净利润。",
+        "trend": "若应付支持回落，重点看存货周转和销售回款能否接力。"
+      },
+      "gross-profit-change": {
+        "question": "收入与成本增量对毛利影响有多大？",
+        "analysis": "营业收入同比变动[d:rev]亿元，扣除成本增量后毛利增加{{author_gross}}亿元。[quote:evidence_business_0][quote:evidence_business_1]",
+        "takeaway": "印制电路板贡献的新增收入最多，毛利率改善幅度更大的却是封装基板。",
+        "counter": "金额贡献以合并营业收入增量为分母，不能用毛利率升幅给收入贡献排序。",
+        "trend": "跟踪数据中心交付和存储需求，留意产能爬坡及材料供应。"
+      },
+      "margin-transmission": {
+        "question": "哪条产品线的毛利率改善最突出？",
+        "analysis": "集团营业成本增加[D:cogs]亿元，增速低于收入。封装基板的毛利率涨幅最突出，但水平仍低于电路板。境内销售的毛利率改善也高于境外。产品和地区是同一收入的两种切法，不能相加。",
+        "takeaway": "印制电路板贡献最多新增收入，封装基板的每百元收入留利改善更大。",
+        "counter": "产品表只覆盖披露了成本的业务。其他业务收入参与收入核对，未按舍入后的毛利率倒推成本。",
+        "trend": "区分高端产品放量、良率与材料成本，缺单位量价时不认定提价。"
+      },
+      "operating-cash-direct": {
+        "question": "销售收现增加，采购付现多用多少？",
+        "analysis": "销售收现同比变动[d:sales_cash]亿元，采购付现同比变动[d:purchase_cash]亿元。两者相抵后的增量为{{author_trade}}亿元。",
+        "takeaway": "销售收现同比增加[D:sales_cash]亿元，采购付现增加[D:purchase_cash]亿元；两者净增{{author_trade}}亿元，未直接转成等额的经营现金增量。",
+        "counter": "直接法与间接法解释的是同一笔现金流，不可相加。",
+        "trend": "若订单增速放缓而付款继续加快，观察采购节奏与库存。"
+      },
+      "cash-reinvestment": {
+        "question": "新厂建设能靠经营净流入覆盖吗？",
+        "analysis": "经营净流入[y:cfo]亿元，购建长期资产付现[y:cash_capex]亿元，差额{{surplus}}亿元。同期筹资净流入[y:cff]亿元。",
+        "takeaway": "购建长期资产付现由[y:cash_capex_prior]亿元升至[y:cash_capex]亿元，已超过同期经营现金净额[y:cfo]亿元。",
+        "counter": "购建后余量不含其他投资收付，不能等同现金余额变动，亦不能认定每笔贷款用途。",
+        "trend": "看新增产能能否转为收现，同时跟踪到期债务和购建节奏。"
+      },
+      "profit-formation": {
+        "analysis": "合并收入同比增加[D:rev]亿元。毛利增加{{author_gross}}亿元，扣除期间费用、减值与税项等影响后，归母利润增加[D:parent_net]亿元。",
+        "question": "两条产品线拉动毛利，多少落到归母利润？",
+        "takeaway": "合并营业收入[y:rev]亿元，归母净利润[y:parent_net]亿元。先看本期利润流向，再分辨增量来自哪里。"
+      },
+      "operating-drivers": {
+        "analysis": "毛利增加{{author_gross}}亿元。管理费用增加[D:admin]亿元，研发费用增加[D:rd_expense]亿元。营业利润增加[D:operating_profit]亿元。",
+        "takeaway": "新增毛利{{author_gross}}亿元，营业利润增加[D:operating_profit]亿元。管理费用与研发费用的增加吸收了部分增量。"
+      },
+      "working-capital": {
+        "question": "备货和赊销占用增加，供应商账款提供了多少缓冲？",
+        "takeaway": "期末应收账款比年初增加[D:ar]亿元，存货增加[D:inventory]亿元，同期应付账款增加[D:ap]亿元。",
+        "analysis": "应收账款与存货的增加额合计超过应付账款增量。后者缓解了部分资金占用；如果回款和库存周转没有改善，延后付款本身不能替代收现。",
+        "counter": "这里比较年初、期末的资产负债表余额，不是现金流量表的经营性应收、应付调节额。付款周期是否延长，尚需应付周转和结算条款佐证。"
+      },
+      "profit-quality": {
+        "question": "利润增长靠经常性经营还是一次性损益？",
+        "takeaway": "本期归母与扣非归母相差{{exception}}亿元；扣非归母同比增加[D:adjusted_parent]亿元，超过归母增量。",
+        "analysis": "扣非归母由[y:adjusted_parent_prior]亿元增至[y:adjusted_parent]亿元；非经常性损益对归母的净贡献比上年同期小。它没有放大本期归母增幅。"
+      },
+      "cash-formation": {
+        "question": "本期利润有多少已经转成经营净现金？",
+        "takeaway": "本期合并净利润[y:net_profit]亿元；扣除占用、加回非现金项目后，经营净流入[y:cfo]亿元。",
+        "analysis": "本期利润高于经营净流入；摊销折旧等非现金费用能增加调节后的现金额，却不能直接支付新厂建设款。应与后面的购建支出对读。"
+      },
+      "cash-close": {
+        "question": "尽管购建付现高于经营净流入，现金余额如何收尾？",
+        "takeaway": "经营净流入与筹资净流入共同缓冲了投资净流出。本期期末现金及现金等价物为{{cash_close}}亿元。"
+      }
+    },
+    "discussion": [
+      {
+        "after": "effects",
+        "title": "备货能缓解断供，也会占用现金",
+        "body": [
+          "公司披露电路板业务在供应紧张时加大备货，保障交付。存货余额和现金流调节方向与这一解释相符，但不能从合并余额判定所有新增库存都有订单覆盖。若交期变长而库存周转继续放慢，就要重估备货的回收风险。"
+        ]
+      },
+      {
+        "after": "margin-transmission",
+        "title": "两条增长路径，不能用同一个增速解释",
+        "body": [
+          "电路板的增量有数据中心订单支撑，同时面临材料短缺和产能负荷压力。封装基板则受益于存储和电源管理需求，客户验证及稳定交付决定新增订单能否持续兑现。没有可比分产品销量、单价和良率，无法区分提价与产品组合的各自影响。",
+          "[quote:evidence_weight_boundary]占比尾差不改变两条业务线的增量排序。"
+        ]
+      },
+      {
+        "after": "balance-structure",
+        "title": "融资填补建设期的现金缺口",
+        "body": [
+          "公司把投资净流出扩大归于新厂建设，并披露银行贷款和激励对象认股款增加。若投产后库存与应收仍居高位，借款期限与回款周期的匹配，比期末现金是否增加更值得跟踪。"
+        ]
+      }
+    ],
+    "metric": "经营性应付项目调节额同比变动",
+    "reader_lens": {
+      "headline": "经营净现金没有跟上利润，购建付现增长更快",
+      "keys": [
+        "net_profit",
+        "cfo",
+        "cash_capex"
+      ],
+      "boundary": "三项分别是合并利润、经营净现金和购建长期资产付现。它们不是一座可以相加的利润桥；购建款只覆盖一类投资活动。"
+    },
+    "evidence_first": {
+      "margin-transmission": {
+        "source": "operating",
+        "match": "按产品 ·",
+        "columns": [
+          "产品",
+          "毛利（亿）",
+          "毛利率",
+          "同比（百分点）"
+        ],
+        "label": "分产品毛利及毛利率变动",
+        "reference": "集团综合利润率 · 不是分产品毛利率"
+      },
+      "balance-structure": {
+        "source": "author",
+        "match": "融资与购建 ·",
+        "columns": [
+          "项目",
+          "上期",
+          "本期",
+          "同比变动"
+        ],
+        "label": "融资与购建现金流量 · 亿元",
+        "reference": "期末资产、负债与权益 · 余额不是融资现金流"
+      }
+    }
+  }
+}

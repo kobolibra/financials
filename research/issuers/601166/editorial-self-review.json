@@ -1,0 +1,302 @@
+{
+  "status": "AI_AUTHOR_REVIEWED",
+  "review_binding": {
+    "files": {
+      "source-ledger.json": "c0ac7a6d03b0b4c5947a2f4f9a232169e70192d34ba4080f65ddc048e63d83c3",
+      "publication.json": "ae7a7f7a8553c6be893357ebd595eafe9bbf57fb2c136a730d13fe24e472a3b8",
+      "research-brief.json": "464557e23b95fe04c31cca763f228eb87022d752799a0897b14602fb86743731",
+      "editorial-manifest.json": "d5c328ac0bfcb864aa70f1be7dcd8a3a38ffc3dbd24379588853aaaab4b70c9c",
+      "report.html": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
+      "original.pdf": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+      "visual-qa/chromium/1440-balances.png": "45a401d063238a9b4fe948b6292aa9b927ca6315e7ef497c5a79cd24d32ee80e",
+      "visual-qa/chromium/1440-balances.svg": "bbec1b55b0295665d66833e2d82006ff730716b019a772a3be9e3b51f0028b15",
+      "visual-qa/chromium/1440-bank-profit-flow.png": "b36a365db9f8b63ae3097da29254173ed64928cf059663a369784a7f99d4eb19",
+      "visual-qa/chromium/1440-bank-profit-flow.svg": "a590129c68c3aba8e9f630b602008c410bebdd4f616e3bef03295064a5c7eab7",
+      "visual-qa/chromium/1440-full.png": "9d73b89323eeec91fd8d77205a5aeb347fa4c9c65123da553c05b88ffba12ffd",
+      "visual-qa/chromium/1440-nii-change.png": "4571d34efa9b9243e339ab41ce01a73ca38e4a5faf0394328120c2e0f8a5aa04",
+      "visual-qa/chromium/1440-nii-change.svg": "af382f4ff55bf4f9bbf1c5e0fa254b52700693f77214d85066c63011ec368b12",
+      "visual-qa/chromium/1440-operating-drivers.png": "abcca94b7782a5ae53586038d02b9fcd3ecb75d31d7ba161e98603b514b515cd",
+      "visual-qa/chromium/1440-operating-drivers.svg": "d75e03eda61d5d7ad07688070838b37956ef429cc20af63faa24a01b72e43c00",
+      "visual-qa/chromium/1440-parent-profit-change.png": "a100f7153a9139e712eafa44c9fc93bc28e85a3443497529e7fd92902a95b2e5",
+      "visual-qa/chromium/1440-parent-profit-change.svg": "e596e7cde0737840419c8fa9528e7dcad1011ae455c4c15ccbbb02d479cfe354",
+      "visual-qa/chromium/1440-performance.png": "21b854edd01c7b45330fc4925ec19f6cc1abbb33ee590ccd35d8471f568b462e",
+      "visual-qa/chromium/1440-performance.svg": "858efa3af2de1b722dd53afedb5995889d9100a051451e8fa868f11b028e8737",
+      "visual-qa/chromium/390-balances.png": "6b623693163cbd826128195c19c57eec3c76434947c1d0a7d06a698123dd984e",
+      "visual-qa/chromium/390-balances.svg": "550de15bf499e3cb00280d21e6f24a63e8f6b16c2dbceaf5e17c30fcef5b6a48",
+      "visual-qa/chromium/390-bank-profit-flow.png": "11a5fc85e754acdd8dc1c5305e33f7b9b45faaf3bd22ff6f33b309e59b52a586",
+      "visual-qa/chromium/390-bank-profit-flow.svg": "478bde09198b40bac812778abb4a7cde76ed5a9bdb5ee845e5c246da68bc8516",
+      "visual-qa/chromium/390-full.png": "235c7770395af2273311055dbed5b36d857b5dad199383ad0721b72b8532cc60",
+      "visual-qa/chromium/390-nii-change.png": "8dda5c58a1c74a3f3269beb666e8aefed2b4e8b54e9b45876ecd442e8707b5ad",
+      "visual-qa/chromium/390-nii-change.svg": "6c6406dec8042245c75f7363d4b233b1138204e68bac9c93ba37ce79377d707d",
+      "visual-qa/chromium/390-operating-drivers.png": "5474ede1347f976581818c893a00e73960155cad825a67dd4f2730b129a33b22",
+      "visual-qa/chromium/390-operating-drivers.svg": "766af6dfe0545af1ff9238887f2d637f9b20fcd112cd317d1446a1141f6d6711",
+      "visual-qa/chromium/390-parent-profit-change.png": "591a9cbf1ba5a2ce0b4bca3c7525652e7a66731c69a026385b43c3b35be883dc",
+      "visual-qa/chromium/390-parent-profit-change.svg": "064a782c214e1b0ed1a3622246668826f0b53671ea6065f71f8af6ecc2c5f0c6",
+      "visual-qa/chromium/390-performance.png": "a7b62fb0e2200df3f892b9f4fefb03ed7a2b5e2d43dc4bee3a28b96c6c4d60f1",
+      "visual-qa/chromium/390-performance.svg": "47cff5b316577aec9a63889d0fb6c5225b33f2fabf24b48cfb9763d1a236e1b9",
+      "visual-qa/chromium/768-balances.png": "d2ad4941472c0adb6f7cac84221c947d84fd330476482f37905ebe08107e3524",
+      "visual-qa/chromium/768-balances.svg": "550de15bf499e3cb00280d21e6f24a63e8f6b16c2dbceaf5e17c30fcef5b6a48",
+      "visual-qa/chromium/768-bank-profit-flow.png": "2714d43137a0ed7d7bcf1f3c8ee4fc83ca2fa5ee44287f0acb28d652f2b5d56a",
+      "visual-qa/chromium/768-bank-profit-flow.svg": "478bde09198b40bac812778abb4a7cde76ed5a9bdb5ee845e5c246da68bc8516",
+      "visual-qa/chromium/768-full.png": "893bb2a4c2d487a8c1df30b84633a7245157ab0144787462c49178de4d711c2e",
+      "visual-qa/chromium/768-nii-change.png": "68387019520aa9a1c3aa5c339f075c0386efc3bbaf34eee50e7b42e343eafdf3",
+      "visual-qa/chromium/768-nii-change.svg": "6c6406dec8042245c75f7363d4b233b1138204e68bac9c93ba37ce79377d707d",
+      "visual-qa/chromium/768-operating-drivers.png": "4d6e415bfebaa5f9b9484fff31b4575aba970db25655b36f5460e0079e75ff50",
+      "visual-qa/chromium/768-operating-drivers.svg": "766af6dfe0545af1ff9238887f2d637f9b20fcd112cd317d1446a1141f6d6711",
+      "visual-qa/chromium/768-parent-profit-change.png": "79526756a31cb337fa6584492f46f4444967541b691ef7e2edae561c58171144",
+      "visual-qa/chromium/768-parent-profit-change.svg": "064a782c214e1b0ed1a3622246668826f0b53671ea6065f71f8af6ecc2c5f0c6",
+      "visual-qa/chromium/768-performance.png": "41399180273f7073399c8b278645f6c689bff8acb1c5071581b1d032768cd565",
+      "visual-qa/chromium/768-performance.svg": "47cff5b316577aec9a63889d0fb6c5225b33f2fabf24b48cfb9763d1a236e1b9",
+      "visual-qa/chromium/browser.json": "0f57dd15394bc8fe1c28c65481f40bcec821ace24b8fda81823f2a78582a61ba",
+      "visual-qa/webkit/375-balances.png": "cc5ce7a802fb4e636d2bc0bbe525cdc989f2874185d3be35aad1c798f5b68c75",
+      "visual-qa/webkit/375-balances.svg": "550de15bf499e3cb00280d21e6f24a63e8f6b16c2dbceaf5e17c30fcef5b6a48",
+      "visual-qa/webkit/375-bank-profit-flow.png": "965cc4fc28e349942e96bb37fc60060e0cb49b4a80c43ef0423a3a95578f7968",
+      "visual-qa/webkit/375-bank-profit-flow.svg": "478bde09198b40bac812778abb4a7cde76ed5a9bdb5ee845e5c246da68bc8516",
+      "visual-qa/webkit/375-full.png": "2dbcbbbe6f07003aef343d99912fd7fb3d3c263552a926de1e246c9b2d7f6091",
+      "visual-qa/webkit/375-nii-change.png": "f2ed3a13e45606b618d1724ae05dc97937775cc886235f46366d59cfd5125cba",
+      "visual-qa/webkit/375-nii-change.svg": "6c6406dec8042245c75f7363d4b233b1138204e68bac9c93ba37ce79377d707d",
+      "visual-qa/webkit/375-operating-drivers.png": "57a142b28365e4b273bab20c12c1364a041ccc37ce98cd67fe570bf0c6e492dd",
+      "visual-qa/webkit/375-operating-drivers.svg": "766af6dfe0545af1ff9238887f2d637f9b20fcd112cd317d1446a1141f6d6711",
+      "visual-qa/webkit/375-parent-profit-change.png": "f40d14ebf71e5dfdda8b26869e887315e0f1505597d814d20e0e2c39ec760a67",
+      "visual-qa/webkit/375-parent-profit-change.svg": "064a782c214e1b0ed1a3622246668826f0b53671ea6065f71f8af6ecc2c5f0c6",
+      "visual-qa/webkit/375-performance.png": "6dc64a425ff72ecd2c4f55ea47a3b48142fe20a9bc32e3a75d0bad70ec28501e",
+      "visual-qa/webkit/375-performance.svg": "47cff5b316577aec9a63889d0fb6c5225b33f2fabf24b48cfb9763d1a236e1b9",
+      "visual-qa/webkit/browser.json": "aa8c222d2661f315ad4b3bca755c75d1fa000035f4d273bc84e0aac4688495c1"
+    },
+    "source": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+    "figures": [
+      "bank-profit-flow",
+      "operating-drivers",
+      "nii-change",
+      "parent-profit-change",
+      "performance",
+      "balances"
+    ]
+  },
+  "reviewed_html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
+  "reviewed_source_pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+  "peer_calibration": {
+    "peers": [
+      {
+        "code": "600036",
+        "html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+        "research_delta": "招行用存款降成本解释净息增加；兴业是同一机制却相反结果，少付利息不足以抵去少收利息，并另外查清投资与公允价值的对冲。",
+        "visual_delta": "招行的大字问句接三项相关指标；本稿保留此由矛盾到证据的阅读顺序，但使用共同零线直接展示三项市场收益的同比方向。"
+      },
+      {
+        "code": "600926",
+        "html_sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
+        "research_delta": "杭州银行按息收、信用减值、监管资本与风险加权资产拆解，本稿亦分开风险和资本，但不拿杭州半年与兴业前三季作横向幅度比较。",
+        "visual_delta": "杭州以总收入和归母等三大金额并排开场，手机可见单位换行；本稿约束指标金额与单位同排，信用与资本章节直接以双期比率表领先。"
+      }
+    ]
+  },
+  "chart_reviews": {
+    "bank-profit-flow": {
+      "five_second_answer": "本期集团收入1615.82亿元，支出900.91亿元，剩下营业利润714.91亿元。",
+      "source_and_grammar": "原件实页 15：净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。",
+      "visual_hierarchy": "当期宽度体现规模而不是同比贡献；右列终点明确。",
+      "mobile_readability": "手机按净收入、支出和利润分读，不挤压原有宽幅流图。",
+      "alternative_and_why_this_graph": "单看收入构成缺少净支出与最终营业利润；桥留到下一图。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：当期宽度体现规模而不是同比贡献；右列终点明确。",
+      "revision_decision": "保留本期截面；本图不归因投资收益同比，也不等同可持续息差。",
+      "screenshots": [
+        "visual-qa/chromium/1440-bank-profit-flow.png",
+        "visual-qa/chromium/768-bank-profit-flow.png",
+        "visual-qa/chromium/390-bank-profit-flow.png",
+        "visual-qa/webkit/375-bank-profit-flow.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "operating-drivers": {
+      "five_second_answer": "营收只多3.48亿元，营业支出多25.50亿元，营业利润反少22.02亿元。",
+      "source_and_grammar": "原件实页 15：营业收入变动小计减营业支出变动等于营业利润变动，小计不重复计入。",
+      "visual_hierarchy": "投资、公允价值与汇兑分列，不能只看最大正条就称投资业务转强。",
+      "mobile_readability": "窄屏分列的增减项能看到对冲，原始金额随图保留。",
+      "alternative_and_why_this_graph": "当期三类收入份额不能说明利润为什么比去年减少。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：投资、公允价值与汇兑分列，不能只看最大正条就称投资业务转强。",
+      "revision_decision": "保留市场相关损益净额15.70亿元的边界，勿归为完全独立的三项收益。",
+      "screenshots": [
+        "visual-qa/chromium/1440-operating-drivers.png",
+        "visual-qa/chromium/768-operating-drivers.png",
+        "visual-qa/chromium/390-operating-drivers.png",
+        "visual-qa/webkit/375-operating-drivers.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "nii-change": {
+      "five_second_answer": "资产端利息收入少155.82亿元，利息支出少131.54亿元，仍不足补足收入缺口。",
+      "source_and_grammar": "原件实页 2、7、15：起点加有符号变动等于终点。",
+      "visual_hierarchy": "压缩到两项贡献与净变动，让负债端缓冲不会抢走结论。",
+      "mobile_readability": "红绿不单独传义，手机可从正负号与科目名称辨方向。",
+      "alternative_and_why_this_graph": "只画净利息收入总额，看不到资产收息与负债付息方向。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：压缩到两项贡献与净变动，让负债端缓冲不会抢走结论。",
+      "revision_decision": "保留有符号的费用减少，不另推资产收益率或存款成本率。",
+      "screenshots": [
+        "visual-qa/chromium/1440-nii-change.png",
+        "visual-qa/chromium/768-nii-change.png",
+        "visual-qa/chromium/390-nii-change.png",
+        "visual-qa/webkit/375-nii-change.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "parent-profit-change": {
+      "five_second_answer": "集团营业利润少22.02亿元，税项等调节后，归母利润实际少23.92亿元。",
+      "source_and_grammar": "原件实页 15、16：起点加有符号变动等于终点。",
+      "visual_hierarchy": "以营业利润和归母为两端，税与少数股东并非同一条。",
+      "mobile_readability": "手机纵向读桥，末端直接显示归母变动，略长但无标签截断。",
+      "alternative_and_why_this_graph": "利润与归母两个数字并列不能说明为何相差，采用分解桥。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：以营业利润和归母为两端，税与少数股东并非同一条。",
+      "revision_decision": "保留桥，不用拨备的税前变动直接解释税后归母全部变动。",
+      "screenshots": [
+        "visual-qa/chromium/1440-parent-profit-change.png",
+        "visual-qa/chromium/768-parent-profit-change.png",
+        "visual-qa/chromium/390-parent-profit-change.png",
+        "visual-qa/webkit/375-parent-profit-change.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "performance": {
+      "five_second_answer": "不良率仍为1.08%，拨备覆盖率由228.41%降至222.68%，稳定不等于压力不变。",
+      "source_and_grammar": "原件实页 4、8、15、16：不良率仍为1.08%，拨备覆盖率由228.41%降至222.68%，稳定不等于压力不变。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "主表以三项比率直接作上期与期末对照；损益金额退居参考。",
+      "mobile_readability": "窄屏先见风险比率；无需从营业收入柱和利润金额推断信用风险。",
+      "alternative_and_why_this_graph": "三种量级差异很大的比例共轴成柱会掩盖低值，两列数表更准确。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：主表以三项比率直接作上期与期末对照；损益金额退居参考。",
+      "revision_decision": "保留关注、拨备与不良的边界，不能据此推断某批贷款结果。",
+      "screenshots": [
+        "visual-qa/chromium/1440-performance.png",
+        "visual-qa/chromium/768-performance.png",
+        "visual-qa/chromium/390-performance.png",
+        "visual-qa/webkit/375-performance.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "balances": {
+      "five_second_answer": "集团资本充足率13.56%升至14.26%，核心一级却从9.70%降至9.52%。",
+      "source_and_grammar": "原件实页 5、12、13：集团资本充足率13.56%升至14.26%，核心一级却从9.70%降至9.52%。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "集团与银行本体分表，避免总资本改善掩盖高质量资本占比变化。",
+      "mobile_readability": "移动端两组数据纵向排布，新增筹资流量不从贷款存款余额倒推。",
+      "alternative_and_why_this_graph": "贷款和存款余额只能辅助描述规模，不能回答资本缓冲的组成。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：集团与银行本体分表，避免总资本改善掩盖高质量资本占比变化。",
+      "revision_decision": "保留监管资本表为主，提示不能仅凭期末比例测算分红空间。",
+      "screenshots": [
+        "visual-qa/chromium/1440-balances.png",
+        "visual-qa/chromium/768-balances.png",
+        "visual-qa/chromium/390-balances.png",
+        "visual-qa/webkit/375-balances.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    }
+  },
+  "independent_human_review": "NOT_CHECKED",
+  "warning": "AI 作者逐图核查，不是独立验收或人类签字；研究预览，不得当作已正式上线。",
+  "required_viewports": [
+    {
+      "browser": "chromium",
+      "width": 1440
+    },
+    {
+      "browser": "chromium",
+      "width": 768
+    },
+    {
+      "browser": "chromium",
+      "width": 390
+    },
+    {
+      "browser": "webkit",
+      "width": 375
+    }
+  ],
+  "browser_evidence": {
+    "current_html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e",
+    "chromium_receipt": "visual-qa/chromium/browser.json",
+    "webkit_receipt": "visual-qa/webkit/browser.json"
+  },
+  "author": "Dot Astra 6.2 AI 6b378f6d-84d4-83ea-8e5c-9bc7346df1f0",
+  "author_attestation": {
+    "role": "author, not finance or visual reviewer",
+    "canonical_task": "/root/fin6_takeover",
+    "id_provenance": "Actual distinct agent runtime CODEX_THREAD_ID; not a human identity.",
+    "previous_record_sha256": "a461892b9b654cb5a8b94736dcaf6ae4a696ab330b5aa40ae2bfd34f4f591081"
+  }
+}

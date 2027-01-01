@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "code": "002916",
+  "company": "深南电路股份有限公司",
+  "period": "2026H1",
+  "report_route": "/002916.html",
+  "report_file": "public/002916.html",
+  "release_class": "source_limited_preview",
+  "status_label": "来源限定研究 · 两项独立AI复核 · 未经人工二审",
+  "sector_adapter": "manufacturing",
+  "accounting_basis": "合并工业报表：分业务确认收入、成本、毛利，集团经营现金及筹资约束分别核对",
+  "source_pdf": {
+    "path": "research/issuers/002916/source/002916_2026H1_complete_original.pdf",
+    "sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+    "bytes": 3542386,
+    "physical_pages": 157,
+    "official_original_byte_equivalence": "NOT_CHECKED"
+  },
+  "ledger_file": "research/issuers/002916/source-ledger.json",
+  "figure_briefs_file": "research/issuers/002916/figure-briefs.json",
+  "sankey": {
+    "decision": "USED_CONSERVED",
+    "proof": "research/issuers/002916/figure-briefs.json",
+    "scope": "源格绑定本期合并收入及实际损益分支，全图金额闭合；非产品净利润分摊或现金流。"
+  },
+  "published_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source/002916_2026H1_complete_original.pdf",
+      "scope": "完整原始披露PDF与报告主体、报告期、物理页数及逐字节SHA均已核实。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/strict-ai.json",
+      "scope": "合并主体、双期原格与原始单位重读，全部已引用的语义映射和原格核验通过。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/recalc.json",
+      "scope": "账本金额、损益归属、合计及原始元勾稽独立重算，通过当前严格原件审计。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/finance-return.json",
+      "scope": "另一独立AI财经角色对实际逐图研究事实与替代解释审查通过；不代表人工认证。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/strict-ai.json",
+      "scope": "原图表当前SVG的语义和金额证据与合并源格精确绑定，并由双角色独立核对。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/editorial-self-review.json",
+      "scope": "作者实际逐图复核与两个当前同业校准完成，并有另一个独立AI视觉审阅；非独立人类。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/binding.json",
+      "scope": "Chromium1440/768/390与WebKit375各视宽的真实完整浏览器回执和逐图PNG、SVG均绑定当前HTML。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/002916/source-first-review/strict-ai.json",
+      "scope": "共享制作器复算，并严格逐字节重建为本次校对的完整报告HTML。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "限定当前披露与报告所引用的重大附注，未宣称所有原始披露及经营解释经独立人工全量审查。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核实际使用的附注明细及分组关系；未作所有报告附注和管理层解释的完整勾稽。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核对官方巨潮完整原件及字节，未声称与第二官方站点的独立PDF逐字节一致。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已做两份当期库内研究机制及视觉校准，不包含完整跨期同业估值或市场预测。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "两个非作者AI分别财经及视觉审核通过；没有独立人类审核，不声称机构认证。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "候选发布档案已就绪但尚未上线；部署后须核对实际站点首页与完整报告字节。"
+    }
+  },
+  "source_first_review": {
+    "path": "research/issuers/002916/source-first-review",
+    "manifest_sha256": "898ee0b36e18fdad69b418a4d072e2efa774d2ec930557ee43cb1f56046cf172",
+    "bound_receipt_sha256": "3bec5dcaf5575d219a12c8f69e9cc9c8402bb802b4c937c80002d73df8b9de11",
+    "strict_ai_sha256": "ec5349a2b28b15277a5c2d71fd3a7ca6b3112ae5d4ea9735ee8c2496b9e9d821",
+    "status": "AI_FINANCE_AND_VISUAL_PASS_HUMAN_NOT_CHECKED",
+    "reviewed_html_sha256": "3588acaec60062c00c72c84a63534a8c8c815f815a8934e0ba81de8b6c64030f",
+    "route_qa": "research/issuers/002916/route-qa.json"
+  },
+  "navigation_revision": {
+    "previous_html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+    "previous_manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+    "change": "Only existing canonical return anchors restored in header and footer. All audited body markup and figures remain identical.",
+    "individual_figure_pngs": 48,
+    "individual_figure_svgs": 48,
+    "local_return_proof": "research/issuers/002916/route-qa.json",
+    "review_status": "CURRENT_INDEPENDENT_AI_FINANCE_AND_VISUAL_REBOUND"
+  }
+}
