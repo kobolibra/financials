@@ -80,6 +80,76 @@ def validate_proof(root: Path, key: str, gate: dict) -> list[str]:
     return errors
 
 
+def validate_source_first_review(root: Path, record: dict, ledger: dict) -> list[str]:
+    """Bind a source-first preview to its exact two AI returns and published bytes.
+
+    The archived review is immutable; only the canonical source path changes
+    when the public filing is moved from work/ into the repository archive.
+    AI review never constitutes a human certification or live deployment.
+    """
+    code = record["code"]
+    def require(condition, label):
+        if not condition:
+            raise ValueError(label)
+    def sha(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        desc = record["source_first_review"]
+        proof = checked_path(root, desc["path"])
+        canonical = checked_path(root, record["ledger_file"]).parent
+        require(proof.parent == canonical, "REVIEW_ARCHIVE_LOCATION")
+        manifest = read_json(proof / "manifest.json")
+        bound = read_json(proof / "bound-ai.json")
+        strict = read_json(proof / "strict-ai.json")
+        require(record["release_class"] == "source_limited_preview" and
+                record["gates"]["INDEPENDENT_HUMAN_REVIEW"]["status"] == "NOT_CHECKED" and
+                desc["status"] == "AI_FINANCE_AND_VISUAL_PASS_HUMAN_NOT_CHECKED", "REVIEW_CLASS")
+        require(sha(proof / "manifest.json") == desc["manifest_sha256"] and
+                sha(proof / "bound-ai.json") == desc["bound_receipt_sha256"] and
+                sha(proof / "strict-ai.json") == desc["strict_ai_sha256"], "REVIEW_DIGEST")
+        sys.path.insert(0, str(root / "skills/ashare-financial-storytelling/tools"))
+        from team_review import check
+        pins = [desc["manifest_sha256"]]
+        for role in ("finance", "visual"):
+            pins.extend([str(proof / (role + "-return.json")), bound[role]["receipt_sha256"],
+                         bound[role]["reviewer"].removeprefix("AI:")])
+        require(check(proof, pins, manifest["author"]) == bound, "REVIEW_PACKET")
+        actual = checked_path(root, record["report_file"])
+        pdf = checked_path(root, record["source_pdf"]["path"])
+        require(strict["strict_requested"] is True and not strict["issues"] and
+                strict["blocker_count"] == strict["revision_count"] == 0 and
+                strict["verdict"] == "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED" and
+                strict["independent_human_review"] == "NOT_CHECKED" and
+                strict["publication_authorized"] is False and strict["review_type"] == "AI" and
+                strict["bound_external_decisions"] == {"finance": "PASS", "visual": "PASS"} and
+                strict["manifest_sha256"] == desc["manifest_sha256"] and
+                strict["receipt_sha256"] == desc["bound_receipt_sha256"] and
+                strict["prior_strict_sha256"] == sha(proof / "strict.json") and
+                strict["review_binding"] == manifest["binding"], "STRICT_AI_RESULT")
+        require(strict["issuer"] == code and strict["period"] == record["period"] and
+                strict["original_pdf_sha256"] == record["source_pdf"]["sha256"] == sha(pdf) == sha(proof / "original.pdf") and
+                strict["html_sha256"] == desc["reviewed_html_sha256"] == record["published_html_sha256"] == sha(actual) == sha(proof / "report.html"), "REVIEWED_BYTES")
+        frozen = read_json(proof / "source-ledger.json")
+        relocated = {**frozen, "source": {**frozen["source"], "source_path": record["source_pdf"]["path"]}}
+        require(ledger == relocated, "CANONICAL_LEDGER_DRIFT")
+        for name in ("publication.json", "research-brief.json", "editorial-manifest.json", "editorial-self-review.json"):
+            require(sha(canonical / name) == sha(proof / name), "CANONICAL_REVIEW_DRIFT:" + name)
+        qa = read_json(canonical / "qa.json")
+        require(qa["html_sha256"] == strict["html_sha256"] and qa["pdf_sha256"] == strict["original_pdf_sha256"] and
+                qa["facts"] == len(ledger["facts"]) and qa["figures"] == len(manifest["binding"]["figures"]), "QA_IDENTITY")
+        # The reviewed offline HTML embeds paths as basenames for a relocatable,
+        # deterministic report. Parse both script attribute orders explicitly.
+        inner = re.search(r'<script\b(?=[^>]*\bid="ledger-data")(?=[^>]*\btype="application/json")[^>]*>(.*?)</script>', actual.read_text(encoding="utf-8"), re.S)
+        require(inner is not None, "EMBEDDED_LEDGER_MISSING")
+        expected = {**ledger, "source": {**ledger["source"], "source_path": pdf.name},
+                    "facts": {key: ({**fact, "archival_source": {**fact["archival_source"], "path": Path(fact["archival_source"]["path"]).name}} if fact.get("archival_source") else fact)
+                              for key, fact in ledger["facts"].items()}}
+        require(json.loads(inner.group(1)) == expected, "EMBEDDED_LEDGER_DRIFT")
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
+        return [f"SOURCE_FIRST_REVIEW_INVALID {code}: {exc}"]
+    return []
+
+
 def validate_release(root: Path, catalog_issuer: dict, record: dict,
                      *, check_bytes: bool = True) -> list[str]:
     errors: list[str] = []
@@ -283,6 +353,9 @@ def validate_release(root: Path, catalog_issuer: dict, record: dict,
                         errors.append(f"PUBLISHED_LEDGER_FIELD_DRIFT {code}/{field}")
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             errors.append(f"PUBLISHED_LEDGER_EMBED_INVALID {code}: {exc}")
+
+    if "source_first_review" in record:
+        errors += validate_source_first_review(root, record, ledger_data)
 
     sankey = record.get("sankey", {})
     if sankey.get("decision") not in {"USED_CONSERVED", "OMITTED_WITH_SOURCE_REASON"}:

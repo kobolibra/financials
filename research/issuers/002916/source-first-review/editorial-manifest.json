@@ -1,0 +1,119 @@
+{
+  "editorial": {
+    "figures": [
+      {
+        "index": 0,
+        "id": "profit-formation",
+        "title": "两条产品线拉动毛利，多少落到归母利润？",
+        "role": "primary",
+        "rationale": "EDITORIAL_V2 图族：完整利润主图",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 1,
+        "id": "effects",
+        "title": "营运资金如何影响经营现金净额？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：经营现金净额变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
+        "id": "gross-profit-change",
+        "title": "收入与成本增量对毛利影响有多大？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：毛利变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 3,
+        "id": "margin-transmission",
+        "title": "哪条产品线的毛利率改善最突出？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：利润率传导",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 4,
+        "id": "operating-drivers",
+        "title": "哪些项目改变了营业利润的方向？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：营业利润变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
+        "id": "profit-quality",
+        "title": "利润增长靠经常性经营还是一次性损益？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：扣非与归母",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 6,
+        "id": "operating-cash-direct",
+        "title": "销售收现增加，采购付现多用多少？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：经营现金收支",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 7,
+        "id": "cash-formation",
+        "title": "本期利润有多少已经转成经营净现金？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：利润兑现",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 8,
+        "id": "working-capital",
+        "title": "备货和赊销占用增加，供应商账款提供了多少缓冲？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：营运资本占用",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 9,
+        "id": "cash-reinvestment",
+        "title": "新厂建设能靠经营净流入覆盖吗？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：再投资现金",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 10,
+        "id": "balance-structure",
+        "title": "新厂建设期，融资净流入主要来自哪里？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：资产与资金来源",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 11,
+        "id": "cash-close",
+        "title": "尽管购建付现高于经营净流入，现金余额如何收尾？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：现金余额",
+        "summary": false,
+        "focus": []
+      }
+    ],
+    "hero_position": "first"
+  },
+  "issuer": "002916",
+  "period": "2026H1",
+  "source_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "schema": "financials.offline_editorial.v1"
+}

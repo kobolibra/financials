@@ -1,0 +1,1150 @@
+{
+  "issuer": "002916",
+  "report": "2026H1",
+  "source_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "figure_briefs": [
+    {
+      "id": "profit-formation",
+      "family": "income_flow_v3",
+      "question": "两条产品线拉动毛利，多少落到归母利润？",
+      "takeaway": "合并营业收入152.96亿元，归母净利润22.51亿元。先看本期利润流向，再分辨增量来自哪里。",
+      "identity": "营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。",
+      "counter": "收入增长与盈利变化分开衡量。成本、费用与投资损益按各自列报方向进入营业利润。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        15,
+        16,
+        49,
+        50
+      ],
+      "facts": [
+        "admin",
+        "asset_disposal",
+        "asset_impairment",
+        "cogs",
+        "credit_impairment",
+        "fair_value",
+        "finance",
+        "income_tax",
+        "investment_income",
+        "nci",
+        "net_profit",
+        "nonop_expense",
+        "nonop_income",
+        "operating_profit",
+        "other_income",
+        "parent_net",
+        "pretax",
+        "rd_expense",
+        "rev",
+        "seg1_rev",
+        "seg2_rev",
+        "seg3_rev",
+        "seg4_rev",
+        "seg5_rev",
+        "selling",
+        "tax_surcharge",
+        "admin_prior",
+        "asset_disposal_prior",
+        "asset_impairment_prior",
+        "cogs_prior",
+        "credit_impairment_prior",
+        "fair_value_prior",
+        "finance_prior",
+        "income_tax_prior",
+        "investment_income_prior",
+        "nci_prior",
+        "net_profit_prior",
+        "nonop_expense_prior",
+        "nonop_income_prior",
+        "operating_profit_prior",
+        "other_income_prior",
+        "parent_net_prior",
+        "pretax_prior",
+        "rd_expense_prior",
+        "rev_prior",
+        "selling_prior",
+        "tax_surcharge_prior",
+        "seg1_rev_prior",
+        "seg2_rev_prior",
+        "seg3_rev_prior",
+        "seg4_rev_prior",
+        "seg5_rev_prior"
+      ],
+      "source_expressions": {}
+    },
+    {
+      "id": "effects",
+      "family": "signed_bridge",
+      "question": "营运资金如何影响经营现金净额？",
+      "takeaway": "若应付调节额与上年同期相同，经营现金净额同比变动-16.09亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "这是固定单项的敏感性。补充资料还含折旧、减值等调节，不能只加营运资金和净利润。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        50,
+        52,
+        133
+      ],
+      "facts": [
+        "cfo_prior",
+        "net_profit",
+        "net_profit_prior",
+        "inventory_release",
+        "inventory_release_prior",
+        "operating_ar_change",
+        "operating_ar_change_prior",
+        "operating_ap_change",
+        "operating_ap_change_prior",
+        "recon_1",
+        "recon_1_prior",
+        "depreciation",
+        "depreciation_prior",
+        "rou_amort",
+        "rou_amort_prior",
+        "intangible_amort",
+        "intangible_amort_prior",
+        "deferred_amort",
+        "deferred_amort_prior",
+        "scrap_loss",
+        "scrap_loss_prior",
+        "fair_loss",
+        "fair_loss_prior",
+        "finance_adjustment",
+        "finance_adjustment_prior",
+        "investment_loss",
+        "investment_loss_prior",
+        "dta_decrease",
+        "dta_decrease_prior",
+        "dtl_increase",
+        "dtl_increase_prior",
+        "cfo_other",
+        "cfo_other_prior",
+        "disposal_loss",
+        "disposal_loss_prior",
+        "cfo"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "上期经营净额",
+            "cfo_prior",
+            "start"
+          ],
+          [
+            "合并净利",
+            [
+              [
+                "net_profit",
+                1
+              ],
+              [
+                "net_profit_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "存货调节",
+            [
+              [
+                "inventory_release",
+                1
+              ],
+              [
+                "inventory_release_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "经营性应收调节",
+            [
+              [
+                "operating_ar_change",
+                1
+              ],
+              [
+                "operating_ar_change_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "经营性应付调节",
+            [
+              [
+                "operating_ap_change",
+                1
+              ],
+              [
+                "operating_ap_change_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "其余调增",
+            [
+              [
+                "recon_1",
+                1
+              ],
+              [
+                "recon_1_prior",
+                -1
+              ],
+              [
+                "depreciation",
+                1
+              ],
+              [
+                "depreciation_prior",
+                -1
+              ],
+              [
+                "rou_amort",
+                1
+              ],
+              [
+                "rou_amort_prior",
+                -1
+              ],
+              [
+                "intangible_amort",
+                1
+              ],
+              [
+                "intangible_amort_prior",
+                -1
+              ],
+              [
+                "deferred_amort",
+                1
+              ],
+              [
+                "deferred_amort_prior",
+                -1
+              ],
+              [
+                "scrap_loss",
+                1
+              ],
+              [
+                "scrap_loss_prior",
+                -1
+              ],
+              [
+                "fair_loss",
+                1
+              ],
+              [
+                "fair_loss_prior",
+                -1
+              ],
+              [
+                "finance_adjustment",
+                1
+              ],
+              [
+                "finance_adjustment_prior",
+                -1
+              ],
+              [
+                "investment_loss",
+                1
+              ],
+              [
+                "investment_loss_prior",
+                -1
+              ],
+              [
+                "dta_decrease",
+                1
+              ],
+              [
+                "dta_decrease_prior",
+                -1
+              ],
+              [
+                "dtl_increase",
+                1
+              ],
+              [
+                "dtl_increase_prior",
+                -1
+              ],
+              [
+                "cfo_other",
+                1
+              ],
+              [
+                "cfo_other_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "其余调减",
+            [
+              [
+                "disposal_loss",
+                1
+              ],
+              [
+                "disposal_loss_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "本期经营净额",
+            "cfo",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "gross-profit-change",
+      "family": "signed_bridge",
+      "question": "收入与成本增量对毛利影响有多大？",
+      "takeaway": "印制电路板贡献的新增收入最多，毛利率改善幅度更大的却是封装基板。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "金额贡献以合并营业收入增量为分母，不能用毛利率升幅给收入贡献排序。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        49
+      ],
+      "facts": [
+        "rev_prior",
+        "cogs_prior",
+        "rev",
+        "cogs"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "上期毛利",
+            [
+              [
+                "rev_prior",
+                1
+              ],
+              [
+                "cogs_prior",
+                -1
+              ]
+            ],
+            "start"
+          ],
+          [
+            "收入变化",
+            [
+              [
+                "rev",
+                1
+              ],
+              [
+                "rev_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "成本变化影响",
+            [
+              [
+                "cogs_prior",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "本期毛利",
+            [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "margin-transmission",
+      "family": "ratio_dumbbell",
+      "question": "哪条产品线的毛利率改善最突出？",
+      "takeaway": "印制电路板贡献最多新增收入，封装基板的每百元收入留利改善更大。",
+      "identity": "空心点为上年同期，实心点为本期。",
+      "counter": "产品表只覆盖披露了成本的业务。其他业务收入参与收入核对，未按舍入后的毛利率倒推成本。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        8,
+        15,
+        16,
+        49,
+        50
+      ],
+      "facts": [
+        "rev",
+        "cogs",
+        "rev_prior",
+        "cogs_prior",
+        "operating_profit",
+        "operating_profit_prior",
+        "parent_net",
+        "parent_net_prior",
+        "adjusted_parent",
+        "adjusted_parent_prior"
+      ],
+      "source_expressions": {
+        "periods": [
+          "2025H1",
+          "2026H1"
+        ],
+        "rows": [
+          {
+            "label": "毛利率",
+            "num": [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ]
+            ],
+            "den": "rev",
+            "prior_num": [
+              [
+                "rev_prior",
+                1
+              ],
+              [
+                "cogs_prior",
+                -1
+              ]
+            ],
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "营业利润率",
+            "num": "operating_profit",
+            "den": "rev",
+            "prior_num": "operating_profit_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "归母净利率",
+            "num": "parent_net",
+            "den": "rev",
+            "prior_num": "parent_net_prior",
+            "prior_den": "rev_prior"
+          },
+          {
+            "label": "扣非归母净利率",
+            "num": "adjusted_parent",
+            "den": "rev",
+            "prior_num": "adjusted_parent_prior",
+            "prior_den": "rev_prior"
+          }
+        ]
+      }
+    },
+    {
+      "id": "operating-drivers",
+      "family": "signed_bridge",
+      "question": "哪些项目改变了营业利润的方向？",
+      "takeaway": "新增毛利+19.97亿元，营业利润增加10.36亿元。管理费用与研发费用的增加吸收了部分增量。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "各项按原表符号独立计量。固定一项不能推断其他项目也会保持不变。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        49,
+        129
+      ],
+      "facts": [
+        "operating_profit_prior",
+        "rev",
+        "cogs",
+        "rev_prior",
+        "cogs_prior",
+        "admin",
+        "admin_prior",
+        "rd_expense",
+        "rd_expense_prior",
+        "other_income",
+        "other_income_prior",
+        "finance",
+        "finance_prior",
+        "credit_impairment",
+        "credit_impairment_prior",
+        "asset_impairment",
+        "asset_impairment_prior",
+        "selling",
+        "selling_prior",
+        "tax_surcharge",
+        "tax_surcharge_prior",
+        "fair_value",
+        "fair_value_prior",
+        "asset_disposal",
+        "asset_disposal_prior",
+        "investment_income",
+        "investment_income_prior",
+        "operating_profit"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "上期营业利润",
+            "operating_profit_prior",
+            "start"
+          ],
+          [
+            "毛利",
+            [
+              [
+                "rev",
+                1
+              ],
+              [
+                "cogs",
+                -1
+              ],
+              [
+                "rev_prior",
+                -1
+              ],
+              [
+                "cogs_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "管理费用",
+            [
+              [
+                "admin",
+                -1
+              ],
+              [
+                "admin_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "研发费用",
+            [
+              [
+                "rd_expense",
+                -1
+              ],
+              [
+                "rd_expense_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "其他收益",
+            [
+              [
+                "other_income",
+                1
+              ],
+              [
+                "other_income_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "财务费用",
+            [
+              [
+                "finance",
+                -1
+              ],
+              [
+                "finance_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "信用减值损失",
+            [
+              [
+                "credit_impairment",
+                1
+              ],
+              [
+                "credit_impairment_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "资产减值损失",
+            [
+              [
+                "asset_impairment",
+                1
+              ],
+              [
+                "asset_impairment_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "销售费用",
+            [
+              [
+                "selling",
+                -1
+              ],
+              [
+                "selling_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "税金及附加",
+            [
+              [
+                "tax_surcharge",
+                -1
+              ],
+              [
+                "tax_surcharge_prior",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "公允价值变动收益",
+            [
+              [
+                "fair_value",
+                1
+              ],
+              [
+                "fair_value_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "资产处置收益",
+            [
+              [
+                "asset_disposal",
+                1
+              ],
+              [
+                "asset_disposal_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "投资收益",
+            [
+              [
+                "investment_income",
+                1
+              ],
+              [
+                "investment_income_prior",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "本期营业利润",
+            "operating_profit",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "profit-quality",
+      "family": "signed_bridge",
+      "question": "利润增长靠经常性经营还是一次性损益？",
+      "takeaway": "本期归母与扣非归母相差0.12亿元；扣非归母同比增加9.74亿元，超过归母增量。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "扣非仍包括经营中的价格、费用和减值波动，不等于可稳定重复的利润。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        8,
+        50
+      ],
+      "facts": [
+        "adjusted_parent",
+        "parent_net"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "扣非归母净利润",
+            "adjusted_parent",
+            "start"
+          ],
+          [
+            "非经常性损益净影响",
+            [
+              [
+                "parent_net",
+                1
+              ],
+              [
+                "adjusted_parent",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "归母净利润",
+            "parent_net",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "operating-cash-direct",
+      "family": "signed_bridge",
+      "question": "销售收现增加，采购付现多用多少？",
+      "takeaway": "销售收现同比增加48.98亿元，采购付现增加38.08亿元；两者净增+10.90亿元，未直接转成等额的经营现金增量。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "直接法与间接法解释的是同一笔现金流，不可相加。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        52
+      ],
+      "facts": [
+        "sales_cash",
+        "tax_refund",
+        "other_op_in",
+        "purchase_cash",
+        "employee_cash",
+        "tax_paid",
+        "other_op_out",
+        "cfo"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "销售商品、提供劳务收到的现金",
+            "sales_cash",
+            "start"
+          ],
+          [
+            "收到的税费返还",
+            [
+              [
+                "tax_refund",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "收到其他与经营活动有关的现金",
+            [
+              [
+                "other_op_in",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "购买商品、接受劳务支付的现金",
+            [
+              [
+                "purchase_cash",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "支付给职工以及为职工支付的现金",
+            [
+              [
+                "employee_cash",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "支付的各项税费",
+            [
+              [
+                "tax_paid",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "支付其他与经营活动有关的现金",
+            [
+              [
+                "other_op_out",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "经营活动产生的现金流量净额",
+            "cfo",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cash-formation",
+      "family": "signed_bridge",
+      "question": "本期利润有多少已经转成经营净现金？",
+      "takeaway": "本期合并净利润22.54亿元；扣除占用、加回非现金项目后，经营净流入15.02亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "折旧摊销加回没有带来额外收款。若把本期调节额误作同比贡献，就会混淆现金水平和变化。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        50,
+        52,
+        133
+      ],
+      "facts": [
+        "net_profit",
+        "recon_1",
+        "depreciation",
+        "rou_amort",
+        "intangible_amort",
+        "deferred_amort",
+        "disposal_loss",
+        "scrap_loss",
+        "fair_loss",
+        "finance_adjustment",
+        "investment_loss",
+        "dta_decrease",
+        "dtl_increase",
+        "inventory_release",
+        "operating_ar_change",
+        "operating_ap_change",
+        "cfo_other",
+        "cfo"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "合并净利润",
+            "net_profit",
+            "start"
+          ],
+          [
+            "资产及信用减值准备",
+            "recon_1",
+            "step"
+          ],
+          [
+            "固定资产折旧、油气资产折耗、生产性生物资产折旧",
+            "depreciation",
+            "step"
+          ],
+          [
+            "使用权资产折旧",
+            "rou_amort",
+            "step"
+          ],
+          [
+            "无形资产摊销",
+            "intangible_amort",
+            "step"
+          ],
+          [
+            "长期待摊费用摊销",
+            "deferred_amort",
+            "step"
+          ],
+          [
+            "处置固定资产、无形资产和其他长期资产的损失",
+            "disposal_loss",
+            "step"
+          ],
+          [
+            "固定资产报废损失",
+            "scrap_loss",
+            "step"
+          ],
+          [
+            "公允价值变动损失",
+            "fair_loss",
+            "step"
+          ],
+          [
+            "财务费用",
+            "finance_adjustment",
+            "step"
+          ],
+          [
+            "投资损失",
+            "investment_loss",
+            "step"
+          ],
+          [
+            "递延所得税资产减少",
+            "dta_decrease",
+            "step"
+          ],
+          [
+            "递延所得税负债增加",
+            "dtl_increase",
+            "step"
+          ],
+          [
+            "存货的减少",
+            "inventory_release",
+            "step"
+          ],
+          [
+            "经营性应收项目的减少",
+            "operating_ar_change",
+            "step"
+          ],
+          [
+            "经营性应付项目的增加",
+            "operating_ap_change",
+            "step"
+          ],
+          [
+            "其他",
+            "cfo_other",
+            "step"
+          ],
+          [
+            "经营现金净额",
+            "cfo",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "working-capital",
+      "family": "stock_delta",
+      "question": "备货和赊销占用增加，供应商账款提供了多少缓冲？",
+      "takeaway": "期末应收账款比年初增加20.42亿元，存货增加26.78亿元，同期应付账款增加24.72亿元。",
+      "identity": "各条为期末余额减年初余额；资产增加或负债减少占用资金。",
+      "counter": "这里比较年初、期末的资产负债表余额，不是现金流量表的经营性应收、应付调节额。付款周期是否延长，尚需应付周转和结算条款佐证。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        44,
+        45
+      ],
+      "facts": [
+        "ar_prior",
+        "ar",
+        "inventory_prior",
+        "inventory",
+        "ap_prior",
+        "ap",
+        "contract_liabilities_prior",
+        "contract_liabilities"
+      ],
+      "source_expressions": {}
+    },
+    {
+      "id": "cash-reinvestment",
+      "family": "signed_bridge",
+      "question": "新厂建设能靠经营净流入覆盖吗？",
+      "takeaway": "购建长期资产付现由15.46亿元升至46.79亿元，已超过同期经营现金净额15.02亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "购建后余量不含其他投资收付，不能等同现金余额变动，亦不能认定每笔贷款用途。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        52,
+        53
+      ],
+      "facts": [
+        "cfo",
+        "cash_capex"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "经营现金净额",
+            "cfo",
+            "start"
+          ],
+          [
+            "现金购建支出",
+            [
+              [
+                "cash_capex",
+                -1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "购建后现金差额",
+            [
+              [
+                "cfo",
+                1
+              ],
+              [
+                "cash_capex",
+                -1
+              ]
+            ],
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "balance-structure",
+      "family": "balance",
+      "question": "新厂建设期，融资净流入主要来自哪里？",
+      "takeaway": "吸收投资与分配、付息支出几乎相抵，净借款构成筹资净流入的主要来源。",
+      "identity": "各报告日资产等于负债加所有者权益。",
+      "counter": "现金流量表只能比较资金规模，不能把借款逐笔对应到扩产项目，也不能将分配及利息全部当作股利。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        45,
+        46,
+        52,
+        53
+      ],
+      "facts": [
+        "assets_prior",
+        "liabilities_prior",
+        "equity_prior",
+        "assets",
+        "liabilities",
+        "equity"
+      ],
+      "source_expressions": {}
+    },
+    {
+      "id": "cash-close",
+      "family": "signed_bridge",
+      "question": "尽管购建付现高于经营净流入，现金余额如何收尾？",
+      "takeaway": "经营净流入与筹资净流入共同缓冲了投资净流出。本期期末现金及现金等价物为22.02亿元。",
+      "identity": "起点加有符号变动等于终点。",
+      "counter": "筹资净额包括还本、借款与分配。现金等价物与货币资金的范围不同，期末余额不能直接当作偿债空间。",
+      "mobile": "桌面1040/1100与手机330独立绘制；全部金额与来源可见并可下载当前版本。",
+      "source_pages": [
+        52,
+        53
+      ],
+      "facts": [
+        "cash_open",
+        "cfo",
+        "cfi",
+        "cff",
+        "cash_fx",
+        "cash_close"
+      ],
+      "source_expressions": {
+        "rows": [
+          [
+            "期初现金及现金等价物余额",
+            "cash_open",
+            "start"
+          ],
+          [
+            "经营活动产生的现金流量净额",
+            [
+              [
+                "cfo",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "投资活动产生的现金流量净额",
+            [
+              [
+                "cfi",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "筹资活动产生的现金流量净额",
+            [
+              [
+                "cff",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "汇率变动对现金及现金等价物的影响",
+            [
+              [
+                "cash_fx",
+                1
+              ]
+            ],
+            "step"
+          ],
+          [
+            "期末现金及现金等价物余额",
+            "cash_close",
+            "total"
+          ]
+        ]
+      }
+    }
+  ]
+}

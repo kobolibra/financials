@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "Local HTTP only, both actual routes and current report SHA; deployment not asserted",
+  "checks": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "code": "002916",
+      "route": "/002916.html",
+      "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+      "figure_count": 12,
+      "native_portal_open": true,
+      "back_navigation": true,
+      "no_overflow": true,
+      "http_status": 200
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "code": "002916",
+      "route": "/002916.html",
+      "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+      "figure_count": 12,
+      "native_portal_open": true,
+      "back_navigation": true,
+      "no_overflow": true,
+      "http_status": 200
+    }
+  ]
+}
