@@ -149,7 +149,7 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Keep real 1440/768/390 screenshots and original editable source figures
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: two-sector-16-research-figures-original-financial-screenshots
@@ -160,5 +160,17 @@ jobs:
             research/issuers/600276/qa.json
             research/issuers/600900/visual-qa/
             research/issuers/600276/visual-qa/
-          retention-days: 30
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 7 || 3 }}
           if-no-files-found: warn
+      - name: Archive compact success validation receipts
+        if: success() && github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-sector-validation-receipts
+          path: |
+            research/issuers/600900/qa.json
+            research/issuers/600276/qa.json
+            research/issuers/600900/visual-qa/result.json
+            research/issuers/600276/visual-qa/result.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -66,7 +66,7 @@ def check_identity(issuer,period,pdf_sha256,title):
 BRIDGE_LABEL_CLEARANCE='BRIDGE_LABEL_CLEARANCE_V1'
 
 
-def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False):
+def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None,direct_labels=False,display_unit=None,caption=None):
     """``layout=BRIDGE_LABEL_CLEARANCE_V1`` (opt-in; historical SVG bytes unchanged): connectors are drawn
     beneath the labels and every label carries a paper-coloured halo, so a dashed connector that runs
     through the right-aligned phone amount column can no longer strike through a number."""
@@ -88,11 +88,18 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     low=min([D(0)]+[min(r[4],r[5]) for r in values]);high=max([D(0)]+[max(r[4],r[5]) for r in values])
     span=high-low;scale=span/(right-left) if span else None
     def x(v):return left+(v-low)/scale if scale else left
+    if display_unit not in (None,'万元'):
+        raise ValueError('INVALID_BRIDGE_DISPLAY_UNIT')
+    def show(v):
+        if display_unit is None:
+            return money(v)
+        units=number(v)/10000
+        return f'{units:,.2f} 万元' if not units or abs(units)>=D('0.01') else f'{units:,.6f} 万元'
     def f(v):return format(number(v),'f')
     halo=' stroke="#FFFEFB" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' if clear else ''
     def text(xx,yy,label,size=13,anchor='start',color=None):
         return f'<text x="{f(xx)}" y="{yy}" text-anchor="{anchor}" fill="{color or P["ink"]}" font-size="{size}" style="font-size:{size}px" font-weight="600" font-family="Noto Sans CJK SC,PingFang SC,Arial,sans-serif"{halo}>{E(label)}</text>'
-    out=[text(16 if mobile else 32,24,'同一金额轴 · 有符号累计桥',14),text(16 if mobile else 32,48,'合计不重复加总；小额不放大',12,color=P['muted'])]
+    out=[text(16 if mobile else 32,24,caption or '同一金额轴 · 有符号累计桥',14),text(16 if mobile else 32,48,'合计不重复加总；小额不放大',12,color=P['muted'])]
     if scale:out.append(f'<path d="M{f(x(0))},64 V{h-12}" stroke="{P["rule"]}" stroke-dasharray="4 5" data-zero-axis="0"/>')
     else:out.append(text(16 if mobile else 32,70,'全部原始金额为零；不绘制虚构比例尺',12,color=P['muted']))
     offset=0;previous_bar=None
@@ -106,7 +113,7 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
         else:
             for j,label_line in enumerate(wrapped[i]):
                 out.append(text(16 if mobile else 32,yy+j*(18 if mobile else 20),label_line,13 if mobile else 16))
-        shown=('+' if kind=='step' and value>0 else '')+money(value)
+        shown=('+' if (kind=='step' or caption and kind=='total') and value>0 else '')+show(value)
         if direct_labels:
             if i or not origin:
                 if kind=='step' and abs(value)<D(20000000):shown=f'{value/D(100000000):+.5f}亿'
@@ -125,13 +132,13 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
             previous_bar=bar_y
         out.append(f'<rect class="editorial-bridge-money" x="{f(x(min(before,after)))}" y="{bar_y}" width="{f(abs(after-before)/scale if scale else 0)}" height="16" fill="{color}" data-step="{i}" data-kind="{kind}" data-signed-yuan="{value}" data-before-yuan="{before}" data-after-yuan="{after}" data-cumulative-yuan="{cumulative}" data-scale-yuan-per-unit="{scale if scale else "ZERO_ONLY"}" data-source-reference="{E(source,quote=True)}"><title>{E(label)}；{value}元；{E(source)}</title></rect>')
         if direct_labels:
-            if kind=='step':out.append(text(16 if mobile else 330,yy+41+extra if mobile else yy+37,'累计 '+money(cumulative),12,color=P['muted']))
+            if kind=='step':out.append(text(16 if mobile else 330,yy+41+extra if mobile else yy+37,'累计 '+show(cumulative),12,color=P['muted']))
         else:
-            out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+money(cumulative),12,color=P['muted']))
+            out.append(text(16 if mobile else 330,yy+76+extra if mobile else yy+52,'累计 '+show(cumulative),12,color=P['muted']))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_SIGNED_BRIDGE_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-period="{E(period,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 
-def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False,common_scale=False):
+def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False,common_scale=False,period_colors=False):
     """Explicit two-period comparison, with an optional shared axis for one unit."""
     if len(periods)!=2 or periods[0]==periods[1] or not all(isinstance(p,str) and p.strip() for p in periods):raise ValueError('COMPARISON_TWO_PERIODS_REQUIRED')
     if not pairs:raise ValueError('COMPARISON_SOURCE_PAIRS_REQUIRED')
@@ -165,11 +172,12 @@ def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,perce
         extra=max(0,len(lines)-(1 if mobile else 3))*(18 if mobile else 20)
         yy=83+i*row_h+offset;offset+=extra
         for line_index,line in enumerate(lines):out.append(txt(16 if mobile else 32,yy+line_index*(18 if mobile else 20),line,13 if mobile else 16))
-        for j,(v,period,color) in enumerate(((prior,periods[0],P['source']),(now,periods[1],P['profit']))):
+        palette=('#A2B2BF','#195D77') if period_colors else (P['source'],P['profit'])
+        for j,(v,period,color) in enumerate(((prior,periods[0],palette[0]),(now,periods[1],palette[1]))):
             y=yy+28+extra+j*56 if mobile else yy+13+j*37
             formatted=(f'{v:,.2f}%' if unit=='percent' else money(v) if unit=='CNY_yuan' else f'{v:,.2f} {unit}')
-            out.append(txt(16 if mobile else 810,y,period+'  '+formatted,12 if mobile else 13,color=P['cost'] if v<0 else P['ink']))
-            out.append(f'<rect x="{xx(min(D(0),v)):.8f}" y="{y+9 if mobile else y-11}" width="{abs(xx(v)-xx(D(0))):.8f}" height="12" fill="{P["cost"] if v<0 else color}" data-comparison-pair="{i}" data-domain-min="{low}" data-domain-max="{high}" data-exact-value="{v}" data-period="{E(period,quote=True)}" data-unit="{E(unit,quote=True)}" data-source-reference="{E(source,quote=True)}"/>')
+            out.append(txt(16 if mobile else 810,y,period+'  '+formatted,12 if mobile else 13,color=P['cost'] if v<0 and not period_colors else P['ink']))
+            out.append(f'<rect x="{xx(min(D(0),v)):.8f}" y="{y+9 if mobile else y-11}" width="{abs(xx(v)-xx(D(0))):.8f}" height="12" fill="{P["cost"] if v<0 and not period_colors else color}" data-comparison-pair="{i}" data-domain-min="{low}" data-domain-max="{high}" data-exact-value="{v}" data-period="{E(period,quote=True)}" data-unit="{E(unit,quote=True)}" data-source-reference="{E(source,quote=True)}"/>')
         if span:out.append(f'<path d="M{xx(D(0)):.8f},{yy+28+extra if mobile else yy} V{yy+115+extra if mobile else yy+56}" stroke="{P["rule"]}" data-zero-axis="0"/>')
     h=83+len(pairs)*row_h+offset+16
     scale_policy = 'COMMON_ZERO_AXIS' if common_scale else 'INDEPENDENT_PER_PAIR'

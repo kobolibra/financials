@@ -80,6 +80,14 @@ def adjusted_cash_terms(ledger):
     return terms
 
 
+def cash_rank(operating, investment):
+    if operating+investment==0:
+        return '净变动为零'
+    if operating==investment:
+        return '两项贡献相同'
+    return '经营现金贡献更大' if abs(operating)>abs(investment) else '购建付现贡献更大'
+
+
 def select(ledger, book, notes):
     """Each row is a signed sum of comparative changes. No unconstrained remainder."""
     pair = book.pair
@@ -150,7 +158,7 @@ def select(ledger, book, notes):
         )
         if can_split and max(abs(delta(k)) for k in WC) >= abs(delta('net_profit')):
             mode, target = 'conversion', 'cfo'
-            question = '现金变化，利润和营运资金各占多少？'
+            question = '经营现金为何与利润反向变化？' if delta('net_profit') * delta('cfo') < 0 else '利润与营运资金怎样影响经营现金？'
             rows = [line('net_profit'), *[line(k) for k in WC]]
             others = [[k, 1] for k in keys if k not in WC]
             if others:
@@ -202,6 +210,13 @@ def select(ledger, book, notes):
         if opposite
         else rival[0] + '也支持这一方向，但绝对贡献没有超过' + driver[0] + '。'
     )
+    if mode=='reinvestment' and len(cash_row[1])>1:
+        question='购建后余量变化，两种口径的主因相同吗？'
+        investment=-delta('cash_capex')
+        answer=('法定合并口径'+cash_rank(delta('cfo'),investment)+'，剔除金融行后'+
+                cash_rank(impact(cash_row),investment)+'。')
+        rival_text='同一笔购建款在两种口径下贡献相同，经营现金变动才是两者的差别。'
+        limit+='下期即使仍有少付，若少付额小于剔除后的经营现金增量，经营改善的贡献就更大。'
     if mode == 'liquidity':
         rival_text = '若购建是投资变化的主要解释，购建影响应与投资净变化同向且占较大份额。' + (
             '实际方向相反。' if delta('cash_capex') * delta('cfi') > 0 else '需单列购建以外的投资收付。'
@@ -216,7 +231,9 @@ def select(ledger, book, notes):
         rival_text = '若税前经营变化占主导，利润总额的变动就应更大。实际税费变动的绝对额超过了税前变动。'
     if mode == 'conversion':
         rival_text += (
-            '若利润增长足以解释全部变化，营运资金项应当次要。实际须把应收、应付及存货逐项剔出再判断。'
+            '净利润与经营现金变化方向相反。应收、应付及存货的调节能改变当期现金表现，不能据此推断盈利改善。'
+            if delta('net_profit') * delta('cfo') < 0 else
+            '逐项固定应收、应付及存货调节，检验经营现金的变化是否主要来自利润。'
             if abs(delta('net_profit')) < abs(impact(driver))
             else '利润贡献也应与三项营运资金净影响比较。'
         )
@@ -232,6 +249,18 @@ def select(ledger, book, notes):
         driver=rows.index(driver),
         challenger=rows.index(rival),
     )
+
+
+def offset(first, rest):
+    if not first:
+        return '毛利持平。'
+    if not rest:
+        return '其余税前损益持平。'
+    if first * rest > 0:
+        return '与毛利变化同向。'
+    if abs(first) == abs(rest):
+        return '完全抵消毛利变动。'
+    return '部分抵消毛利变动。' if abs(rest) < abs(first) else '抵消毛利变动后，税前利润变动方向反转。'
 
 
 def build(ledger, wb, notes):
@@ -310,6 +339,8 @@ def build(ledger, wb, notes):
             + best['label']
             + '贡献毛利最多，为{segment_profit}。本期规模不能替代增长归因。'
         )
+    elif any(k.startswith(('region','channel','main_')) and k.endswith('_rev') for k in facts):
+        business += '分别核对业务、地区与渠道的已披露列。只有两期范围与成本都闭合，才能解释该维度的毛利变化。'
     else:
         business += '未取得同一维度下能与合并成本闭合的分项，不能断定具体产品或渠道的贡献。'
     operating = '营业利润{operating_profit}，利润总额{pretax}，扣除所得税{income_tax}，合并净利{net_profit}。'
@@ -328,12 +359,16 @@ def build(ledger, wb, notes):
                     ['cogs_prior', -1],
                 ],
             )
-            operating += '其余税前损益合计变动{below_gp}，' + (
-                '抵消部分毛利变动。' if gp_delta * other < 0 else '与毛利变化同向或持平。'
-            )
-        if has('d_fx_gain'):
-            operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
-        if has('d_other_income'):
+            operating += '其余税前损益合计变动{below_gp}，' + offset(gp_delta, other)
+        if has('d_fx_gain') and num('d_fx_gain') != 0:
+            operating += '利润表单列汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
+        from profit_drivers import rank
+        ranked = rank(ledger) if has('d_operating_profit') else []
+        if ranked:
+            top = next((r for r in ranked if r['flip']),ranked[0])
+            value('material_move',[[k+s,c*m] for k,c in top['terms'] for s,m in (('',1),('_prior',-1))])
+            operating += '营业利润同比变动{d_operating_profit}，其中'+top['label']+'贡献{material_move}。'
+        elif has('d_other_income'):
             operating += '其中其他收益变动{d_other_income}，需查补助明细才能判断持续性。'
     else:
         operating += '收入同比变动{d_rev}。成本的比较基础未单独证实，不拆同比毛利。'
@@ -346,7 +381,8 @@ def build(ledger, wb, notes):
         value('exception', [['parent_net', 1], ['adjusted_parent', -1]])
         quality += '扣非归母{adjusted_parent}，两者相差{exception}。'
         if has('d_adjusted_parent'):
-            quality += '扣非同比变动{d_adjusted_parent}，' + (
+            value('exception_prior', [['parent_net_prior',1],['adjusted_parent_prior',-1]])
+            quality += '上期归母减扣非为{exception_prior}。扣非同比变动{d_adjusted_parent}，' + (
                 '与归母方向相反，归母变化不能代表经常性盈利。'
                 if num('d_adjusted_parent') * num('d_parent_net') < 0
                 else '需区分经营结果与非经常损益的幅度。'
@@ -405,6 +441,8 @@ def build(ledger, wb, notes):
     if 'd_operating_ap_change' in values:
         value('without_ap', [['cfo',1],['cfo_prior',-1],['operating_ap_change',-1],['operating_ap_change_prior',1]])
         working += '若经营性应付调节维持上期水平，其他项不变，合并经营现金同比变动为{without_ap}。付款时点改变也能影响现金。'
+        if num('without_ap') * num('d_cfo') < 0:
+            working += '去掉应付调节增量后方向反转，需核对下期是否回转。'
     if len(wc) == 3:
         wc_change = value('wc_change', [[k + s, sign] for k in WC for s, sign in [('', 1), ('_prior', -1)]])
         working += '三项合计影响{wc_change}。'
@@ -486,7 +524,7 @@ def build(ledger, wb, notes):
         + next_metric
         + '同比贡献'
         + ('不大于零' if sign else '不小于零')
-        + '，则主因延续的判断失效。若比较基础变化或缺明细，暂不判定。'
+        + '，或贡献仍同向但被其他项追平或超过，就撤回单独主导判断。若比较基础变化或缺明细，暂不判定。'
     )
     links = {
         'quality': ['exception', 'cash_reason'],

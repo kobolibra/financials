@@ -55,7 +55,8 @@ def panel(svg, ledger, fig, mobile):
         signs = (-1, 0)
     if fig.get("cash_bases"):
         gap = rows[1][1] - rows[0][1]
-        out.append(text(width - 15, 18, f"剔除−法定 {gap:+.2f}", "end"))
+        reverse = ledger["issuer"].get("cash_basis_version")==2
+        out.append(text(width - 15, 18, f"法定−剔除 {-gap:+.2f}" if reverse else f"剔除−法定 {gap:+.2f}", "end"))
         offset += 30
         for j, (label, _, terms) in enumerate(rows):
             change = rows[j][1] - amount(
@@ -90,6 +91,31 @@ def panel(svg, ledger, fig, mobile):
     )
 
 
+def cash_effects(ledger):
+    from delivery_research import adjusted_cash_terms
+    terms=adjusted_cash_terms(ledger)
+    if not terms:
+        raise ValueError("CASH_BASIS_UNPROVEN")
+    def delta(items):
+        return items+[[k+"_prior",-s] for k,s in items]
+    cap=[["cash_capex",-1]]
+    facts=ledger["facts"]
+    out_signs={1 if D(facts["op_outflow"+s]["yuan"])<0 else -1 for s in ("","_prior")}
+    if len(out_signs)!=1:
+        raise ValueError("CASH_OUTFLOW_BASIS")
+    statutory=[["op_inflow",1],["op_outflow",out_signs.pop()]]
+    for suffix in ("","_prior"):
+        if sum(D(facts[k+suffix]["yuan"])*s for k,s in statutory)!=D(facts["cfo"+suffix]["yuan"]):
+            raise ValueError("CASH_STATUTORY_MISMATCH")
+    rows=[["上期余量",[[k+"_prior",s] for k,s in terms+cap],"start"],
+          ["法定经营变化",delta(statutory),"step"],["剔除金融行",delta(terms[1:]),"step"],
+          ["购建影响",delta(cap),"step"],
+          ["本期余量",terms+cap,"total"]]
+    items=[["法定经营",delta([["cfo",1]])],["剔除后经营",delta(terms)],["购建影响",delta(cap)]]
+    return dict(family="signed_bridge",rows=rows,adaptive_layout="BRIDGE_LABEL_CLEARANCE_V1",
+                eyebrow="剔除金融行后的变动桥",signed_panel=dict(unit="亿元",title="同比贡献",items=items))
+
+
 def cash_bases(ledger):
     from delivery_research import adjusted_cash_terms
 
@@ -100,7 +126,8 @@ def cash_bases(ledger):
     items = [["法定合并", [["cfo", 1]] + cap], ["剔除金融行", terms + cap]]
     return dict(
         cash_bases=True,
-        change_table=items,
+        change_table=items+([["法定−剔除",[[k,-s] for k,s in terms if k!="cfo"]]]
+                            if ledger["issuer"].get("cash_basis_version")==2 else []),
         signed_panel=dict(unit="亿元", title="本期购建后余量", items=items),
     )
 

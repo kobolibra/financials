@@ -887,6 +887,7 @@ def build(ledger, opportunities=None):
         wb['sector_confirmation'] = rc.real_estate_signals(ledger)
     if 'FINANCIAL_BUSINESS_DOMINATES_GENERAL_FORMAT' in plan['blockers']:
         sector = wb['sector_route'] = rc.financial_business_sector(ledger)
+        wb['consolidated_finance_evidence'] = rc.consolidated_finance_evidence(ledger)
     if sector == 'bank':
         from sector_analysis import bank_revenue
         wb['bank_revenue'] = bank_revenue(book)
@@ -899,6 +900,42 @@ def build(ledger, opportunities=None):
         wb['research_route'] = plan['research_route']
     if plan.get('business_signals'):
         wb['business_signals'] = plan['business_signals']
+    if sector in ('trust','financial_group','securities') and not plan['blockers']:
+        from financial_scope import workbook
+        return workbook(ledger,wb)
+    if sector=='futures':
+        groups = {
+            '其他业务差额':[('other_business_rev',1),('other_business_cost',-1)],
+            '投资与估值':[('investment_income',1),('fair_value',1)],
+            '净手续费与利息':[('fee_net',1),('nii',1)],
+            '其他收益汇兑处置':[('other_income',1),('fx_gain',1),('asset_disposal',1)],
+            '准备税附与管理':[('futures_reserve',-1),('tax_surcharge',-1),('admin_fin',-1)],
+            '减值影响':[('credit_impairment',-1),('asset_impairment',-1)]}
+        bridge = []
+        for label,terms in groups.items():
+            if any(not book.pair(k) for k,_ in terms):
+                raise ValueError('FUTURES_MISSING_PAIR '+label)
+            now,old = [sum(book.pair(k)[side]*s for k,s in terms) for side in (0,1)]
+            bridge.append(dict(name=label,current=str(now),prior=str(old),change=str(now-old),
+                               proof=yoy_calc('effect_'+str(len(bridge)),terms,book)))
+        for i,side in enumerate(('current','prior')):
+            if not book.pair('operating_profit') or sum(D(row[side]) for row in bridge)!=book.pair('operating_profit')[i]:
+                raise ValueError('FUTURES_BRIDGE_CONFLICT')
+        from futures_candidate import QUESTIONS
+        wb['question_matrix']=[dict(id=f'Q{i}',question=q,machine_evidence='AVAILABLE' if all(book.pair(k) for k in keys) else 'MISSING',
+                                    author_decision='TODO',note=None) for i,(q,keys) in enumerate(QUESTIONS,1)]
+        parent=book.pair('parent_net')
+        if not parent:
+            raise ValueError('FUTURES_ATTRIBUTION_UNPROVEN')
+        bases=dict(parent=max(map(abs,parent)),parent_change=abs(parent[0]-parent[1]),revenue=abs(book.flow('total_rev')))
+        wb['tensions']=[_rank(dict(id=r['proof']['id'],topic='profit',impact_yuan=r['change'],
+                            headline=r['name'],calculations=[r['proof']],evidence_to_read=['合并利润表及对应附注'],
+                            suggested_candidates=['operating-change'],competing_explanations=[g['name'] for g in bridge if g!=r],
+                            source_fact_keys=calc_keys([r['proof']])),bases) for r in bridge]
+        wb['tensions'].sort(key=lambda t:-abs(D(t['impact_yuan'])))
+        wb.update(status='FUTURES_REVIEW_REQUIRED',operating_components=bridge,
+                  boundary=plan['research_questions'],headline=headline(book,sector))
+        return wb
     if sector not in ('industrial', 'bank'):
         wb['status'] = 'SECTOR_WORKBOOK_NOT_IMPLEMENTED'
         wb['headline'] = headline(book, sector)

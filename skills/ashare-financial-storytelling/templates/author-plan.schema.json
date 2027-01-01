@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI 作者研究蓝图（不含签发或评审字段）",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "financials.author_plan.v1"
+    },
+    "pdf": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "author": {
+      "const": "AI"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "challenge": {
+      "type": "string",
+      "minLength": 1
+    },
+    "answer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mechanism": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alternative": {
+      "type": "string",
+      "minLength": 1
+    },
+    "test": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tradeoff": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lead": {
+      "type": "string",
+      "minLength": 1
+    },
+    "driver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rival": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 2,
+      "uniqueItems": true
+    },
+    "glance": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "reading": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 8
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "page",
+          "excerpt",
+          "question",
+          "why",
+          "boundary"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "panels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "figures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "takeaway": {
+            "type": "string",
+            "minLength": 1
+          },
+          "analysis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trend": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nav": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "minProperties": 1
+    },
+    "discussion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "after": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "title",
+          "after",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": ["secondary", "reference"]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "comparisons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 2,
+        "uniqueItems": true
+      }
+    },
+    "movements": {
+      "type": "object",
+      "patternProperties": {
+        "^author_[a-z_]+$": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "enum": [
+                  1,
+                  -1
+                ]
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "priorities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "decision",
+          "reason",
+          "anchor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "thesis",
+              "support",
+              "immaterial",
+              "defer"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 12
+          },
+          "anchor": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{24}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "decision",
+          "figure",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "explain",
+              "limit"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      }
+    },
+    "reader_lens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headline",
+        "boundary",
+        "keys"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string"
+        },
+        "boundary": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence_first": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "author",
+              "operating"
+            ]
+          },
+          "match": {
+            "type": "string",
+            "minLength": 1
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "match",
+          "columns",
+          "label",
+          "reference"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "pdf",
+    "evidence",
+    "author",
+    "question",
+    "challenge",
+    "answer",
+    "mechanism",
+    "alternative",
+    "test",
+    "tradeoff",
+    "lead",
+    "driver",
+    "rival",
+    "metrics",
+    "order",
+    "glance",
+    "reading",
+    "panels",
+    "figures",
+    "discussion",
+    "priorities"
+  ],
+  "additionalProperties": false
+}

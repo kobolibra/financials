@@ -22,9 +22,17 @@ STOCK_KEYS = frozenset({
 })
 WORKING_CAPITAL = ('ar', 'inventory', 'ap', 'contract_assets', 'contract_liabilities')
 PROFIT_CHAIN = ('rev', 'cogs', 'operating_profit', 'pretax', 'net_profit', 'parent_net')
-AUTHORING_ROUTES = {'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
+AUTHORING_ROUTES = {'securities':'FINANCIAL_SCOPE_CANDIDATE', 'trust':'FINANCIAL_SCOPE_CANDIDATE', 'financial_group':'FINANCIAL_SCOPE_CANDIDATE',
+                    'futures':'FUTURES_FORMAL_CANDIDATE', 'industrial': 'INDUSTRIAL_V2_AUTHORING_CANDIDATE',
                     'bank': 'BANK_V2_AUTHORING_CANDIDATE'}
 SECTOR_TOPICS = {
+    'trust': (('PROPRIETARY_AND_ENTRUSTED',('nii','fee_net','fair_value'),'合并损益不等于受托资产收益'),),
+    'financial_group': (('CONSOLIDATED_LINES',('rev','total_rev','cfo'),'先核金融收入与合并资金范围'),),
+    'futures': (
+        ('TRADING_SPREAD', ('other_business_rev','other_business_cost'), '货物收入减成本不能重复叠加其他业务差额'),
+        ('PORTFOLIO', ('investment_income','fair_value'), '两项合看仍需逐笔区分基差贸易和其他头寸'),
+        ('MARGIN_CASH', ('cfo',), '核客户及交易所保证金和定期存款，禁止推定自由现金'),
+    ),
     'industrial': (
         ('BUSINESS_ECONOMICS', ('rev', 'cogs'), 'Product/channel economics: require a proven mutually exclusive partition'),
         ('PROFIT_QUALITY', ('parent_net', 'adjusted_parent'), 'Reconcile exceptional gains, tax and minority interest'),
@@ -55,7 +63,7 @@ SECTOR_TOPICS = {
 }
 
 
-STATEMENT_FORMAT_SECTOR = {'bank': 'bank', 'insurance': 'insurance', 'securities': 'securities'}
+STATEMENT_FORMAT_SECTOR = {'futures':'futures', 'bank': 'bank', 'insurance': 'insurance', 'securities': 'securities'}
 FINANCIAL_SUBSIDIARY_FACTS = frozenset({
     'nii', 'deposits', 'fin_interest_income', 'fin_interest_expense',
     'insurance_revenue', 'service_revenue', 'earned_premium',
@@ -108,6 +116,11 @@ def financial_subsidiary_cash(ledger):
                    or f.get('unit') != '元' or f.get('classification') != 'DISCLOSED' or f.get('page') not in section
                    for f in rows.values()):
                 result['reason'] = 'FINANCIAL_CASH_ROW_OUTSIDE_OPERATING_SECTION' + side
+                return result
+            source=ledger.get('source',{}).get('original_bytes_sha256')
+            if not source or any(f.get('source_sha256')!=source or f.get('currency')!='CNY'
+                                 for f in (cfo,total_in,total_out,*rows.values())):
+                result['reason']='CASH_SOURCE_CONFLICT'
                 return result
             amount = {k: D(str(f['yuan'])) for k, f in rows.items()}
             out_sign = -1 if D(str(total_out['yuan'])) < 0 else 1  # some statements print outflows in brackets
@@ -205,6 +218,42 @@ def financial_business_sector(ledger):
     return 'unknown'
 
 
+def consolidated_finance_evidence(ledger):
+    """Research-only. Proof of additive revenue never implies industrial cash coverage."""
+    import statement_extract as se
+    from fact_fields import source_unit
+    facts=ledger['facts']
+    source=ledger.get('source',{}).get('original_bytes_sha256')
+    def proved(key):
+        return bool(source and pair_ok(ledger,key) and all(
+            facts[key+s].get('classification')=='DISCLOSED' and facts[key+s].get('source_sha256')==source
+            and facts[key+s].get('page') and facts[key+s].get('source_unit') and facts[key+s]['source_unit']==source_unit(facts[key+s])
+            for s in ('','_prior')))
+    def pair(k):
+        return [D(facts[k+s]['yuan']) for s in ('','_prior')]
+    def evidence(k):
+        now,old=pair(k)
+        return dict(key=k,current=str(now),prior=str(old),change=str(now-old),
+                    pages=[facts[k+s]['page'] for s in ('','_prior')])
+    result=dict(status='UNPROVEN',publication_authorized=False,
+                boundary='存贷款是金融业务资金，不能把合并经营净额视为工业回款或可分配现金。')
+    parts=se.revenue_parts(facts)
+    previous=se.revenue_parts({k[:-6] for k in facts if k.endswith('_prior')})
+    if ('rev' in parts and len(parts)>1 and parts==previous and all(proved(k) for k in ['total_rev',*parts])
+            and all(sum(pair(k)[i] for k in parts)==total for i,total in enumerate(pair('total_rev')))):
+        rev,old=pair('rev')
+        total,prior=pair('total_rev')
+        result.update(status='CONSOLIDATED_REVENUE_ONLY',components=[evidence(k) for k in parts],
+                      total=evidence('total_rev'),opposing_directions=(rev-old)*(total-prior)<0,
+                      financial_lines_change=str(total-prior-rev+old),
+                      finding=('营业收入与营业总收入方向相反，须区分营业收入单行和已列金融项目。'
+                               if (rev-old)*(total-prior)<0 else '按合并列示项目核对营业总收入，不从单行推断整体增速。'))
+    lines=('fincf_deposits_in','fincf_deposits_out','fincf_loans_out','fincf_loans_decrease_in')
+    result['cash_lines']=[evidence(k) for k in lines if proved(k)]
+    result['cash_unpaired']=[k for k in lines if (k in facts or k+'_prior' in facts) and not proved(k)]
+    return result
+
+
 def financial_subsidiary_present(ledger):
     return bool(FINANCIAL_SUBSIDIARY_FACTS & ledger.get('facts', {}).keys())
 
@@ -217,8 +266,10 @@ def financial_subsidiary_separated(ledger):
         return False
     for side in ('', '_prior'):
         derived = facts.get(ADJUSTED_CFO + side)
-        if derived is None:
-            continue
+        original = facts.get('cfo'+side)
+        if not derived or not original or any(derived.get(k)!=original.get(k)
+                for k in ('type','period','scope','currency','unit','source_sha256','disclosure_version')):
+            return False
         record = plan['periods'].get(derived.get('period'))
         if (not record or derived.get('classification') != 'DERIVED' or derived.get('yuan') != record['adjusted_cfo_yuan']
                 or (derived.get('derivation') or {}).get('terms') != record['terms']):
@@ -335,7 +386,7 @@ NOT_DISCLOSED = '未披露（本底稿未取得原件证据，回原件附注核
 # divides one exact sum by another; ('note', text) names a disclosure the extractor does not read.
 RESEARCH_CHECKS = {
     'securities': (
-        ('fee_net', '手续费及佣金净收入（经纪、投行、资管合计）', ('sum', (('fee_net', 1),))),
+        ('fee_net', '手续费及佣金净收入（合并表合计）', ('sum', (('fee_net', 1),))),
         ('fee_mix', '手续费按经纪、投行、资管分类', ('note', '手续费及佣金净收入附注')),
         ('credit_interest', '利息净收入（含两融利息）', ('sum', (('fin_interest_income', 1), ('fin_interest_expense', -1)))),
         ('proprietary', '投资收益与公允价值变动合计（含联营收益，不等于自营利润）',
@@ -432,6 +483,9 @@ def research_route(ledger, sector):
 
 def sector_of(ledger):
     issuer, facts = ledger.get('issuer', {}), ledger.get('facts', {})
+    profile = ledger.get('financial_scope',{}).get('model')
+    if profile in ('trust','financial_group','securities'):
+        return profile
     # Consolidated three-statement format is stronger evidence than the *presence*
     # of a line from a regulated subsidiary inside an industrial conglomerate.
     actual_format = str(issuer.get('accounting_format') or issuer.get('statement_format') or '').lower()
@@ -563,7 +617,7 @@ def assess(ledger):
         needs.append('MISSING_OR_INCOHERENT_FISCAL_AND_COMPARATIVE_PERIOD')
     if not source_metadata:
         needs.append('SOURCE_PDF_SHA256_NOT_RECORDED')
-    if sector not in AUTHORING_ROUTES or sector == 'bank' and not issuer.get('offline_candidate'):
+    if sector not in AUTHORING_ROUTES or sector in ('bank','securities') and not issuer.get('offline_candidate'):
         needs.append('SECTOR_SPECIFIC_EDITORIAL_ADAPTER_NOT_PROVEN')
     fmt = str(issuer.get('accounting_format') or issuer.get('statement_format') or '').lower()
     business_model = declared_business_model(issuer)
@@ -591,6 +645,24 @@ def assess(ledger):
         needs.append('INDUSTRIAL_PROFIT_CHAIN_NOT_VERIFIED')
     if sector == 'industrial' and not all(pair_ok(ledger, k) for k in ('rev', 'parent_net', 'cfo')):
         needs.append('MINIMUM_CONSOLIDATED_FLOW_PAIRS_NOT_VERIFIED')
+    if sector in ('trust','financial_group','securities'):
+        from financial_scope import components
+        if sector=='securities' and (fmt!='securities' or ledger.get('financial_scope',{}).get('model')!='securities'):
+            needs.append('SECURITIES_CONSOLIDATED_REPLAY_REQUIRED')
+        elif not issuer.get('offline_candidate') or issuer.get('research_contract')!='SOURCE_BOUND_V1':
+            needs.append('FINANCIAL_SCOPE_REQUIRES_REPLAY')
+        if not needs:
+            try:
+                components(ledger)
+            except ValueError as error:
+                needs.append(str(error))
+    if sector=='futures':
+        from futures_candidate import QUESTIONS
+        from statement_extract import FUTURES_REVENUE,FUTURES_COST
+        futures_keys=set(FUTURES_REVENUE+FUTURES_COST)|{k for _,keys in QUESTIONS for k in keys}
+        if (not issuer.get('offline_candidate') or fmt!='futures' or issuer.get('research_contract')!='SOURCE_BOUND_V1'
+                or not all(pair_ok(ledger,k) for k in futures_keys)):
+            needs.append('FUTURES_CORE_PAIRS_UNPROVEN')
     bank = sector == 'bank'
     bank_pairs = available(ledger, ('nii', 'rev', 'parent_net', 'fee_net',
                                    'credit_impairment', 'admin_fin', 'fin_interest_income', 'fin_interest_expense'))
@@ -633,6 +705,19 @@ def assess(ledger):
                    'At least three distinct, independently sourced single quarters are needed',
                    sector == 'industrial' and len(quarter_keys) >= 3),
     ]
+    if sector in ('trust','financial_group','securities'):
+        visuals=[_candidate('signed_bridge','哪些合并项目方向相反？',sorted(required),'只核对双期可比的合并项目',not needs)]
+    if sector=='securities' and not needs:
+        visuals=[_candidate('comparison','哪类服务带动净手续费变化？',
+                 ['fee_net','brokerage_fee','underwriting_fee','asset_management_fee'],
+                 '合并利润表手续费子项仅用于下钻',True),
+                 _candidate('signed_bridge','估值和收费怎样影响收入？',
+                 ['total_rev','fee_net','investment_income','fair_value'],'总额逐期按原表闭合',True)]
+    if sector=='futures':
+        visuals=[_candidate('comparison','总收入与总支出如何改变营业利润？',sorted(futures_keys),
+                            '同一合并范围按两期原列比较',not needs),
+                 _candidate('signed_bridge','各项净贡献怎样形成营业利润变化？',sorted(futures_keys),
+                            '费用按印刷符号扣减，两期分别闭合',not needs)]
     if bank and issuer.get('offline_candidate'):
         visuals = [
             _candidate('comparison', '净利息、非息及信用成本如何分化？', bank_pairs + bank_stocks,
@@ -676,11 +761,26 @@ def assess(ledger):
     if bank and fmt == 'bank' and not needs and issuer.get('research_contract') == 'SOURCE_BOUND_V1':
         plan['automatic_delivery'] = dict(status='FORMAL_ONLY', formal_candidate='BANK_SOURCE_REPLAY_REQUIRED',
                                           reason='BANK_REQUIRES_FORMAL_SOURCE_AND_BROWSER_AUDIT')
+    if sector in ('trust','financial_group','securities') and not needs:
+        plan['automatic_delivery']=dict(status='FORMAL_ONLY',formal_candidate='FINANCIAL_SCOPE_REPLAY_REQUIRED')
+    if sector=='futures' and not needs:
+        plan['automatic_delivery']=dict(status='FORMAL_ONLY',formal_candidate='FUTURES_SOURCE_REPLAY_REQUIRED')
     if mixed_subsidiary:
         plan['financial_subsidiary_adjustment'] = financial_subsidiary_cash(ledger)
     research_sector = ('real_estate' if 'REAL_ESTATE_SIGNALS_REQUIRE_SECTOR_CONFIRMATION' in needs
                        else financial_core or sector)
     route = research_route(ledger, research_sector)
+    if route and sector=='securities' and not needs:
+        route.update(route='SECURITIES_SOURCE_BOUND', publication='PENDING_REVIEW',
+                     note='合并手续费按原表列示，监管数据按母公司口径另核。')
+        for check in route['checks']:
+            if check['id'] in ('net_capital','fee_mix'):
+                check['disclosure']=('母公司净资本与风险指标，物理页 '+str(ledger['financial_scope']['risk']['header']['page'])
+                                     if check['id']=='net_capital' else
+                                     '合并经纪、投行及资管手续费分项，物理页 '+str(facts['fee_net']['page']))
+                check.update(status='SOURCE_BOUND', evidence_needed=None,
+                             evidence='financial_scope' if check['id']=='net_capital' else 'consolidated_fee_rows')
+        route['undisclosed']=[c['question'] for c in route['checks'] if c['status'] not in ('SOURCE_BOUND','COMPUTED')]
     if route:
         plan['research_route'] = route
     signals = business_signals(ledger) if sector == 'industrial' else {}

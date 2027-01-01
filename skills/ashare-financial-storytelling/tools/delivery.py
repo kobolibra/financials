@@ -99,7 +99,7 @@ def stage_of(error):
     return Path(frames[-1].filename).stem if frames else None
 
 
-def deliver(base, ledger, opportunities, *, formal=False):
+def deliver(base, ledger, opportunities, *, formal=False, author_plan=None, discover=False):
     shared = fi.ROOT / 'research/shared'
     sys.path.insert(0, str(shared))
     from material_notes import extract, comparable
@@ -112,6 +112,11 @@ def deliver(base, ledger, opportunities, *, formal=False):
         issuer = ledger['issuer']
         if formal:
             issuer['identity_contract'] = 'ADJACENT_COVER_V1'
+            issuer['operating_evidence_version'] = 1
+        if formal and 'cfo_ex_fin' in ledger['facts']:
+            issuer['cash_basis_version']=2
+        from source_review import replay
+        replay(doc,ledger)
         bind(ledger, doc)
         notes = extract(doc, ledger)
         from economic_tables import read_tables
@@ -123,7 +128,7 @@ def deliver(base, ledger, opportunities, *, formal=False):
     wb = analysis_workbook.write(base, ledger, opportunities)  # research workbook is written for every route
     plan = json.loads((base / 'capabilities.json').read_text(encoding='utf-8'))
     support = plan.get('automatic_delivery', {})
-    if formal and support.get('formal_candidate') == 'BANK_SOURCE_REPLAY_REQUIRED':
+    if formal and support.get('formal_candidate') in ('BANK_SOURCE_REPLAY_REQUIRED','FUTURES_SOURCE_REPLAY_REQUIRED','FINANCIAL_SCOPE_REPLAY_REQUIRED'):
         from bank_candidate import compile_bank
         from formal_candidate import stage_draft
         from start_report import identity
@@ -134,10 +139,21 @@ def deliver(base, ledger, opportunities, *, formal=False):
             from delivery_audit import filing_cover
             if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
                 raise ValueError('BANK_SOURCE_COVER')
-            brief, draft = compile_bank(ledger, wb, doc)
+            if plan['sector_route'] in ('trust','financial_group','securities'):
+                from financial_scope import compile_finance
+                brief,draft=compile_finance(ledger,wb,doc)
+            elif plan['sector_route']=='futures':
+                from futures_candidate import compile_futures
+                brief,draft=compile_futures(ledger,wb,doc)
+            else:
+                brief, draft = compile_bank(ledger, wb, doc)
         write(base/'research-brief.json', brief)
         write(base/'unmapped-priority.json', triage(ledger['unmapped_review']['items']))
-        out = stage_draft(base, ledger, brief, draft)
+        if discover:
+            from author_research import discover as prepare_author
+            prepare_author(base,ledger,brief,draft)
+            return
+        out = stage_draft(base, ledger, brief, draft,author_plan=author_plan)
         write(base/'acceptance.json', dict(status='FORMAL_CANDIDATE_PENDING_REVIEW', dossier=str(out),
               pdf_sha256=issuer['filing_sha256'], html_sha256=json.loads((out/'qa.json').read_text())['html_sha256'],
               independent_financial_review='NOT_CHECKED', independent_visual_review='NOT_CHECKED'))
@@ -154,6 +170,23 @@ def deliver(base, ledger, opportunities, *, formal=False):
         base / 'unmapped-priority.json',
         triage(ledger['unmapped_review']['items'], abs(fi.Decimal(story['values']['net']['result']))),
     )
+    if discover:
+        from author_research import discover as prepare_author
+        from formal_candidate import compose
+        prepared,draft=compose(ledger,brief,story)
+        prepare_author(base,ledger,prepared,draft)
+        return
+    if formal and author_plan is not None:
+        # The explicit source-first author path builds exactly one authoritative
+        # report. The older automatic draft was not the author's work and its
+        # second UI audit could veto a legal signed or scaled original.
+        from formal_candidate import stage
+        out = stage(base, ledger, brief, story, author_plan=author_plan)
+        write(base/'acceptance.json', dict(status='FORMAL_CANDIDATE_PENDING_REVIEW',
+              dossier=str(out), pdf_sha256=issuer['filing_sha256'],
+              html_sha256=json.loads((out/'qa.json').read_text())['html_sha256'],
+              independent_financial_review='NOT_CHECKED', independent_visual_review='NOT_CHECKED'))
+        return
     used = publish_offline_evidence(base, ledger, story)
     write(
         base / 'editorial-manifest.json',
@@ -186,4 +219,4 @@ def deliver(base, ledger, opportunities, *, formal=False):
     print('OFFLINE_DELIVERED', base / 'report.html', receipt['html_sha256'])
     if formal:
         from formal_candidate import stage
-        stage(base, ledger, brief, story)
+        stage(base, ledger, brief, story,author_plan=author_plan)

@@ -112,6 +112,66 @@ def split_report_title(pages):
         return year,kind
 
 
+def image_identity(doc, code):
+    """A textless cover needs independent title, glossary, listing and period columns."""
+    if len(doc)<4 or squash(doc[0].get_text()):
+        return None
+    from start_report import legal_names, listing_codes, profile_codes
+    pages = [doc[i].get_text() for i in range(1,min(8,len(doc)))]
+    text = ''.join(map(squash,pages))
+    periods = set(re.findall(r'报告期指(20\d\d年\d+月\d+日至20\d\d年\d+月\d+日)',text))
+    names = legal_names(pages)
+    if (len(periods)!=1 or len(names)!=1 or (listing_codes(pages)|profile_codes(pages))!={code}
+            or '公司股票简况' not in text or '报告摘要' in text or '报告全文摘要' in text
+            or not re.search('重要提示.*?半年度报告',squash(pages[0]))):
+        return None
+    span = periods.pop()
+    year = span[:4]
+    if (span!=f'{year}年1月1日至{year}年6月30日'
+            or f'项目{year}年1-6月{int(year)-1}年1-6月' not in text
+            or any(t!=year+'年半年度报告' for t in re.findall(r'20\d\d年(?:半年度|年度|第.季度)报告',text))):
+        return None
+    return names.pop(),year+'H1'
+
+
+def running_identity(doc, code):
+    """A textual unnumbered title and blank verso require repeated issuer mastheads."""
+    from start_report import COMPANY, legal_names, listing_codes, profile_codes
+    if len(doc)<4 or squash(doc[1].get_text()):
+        return None
+    front = doc[0].get_text()
+    title = r'(半年度|中期|第?一季度|第?三季度|年度)报告'
+    kinds = re.findall(title,squash(front))
+    if not kinds or re.search(r'20\d\d年?'+title,squash(front)):
+        return None
+    names = {squash(x) for x in front.splitlines() if COMPANY.fullmatch(squash(x))}
+    if len(names)!=1 or listing_codes([front])!={code}:
+        return None
+    name = names.pop()
+    pages = [doc[i].get_text() for i in range(min(40,len(doc)))]
+    headings = []
+    for page in pages[2:]:
+        head = ''.join([squash(x) for x in page.splitlines() if x.strip()][:3])
+        m = re.search(r'(20\d\d)年?'+title, head)
+        if not m:
+            continue
+        if name not in head[:m.start()] or '摘要' in head[:m.end()+2]:
+            raise ValueError('RUNNING_ISSUER_CONFLICT')
+        headings.append(m.groups())
+    years = set(re.findall(r'20\d\d',re.sub(r'(?<!\d)\d{6}(?!\d)','',front)))
+    if (len(headings)<2 or len(set(headings))!=1 or set(kinds)!={headings[0][1]}
+            or years-{headings[0][0]} or '摘要' in front
+            or legal_names(pages)-{name} or (listing_codes(pages)|profile_codes(pages))!={code}):
+        raise ValueError('RUNNING_TITLE_CONFLICT')
+    # A later complete statement cannot silently change the report year.
+    for page in doc:
+        body=squash(page.get_text())
+        anchor=re.search(r'合并(?:资产负债表|利润表|现金流量表)(20\d\d)年',body)
+        if anchor and anchor[1]!=headings[0][0]:
+            raise ValueError('RUNNING_STATEMENT_YEAR_CONFLICT')
+    return name,headings[0][0]+REPORT_KIND[headings[0][1]]
+
+
 def detect_identity(doc, code: str) -> dict:
     # A+H issuers put an HKEX disclaimer page first: read the first three pages for the report type.
     cover = "".join(squash(doc[i].get_text()) for i in range(min(3, len(doc))))
@@ -120,6 +180,9 @@ def detect_identity(doc, code: str) -> dict:
         cover = "".join(squash(doc[i].get_text()) for i in range(min(8, len(doc))))
         match = re.search(r"(20[0-9]{2})年?(半年度|中期|第?一季度|第?三季度|年度)报告", cover)
     identity_period = (match[1], REPORT_KIND[match[2]]) if match else None
+    running = running_identity(doc,code)
+    if running:
+        identity_period = (running[1][:4],running[1][4:])
     if not identity_period:
         split=split_report_title([doc[i].get_text() for i in range(min(3,len(doc)))])
         if split:
@@ -132,6 +195,8 @@ def detect_identity(doc, code: str) -> dict:
             year_cn = title[1].translate(str.maketrans('0123456789', '零一二三四五六七八九'))
             if cover.count(year_cn + '年年报') >= 2:
                 identity_period = (title[1], 'FY')
+    if not identity_period and (verified := image_identity(doc,code)):
+        identity_period=(verified[1][:4],'H1')
     if not identity_period:
         sys.exit("COVER_REPORT_TYPE_NOT_FOUND: inspect page 1; abstracts (摘要) and English versions are not accepted")
     if "摘要" in cover[: cover.find("报告") + 6]:
@@ -199,6 +264,7 @@ def cmd_init(a) -> None:
             issuer["offline_candidate"] = True
             if getattr(a, "require_source_coverage", False):
                 issuer["source_coverage_version"] = 1
+                issuer["open_financing_rows_version"] = 1
                 issuer["research_contract"] = "SOURCE_BOUND_V1"
                 issuer["filing_sha256"] = sha
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
@@ -616,7 +682,17 @@ def cmd_auto(a) -> None:
     _, doc, ledger = open_source(a.code, a.period)
     if 'analysis_workbook_version' not in ledger['issuer']:
         ledger['issuer']['statement_layout_version'] = 2
-    result = se.extract(doc, rows_on_page, squash)
+    # Frozen pre-coverage authorships explicitly request the historical
+    # layout contract. Keep intake consistent with their source replayer;
+    # fresh/current ledgers remain fail-closed on mixed group/parent columns.
+    issuer = ledger["issuer"]
+    historical_replay = (issuer.get("analysis_workbook_version") == 1
+                         and not issuer.get("source_coverage_version")
+                         and not issuer.get("fact_schema")
+                         and not issuer.get("note_binding_version"))
+    result = se.extract(doc, rows_on_page, squash,
+                        open_financing_rows=issuer.get("open_financing_rows_version") == 1,
+                        strict_joint_lanes=not historical_replay)
     unit_check = se.summary_unit_check(doc, result, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])
@@ -641,6 +717,14 @@ def cmd_auto(a) -> None:
             f.setdefault('table', '主要资产负债项目平均余额及利率表')
             f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
         note_facts.update(averages)
+    if ledger['issuer'].get('research_contract')=='SOURCE_BOUND_V1' and note_facts:
+        from research_depth import bind_note_sources
+        from hashlib import sha256
+        with (ROOT / ledger['source']['source_path']).open('rb') as original:
+            digest = sha256()
+            for chunk in iter(lambda: original.read(1024 * 1024), b''):
+                digest.update(chunk)
+        bind_note_sources(ledger,note_facts,digest.hexdigest())
     collisions = note_key_collisions(facts, note_facts)
     if collisions:
         # A note row (e.g. 资产减值准备 in the cash reconciliation) must never be silently replaced by a
@@ -671,7 +755,14 @@ def cmd_auto(a) -> None:
             sys.exit("AUTO_NOT_WRITTEN: identities must close first (or pass --allow-residual and record why)")
         ledger["facts"].update({k: f for k, f in facts.items() if k not in ledger["facts"]})
         ledger["issuer"]["statement_format"] = result["format"]
+        physical = sorted(n+1 for n,v in getattr(doc,'_statement_layers',{}).items() if v)
+        if physical:
+            ledger["issuer"]["physical_statement_pages"] = physical
         if ledger["issuer"].get("offline_candidate"):
+            if notes_report.get('segment_conflicts'):
+                ledger['segment_conflicts']=notes_report['segment_conflicts']
+            else:
+                ledger.pop('segment_conflicts',None)
             keys = (notes_report.get('cash_reconciliation') or {}).get('current_keys')
             if keys:
                 ledger['cash_reconciliation_keys'] = keys
@@ -689,6 +780,17 @@ def cmd_auto(a) -> None:
         from research_capabilities import adopt_financial_subsidiary_cash
         adopt_financial_subsidiary_cash(ledger)
         annotate_if_current(ledger)
+        if ledger['issuer'].get('offline_candidate'):
+            from financial_scope import identify
+            pages = {p.number+1:p.get_text() for p in doc} if result['format']=='bank' else {}
+            scope = identify(ledger, pages)
+            if scope:
+                ledger['financial_scope'] = scope
+            else:
+                ledger.pop('financial_scope',None)
+            from table_evidence import collect
+            ledger['issuer']['table_evidence_version']=1
+            ledger['table_evidence']=collect(doc,ledger)
         if partition and not ledger.get("segments"):
             ledger["segments"], ledger["income_partition"] = segments, partition
         (folder(a.code, a.period) / "source-ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n")
@@ -901,7 +1003,7 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
             issues.append("V2_NO_TREND_EXHIBIT: add quarterly columns, a margin dumbbell or growth bars")
     else:
         if (capabilities.get("schema") != "financials.research_capabilities.v1"
-                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE")):
+                or capabilities.get("publication_route") not in ("INDUSTRIAL_V2_AUTHORING_CANDIDATE", "BANK_V2_AUTHORING_CANDIDATE", "FUTURES_FORMAL_CANDIDATE", "FINANCIAL_SCOPE_CANDIDATE")):
             issues.append("V2_UNVERIFIED_SECTOR_OR_SOURCE_CAPABILITY")
         status = {v["family"]: v["status"] for v in capabilities.get("visual_candidates", [])}
         for f in figs:
@@ -919,7 +1021,11 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
         # An eligible trend is a candidate, not a mandate to draw a redundant chart.
     # body = figures the editorial manifest keeps in the main reading layer (all figures when roles are unknown)
     body = [f for f in figs if (roles or {}).get(f.get("id")) != "reference"]
-    bridges = sum(1 for f in body if f.get("family") == "signed_bridge")
+    # A verified signed profit formation replaces, rather than adds to, a
+    # positive-only Sankey. Count explanatory bridges independently.
+    bridges = sum(1 for f in body if f.get("family") == "signed_bridge"
+                  and not (candidate and (roles or {}).get(f.get("id")) == "primary"
+                           and f.get("id") == "profit-formation" and f.get("source_checkpoints")))
     if bridges > 2 or (not candidate and bridges * 2 > len(body)):
         issues.append(f"V2_BRIDGE_PARADE_{bridges}: keep at most 2 signed bridges in the body; move the rest to reference")
     if not candidate and sum(1 for f in figs if f.get("chapter")) < 3:

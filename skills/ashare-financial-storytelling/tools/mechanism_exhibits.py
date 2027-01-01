@@ -203,16 +203,28 @@ def industrial_profit_overview(ledger):
         return None
     rows = [['营业收入', 'rev', 'start']]
     checkpoints = {}
+    # A signed statement does not have trustworthy positive flow widths. Read
+    # each verified stage on ONE zero axis, with non-additive subtotal markers.
+    # Group terms by signed contribution, not by visual size; the exact raw rows
+    # remain attached and can be expanded in the source table.
     for before, after in zip(stages, stages[1:]):
-        difference = sum(amount(ledger, r['terms']) for r in after['adjustments'])
+        adjustments = after['adjustments']
+        difference = sum(amount(ledger, r['terms']) for r in adjustments)
         if amount(ledger, before['terms']) + difference != amount(ledger, after['terms']):
             return None
-        rows.extend([r['label'], r['terms'], 'step'] for r in after['adjustments'])
-        if after['id'] in {'operating', 'pretax', 'net'} and len(rows) > 1:
-            last_index = str(len(rows) - 1)
-            if last_index not in checkpoints:
-                checkpoints[last_index] = after['terms'][0][0]
-    rows.append(['归母净利润', 'parent_net', 'total'])
+        if after['id'] == 'operating':
+            for sign, label in ((-1, '营业费用及损失'), (1, '其他营业收益')):
+                terms = [term for group in adjustments for term in group['terms']
+                         if (amount(ledger, [term]) * sign > 0 or (sign < 0 and amount(ledger, [term]) == 0))]
+                if terms:
+                    rows.append([label, terms, 'step'])
+        else:
+            rows.extend([r['label'], r['terms'], 'step'] for r in adjustments)
+        terms = after['terms']
+        expr = terms[0][0] if len(terms) == 1 and terms[0][1] == 1 else terms
+        rows.append([after['label'], expr, 'total'])
+        if after['id'] in {'operating', 'pretax', 'net'}:
+            checkpoints[str(len(rows) - 1)] = expr
     return dict(id='profit-formation', family='signed_bridge', nav='完整损益桥',
                 eyebrow='本期合并利润表', question='营业收入如何成为归母净利润？',
                 rows=rows, source_checkpoints=checkpoints)
@@ -314,12 +326,48 @@ def require_industrial_coverage(ledger, figures):
 
 
 def require_source_coverage(ledger, figures):
+    if ledger.get('financial_scope'):
+        from financial_scope import coverage
+        return coverage(ledger,figures)
     fmt = ledger['issuer'].get('statement_format')
     if fmt == 'bank':
         require_bank_income_sankey(ledger, figures)
         require_bank_profit_coverage(ledger, figures)
+    elif fmt == 'futures':
+        from futures_candidate import coverage
+        coverage(ledger,figures)
     elif fmt == 'general':
         require_industrial_coverage(ledger, figures)
+        effects=[f for f in figures if f['id']=='effects']
+        if ledger['issuer'].get('flow_display')=='RAW_YI_V1':
+            direct=[f for f in figures if f['id']=='operating-cash-direct']
+            if direct:
+                template=next((f for f in cash_flows(ledger) if f and f['id']=='operating-cash-direct'),None)
+                if not template or len(direct)!=1 or direct[0].get('rows')!=template['rows']:
+                    raise ValueError('DIRECT_CASH_ROWS_DRIFT')
+                if any(term in direct[0].get('counter','') for term in ('补充资料','调节量')):
+                    raise ValueError('DIRECT_CASH_BASIS_DRIFT')
+        if ledger['issuer'].get('tax_note_contract')=='PAIRED_EXPENSE_V1':
+            from material_notes import profit_notes
+            _,text,pages=profit_notes(ledger,include_pages=True)
+            if not text or len(effects)!=1 or effects[0].get('note_pages')!=pages or text not in effects[0].get('analysis',''):
+                raise ValueError('TAX_NOTE_CITATION_DRIFT')
+        if ledger['issuer'].get('cash_driver_contract')=='INDIRECT_CONTRIBUTIONS_V1':
+            from formal_candidate import cash_conversion
+            if len(effects)!=1 or effects[0].get('rows')!=cash_conversion(ledger,{})['rows']:
+                raise ValueError('INDIRECT_CONTRIBUTION_DRIFT')
+        if ledger['issuer'].get('offline_candidate') and ('cfo_ex_fin' in ledger['facts'] or
+                (ledger.get('financial_subsidiary_cash') or {}).get('status')=='SEPARATED' or
+                ledger['issuer'].get('cash_basis_version')==2):
+            from signed_panel import validate_cash,cash_effects
+            levels=[f for f in figures if f['id']=='cash-reinvestment']
+            if len(levels)!=1:
+                raise ValueError('CASH_TABLE_INCOMPLETE')
+            validate_cash(ledger,levels[0])
+            if ledger['issuer'].get('cash_driver_contract')=='TWO_BASIS_CHANGE_V1':
+                effects=[f for f in figures if f['id']=='effects']
+                if len(effects)!=1 or any(effects[0].get(k)!=v for k,v in cash_effects(ledger).items()):
+                    raise ValueError('CASH_EFFECTS_DRIFT')
 
 
 def operating_exhibits(ledger):

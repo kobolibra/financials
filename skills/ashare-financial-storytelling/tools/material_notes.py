@@ -540,3 +540,76 @@ def comparable(ledger, book):
         if any(not ledger['facts'][r[key] + s].get('source_cells') for r in seg for s in ('', '_prior')):
             return []
     return seg
+
+
+def profit_notes(ledger, *, include_pages=False, evidence=None):
+    """Use paired rows reconciled independently to both group totals."""
+    import fin_intake as fi
+    import hashlib
+    from comparison_basis import require_pair
+    source = ledger['source']
+    path = (fi.ROOT / source['source_path']).resolve()
+    path.relative_to(fi.ROOT.resolve())
+    if hashlib.sha256(path.read_bytes()).hexdigest() != source['original_bytes_sha256']:
+        raise ValueError('PROFIT_NOTE_SOURCE_DRIFT')
+    from economic_evidence import loss_table, delta, fixed
+    tables = {'所得税费用表': 'income_tax', '其他收益': 'other_income', '资产减值损失': 'asset_impairment'}
+    hits = {}
+    tax = []
+    tax_pages = []
+    with fi.pymupdf().open(path) as doc:
+        credit=loss_table(doc,ledger)
+        if credit:
+            hits['credit_impairment']=[credit]
+            if evidence is not None:
+                evidence.add('credit_impairment')
+        for page, obj in enumerate(doc, 1):
+            body = compact(obj)
+            if '母公司财务报表主要项目' in body:
+                break
+            for title, key in tables.items():
+                header = title + r'单位[：:]元(?:项目|产生其他收益的来源)本期发生额上期发生额'
+                for match in re.finditer(header, body):
+                    rows = []
+                    pos = match.end()
+                    while m := re.compile(r'([一-龥、]+)('+NUMBER+r')('+NUMBER+r')').match(body,pos):
+                        pos = m.end()
+                        if m[1]=='合计':
+                            break
+                        rows.append((m[1], money(m[2]), money(m[3])))
+                    if not rows or len(set(x[0] for x in rows)) != len(rows):
+                        continue
+                    if key=='income_tax' and [r[0] for r in rows]!=['当期所得税费用','递延所得税费用']:
+                        continue
+                    facts = ledger['facts']
+                    if key not in facts or key+'_prior' not in facts:
+                        continue
+                    cells = [facts[key+s] for s in ('','_prior')]
+                    if any(c['scope']!='consolidated' or c['source_sha256']!=source['original_bytes_sha256']
+                           or c['unit']!='元' for c in cells):
+                        continue
+                    totals = [D(c['yuan']) for c in cells]
+                    if [sum(r[i] for r in rows) for i in (1,2)] != totals:
+                        continue
+                    if m and [money(m[2]),money(m[3])] != totals:
+                        raise ValueError('NOTE_TOTAL_CONFLICT '+key)
+                    require_pair(ledger,key,key+'_prior')
+                    if key=='income_tax':
+                        current,deferred=(a-b for _,a,b in rows)
+                        def movement(amount):
+                            if not amount:
+                                return '持平'
+                            return ('增加' if amount>0 else '减少')+f'{abs(amount)/10000:,.2f}万元'
+                        tax_pages.append(page)
+                        tax.append('当期所得税费用'+movement(current)+'，递延所得税费用'+movement(deferred)+'。税费合计'+movement(current+deferred)+'。')
+                    from economic_evidence import amount
+                    detail = '，'.join(label+amount(a-b) for label,a,b in rows)
+                    boundary = '递延税项变动不能外推为经营收现或长期税率变化。' if key=='income_tax' else ''
+                    if key=='income_tax' and all('net_profit'+s in facts for s in ('','_prior')):
+                        net=delta(ledger,'net_profit')
+                        boundary+='固定递延税费在上期水平，合并净利'+fixed(net,-deferred)+'。下期对照税前利润、当期税费与暂时性差异。'
+                    if key=='other_income' and any('补助' in name for name,_,_ in rows):
+                        boundary='补助计入其他收益，不能解释客户需求。订单须核对履约与验收时点，不能直接当作已确认收入。'
+                    hits.setdefault(key,[]).append(f'第{page}页{title}，按原表符号同比变动为{detail}，合计{amount(totals[0]-totals[1])}。'+boundary)
+    result = [v[0] for v in hits.values() if len(v)==1], tax[0] if len(tax)==1 else None
+    return (*result, tax_pages if len(tax)==1 else []) if include_pages else result

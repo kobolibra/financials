@@ -53,6 +53,20 @@ def yi(v):
     return f'{v:,.2f}元'
 
 
+def figure_formatter(bundle):
+    """Scale original yuan once before the reader sees the SVG."""
+    if bundle.get('editorial', {}).get('amount_unit') != '亿':
+        return yi
+
+    def format_yi(v):
+        v = D(v) / D(10**8)
+        if 0 < abs(v) < D('0.005'):
+            return ('-' if v < 0 else '') + '<0.01亿'
+        return f"{v.quantize(D('0.01'), rounding='ROUND_HALF_UP'):,.2f}亿"
+
+    return format_yi
+
+
 def split(bundle, groups):
     """Split every source term by its real sign: (gains, costs) lists of (label, terms, value)."""
     gains, costs = [], []
@@ -195,7 +209,10 @@ def annotations(bundle, nodes):
             continue
         if n['id'] in RATE:
             m = n['value'] / rev * 100
-            lines.append(f"{RATE[n['id']]} {q1(m)}%（{q1(m - p / prev * 100):+}pp）")
+            rounding = D('.01') if bundle.get('editorial', {}).get('margin_decimals') == 2 else D('.1')
+            rate = m.quantize(rounding, rounding='ROUND_HALF_UP')
+            change = (m-p/prev*100).quantize(rounding, rounding='ROUND_HALF_UP')
+            lines.append(f"{RATE[n['id']]} {rate}%（{change:+}pp）")
         if n['role'] in ('revenue', 'profit') and p > 0:
             lines.append(f"同比 {q1((n['value'] / p - 1) * 100):+}%")
         if n['role'] in ('cost', 'cost-leaf') and n['value'] / rev * 100 < D('0.05'):
@@ -211,6 +228,25 @@ def annotations(bundle, nodes):
             lines.append(f"同比 {q1((n['value'] / p - 1) * 100):+}%")
         out[n['id']] = {'lines': lines, 'prior': p}
     return out
+
+
+def source_lines(label, size, available):
+    """Measure CJK and Latin glyph advances, leaving room for stroke and font substitution."""
+    if len(label)*size <= available:
+        return [label]
+    import pymupdf
+    font = pymupdf.Font("china-s")
+    latin = pymupdf.Font("hebo")
+    lines, width = [''], 0
+    for ch in label:
+        face = latin if ch.isascii() else font
+        advance = face.text_length(ch, fontsize=size)
+        if width + advance > available:
+            lines.append('')
+            width = 0
+        lines[-1] += ch
+        width += advance
+    return lines
 
 
 def layout(p):
@@ -240,11 +276,14 @@ def layout(p):
     if has_src:
         y = D(150)
         srcs = [n for n in nodes.values() if n['role'] == 'source']
-        span = sum((h(n) for n in srcs), D(0)) + D(60) * (len(srcs) - 1)
-        y = R['y'] + R['h'] / 2 - span / 2
+        for n in srcs:
+            n['legend'] = source_lines(n['label'], 13, X['source'] - 28)
+        spacing = 60 + 17 * (max(len(n['legend']) for n in srcs) - 1)
+        span = sum((h(n) for n in srcs), D(0)) + spacing * (len(srcs) - 1)
+        y = max(D(spacing), R['y'] + R['h'] / 2 - span / 2)
         for n in srcs:
             put(n['id'], X['source'], y)
-            y += h(n) + 60
+            y += h(n) + spacing
     if 'gain-op' in nodes:
         put('gain-op', X['gross'] + 108, G['y'] + G['h'] + 22)
     # final-stage deductions (tax, non-operating, minority) under the parent node
@@ -281,6 +320,7 @@ def is_leaf_detail(node_id):
 
 def render_phone(bundle):
     """Native 330-wide edition: the same flow top-to-bottom, profit on the left, costs peel right."""
+    yi = figure_formatter(bundle)
     p = plan(bundle)
     nodes = {k: v for k, v in p['nodes'].items() if not is_leaf_detail(k)}
     edges = [e for e in p['edges'] if not is_leaf_detail(e['target'])]
@@ -303,7 +343,15 @@ def render_phone(bundle):
 
     srcs = [n for n in nodes.values() if n['role'] == 'source']
     timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
-    y = D(44) + 16 * len(srcs) if srcs else D(12)
+    legend = []
+    for n in srcs:
+        detail = yi(n['value']) + ('　' + notes[n['id']]['lines'][0] if notes[n['id']]['lines'] else '')
+        row = n['label'] + '　' + detail
+        if len(source_lines(row,11,274)) == 1:
+            legend.append([row])
+        else:
+            legend.append(source_lines(n['label'],11,274) + [detail])
+    y = D(44) + 16 * sum(map(len, legend)) if srcs else D(12)
     if srcs:
         x = left - 4 if timings else left
         for n in srcs:
@@ -354,11 +402,13 @@ def render_phone(bundle):
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'
                    f'<title>{H(n["label"])}：{n["value"]}元</title></rect>')
+    baseline = D(24)
     for k, n in enumerate(srcs):
-        # one legend row per source keeps long Chinese names readable on a phone
         swatch = timings[n['id']][0] if n['id'] in timings else SOURCE_SHADES[k % 6]
-        out.append(f'<rect x="{f(left)}" y="{f(D(24) + 16 * k - 8)}" width="8" height="8" fill="{swatch}"/>')
-        text(left + 12, D(24) + 16 * k, n['label'] + '　' + yi(n['value']) + ('　' + notes[n['id']]['lines'][0] if notes[n['id']]['lines'] else ''), 11, 'start', INK, 600)
+        out.append(f'<rect x="{f(left)}" y="{f(baseline - 8)}" width="8" height="8" fill="{swatch}"/>')
+        for line in legend[k]:
+            text(left + 12, baseline, line, 11, 'start', INK, 600)
+            baseline += 16
     for main, costs in rows:
         n = nodes[main]
         color = COL['profit'][0] if n['role'] == 'profit' else INK
@@ -408,14 +458,16 @@ def render_phone(bundle):
 
 
 def disclosed_checkpoint_label(bundle):
+    yi = figure_formatter(bundle)
     stages = {stage['id']: stage for stage in bundle['stages']}
     return ('税前利润 ' + yi(amount(bundle, stages['pretax']['terms']))
             + ' · 合并净利润 ' + yi(amount(bundle, stages['net']['terms'])))
 
 
-def render(bundle, mobile=False, *, separate_gains=False):
+def render(bundle, mobile=False, *, separate_gains=False, gain_key=False):
     if mobile:
         return render_phone(bundle)
+    yi = figure_formatter(bundle)
     p = plan(bundle)
     nodes, edges = p['nodes'], p['edges']
     timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
@@ -468,6 +520,13 @@ def render(bundle, mobile=False, *, separate_gains=False):
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'
                    f'<title>{H(n["label"])}：{n["value"]}元</title></rect>')
+    # Narrow positive adjustments get a keyed label outside the dense exit ports.
+    additions = [k for k,n in nodes.items() if n['role']=='gain'] if gain_key else []
+    if additions:
+        for idx, k in enumerate(additions,1):
+            n=nodes[k]
+            text(24+(idx-1)*480, height-22, f'{chr(0x245f+idx)}  加：{n["label"]}  {yi(n["value"])}', 14, 'start', COL['gain'][0], 700)
+        height += 40
     # labels
     for n in nodes.values():
         lines = notes[n['id']]['lines']
@@ -496,7 +555,9 @@ def render(bundle, mobile=False, *, separate_gains=False):
         elif n['role'] == 'source':
             x = n['x'] - 12
             y = n['y'] + n['h'] / 2
-            text(x, y - 8, n['label'], 13, 'end', INK, 700)
+            y += (len(n['legend'])-1)*8
+            for offset, line in enumerate(reversed(n['legend'])):
+                text(x, y - 8 - 17*offset, line, 13, 'end', INK, 700)
             if bundle.get('editorial', {}).get('show_disclosed_checkpoints'):
                 text(x, y + 9, yi(n['value']), 12, 'end', MUTED, 500)
                 if lines:
@@ -505,6 +566,9 @@ def render(bundle, mobile=False, *, separate_gains=False):
                 text(x, y + 9, yi(n['value']) + ('　' + lines[0] if lines else ''), 12, 'end', MUTED, 500)
         elif n['role'] == 'gain':
             x = n['x'] - 8
+            if n['id'] in additions:
+                text(x, n['y']+n['h']/2+5, chr(0x2460+additions.index(n['id'])), 14, 'end', COL['gain'][0], 700)
+                continue
             if separate_gains:
                 text(x, n['y'] - 22, '加：' + n['label'], 12, 'end', COL['gain'][0], 700)
                 text(x, n['y'] - 6, yi(n['value']), 12, 'end', COL['gain'][0], 700)

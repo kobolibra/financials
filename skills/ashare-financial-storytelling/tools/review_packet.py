@@ -25,7 +25,7 @@ def prepare(root, folder):
           ensure_ascii=False).encode()).hexdigest(),original_sha256=binding['source'],
           artifacts={k:v for k,v in binding['files'].items() if k!='source-ledger.json'}))
     catalog=json.loads((root/'site/research_catalog.json').read_text())
-    record=dict(period=issuer['fiscal_period'],sector_adapter='bank' if issuer.get('statement_format')=='bank' else 'industrial')
+    record=dict(period=issuer['fiscal_period'],sector_adapter=issuer['statement_format'] if issuer.get('statement_format') in ('bank','futures','securities') else 'industrial')
     peers=_distinct_peers(_peer_candidates(root,issuer,record,catalog,limit=None),2)
     report=dict(review_binding=binding,html_sha256=binding['files']['report.html'],
                 original_pdf_sha256=binding['source'],suggested_peers=peers)

@@ -29,8 +29,8 @@ from decimal import Decimal as D, ROUND_HALF_UP
 DIMS = [
     ('product', r'(分产品|按(商品|产品)(类型|类别)?|商品类型|产品类型|产品类别)'),
     ('industry', r'(分行业|按行业|行业类型)'),
-    ('region', r'(分地区|按(经营)?地区|经营地区|地区信息|国家或地区|地区分布)'),
-    ('channel', r'(分销售模式|按销售(渠道|模式)|销售渠道|销售模式)'),
+    ('region', r'(分地区|按(?:经营|销售)?(?:地区|区域)|分区域|经营地区|地区信息|国家或地区|地区分布)'),
+    ('channel', r'(分销售模式|按(?:销售)?(?:渠道|模式)|分渠道|销售渠道|销售模式)'),
     ('unlabelled', r'(市场信息|按市场|分市场|客户类型)'),
 ]
 DIM_RE = [(k, re.compile(p)) for k, p in DIMS]
@@ -90,6 +90,37 @@ def wrapped_caption(words, text, lab, first):
     return candidate
 
 
+def continuation_rows(doc, p, anchor, rows, squash, *, dimensions=False):
+    """Join only adjacent top-of-page rows on the same two right-aligned columns."""
+    from table_evidence import aligned
+    if p<2 or len(anchor)!=2:
+        return []
+    prev, page=doc[p-2],doc[p-1]
+    if abs(page.rect.width-prev.rect.width)>2:
+        return []
+    prior=squash(prev.get_text())
+    result=[]
+    for row in rows:
+        name=squash(row['label'])
+        if not result and row['y']>page.rect.height*.30:
+            return []
+        if not row['numbers']:
+            if not name or (not result and name in prior and re.search(r'20\d\d年.*报告(?:全文)?$',name)):
+                continue
+            if dimensions and dim_of(name) and not re.search('单位|公司|集团|费用|收入|成本|报告|[。；]',name):
+                result.append(row)
+                continue
+            break
+        if (not name or re.search('单位|母公司|报告|利润表|资产负债表|现金流量表|公司名称',name)
+                or not aligned(row['numbers'],[a['bbox'] for a in anchor])
+                or any(not AMT.fullmatch(c['printed']) for c in row['numbers'])):
+            break
+        result.append(row)
+        if not dimensions and name in ('合计','总计'):
+            break
+    return result
+
+
 def tables(doc, rows_on_page, squash, unit_of, pages=None):
     """Candidate segment rows: label, dimension (from the nearest header), amount cells, percentage cells.
 
@@ -99,9 +130,20 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
     out, dim, unit, last_page, header = [], None, D(1), -9, None
     for p in (pages or range(1, len(doc) + 1)):
         text = squash(doc[p - 1].get_text())
+        raw = None
+        proof = None
         if not re.search(r'(营业收入|营业成本|主营业务)', text):
-            continue
-        raw = rows_on_page(doc[p - 1])
+            if not (out and p==last_page+1 and out[-1]['page']==p-1 and header==['收入','成本']
+                    and out[-1]['y']>doc[p-2].rect.height*.60
+                    and (dim or re.search('地区|渠道|销售模式',text))):
+                continue
+            proof=dict(anchor_page=p-1,anchor_boxes=[c['bbox'] for c in out[-1]['amts']],
+                       roles=header,scale=str(unit))
+            raw=continuation_rows(doc,p,out[-1]['amts'],rows_on_page(doc[p-1]),squash,dimensions=True)
+            if not raw:
+                continue
+        if raw is None:
+            raw = rows_on_page(doc[p - 1])
         page_words = doc[p - 1].get_text("words")
         lab_by_y = {x['y']: x for x in se.labelled_rows(raw)}
         if p - last_page != 1:
@@ -149,7 +191,7 @@ def tables(doc, rows_on_page, squash, unit_of, pages=None):
                         kind = 'composition'
                 except (NotANumber, ZeroDivisionError, ArithmeticError):
                     pass
-            out.append({'page': p, 'y': r['y'], 'label': lab, 'dim': dim, 'amts': amts, 'unit': unit, 'kind': kind, 'header': header,
+            out.append({'page': p, 'y': r['y'], 'label': lab, 'dim': dim, 'amts': amts, 'unit': unit, 'kind': kind, 'header': header, 'continuation':proof,
                         'total': bool(SKIP.search(lab)) or bool(dim_of(lab) and len(lab) <= 4)})
     return out
 
@@ -202,7 +244,12 @@ def partitions(rows, totals):
                 scope, rj = hit
                 rk, ck = scopes[scope]
                 roles = {'rev': rj}
+                current_only = all(r.get('header')==['收入','成本'] for r in run) and width==2
+                if current_only and (rj!=0 or totals.get(ck) is not None and sums[1]!=totals[ck]):
+                    continue
                 for role, key in (('cost', ck), ('rev_prior', rk + '_prior'), ('cost_prior', ck + '_prior')):
+                    if current_only and role.endswith('_prior'):
+                        continue
                     j = next((j for j in range(width) if j not in roles.values() and totals.get(key) is not None and sums[j] == totals[key]), None)
                     if j is not None:
                         roles[role] = j
@@ -228,7 +275,81 @@ def partitions(rows, totals):
                 found.append({'dim': dim or 'unlabelled', 'scope': scope, 'kind': run[0]['kind'], 'rows': run, 'roles': roles, 'total_row': total_row,
                               'has_prior': 'rev_prior' in roles, 'has_cost': 'cost' in roles})
                 taken.update(range(i, i + length))
+    # A failed comparative total is evidence, never permission to fill
+    # the column from a different table. Only inspect identifiable layouts.
+    for part in found:
+        if part['dim']!='region' or part['has_prior']:
+            continue
+        data, roles = part['rows'], part['roles']
+        width=len(data[0]['amts'])
+        header=data[0].get('header')
+        prev=None
+        if width==4 and roles.get('rev')==0 and roles.get('cost')==1 and (
+                roles.get('cost_prior')==3 or header==['收入','成本','收入','成本']):
+            prev=2
+        if width==2 and roles.get('rev')==0 and not part['has_cost'] and (
+                header==['收入','收入'] or all(r['kind']=='composition' for r in data)):
+            prev=1
+        expected=totals.get(part['scope']+'_prior')
+        if prev is None or expected is None or prev in roles.values():
+            continue
+        observed=sum(cell_value(r,prev) for r in data)
+        if observed==expected:
+            continue
+        signature=lambda t:sorted((r['label'],cell_value(r,t['roles']['rev'])) for r in t['rows'])
+        for other in found:
+            if (other['dim']!=part['dim'] or other['scope']!=part['scope'] or not other['has_prior']
+                    or signature(other)!=signature(part)):
+                continue
+            issue=dict(scope=part['scope'],column='rev_prior',pages=sorted({r['page'] for r in data}),
+                       corroborating_pages=sorted({r['page'] for r in other['rows']}),
+                       reported=str(observed),expected=str(expected),gap=str(observed-expected),
+                       amounts=[dict(page=r['page'],label=r['label'],cell=r['amts'][prev],
+                                     unit=str(r['unit'])) for r in data])
+            for peer in (part,other):
+                peer.setdefault('conflicts',[]).append(issue)
     return found
+
+
+def matched_history(selected, parts):
+    """Join only an identical, exhaustive dimension. Never match by table order."""
+    def index(pt):
+        keys = [(r['label'], r['unit'], cell_value(r, pt['roles']['rev'])) for r in pt['rows']]
+        if len(set(k[0] for k in keys)) != len(keys):
+            return {}
+        return dict(zip(keys, pt['rows']))
+    if selected['dim'] != 'region' or not selected['has_cost']:
+        return {}
+    current = index(selected)
+    conflicted=bool(selected.get('conflicts'))
+    if not current:
+        return {}
+    matches = []
+    for pt in parts:
+        if pt['scope'] != selected['scope'] or pt['dim'] != selected['dim'] or not pt['has_prior']:
+            continue
+        by_key = index(pt)
+        if by_key.keys()!=current.keys():
+            continue
+        roles = pt['roles']
+        if 'cost' in roles and any(cell_value(by_key[k],roles['cost'])!=cell_value(r,selected['roles']['cost'])
+                                   for k,r in current.items()):
+            return {}
+        matches.append((by_key,roles))
+    out = {}
+    for role in ('rev_prior','cost_prior'):
+        if conflicted and role=='cost_prior':
+            continue
+        current_role = role.removesuffix('_prior')
+        sources=[(rows,roles[role],roles[current_role]) for rows,roles in matches
+                 if role in roles and current_role in roles and current_role in selected['roles'] and roles[current_role]<roles[role]]
+        if not sources:
+            continue
+        if len({tuple(cell_value(rows[k],j) for k in current) for rows,j,_ in sources})!=1:
+            raise ValueError('SEGMENT_COMPARATIVE_CONFLICT '+role)
+        rows,j,now=sources[0]
+        out[role]={k[0]:(rows[k],j,now) for k in current}
+    return out
 
 
 def extract_segments(doc, rows_on_page, squash, unit_of, facts):
@@ -239,7 +360,8 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
               'main_rev': tot('main_rev'), 'main_cost': tot('main_cost'), 'main_rev_prior': tot('main_rev_prior'), 'main_cost_prior': tot('main_cost_prior')}
     parts = partitions(rows, totals)
     chosen = {}
-    for pt in sorted(parts, key=lambda x: (not x['has_cost'], not x['has_prior'], x['scope'] != 'rev')):
+    for pt in sorted(parts, key=lambda x: (not x['has_cost'], not x['has_prior'], x['scope'] != 'rev',
+                                          'cost_prior' not in x['roles'])):
         chosen.setdefault(pt['dim'], pt)
     fy = facts['rev']['period'] if 'rev' in facts else None
     cp = facts.get('rev_prior', {}).get('period')
@@ -247,24 +369,39 @@ def extract_segments(doc, rows_on_page, squash, unit_of, facts):
     for dim, pt in chosen.items():
         prefix = {'product': 'seg', 'industry': 'ind', 'region': 'region', 'channel': 'channel', 'unlabelled': 'part'}[dim]
         entries = []
+        history = matched_history(pt, parts)
         for i, r in enumerate(pt['rows'], 1):
             key = f'{prefix}{i}'
             entries.append({'key': key, 'label': r['label']})
             for role, j in pt['roles'].items():
                 if not isinstance(j, int):
                     continue
+                if role=='cost_prior' and pt.get('conflicts'):
+                    continue
                 prior = role.endswith('_prior')
                 kind = '收入' if role.startswith('rev') else '成本'
                 c = r['amts'][j]
                 out[f"{key}_{role}"] = _fact(c, r['unit'], f"{r['label']}（{DIM_NAME[dim]}{kind}）", r['page'], cp if prior else fy, prior, r['label'])
+                if r.get('continuation'):
+                    out[f"{key}_{role}"]['continuation']=r['continuation']
+            for role, by_label in history.items():
+                if role in pt['roles'] or not cp:
+                    continue
+                old,col,now=by_label[r['label']]
+                kind = '收入' if role=='rev_prior' else '成本'
+                # Keep both peer cells on the same printed row for independent replay.
+                out[key+'_'+role.removesuffix('_prior')]=_fact(old['amts'][now],old['unit'],
+                    f"{r['label']}（{DIM_NAME[dim]}{kind}）",old['page'],fy,False,r['label'])
+                out[key+'_'+role]=_fact(old['amts'][col],old['unit'],f"{r['label']}（{DIM_NAME[dim]}{kind}）",
+                                         old['page'],cp,True,r['label'])
         tr = pt.get('total_row')
         if pt['scope'] == 'main_rev' and tr is not None and 'cost' in pt['roles'] and 'main_cost' not in out:
             out['main_cost'] = _fact(tr['amts'][pt['roles']['cost']], tr['unit'], '主营业务成本（分类表合计）', tr['page'], fy, False, tr['label'])
         if pt['scope'] == 'main_rev' and tr is not None and 'cost_prior' in pt['roles'] and 'main_cost_prior' not in out:
             out['main_cost_prior'] = _fact(tr['amts'][pt['roles']['cost_prior']], tr['unit'], '主营业务成本（分类表合计）', tr['page'], cp, True, tr['label'])
-        summary.append({'dimension': dim, 'scope': pt['scope'], 'table': pt['kind'], 'page': pt['rows'][0]['page'], 'rows': len(entries),
-                        'with_prior': pt['has_prior'], 'with_cost': len(entries) if 'cost' in pt['roles'] else 0,
-                        'roles': sorted(k for k, v in pt['roles'].items() if isinstance(v, int)), 'cost_proof': pt['roles'].get('cost_proof', 'SUM_EQUALS_STATEMENT_TOTAL' if 'cost' in pt['roles'] else None),
+        summary.append({'conflicts':pt.get('conflicts',[]), 'dimension': dim, 'scope': pt['scope'], 'table': pt['kind'], 'page': pt['rows'][0]['page'], 'rows': len(entries),
+                        'with_prior': pt['has_prior'] or 'rev_prior' in history, 'with_cost': len(entries) if 'cost' in pt['roles'] else 0,
+                        'roles': sorted({k for k, v in pt['roles'].items() if isinstance(v, int)} | history.keys()), 'cost_proof': pt['roles'].get('cost_proof', 'SUM_EQUALS_STATEMENT_TOTAL' if 'cost' in pt['roles'] else None),
                         'entries': entries})
     used = {id(r) for p in parts for r in p['rows']}
     rejected = sorted({(r['page'], r['kind']) for r in rows if id(r) not in used and not r['total']})
@@ -474,6 +611,52 @@ def reconciliation(doc, rows_on_page, squash, unit_of, facts, norm):
 
 
 # ---------------------------------------------------------------- key figures (扣非)
+def continued_adjusted(doc, p, raw, i, anchor, amounts, rows_on_page, squash):
+    """Only a split label, never amounts carried from the next page."""
+    row = raw[i]
+    prefix = squash(row['label'])
+    if not re.fullmatch(r'归属于上市公司股东的扣除', prefix):
+        return None
+    if not anchor or anchor[1] is None or p >= len(doc) or anchor[4] != p:
+        return None
+    footer = re.compile(r'(?:第?\d+(?:页|[/／]\d+)?|[-—]\d+[-—])')
+    def page_number(r):
+        return footer.fullmatch(squash(r['label']+''.join(n['printed'] for n in r['numbers'])))
+    if any(not page_number(r) and (r['numbers'] or squash(r['label'])) for r in raw[i+1:]):
+        return None
+    prev = doc[p-1]
+    nxt = doc[p]
+    if row['y'] < prev.rect.height * .65 or len(amounts)!=len(anchor[5]):
+        return None
+    if any(abs(a['bbox'][2]-b['bbox'][2])>8 for a,b in zip(amounts,anchor[5])):
+        return None
+    if not re.search(r'主要(?:会计数据|财务指标|财务数据)',squash(prev.get_text())):
+        return None
+    pending = ""
+    for part in rows_on_page(nxt):
+        label=squash(part['label'])
+        if pending and not re.fullmatch(r'[（(](?:人民币)?(?:百万元|千元|万元|元)[）)]',label):
+            return None
+        if re.fullmatch(r'.*20\d\d年(?:半年度|年度|第[一三]季度)报告(?:全文)?',label) and label in squash(prev.get_text()):
+            continue
+        if page_number(part) or not label and not part['numbers']:
+            continue
+        if part['y']>nxt.rect.height*.25 or part['numbers']:
+            return None
+        if label == '非经常性损益的净利润' or re.fullmatch(
+                r'非经常性损益的净利润[（(](?:人民币)?(百万元|千元|万元|元)[）)]',pending+label):
+            words=[w for w in nxt.get_text('words') if w[1]<=part['y']<=w[3]]
+            if not words or max(w[2] for w in words)>amounts[0]['bbox'][0]+8:
+                return None
+            if label == '非经常性损益的净利润':
+                pending=label
+                continue
+            return prefix+pending+label
+        if label not in squash(prev.get_text()) or not re.fullmatch(r'.*20\d\d年(?:半年度|年度|第[一三]季度)报告(?:全文)?',label):
+            return None
+    return None
+
+
 def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
     """扣非归母净利润 from the key-figures table (主要会计数据).
 
@@ -530,11 +713,17 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                     ci = vals.index(PN)
                     pj = next((j for j in range(ci + 1, len(vals)) if vals[j] == PNp), None) if PNp is not None else None
                     if PNp is None or pj is not None:
-                        pn = (ci, pj, len(amts), unit)
+                        pn = (ci, pj, len(amts), unit, p, amts)
                 continue
             anchor, pn = pn, None
+            continuation = continued_adjusted(doc,p,raw,i,anchor,amts,rows_on_page,squash)
+            if continuation:
+                labs = [clean(continuation)]
+                unit = labs[0][1]
+                if unit is None or unit!=anchor[3]:
+                    continue
             if anchor and any(ADJ_RX.fullmatch(l) for l, _ in labs) and len(amts) == anchor[2] and unit == anchor[3]:
-                ci, pj, _, unit = anchor
+                ci, pj, _, unit = anchor[:4]
                 fy, cp = facts['parent_net']['period'], facts.get('parent_net_prior', {}).get('period')
                 out = {'adjusted_parent': _fact(amts[ci], unit, '扣非归母净利润', p, fy, False, r['label'])}
                 if pj is not None and cp:
@@ -543,6 +732,8 @@ def key_figures(doc, rows_on_page, squash, unit_of, facts, norm):
                 printed = max((l for l, _ in labs if ADJ_RX.fullmatch(l)), key=len)
                 for f in out.values():
                     f['printed_row'] = printed
+                    if continuation:
+                        f['label_pages'] = [p,p+1]
                 return out
         carried, last_p = pn, p
     return {}
@@ -691,23 +882,89 @@ AXIS = {'product': 'disclosed_product_axis', 'industry': 'disclosed_industry_axi
         'channel': 'disclosed_channel_axis', 'unlabelled': 'disclosed_revenue_axis'}
 
 
+def selling_detail(doc, rows_on_page, squash, unit_of, facts):
+    """Require one two-period subtotal tied to the consolidated statement."""
+    if not all(k in facts and facts[k].get('scope')=='consolidated' for k in ('selling','selling_prior')):
+        return {}
+    pair=[facts['selling'+s] for s in ('','_prior')]
+    target=[D(f['yuan']) for f in pair]
+    if target[0]==target[1]:
+        return {}  # identical totals cannot prove column order
+    matches=[]
+    for p,page in enumerate(doc,1):
+        text=squash(page.get_text())
+        if '母公司财务报表' in text or '销售费用' not in text or '薪酬' not in text:
+            continue
+        rows=rows_on_page(page)
+        for i,r in enumerate(rows):
+            if not re.fullmatch(r'[(（]?[一二三四五六七八九十\d]*[）)、.．:：]*销售费用',squash(r['label'])):
+                continue
+            unit,header,items=None,False,[]
+            block=rows[i+1:]
+            # A footer is never an amount row or a subtotal.
+            while block and block[-1]['y']>page.rect.height*.90 and re.fullmatch(
+                    r'第?\d+(?:页|[/／]\d+)?',squash(block[-1]['label']+''.join(c['printed'] for c in block[-1]['numbers']))):
+                block.pop()
+            if block and p<len(doc) and block[-1]['y']>page.rect.height*.60:
+                block+=continuation_rows(doc,p+1,block[-1]['numbers'],rows_on_page(doc[p]),squash)
+            for row in block:
+                name=squash(row['label'])
+                numbers=row['numbers']
+                if not numbers:
+                    if '单位' in name:
+                        if items:
+                            break
+                        if not re.search(r'单位[：:为]?(?:人民币)?(?:百万元|万元|千元|元)',name):
+                            break
+                        unit=unit_of(name,strict=True)
+                    if re.search('本期.*上期|本报告期.*上年同期|本年.*上年',name):
+                        header=True
+                    if '母公司' in name or re.search('管理费用|财务费用|研发费用',name):
+                        break
+                    continue
+                if len(numbers)!=2 or not all(AMT.fullmatch(c['printed']) for c in numbers):
+                    break
+                if name not in ('合计','总计'):
+                    items.append((name,numbers))
+                    continue
+                pay=[(n,c) for n,c in items if re.fullmatch('职工薪酬|员工薪酬|工资薪酬|职工薪酬费用|职工薪酬及福利',n)]
+                if not header or not unit or len(pay)!=1:
+                    break
+                if any(num(c['printed'])*unit!=target[j] or
+                       sum(num(v[j]['printed'])*unit for _,v in items)!=target[j]
+                       for j,c in enumerate(numbers)):
+                    break
+                name,cells=pay[0]
+                if not any(v['numbers'] is cells for v in rows):
+                    break  # do not misattribute a next-page amount to this page
+                if any(abs(a['bbox'][2]-b['bbox'][2])>10 for a,b in zip(cells,numbers)):
+                    break
+                matches.append({'selling_payroll'+s:_fact(cells[j],unit,'销售费用中的'+name,p,
+                                pair[j]['period'],bool(s),name) for j,s in enumerate(('','_prior'))})
+                break
+    return matches[0] if len(matches)==1 else {}
+
+
 def extract_notes(doc, rows_on_page, squash, unit_of, norm, facts):
     """All note facts plus, when a dimension is complete with costs, the income partition used by
     the revenue → gross-profit Sankey. Returns (facts, segments, income_partition, report)."""
     seg, summary, rejected = extract_segments(doc, rows_on_page, squash, unit_of, facts)
     rec, rec_status = reconciliation(doc, rows_on_page, squash, unit_of, facts, norm)
     kf = key_figures(doc, rows_on_page, squash, unit_of, facts, norm)
+    selling = selling_detail(doc, rows_on_page, squash, unit_of, facts)
     # The extractor knows which note table family it read; the printed caption itself is not captured.
-    for group, table in ((seg, '营业收入和营业成本附注（分类表）'), (rec, '现金流量表补充资料'), (kf, '主要会计数据和财务指标')):
+    for group, table in ((selling,'销售费用附注'),(seg, '营业收入和营业成本附注（分类表）'), (rec, '现金流量表补充资料'), (kf, '主要会计数据和财务指标')):
         for f in group.values():
             if f.get('classification') == 'DISCLOSED':
                 f.setdefault('table', table)
                 f.setdefault('table_title_basis', 'EXTRACTOR_TABLE_FAMILY')
-    out = {**seg, **rec, **kf}
+    out = {**seg, **rec, **kf, **selling}
     # every note fact must re-read from its PDF cell (same rule as the publication validator); a table
     # whose cells do not re-read (interleaved or wrapped layouts) is dropped as a whole, never patched
     bad = {k for k, f in out.items() if f.get('classification') == 'DISCLOSED' and not rereads(doc, f)}
     if bad:
+        if bad & selling.keys():
+            bad.update(selling)
         groups = {re.sub(r'_(rev|cost)(_prior)?$', '', k) if re.match(r'(seg|ind|region|channel|part)[0-9]', k) else k for k in bad}
         prefixes = {re.match(r'[a-z]+', g).group(0) for g in groups if re.match(r'(seg|ind|region|channel|part)[0-9]', g)}
         out = {k: v for k, v in out.items() if k not in bad and not any(re.match(p + r'[0-9]+_', k) for p in prefixes)
@@ -769,6 +1026,9 @@ def extract_notes(doc, rows_on_page, squash, unit_of, norm, facts):
               'unproven_segment_tables': [f'p{p} {k}' for p, k in rejected][:12],
               'cash_reconciliation': rec_status, 'adjusted_parent': 'adjusted_parent' in kf,
               'income_partition': partition['axis'] if partition else None, 'dropped_unreadable_cells': dropped[:12]}
+    conflicts=[issue for item in summary for issue in item['conflicts']]
+    if conflicts:
+        report['segment_conflicts']=conflicts
     if revenue_partition:
         report['revenue_partition'] = revenue_partition
     return out, segments, partition, report

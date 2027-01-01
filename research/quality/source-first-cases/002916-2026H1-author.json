@@ -1,0 +1,370 @@
+{
+  "issuer": "002916",
+  "pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+  "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+  "independent_human_review": "NOT_CHECKED",
+  "peer_calibration": [
+    {
+      "code": "688220",
+      "html_sha256": "ec7c221a2a5b1df0fa4dc78785beb35d265eef19627b383f5f2de0fa96d93334",
+      "research_delta": "翱捷科技把扭亏与经营现金净流出分开解读，而本稿在同一问题上需把产品毛利和实际购建付现分别落到原表，并非同一种半导体业务。",
+      "visual_delta": "翱捷封面右栏突出单一现金矛盾，手机首屏优先保留问题；本稿有三个指标但把同比变化放在下方独立签名条，而不重复截面大数。"
+    },
+    {
+      "code": "688498",
+      "html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7",
+      "research_delta": "源杰用扣非、估值和现金缺口检验高毛利能否支付扩产，本稿则先区分板材收入增量与基板毛利率，再以经营现金减实际资本开支检验。",
+      "visual_delta": "源杰的白底摘要六点并列，窄屏需较长滚动；本稿压缩为两条增量对比、一个现金缺口，详细会计表放后，仍存在个别次要图较长。"
+    }
+  ],
+  "chart_reviews": {
+    "profit-formation": {
+      "five_second_answer": "营业收入152.96亿元进入各成本和损益科目，最后归母为22.51亿元。",
+      "source_and_grammar": "原件实页 15、16、49、50：营业收入减成本，计入营业损益、税项及归属后，与披露归母净利润闭合。",
+      "visual_hierarchy": "宽带显规模，灰色辅助流不会与绿色利润焦点竞争。",
+      "mobile_readability": "横向流图不能直接压缩；手机用收入、支出与留存的次序阅读。",
+      "alternative_and_why_this_graph": "单列利润率看不到从产品销售到股东所得的层级。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：宽带显规模，灰色辅助流不会与绿色利润焦点竞争。",
+      "revision_decision": "保留本期流图，下一图另做同比，绝不按产品分摊归母。",
+      "screenshots": [
+        "visual-qa/chromium/1440-profit-formation.png",
+        "visual-qa/chromium/768-profit-formation.png",
+        "visual-qa/chromium/390-profit-formation.png",
+        "visual-qa/webkit/375-profit-formation.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "effects": {
+      "five_second_answer": "若应付款的调节不比去年增加，经营净现金流将比去年少16.09亿元。",
+      "source_and_grammar": "原件实页 50、52、133：起点加有符号变动等于终点。",
+      "visual_hierarchy": "实际与保持上年调节额的情景分开，不是两个实报数。",
+      "mobile_readability": "手机逐级读变动和终点，正负金额同时有符号。",
+      "alternative_and_why_this_graph": "只画净现金横线会掩盖应付变化对经营净流入的缓冲。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：实际与保持上年调节额的情景分开，不是两个实报数。",
+      "revision_decision": "注明其他条件不变，只是反事实，不是公司现金预测。",
+      "screenshots": [
+        "visual-qa/chromium/1440-effects.png",
+        "visual-qa/chromium/768-effects.png",
+        "visual-qa/chromium/390-effects.png",
+        "visual-qa/webkit/375-effects.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "gross-profit-change": {
+      "five_second_answer": "合并收入增加48.43亿元、成本增加28.46亿元，带来19.97亿元新增毛利。",
+      "source_and_grammar": "原件实页 49：起点加有符号变动等于终点。",
+      "visual_hierarchy": "收入口径桥优先解释增量，再转向两种产品不同贡献。",
+      "mobile_readability": "窄屏用放大标签的桥而不是不可读的整页财报表。",
+      "alternative_and_why_this_graph": "当前产品毛利占比饼图不能解释本期多出的毛利。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：收入口径桥优先解释增量，再转向两种产品不同贡献。",
+      "revision_decision": "保留毛利算术桥，不把基板毛利率上升说成所有产品涨价。",
+      "screenshots": [
+        "visual-qa/chromium/1440-gross-profit-change.png",
+        "visual-qa/chromium/768-gross-profit-change.png",
+        "visual-qa/chromium/390-gross-profit-change.png",
+        "visual-qa/webkit/375-gross-profit-change.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "margin-transmission": {
+      "five_second_answer": "印制电路板拉动收入规模，封装基板毛利率升16.20个百分点至31.35%。",
+      "source_and_grammar": "原件实页 8、15、16、49、50：印制电路板拉动收入规模，封装基板毛利率升16.20个百分点至31.35%。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "产品数表在上，先比较毛利率，整体利润率另作补充。",
+      "mobile_readability": "产品表在手机重排，读完主要比较才遇到较长的原始证据表。",
+      "alternative_and_why_this_graph": "全公司毛利率哑铃无法回答究竟哪种产品改善最多。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：产品数表在上，先比较毛利率，整体利润率另作补充。",
+      "revision_decision": "选产品表作主图；后附完整披露使段落略长，保留查账用途。",
+      "screenshots": [
+        "visual-qa/chromium/1440-margin-transmission.png",
+        "visual-qa/chromium/768-margin-transmission.png",
+        "visual-qa/chromium/390-margin-transmission.png",
+        "visual-qa/webkit/375-margin-transmission.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "operating-drivers": {
+      "five_second_answer": "毛利多出19.97亿元，营业利润只增加10.36亿元，管理及研发费用吸收部分增量。",
+      "source_and_grammar": "原件实页 49、129：起点加有符号变动等于终点。",
+      "visual_hierarchy": "两端大数与中间费用台阶分层，小项不是另一重收入。",
+      "mobile_readability": "手机沿增量桥阅读；不能用列宽暗示费用彼此等大。",
+      "alternative_and_why_this_graph": "收入同比与利润同比并列无法判断费用如何传导。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：两端大数与中间费用台阶分层，小项不是另一重收入。",
+      "revision_decision": "保留费用单列和其他项目，不把研发支出一概视为坏事。",
+      "screenshots": [
+        "visual-qa/chromium/1440-operating-drivers.png",
+        "visual-qa/chromium/768-operating-drivers.png",
+        "visual-qa/chromium/390-operating-drivers.png",
+        "visual-qa/webkit/375-operating-drivers.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "profit-quality": {
+      "five_second_answer": "扣非归母22.39亿元，归母22.51亿元，非经常差额只有0.12亿元。",
+      "source_and_grammar": "原件实页 8、50：起点加有符号变动等于终点。",
+      "visual_hierarchy": "窄小差额直接标数，避免被两根接近等长的柱吞掉。",
+      "mobile_readability": "手机看清扣非与归母，未将母公司利润误写为集团利润。",
+      "alternative_and_why_this_graph": "利润构成饼图几乎看不到差额，桥与直接标数更有效。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：窄小差额直接标数，避免被两根接近等长的柱吞掉。",
+      "revision_decision": "保留归母与扣非口径，并提示同比变化不等同现金盈利。",
+      "screenshots": [
+        "visual-qa/chromium/1440-profit-quality.png",
+        "visual-qa/chromium/768-profit-quality.png",
+        "visual-qa/chromium/390-profit-quality.png",
+        "visual-qa/webkit/375-profit-quality.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "operating-cash-direct": {
+      "five_second_answer": "销售收现多48.98亿元、采购付现多38.08亿元，两项改善并非净现金全貌。",
+      "source_and_grammar": "原件实页 52：起点加有符号变动等于终点。",
+      "visual_hierarchy": "当期总流量与段首同比数字分别明示，不能混作增量桥。",
+      "mobile_readability": "窄屏直接法项目逐项可读，底部有余白，节奏逊于现金桥。",
+      "alternative_and_why_this_graph": "小项不能被收付款总和替代，直接法比两个余额端点更能说明。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：当期总流量与段首同比数字分别明示，不能混作增量桥。",
+      "revision_decision": "保留当前现金构成，其他支付不能由销售或采购反推。",
+      "screenshots": [
+        "visual-qa/chromium/1440-operating-cash-direct.png",
+        "visual-qa/chromium/768-operating-cash-direct.png",
+        "visual-qa/chromium/390-operating-cash-direct.png",
+        "visual-qa/webkit/375-operating-cash-direct.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "cash-formation": {
+      "five_second_answer": "合并净利润22.54亿元，经存货、应收应付和非现金调节后，经营净现金仅15.02亿元。",
+      "source_and_grammar": "原件实页 50、52、133：起点加有符号变动等于终点。",
+      "visual_hierarchy": "先利润再调节再现金；存货占用与经营应付释放相反。",
+      "mobile_readability": "手机按正负方向分列，核数有回链；一段证据留白偏多。",
+      "alternative_and_why_this_graph": "直接法看收付，间接法看利润到现金，两者不能互相替代。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：先利润再调节再现金；存货占用与经营应付释放相反。",
+      "revision_decision": "保留双方法；调节表经营性应付不等于单个应付账款余额。",
+      "screenshots": [
+        "visual-qa/chromium/1440-cash-formation.png",
+        "visual-qa/chromium/768-cash-formation.png",
+        "visual-qa/chromium/390-cash-formation.png",
+        "visual-qa/webkit/375-cash-formation.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "working-capital": {
+      "five_second_answer": "应收、存货、应付期末各增20.42、26.78、24.72亿元，占用与商业信用并存。",
+      "source_and_grammar": "原件实页 44、45：各条为期末余额减年初余额；资产增加或负债减少占用资金。",
+      "visual_hierarchy": "余额变化分列，读者不会把负债增加当成额外现金收入。",
+      "mobile_readability": "期初期末在手机图内可辨；行间留白略大于主叙事所需。",
+      "alternative_and_why_this_graph": "直接法收付是流量，不宜用来代替时点的存货和应收比较。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：余额变化分列，读者不会把负债增加当成额外现金收入。",
+      "revision_decision": "保留余额而非现金标签，不根据存货上升直接断言滞销。",
+      "screenshots": [
+        "visual-qa/chromium/1440-working-capital.png",
+        "visual-qa/chromium/768-working-capital.png",
+        "visual-qa/chromium/390-working-capital.png",
+        "visual-qa/webkit/375-working-capital.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "cash-reinvestment": {
+      "five_second_answer": "购建长期资产付现46.79亿元，经营净流入15.02亿元，二者差额为负31.77亿元。",
+      "source_and_grammar": "原件实页 52、53：起点加有符号变动等于终点。",
+      "visual_hierarchy": "经营净现金与资本开支读数在先，差额为负是收束。",
+      "mobile_readability": "手机的负号、金额和单位保持一个整体，不再单独落行。",
+      "alternative_and_why_this_graph": "投资现金流所有项目一起相减，不是这里的购建支出定义。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：经营净现金与资本开支读数在先，差额为负是收束。",
+      "revision_decision": "只称经营净流入减购建长期资产付现，不当作通用自由现金定义。",
+      "screenshots": [
+        "visual-qa/chromium/1440-cash-reinvestment.png",
+        "visual-qa/chromium/768-cash-reinvestment.png",
+        "visual-qa/chromium/390-cash-reinvestment.png",
+        "visual-qa/webkit/375-cash-reinvestment.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "balance-structure": {
+      "five_second_answer": "借入49.87亿元、还本5.78亿元；吸收投资与分配付息支出近乎抵消。",
+      "source_and_grammar": "原件实页 45、46、52、53：借入49.87亿元、还本5.78亿元；吸收投资与分配付息支出近乎抵消。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "两个筹资现金方向由原始数表领读；资产负债存量只作附录。",
+      "mobile_readability": "手机先见筹资收付，再见期末资产与负债；两者期间不同。",
+      "alternative_and_why_this_graph": "资产负债时点图不能证明为扩产借了多少专项资金。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：两个筹资现金方向由原始数表领读；资产负债存量只作附录。",
+      "revision_decision": "保持现金流分组，未将全部借款认作特定工厂募资。",
+      "screenshots": [
+        "visual-qa/chromium/1440-balance-structure.png",
+        "visual-qa/chromium/768-balance-structure.png",
+        "visual-qa/chromium/390-balance-structure.png",
+        "visual-qa/webkit/375-balance-structure.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "cash-close": {
+      "five_second_answer": "期末现金等价物22.02亿元不是经营净额单独贡献；投资流出由经营与筹资共同承接。",
+      "source_and_grammar": "原件实页 52、53：起点加有符号变动等于终点。",
+      "visual_hierarchy": "从期初至期末的全桥独立列汇率影响，符号有意义。",
+      "mobile_readability": "手机末端标出期末现金，不需倒推期初或在正文内找数。",
+      "alternative_and_why_this_graph": "只画账户现金期末值会掩盖投资净流出和筹资净流入。",
+      "peer_design_delta": "取翱捷的问题驱动与源杰的现金反证，而本图的具体处理是：从期初至期末的全桥独立列汇率影响，符号有意义。",
+      "revision_decision": "保留三类现金与汇率，不混入资产负债表全部货币资金。",
+      "screenshots": [
+        "visual-qa/chromium/1440-cash-close.png",
+        "visual-qa/chromium/768-cash-close.png",
+        "visual-qa/chromium/390-cash-close.png",
+        "visual-qa/webkit/375-cash-close.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    }
+  }
+}

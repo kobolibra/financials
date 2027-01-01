@@ -265,23 +265,40 @@ def page(ledger, story, compact=False):
         + '</span>'
         + '</p><p>后续累计期与各自上年同期比较。仅使用本份披露，未作同行排名、估值或经营因果推断。</p></div></section>'
     )
-    bundle = build(ledger)
-    used = set(bundle['facts']) | set(bundle['comparatives']['facts'])
+    try:
+        bundle = build(ledger)
+    except (ValueError, KeyError, ArithmeticError):
+        # The formal compiler already has a closed signed alternative. Do not
+        # let an early positive-only preview block that legal research route.
+        from mechanism_exhibits import industrial_profit_overview
+        from source_publication import cited, signed_bridge_checkpoints
+        signed = industrial_profit_overview(ledger)
+        if not signed or signed['family'] != 'signed_bridge':
+            raise
+        signed_bridge_checkpoints(ledger, signed)
+        bundle = None
+    used = set(bundle['facts']) | set(bundle['comparatives']['facts']) if bundle is not None else set(cited(signed))
     for a in v.values():
         used.update(k for k, _ in a['terms'])
         if a['denominator']:
             used.add(a['denominator'])
     graphs = []
     for mobile in (False, True):
-        svg = render(bundle, mobile=mobile)
-        check(svg, bundle)
+        if bundle is not None:
+            svg = render(bundle, mobile=mobile)
+            check(svg, bundle)
+        else:
+            from source_publication import chart
+            from source_publication_audit import check_vector_source
+            svg = chart(ledger, dict(signed, adaptive_layout='BRIDGE_LABEL_CLEARANCE_V1'), mobile)
+            check_vector_source(svg, ledger)
         graphs.append('<div class="flow ' + ('phone' if mobile else 'desktop') + '">' + svg + '</div>')
     body.insert(
         chain_position,
         '<details id="chain" open><summary>图 02　营业收入如何变成归母净利润？</summary>'
         + ''.join(graphs)
         + '<small>会计关系，非现金流向。原件第 '
-        + pages(bundle['facts'])
+        + pages(bundle['facts'] if bundle is not None else sorted(cited(signed)))
         + ' 页。</small></details>',
     )
     # These exhibits extend, never replace, the original article and its figures.

@@ -30,10 +30,13 @@ def disclosed_rows(pages):
         # A fair value column must precede book value in the same table.
         head = re.search(r"购买日(?:的)?公允价值\s*购买日(?:的)?账面价值", text)
         if head and not re.search("账面价值.*?公允价值", text[: head.start()]):
-            for m in re.finditer(
-                r"存货\s+(" + MONEY + r")\s+" + MONEY + r"(?![\d.,])",
-                text[head.end() :],
-            ):
+            pair = r"购买日(?:的)?公允价值\s*购买日(?:的)?账面价值"
+            heads = re.match(r"(?:"+pair+r"\s*)+",text[head.start():])
+            count = len(re.findall(pair,heads.group()))
+            for m in re.finditer(r"存货(?:\s+"+MONEY+r")+(?![\d.,])",text[head.end():]):
+                values = m.group().split()[1:]
+                if len(values)!=2*count:
+                    continue
                 if re.search(
                     "合计|负债|单位[：:]", text[head.end() : head.end() + m.start()]
                 ):
@@ -42,7 +45,7 @@ def disclosed_rows(pages):
                     dict(
                         page=n,
                         text=m.group(),
-                        yuan=str(D(m[1].replace(",", "")) * scale),
+                        yuan=str(sum(D(x.replace(",", "")) for x in values[::2])*scale),
                     )
                 )
         for kind, pattern in patterns.items():
@@ -122,6 +125,12 @@ def table_sales(page, number):
         rows = table.extract()
         for i, header in enumerate(rows):
             labels = [re.sub(r"\s+", "", x or "") for x in header]
+            if "被购买方名称" not in labels:
+                continue
+            start = i+1
+            while start<len(rows) and rows[start][0] is None:
+                labels = [x+re.sub(r"\s+","",y or "") for x,y in zip(labels,rows[start])]
+                start += 1
             cols = [
                 j
                 for j, x in enumerate(labels)
@@ -132,20 +141,24 @@ def table_sales(page, number):
             if len(cols) != 1 or not any("被购买方名称" in x for x in labels):
                 continue
             j = cols[0]
-            for cells in rows[i + 1 :]:
-                if not cells or not cells[0] or not cells[j]:
-                    continue
-                value = re.sub(r"\s+", "", cells[j])
-                if re.fullmatch(MONEY, value):
-                    matches.append(
-                        dict(
-                            page=number,
-                            text=labels[j] + " " + value,
-                            yuan=str(
-                                D(value.replace(",", "")) * SCALES[next(iter(units))]
-                            ),
-                        )
-                    )
+            split = start>i+1 or '' in labels
+            if split:
+                left,_,right,_ = table.rows[i].cells[j]
+                center = (left+right)/2
+            values = {}
+            for idx in range(start,len(rows)):
+                subject = re.sub(r"\s+","",rows[idx][0] or "")
+                columns=[k for k,box in enumerate(table.rows[idx].cells) if box and box[0]<=center<box[2]] if split else [j]
+                if len(columns)!=1 or columns[0]>=len(rows[idx]) or not subject or subject in values or subject in ('合计','小计'):
+                    return []
+                value = re.sub(r"\s+", "", rows[idx][columns[0]] or "")
+                if not re.fullmatch(MONEY,value):
+                    return []
+                values[subject]=value
+            if values:
+                total = sum(D(v.replace(',','')) for v in values.values())
+                matches.append(dict(page=number,text=labels[j]+' '+'、'.join(k+' '+v for k,v in values.items()),
+                                    yuan=str(total*SCALES[next(iter(units))])))
     return matches
 
 

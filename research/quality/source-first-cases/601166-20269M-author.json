@@ -1,0 +1,196 @@
+{
+  "issuer": "601166",
+  "pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+  "html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+  "independent_human_review": "NOT_CHECKED",
+  "peer_calibration": [
+    {
+      "code": "600036",
+      "html_sha256": "d6f30951d708ac7f635bca915063433dbcf698f0d0a57c22ec307363c1309b1e",
+      "research_delta": "招行用存款降成本解释净息增加；兴业是同一机制却相反结果，少付利息不足以抵去少收利息，并另外查清投资与公允价值的对冲。",
+      "visual_delta": "招行的大字问句接三项相关指标；本稿保留此由矛盾到证据的阅读顺序，但使用共同零线直接展示三项市场收益的同比方向。"
+    },
+    {
+      "code": "600926",
+      "html_sha256": "db9c1ae574be8f6a70e46a03b6aeb3f9604a141aff70163f5a5108dd8eaeec15",
+      "research_delta": "杭州银行按息收、信用减值、监管资本与风险加权资产拆解，本稿亦分开风险和资本，但不拿杭州半年与兴业前三季作横向幅度比较。",
+      "visual_delta": "杭州以总收入和归母等三大金额并排开场，手机可见单位换行；本稿约束指标金额与单位同排，信用与资本章节直接以双期比率表领先。"
+    }
+  ],
+  "chart_reviews": {
+    "bank-profit-flow": {
+      "five_second_answer": "本期集团收入1615.82亿元，支出900.91亿元，剩下营业利润714.91亿元。",
+      "source_and_grammar": "原件实页 15：净收入来源加总为营业收入，各项营业支出与营业利润之和等于营业收入。",
+      "visual_hierarchy": "当期宽度体现规模而不是同比贡献；右列终点明确。",
+      "mobile_readability": "手机按净收入、支出和利润分读，不挤压原有宽幅流图。",
+      "alternative_and_why_this_graph": "单看收入构成缺少净支出与最终营业利润；桥留到下一图。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：当期宽度体现规模而不是同比贡献；右列终点明确。",
+      "revision_decision": "保留本期截面；本图不归因投资收益同比，也不等同可持续息差。",
+      "screenshots": [
+        "visual-qa/chromium/1440-bank-profit-flow.png",
+        "visual-qa/chromium/768-bank-profit-flow.png",
+        "visual-qa/chromium/390-bank-profit-flow.png",
+        "visual-qa/webkit/375-bank-profit-flow.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "operating-drivers": {
+      "five_second_answer": "营收只多3.48亿元，营业支出多25.50亿元，营业利润反少22.02亿元。",
+      "source_and_grammar": "原件实页 15：营业收入变动小计减营业支出变动等于营业利润变动，小计不重复计入。",
+      "visual_hierarchy": "投资、公允价值与汇兑分列，不能只看最大正条就称投资业务转强。",
+      "mobile_readability": "窄屏分列的增减项能看到对冲，原始金额随图保留。",
+      "alternative_and_why_this_graph": "当期三类收入份额不能说明利润为什么比去年减少。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：投资、公允价值与汇兑分列，不能只看最大正条就称投资业务转强。",
+      "revision_decision": "保留市场相关损益净额15.70亿元的边界，勿归为完全独立的三项收益。",
+      "screenshots": [
+        "visual-qa/chromium/1440-operating-drivers.png",
+        "visual-qa/chromium/768-operating-drivers.png",
+        "visual-qa/chromium/390-operating-drivers.png",
+        "visual-qa/webkit/375-operating-drivers.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "nii-change": {
+      "five_second_answer": "资产端利息收入少155.82亿元，利息支出少131.54亿元，仍不足补足收入缺口。",
+      "source_and_grammar": "原件实页 2、7、15：起点加有符号变动等于终点。",
+      "visual_hierarchy": "压缩到两项贡献与净变动，让负债端缓冲不会抢走结论。",
+      "mobile_readability": "红绿不单独传义，手机可从正负号与科目名称辨方向。",
+      "alternative_and_why_this_graph": "只画净利息收入总额，看不到资产收息与负债付息方向。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：压缩到两项贡献与净变动，让负债端缓冲不会抢走结论。",
+      "revision_decision": "保留有符号的费用减少，不另推资产收益率或存款成本率。",
+      "screenshots": [
+        "visual-qa/chromium/1440-nii-change.png",
+        "visual-qa/chromium/768-nii-change.png",
+        "visual-qa/chromium/390-nii-change.png",
+        "visual-qa/webkit/375-nii-change.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "parent-profit-change": {
+      "five_second_answer": "集团营业利润少22.02亿元，税项等调节后，归母利润实际少23.92亿元。",
+      "source_and_grammar": "原件实页 15、16：起点加有符号变动等于终点。",
+      "visual_hierarchy": "以营业利润和归母为两端，税与少数股东并非同一条。",
+      "mobile_readability": "手机纵向读桥，末端直接显示归母变动，略长但无标签截断。",
+      "alternative_and_why_this_graph": "利润与归母两个数字并列不能说明为何相差，采用分解桥。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：以营业利润和归母为两端，税与少数股东并非同一条。",
+      "revision_decision": "保留桥，不用拨备的税前变动直接解释税后归母全部变动。",
+      "screenshots": [
+        "visual-qa/chromium/1440-parent-profit-change.png",
+        "visual-qa/chromium/768-parent-profit-change.png",
+        "visual-qa/chromium/390-parent-profit-change.png",
+        "visual-qa/webkit/375-parent-profit-change.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 2,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "performance": {
+      "five_second_answer": "不良率仍为1.08%，拨备覆盖率由228.41%降至222.68%，稳定不等于压力不变。",
+      "source_and_grammar": "原件实页 4、8、15、16：不良率仍为1.08%，拨备覆盖率由228.41%降至222.68%，稳定不等于压力不变。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "主表以三项比率直接作上期与期末对照；损益金额退居参考。",
+      "mobile_readability": "窄屏先见风险比率；无需从营业收入柱和利润金额推断信用风险。",
+      "alternative_and_why_this_graph": "三种量级差异很大的比例共轴成柱会掩盖低值，两列数表更准确。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：主表以三项比率直接作上期与期末对照；损益金额退居参考。",
+      "revision_decision": "保留关注、拨备与不良的边界，不能据此推断某批贷款结果。",
+      "screenshots": [
+        "visual-qa/chromium/1440-performance.png",
+        "visual-qa/chromium/768-performance.png",
+        "visual-qa/chromium/390-performance.png",
+        "visual-qa/webkit/375-performance.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 3,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    },
+    "balances": {
+      "five_second_answer": "集团资本充足率13.56%升至14.26%，核心一级却从9.70%降至9.52%。",
+      "source_and_grammar": "原件实页 5、12、13：集团资本充足率13.56%升至14.26%，核心一级却从9.70%降至9.52%。；只在相同列报主体与口径内作核对，辅助余额图不作主证。",
+      "visual_hierarchy": "集团与银行本体分表，避免总资本改善掩盖高质量资本占比变化。",
+      "mobile_readability": "移动端两组数据纵向排布，新增筹资流量不从贷款存款余额倒推。",
+      "alternative_and_why_this_graph": "贷款和存款余额只能辅助描述规模，不能回答资本缓冲的组成。",
+      "peer_design_delta": "借鉴招行的驱动分解及杭州银行的风险口径，而本图的具体处理是：集团与银行本体分表，避免总资本改善掩盖高质量资本占比变化。",
+      "revision_decision": "保留监管资本表为主，提示不能仅凭期末比例测算分红空间。",
+      "screenshots": [
+        "visual-qa/chromium/1440-balances.png",
+        "visual-qa/chromium/768-balances.png",
+        "visual-qa/chromium/390-balances.png",
+        "visual-qa/webkit/375-balances.png"
+      ],
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 2,
+        "R4": 2,
+        "R5": 3,
+        "V1": 3,
+        "V2": 3,
+        "V3": 3,
+        "V4": 2,
+        "V5": 3,
+        "V6": 3
+      },
+      "p0": false
+    }
+  }
+}

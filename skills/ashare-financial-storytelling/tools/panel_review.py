@@ -23,6 +23,14 @@ def reconcile(p, v, pages, story):
         require(sorted(r[1:] for r in rows) == sorted(expected), 'EXHIBIT_ARITHMETIC ' + kind)
 
     src = p['source']
+    if src and kind=='mix' and 'columns' in src:
+        # Grid and currency declaration have already been replayed in review().
+        expected=[]
+        for r in src['rows']:
+            a,b=map(D,r['amounts'])
+            expected.append((r['label'],100*(a-b)/a))
+        require(sorted(rows)==sorted(expected),'GRID_MARGIN_DRIFT')
+        return
     if src:
         require(
             src['sha'] == story['sha256']
@@ -186,6 +194,18 @@ def review(doc, v, notes, brief, story, manifest):
         'MISSING_AXIS',
     )
     pages = [re.sub(r'\s+', '', pg.get_text()) for pg in doc]
+    grids=[p['source'] for p in panels if p['kind']=='mix' and 'columns' in p['source']]
+    if grids:
+        check_ledger=dict(issuer=dict(filing_sha256=story['sha256'],fiscal_period=story['period']),
+                          facts={k:dict(yuan=str(v[k]),page=len(doc)+1) for k in ('rev','cogs')})
+        for g in grids:
+            # Re-read exactly the evidence page, including the unit before the ruled table.
+            from table_evidence import ruled, money_header
+            from economic_tables import mix_grid
+            page=doc[g['header']-1]
+            replay=[m for prefix,table in ruled(page) if table[0]=={k:v for k,v in g['head'].items() if k!='continuation'}
+                    for m in mix_grid(table,money_header(prefix),check_ledger)]
+            require(g in replay,'MIX_REPLAY_DRIFT')
     for p in panels:
         if p['kind'] == 'payments':
             require(

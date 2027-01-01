@@ -129,7 +129,9 @@ def expected_lines(b, nodes):
             lines[i] = out
             continue
         if i in RATE:
-            out.append(f'{RATE[i]} {_r(share)}%（{_r(share - p / prev * 100):+}pp）')
+            places = D('0.01') if b.get('editorial', {}).get('margin_decimals') == 2 else D('0.1')
+            pct = lambda x: x.quantize(places, rounding='ROUND_HALF_UP')
+            out.append(f'{RATE[i]} {pct(share)}%（{pct(share - p / prev * 100):+}pp）')
         if role in ('revenue', 'profit', 'source') and p > 0:
             out.append(f'同比 {_r((value / p - 1) * 100):+}%')
         if role in ('cost', 'cost-leaf'):
@@ -221,13 +223,18 @@ def check(markup, b):
         stages = {stage['id']: stage for stage in b['stages']}
         def check_amount(key):
             v = _v(b, stages[key]['terms'])
+            if b['editorial'].get('amount_unit') == '亿':
+                if 0 < abs(v) < D('500000'):
+                    return ('-' if v < 0 else '') + '<0.01亿'
+                cents = (v / D('1000000')).to_integral_value(rounding='ROUND_HALF_UP')
+                return f"{cents / 100:,.2f}亿"
             if abs(v) >= D('100000000'):
                 return f"{v / D('100000000'):,.2f}亿"
             if abs(v) >= D('10000'):
                 return f"{v / D('10000'):,.2f}万"
             return f"{v:,.2f}元"
         label = '税前利润 ' + check_amount('pretax') + ' · 合并净利润 ' + check_amount('net')
-        need(label in texts, 'DISCLOSED_SUBTOTAL_LABEL_MISSING_OR_FALSE')
+        need([t for t in texts if t.startswith('税前利润 ') and '合并净利润' in t] == [label], 'DISCLOSED_SUBTOTAL_LABEL_MISSING_OR_FALSE')
     if phone:
         bars = {r.get('data-chain-leaf'): r for r in root.iter(NS + 'rect') if r.get('data-chain-leaf')}
         need(set(bars) == set(leaves), 'PHONE_LEAF_SET')

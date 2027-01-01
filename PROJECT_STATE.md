@@ -1,4 +1,52 @@
-# ACTIVE PROJECT STATE — 2026-12-29 · FIN-6 目录更新
+# ACTIVE PROJECT STATE — 2027-01-01 · 原件研究候选，独立 AI 验收与盲样复核
+
+历史来源：[PR35 交接](docs/ACTIVE_PR35_HANDOFF.md)，仅历史证据，不替代当前版本复核。[可复现蓝图与原件](research/quality/source-first-cases/README.md) · [实测记录](research/quality/source-first-cases/acceptance.json)。两个已知样本均通过完整作者、独立 AI 财经与视觉复核，严格 0 阻断/返工；人工独立审查未做、未签发。新国航 2026Q3 原件首测发现负营业利润链的通用构图阻塞，按事实保留失败，修复后仅作回归。公开报告未改；候选 [PR #148](https://github.com/kobolibra/financials/pull/148) 待完整 CI 验证。
+
+## 上一版：FIN-6 R14 本地候选
+
+基于 ab13b950，[同比金额桥](research/shared/bridge_basis.py)逐句核对前提和终点，拒绝反向收入、变动率及无法从同口径双期账本验证的前提。[定向回归](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)包含互换期间和零变动。两份原稿在展示层复建后逐字节一致。本地修复待非作者复核，未签发。
+
+## 2027-01-01 · 上轮变动桥与原件补证
+
+基于 e20cf3a5，[同比桥](research/shared/bridge_basis.py)按合并双期账本核对指标、期间和贡献，营业收入小计与营业利润终点分列。作者可就近引用同页季度与累计利率、风险指标和筹资毛额。[错配反例](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)及两份原件仅用于本地回归。未签发，待非作者验收。
+
+## 2027-01-01 · 上轮原件映射
+
+基于 94cf14fe，[原件索引与语义映射](skills/ashare-financial-storytelling/tools/source_review.py)允许直接查看原始页、表头和原格坐标。交付时按[映射合同](skills/ashare-financial-storytelling/templates/source-map.schema.json)从原件重新读取金额，并按主体、期间、单位和合计核对。[定向反例](skills/ashare-financial-storytelling/tools/test_source_review.py)覆盖双期错列和分部表头跨行。两份已知失败样本均生成离线候审稿，作者评分和独审未完成，公开目录不变。
+
+## 2027-01-01 · 上轮独验退回
+
+基于 4f01dcb2，[重大未映射损益行](skills/ashare-financial-storytelling/tools/income_components.py)保留原始锚点，按实表缩进与金额列绑定父项。双期金额匹配后才能引用原因。作者须在图旁解释或披露边界，不重复加总。仅本地回归，待独立验收。
+
+## 2027-01-01 · 上轮独验退回
+
+基于 99a8052a，保留核数基线，将[作者蓝图](skills/ashare-financial-storytelling/templates/author-plan.schema.json)接入[原件入口](skills/ashare-financial-storytelling/tools/start_report.py)。作者选题、逐页研究、选择反证和图序，[证据核对](skills/ashare-financial-storytelling/tools/author_evidence.py)重读原格，分开核对期间、时点、并表列和附注小计。[针对性反例](skills/ashare-financial-storytelling/tools/test_author_research.py)覆盖换单位、错主体、毛利率极值和缺证。限本地工程候选，独审、签发及远端验证未完成，24 篇公开稿不变。
+
+## 2027-01-01 · 上轮独验退回
+
+对照 ef451345，证券[经营收付与归母变动](skills/ashare-financial-storytelling/tools/financial_scope.py)按两期原表分别闭合，母公司风险单列。制造业[经营现金桥](skills/ashare-financial-storytelling/tools/formal_candidate.py)在营运资金贡献超过净增量时只列金额。两份原件回归已出候审稿，[反例](skills/ashare-financial-storytelling/tools/test_operating_evidence.py)覆盖误认拆出、跨口径、缺行与驱动方向变化。未独立验收、推送或发布，已上线 24 期未改。
+
+## 2027-01-01 · 前轮候选，独验退回
+
+对照 6b536eeb，[证券经营范围](skills/ashare-financial-storytelling/tools/financial_scope.py)在能力判断前绑定母公司监管表，合并收入按两期顶层科目勾稽。产品或服务毛利按实列范围核对，[利润流图](research/shared/income_flow_v3.py)按字宽折行。两份退回样本已生成候审稿，独验及签发待完成。未新增公开公司，未改已发布正文。
+
+## 2027-01-01 · 上轮工程记录
+
+对照 8a95cd86，[监管指标、平均余额与利息收付](skills/ashare-financial-storytelling/tools/disclosure_checks.py)按各自表头和日期绑定，[产品及地区毛利](skills/ashare-financial-storytelling/tools/economic_tables.py)按维度独立勾稽。[定向反例](skills/ashare-financial-storytelling/tools/test_operating_evidence.py)包含续页跨单位、比较期污染、分部缺合计、共同轴与精度。两份已知原件均生成本地候审稿，五张关键图实测导出。旧 24 期与目录未修改，未独验、未推送。
+
+## 2027-01-01 · 前轮候选，独验退回
+
+对照 0276efd，修复[合并报表单位及承转行](skills/ashare-financial-storytelling/tools/statement_extract.py)，补充[附注与现金流分歧核对](skills/ashare-financial-storytelling/tools/disclosure_checks.py)及[反例](skills/ashare-financial-storytelling/tools/test_carry_notes.py)。两份已知原件均生成候审稿，七张桌面导出图已核数。24 期已发布正文与目录未变。未取得新候选独立验收或 CI 结果，未发布。
+
+## 2026-12-31 · FIN-6 R14 上轮候选
+
+对照 4870fbfe，修正[附注列与双期金额定位](skills/ashare-financial-storytelling/tools/statement_extract.py)，按[合并营业利润的有符号贡献](skills/ashare-financial-storytelling/tools/profit_drivers.py)排序并复算附注。[反例](skills/ashare-financial-storytelling/tools/test_profit_drivers.py)覆盖列错位、单位、缺列、错期和合计污染。只做已知样本回归，四份私有稿均未签发。线上 21 家 24 期未变，独立复验及当前候选 CI 尚未进行。
+
+## 2026-12-30 · FIN-6 R14 本地候选
+
+第四批对照基线 8cf91b4b。补充[日均余额、跨页损益与固定因素检验](skills/ashare-financial-storytelling/tools/test_economic_evidence.py)。新增[合并金融范围测试](skills/ashare-financial-storytelling/tools/test_financial_scope.py)、[跨页与驱动核对](skills/ashare-financial-storytelling/tools/test_fin6_r14b.py)及[阅读器后退复现](site/qa_reader_history.py)。仅本地候审，独立复验和发布均未完成。目录仍为 21 家、24 期，既有正文保持原字节。
+
+## 2026-12-29 · FIN-6 目录更新
 
 新增 [杭州银行](public/600926.html) 和 [广联达](public/002410.html) 2026 年半年报。目录共 21 家、24 期，原 22 条路径保留。两稿的 AI 财经及视觉意见绑定原审阅稿，目录版重新核查 56 份图表导出与两期勾稽。独立人工二审及同业估值均为 NOT_CHECKED。
 

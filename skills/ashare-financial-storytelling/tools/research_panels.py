@@ -65,6 +65,7 @@ def compose(ledger, notes, story):
                 'mix',
                 1,
                 '按' + axis + '看，哪里的毛利率更高？',
+                ('只覆盖已列示项目。' if table.get('scope')=='partial' else '') +
                 f'{scale}占该表收入的{pct(share)}，贡献毛利的{pct(100*(a-b)/gp)}。'
                 + f'{best}的毛利率为{pct(rows[0][1])}，与{rows[-1][0]}相差{rows[0][1]-rows[-1][1]:.2f}个百分点。',
                 '若增长集中在低毛利率一侧，收入扩张也可能伴随综合毛利率下降。只有当期截面，不能量化结构变化的贡献。',

@@ -5,6 +5,19 @@ import re
 from comparison_basis import require_pair
 
 
+def bind_note_sources(ledger, notes, digest):
+    """Never attribute a reused or foreign note cell to the current source."""
+    if digest!=ledger['source']['original_bytes_sha256'] or digest!=ledger['issuer'].get('filing_sha256'):
+        raise ValueError('NOTE_PDF_DRIFT')
+    for key,f in notes.items():
+        if f.get('classification')!='DISCLOSED':
+            continue
+        if not f.get('source_cells') or not f.get('page') or f.get('source_sha256',digest)!=digest:
+            raise ValueError('NOTE_CELL_DRIFT '+key)
+        f['source_sha256']=digest
+    ledger['issuer']['note_binding_version']=1
+
+
 def verify_statements(ledger, doc):
     import fin_intake as fi
     import statement_extract as se
@@ -12,18 +25,48 @@ def verify_statements(ledger, doc):
     issuer = ledger['issuer']
     if issuer.get('filing_sha256') != ledger['source']['original_bytes_sha256']:
         raise ValueError('SOURCE_BINDING_DRIFT')
+    if issuer.get('table_evidence_version') or 'table_evidence' in ledger:
+        from table_evidence import collect
+        if collect(doc,ledger)!=ledger.get('table_evidence'):
+            raise ValueError('TABLE_EVIDENCE_DRIFT')
+    from source_review import replay as verify_source_map
+    verify_source_map(doc,ledger)
     verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
-    result = se.extract(doc, fi.rows_on_page, fi.squash)
+    result = se.extract(doc, fi.rows_on_page, fi.squash, open_financing_rows=issuer.get("open_financing_rows_version") == 1,
+                        strict_joint_lanes=issuer.get("note_binding_version") == 1)
+    if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):
+        raise ValueError('FUTURES_SOURCE_FORMAT_DRIFT')
+    if ledger.get('financial_scope'):
+        from financial_scope import verify
+        if result['format']!=issuer['statement_format']:
+            raise ValueError('FINANCIAL_FORMAT_DRIFT')
+        verify(ledger,doc)
+    if result['format']=='futures':
+        from futures_candidate import note_rows, note_facts
+        if note_rows(doc,ledger)!=ledger.get('futures_notes'):
+            raise ValueError('FUTURES_NOTE_DRIFT')
+        for k,v in note_facts(ledger,ledger['futures_notes']).items():
+            if ledger['facts'].get(k)!=v:
+                raise ValueError('FUTURES_NOTE_FACT_DRIFT '+k)
     ok, bad = se.identities(result)
     if bad or any('尾差' in line for line in ok):
         raise ValueError('STATEMENT_RESIDUAL_REQUIRES_REVIEW')
     replay = se.to_ledger_facts(result, issuer)
     import notes_extract as ne
     notes, _, _, report = ne.extract_notes(doc, fi.rows_on_page, fi.squash, se.unit_of, se.norm, replay)
+    if ledger.get('segment_conflicts') != report.get('segment_conflicts'):
+        raise ValueError('SEGMENT_CONFLICT_EVIDENCE_DRIFT')
     if result['format'] == 'bank':
         notes.update(ne.bank_average_balances(doc, fi.rows_on_page, fi.squash, replay))
     notes.update(ne.quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay))
+    if issuer.get('note_binding_version')==1:
+        bind_note_sources(ledger,notes,issuer['filing_sha256'])
     for key, fact in notes.items():
+        # A later optional note capability cannot require an additional fact
+        # from a sealed historical ledger. Existing keys remain exactly checked.
+        if (issuer.get('note_binding_version') != 1 and key in ('selling_payroll','selling_payroll_prior')
+                and key not in ledger['facts']):
+            continue
         replay.setdefault(key, fact)
     for key, fact in replay.items():
         if se.predates_key(ledger, key):
@@ -142,7 +185,19 @@ def check_questions(ledger, brief):
     bank = {'Q1': {'nii', 'fee_net'}, 'Q4': {'credit_impairment', 'loans'},
             'Q5': {'nii', 'fin_interest_expense', 'fin_interest_income', 'average_earning_assets'},
             'Q6': {'loans', 'deposits'}, 'Q7': {'equity', 'capital_adequacy', 'risk_weighted_assets'}}
-    for qid, anchors in (bank if brief['sector_route'] == 'bank' else industrial).items():
+    anchors_by_sector = {'bank':bank,'industrial':industrial}
+    if brief['sector_route'] in ('trust','financial_group','securities','futures'):
+        if brief['sector_route']=='futures':
+            from futures_candidate import QUESTIONS as questions
+        else:
+            from financial_scope import questions as scope_questions
+            questions=scope_questions(ledger)
+        for i,(_,keys) in enumerate(questions,1):
+            row=brief['question_review'][f'Q{i}']
+            if row['decision']=='C' or not set(keys)<=set(row['source_fact_keys']):
+                raise ValueError(brief['sector_route'].upper()+'_QUESTION_BASIS')
+        return
+    for qid, anchors in anchors_by_sector[brief['sector_route']].items():
         row = brief['question_review'][qid]
         if row['decision'] != 'C' and not anchors.intersection(row['source_fact_keys']):
             raise ValueError('RESEARCH_UNRELATED_QUESTION_EVIDENCE ' + qid)

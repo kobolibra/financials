@@ -18,8 +18,14 @@ def verify_cells(doc, ledger, keys):
                 row['source_sha256'] != ledger['source']['original_bytes_sha256']):
             raise ValueError('BANK_SOURCE_SCOPE '+key)
         cell, = row['source_cells']
-        page = doc[row['page']-1]
+        from statement_pages import printed_page
+        page = printed_page(doc[row['page']-1])
         prefix = squash(page.get_textbox((0, 0, page.rect.width, cell['bbox'][1])))
+        if row['table'] not in prefix:
+            from table_evidence import statement_link
+            link=statement_link(doc,ledger,row,prefix)
+            if link and link==ledger.get('table_evidence',{}).get('links',{}).get(key):
+                prefix=link['header']
         if row['table'] not in prefix or not row['table'].startswith('合并'):
             raise ValueError('BANK_TABLE_HEADER '+key)
         if '及' in row['table'] and not re.search('本?集团.*?本(?:银行|行)', prefix):
@@ -29,7 +35,7 @@ def verify_cells(doc, ledger, keys):
             raise ValueError('BANK_SCALE '+key)
         amount = read_cell(page, cell) * D(cell.get('unit_scale','1'))
         if cell.get('sign_flipped'):
-            if key.removesuffix('_prior') not in EXPENSE_KEYS or amount > 0:
+            if key.removesuffix('_prior') not in EXPENSE_KEYS or (amount > 0 and key.removesuffix('_prior') != 'income_tax'):
                 raise ValueError('BANK_SIGN '+key)
             amount = -amount
         if amount != D(row['yuan']):
@@ -68,6 +74,14 @@ def paired_header(header, period, joint):
     if re.search('上期(?:发生额|金额|数)?本期',header) and not joint:
         return False
     column_text=re.split(r'集团.*?本(?:银行|行)',header,maxsplit=1)[-1] if joint else header
+    # Compare complete printed date ranges, not just the two last year tokens
+    # (both tokens can belong to the comparison column).
+    ranges = re.findall(r'自?(20\d\d)年(\d+)月(\d+)日至(20\d\d)年(\d+)月(\d+)日', column_text)
+    if not joint and len(ranges) >= 2:
+        end = {'H1':(6,30), 'FY':(12,31), 'Q1':(3,31), '9M':(9,30)}.get(period[4:])
+        return bool(end and all(a == b == y and (int(m), int(d)) == (1,1)
+                                and (int(em), int(ed)) == end
+                                for (a,m,d,b,em,ed),y in zip(ranges[-2:], years)))
     if re.findall(r'20[0-9]{2}(?=年)',column_text)[-4 if joint else -2:]==years*(2 if joint else 1):
         return True
     pair=r'本期(?:发生额|金额|数)?上期(?:发生额|金额|数)?'
@@ -209,7 +223,7 @@ def _group_zero(doc, ledger, row, side, cell):
             continue
         def matches(label,key):
             hits=[r for r in rows if squash(r['label']).lstrip('一二三四五、')==label]
-            if not hits:return False
+            if not hits:return None
             if len(hits)!=1 or len(hits[0]['numbers'])!=len(cells):
                 raise ValueError('BANK_CONFLICT_ANCHOR '+key)
             return all(key+s in facts and numeric(c) is not None and
@@ -223,7 +237,7 @@ def _group_zero(doc, ledger, row, side, cell):
                         or numeric(cells[1-side]) not in (None,0)):
             raise ValueError('BANK_CONFLICT_NONZERO_OR_SIGN')
         if not (revenue and operating):
-            if joint or '本集团' in text or len(cells)==3:
+            if (revenue is False or operating is False) and (joint or '本集团' in text or len(cells)==3):
                 raise ValueError('BANK_CONFLICT_ANCHOR')
             continue
         zero=numeric(cells[1-side])
@@ -231,6 +245,24 @@ def _group_zero(doc, ledger, row, side, cell):
     if proven>1:
         raise ValueError('BANK_CONFLICT_DUPLICATE_PROOF')
     return proven == 1
+
+
+def same_expense_table(doc,anchor,row,issuer):
+    if anchor['page']==row['page']:
+        return True
+    from fin_intake import squash
+    first,last=sorted((anchor['page'],row['page']))
+    if last!=first+1:
+        return False
+    for page in (first,last):
+        text=squash(doc[page-1].get_text())
+        title=anchor['table']
+        if (issuer['name'] not in text or title not in text or '人民币'+anchor['source_unit'] not in text
+                or not re.search(r'本集团本(?:银行|行)',text)
+                or not paired_header(text,issuer['fiscal_period'],True)
+                or (page==last and not re.search(re.escape(title)+r'[（(]续[）)]',text))):
+            return False
+    return True
 
 
 def expense_evidence(doc,ledger):
@@ -262,7 +294,8 @@ def expense_evidence(doc,ledger):
         period=ledger['issuer']['fiscal_period' if not side else 'comparative_period']
         for key,row in rows.items():
             if (row['type']!='flow' or row['period']!=period or row['unit']!='元'
-                    or any(row[x]!=anchor[x] for x in ('table','page','source_unit'))
+                    or any(row[x]!=anchor[x] for x in ('table','source_unit'))
+                    or not same_expense_table(doc,anchor,row,ledger['issuer'])
                     or abs(row['source_cells'][0]['bbox'][2]-anchor['source_cells'][0]['bbox'][2])>10):
                 raise ValueError('BANK_AGGREGATE_BASIS '+key)
         v={k:D(row['yuan']) for k,row in rows.items()}
@@ -313,7 +346,7 @@ def compile_bank(ledger, wb, doc):
     specs = {f['id']:f for f in draft['figure_candidates']}
     if not {'bank-profit-flow','nii-change','balances','performance'} <= specs.keys():
         raise ValueError('BANK_REQUIRED_EXHIBITS')
-    keys = {r['key'] for r in proof['rows']} | {
+    keys = ({r['key'] for r in proof['rows']} - {'noninterest'}) | set(proof.get('verified_pairs',[])) | {
         'fin_interest_income','fin_interest_expense','credit_impairment','opex_total','admin_fin',
         'operating_profit','nonop_income','nonop_expense','pretax','income_tax','net_profit',
         'parent_net','loans','deposits','assets','liabilities','equity'}
@@ -331,6 +364,10 @@ def compile_bank(ledger, wb, doc):
             raise ValueError('BANK_PROFIT_OR_BALANCE_IDENTITY')
     support = sorted(keys | {k+'_prior' for k in keys})
     verify_cells(doc, ledger, support)
+    if proof.get("basis")=="DISCLOSED_PARTITION":
+        from table_evidence import noninterest_total
+        if noninterest_total(doc,ledger)!=ledger['table_evidence']['income_partition']:
+            raise ValueError("BANK_PARTITION_DRIFT")
     evidence=expense_evidence(doc,ledger)
     if evidence:
         ledger['bank_expense_evidence']=evidence
@@ -347,6 +384,10 @@ def compile_bank(ledger, wb, doc):
     title='净利息收入为何'+direction+'？'
     answer='净利息收入'+direction+'，'+label+('上升' if delta(key)>0 else '下降')+'的影响更大。'
     rival=other+'变化也会改变净额，但其绝对贡献小于'+label+'。仍需平均余额与分项利率区分规模和定价。'
+    daily=ledger.get('table_evidence',{}).get('daily')
+    if daily:
+        rival=other+'的变化有抵消作用。' if delta(key)*delta(alt)>0 else other+'也同向影响净额。'
+        rival+='日均余额可以拆出规模影响，剩余部分仍包含客户结构和计息天数变化。'
     limit='利息收入减利息支出逐期核对。支出变动取反，净额占收息比不能替代净息差。'
     suffix={'Q1':'H1','H1':'9M','9M':'FY','FY':'Q1'}[period[4:]]
     future=str(int(period[:4])+int(suffix=='Q1'))+suffix
@@ -365,7 +406,7 @@ def compile_bank(ledger, wb, doc):
     claims['credit_impairment']['expression']=aw.bank_credit_calc(book)['terms']
     claims.update({c['id']:dict(expression=c['terms'],scale=100000000,decimals=4,signed=True) for c in calculations})
     questions=[
-        (['nii','fee_net'],'净利息同比贡献 {{nii}} 亿元，净手续费贡献 {{fee_net}} 亿元。其他净收入由营业收入扣除前两项推得。'),
+        (['nii','fee_net'],'本期合并净利息收入 [y:nii] 亿元、手续费及佣金净收入 [y:fee_net] 亿元。其余净收入为营业收入扣除两项之差，不是同比增量。'),
         (['rev','parent_net'],'营业收入变动 {{rev}} 亿元，归母利润变动 {{parent_net}} 亿元。投资收益和估值变化不能外推为稳定息差。'),
         (['opex_total','income_tax'],'营业支出同比变动 {{opex_total}} 亿元，所得税变动 {{income_tax}} 亿元。两项在利润桥中均按减项处理。'),
         (['credit_impairment','loans'],'信用减值损益同比影响 {{credit_impairment}} 亿元，已含在营业支出内。须结合逾期迁徙、核销和拨备覆盖判断资产质量。'),
@@ -390,7 +431,7 @@ def compile_bank(ledger, wb, doc):
             reason=t['headline']+'。'+(why or '缺少与收付息主因同口径的直接证据，保留为待核线索。'))
     analysis='由 [y:nii_prior] 亿元变为 [y:nii] 亿元。'+label+'贡献 {{driver}} 亿元，'+other+'贡献 {{rival}} 亿元。'
     choices=[
-        ('bank-profit-flow','营业收入怎样转为营业利润？',questions[0][1],questions[3][1],questions[6][1]),
+        ('bank-profit-flow','营业收入怎样转为营业利润？',questions[0][1],'营业收入 [y:rev] 亿元扣除营业支出 [y:opex_total] 亿元后，营业利润为 [y:operating_profit] 亿元。',questions[6][1]),
         ('nii-change',title,answer,analysis,rival),
         ('performance','收入与归母利润是否同步？',questions[1][1],questions[2][1],questions[3][1]),
         ('balances','期末贷款与存款较年初怎样变化？',questions[5][1],questions[6][1],limit)]
@@ -427,7 +468,19 @@ def compile_bank(ledger, wb, doc):
         draft['article']['essays'][0]['paragraphs'].append(
             '公司对资产质量的说明为[quote:quality]。这是期末时点比率。信用减值损益覆盖整个期间及贷款以外资产，'
             '还需核查不良生成、核销与拨备转回，不能将减值变化全部归给贷款质量。')
+    if daily:
+        from economic_evidence import bank_copy
+        copy=bank_copy(ledger,doc)
+        article=draft['article']
+        article.setdefault('calculations',[]).append('daily_interest')
+        article['essays'][1]['paragraphs'][:0]=['[quote:daily_volume]','[quote:daily_rate]']
+        if copy['daily_risk']:
+            article['essays'][1]['paragraphs'].insert(2,'[quote:daily_risk]')
+        bridge=next(f for f in figures if f['id']=='nii-change')
+        bridge['trend']='下期若'+label+'的贡献换向、被另一项超过或与其并列，就不能沿用当前唯一主因。'
     attach_funding_evidence(doc, draft, issuer, values)
+    from profit_drivers import attach
+    attach(ledger,draft,doc,brief)
     return brief,draft
 
 

@@ -1,0 +1,69 @@
+{
+  "scope": "Two previously encountered regression cases; not a prospective unfamiliar-company pass, generalization guarantee or issuance.",
+  "reports": [
+    {
+      "issuer": "002916",
+      "period": "2026H1",
+      "pdf_sha256": "2ac44e797a7c7f4e8f1a306a48a5760e078fc7b9086c182fa77d2c502f21c753",
+      "html_sha256": "3bd8bf3b01dd451d78287f6056edd584c51db6b48b06840e93ca44cbac33d1ee",
+      "author_review_sha256": "f85054c065d754bf638b3bed14d3b49b921f66865bc244cc67441592c30d9545",
+      "views": [
+        "Chromium 1440",
+        "Chromium 768",
+        "Chromium 390",
+        "WebKit 375"
+      ],
+      "figures": 12,
+      "source_coverage": [
+        6,
+        6
+      ],
+      "issues": [],
+      "independent_human_review": "NOT_CHECKED",
+      "public": false,
+      "bound_ai_review": {
+        "finance": "PASS",
+        "visual": "PASS",
+        "verdict": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+        "manifest_sha256": "3226536df7d8bdcbb3f103b163104f3745dbe421db580570d6687b62b3f523b8",
+        "bound_receipt_sha256": "4402c151e077bcd10c374e69b4b8645a58a3db9ebfdeff6c77ea6294dce2e67d",
+        "strict_ai_sha256": "37351aa1c2314b92c91858989055049fd9885278efbfa158ed2720e1fedd43fb",
+        "blockers": 0,
+        "revisions": 0,
+        "publication_authorized": false
+      }
+    },
+    {
+      "issuer": "601166",
+      "period": "20269M",
+      "pdf_sha256": "a0e378385bf2e942f3d246d552ce3037e4d06f146e80bc95f7c44f4392203920",
+      "html_sha256": "709e0ba483b0e36d5a4293bcfd13a7bd94c4eb7e31c4183148378d3202321201",
+      "author_review_sha256": "a461892b9b654cb5a8b94736dcaf6ae4a696ab330b5aa40ae2bfd34f4f591081",
+      "views": [
+        "Chromium 1440",
+        "Chromium 768",
+        "Chromium 390",
+        "WebKit 375"
+      ],
+      "figures": 6,
+      "source_coverage": [
+        3,
+        3
+      ],
+      "issues": [],
+      "independent_human_review": "NOT_CHECKED",
+      "public": false,
+      "bound_ai_review": {
+        "finance": "PASS",
+        "visual": "PASS",
+        "verdict": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+        "manifest_sha256": "c1a7a8b06b5a6cb2456f2bb2974df52a2d6ff59b72dc79303d116065698833e0",
+        "bound_receipt_sha256": "fb02df965bdb80ec6717bf26366c941570d20eacff57fe4bbad523f99533ac2c",
+        "strict_ai_sha256": "c5ae118966f39e58e9c840e685d258d2af65a4f8c0637b183938b74aa57ce45e",
+        "blockers": 0,
+        "revisions": 0,
+        "publication_authorized": false
+      }
+    }
+  ]
+}

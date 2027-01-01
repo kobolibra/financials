@@ -1,6 +1,26 @@
 {
   "schema_version": 1,
-  "updated_date": "2026-12-29",
+  "updated_date": "2027-01-01",
+  "fin6_source_first_takeover": {"acceptance": "research/quality/source-first-cases/acceptance.json", "scope": "2 repaired real original PDFs, not blind", "public_routes_changed": 0, "remaining_gate": "INDEPENDENT_REVIEW_UNBOUND", "human_review": "NOT_CHECKED"},
+  "fin6_r14_local_candidate": {
+    "rejected_base": "ab13b95062f238888967405ec6dd27b9e02e3d3c",
+    "bridge_basis_tests": "skills/ashare-financial-storytelling/tools/test_bridge_basis.py",
+    "source_review_tests": "skills/ashare-financial-storytelling/tools/test_source_review.py",
+    "source_map": "skills/ashare-financial-storytelling/templates/source-map.schema.json",
+    "component_tests": "skills/ashare-financial-storytelling/tools/test_income_components.py",
+    "author_tests": "skills/ashare-financial-storytelling/tools/test_author_research.py",
+    "operating_tests": "skills/ashare-financial-storytelling/tools/test_operating_evidence.py",
+    "carry_tests": "skills/ashare-financial-storytelling/tools/test_carry_notes.py",
+    "driver_tests": "skills/ashare-financial-storytelling/tools/test_profit_drivers.py",
+    "sample_scope": "known failure regression only",
+    "reviewed_for_publication": false,
+    "economic_tests": "skills/ashare-financial-storytelling/tools/test_economic_evidence.py",
+    "scope_tests": "skills/ashare-financial-storytelling/tools/test_financial_scope.py",
+    "evidence_tests": "skills/ashare-financial-storytelling/tools/test_fin6_r14b.py",
+    "reader_history": "site/qa_reader_history.py",
+    "independent_review": "NOT_CHECKED",
+    "publication_authorized": false
+  },
   "fin6_reader_candidate": {
     "v12_regression": "skills/ashare-financial-storytelling/tools/test_fin6_v12.py",
     "v6_pending_review": "research/quality/fin6-v6.json",

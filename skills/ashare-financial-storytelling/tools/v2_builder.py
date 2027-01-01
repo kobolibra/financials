@@ -207,7 +207,7 @@ def resolve_candidate(figure, candidates):
     # Source operands and presentation groups come from the current ledger.
     # An author can choose the visual, its name, placement and interpretation.
     editable = {'id', 'nav', 'chapter', 'eyebrow', 'question', 'takeaway', 'analysis',
-                'trend', 'counter', 'identity', 'from_candidate', 'adaptive_layout'}  # presentation-only opt-ins
+                'trend', 'counter', 'identity', 'from_candidate', 'adaptive_layout', 'gain_key'}  # presentation-only opt-ins
     if figure.keys() - editable:
         raise ValueError('EXHIBIT_SOURCE_OVERRIDE ' + str(candidate_id))
     resolved = {k: v for k, v in candidates[candidate_id].items() if v not in (TODO, 'TODO？')}
@@ -667,6 +667,16 @@ def source_quotes(code, period, specs):
             if type(page) is not int or not 1 <= page <= len(document):
                 raise ValueError('SOURCE_QUOTE_INVALID_PAGE ' + key)
             original = ' '.join(document[page - 1].get_text().split())
+            if spec.get("mode") in ("passage", "quarterly_rate"):
+                from author_research import quarterly_rate
+                from fin_intake import squash
+                excerpt = squash(excerpt)
+                if len(excerpt) < 12 or squash(original).count(excerpt) != 1:
+                    raise ValueError('SOURCE_QUOTE_NOT_UNIQUE ' + key)
+                if spec["mode"] == "quarterly_rate":
+                    excerpt = quarterly_rate(original, excerpt, period)
+                quotes[key] = f'{excerpt}（原件第{page}页）'
+                continue
             if len(excerpt) < 12 or excerpt not in original:
                 raise ValueError('SOURCE_QUOTE_NOT_IN_ORIGINAL ' + key)
             quotes[key] = f'「{excerpt}」（原件第 {page} 页）'
@@ -681,6 +691,106 @@ def check_deposit_citation(article, draft):
             if isinstance(value,str) and '[quote:deposit_share]' in value:
                 if re.findall(r'第\s*(\d+)\s*页',value) != [str(source_page)]:
                     raise ValueError('DEPOSIT_SAVING_SOURCE_PAGE')
+
+
+def operating_tables(notes, ident):
+    """Only called with replayed evidence, never an editable draft table."""
+    from decimal import Decimal as D
+
+    tables = []
+
+    def add(title, labels, rows, pages):
+        tables.append(dict(title=title, labels=labels, rows=rows, pages=sorted(set(pages))))
+
+    def yi(n):
+        return f"{D(n)/10**8:,.2f}"
+
+    if ident=='cash-boundary' and 'broker_flows' in notes:
+        tables.append(notes['broker_flows'])
+    if ident == 'margin-transmission':
+        for grid in notes.get('mix', []):
+            if len(grid['rows']) < 2:
+                continue
+            rows = []
+            for x in grid['rows']:
+                a, b = map(D, x['amounts'])
+                c = x['cells']
+                rows.append(
+                    [
+                        x['label'],
+                        yi(a),
+                        yi(b),
+                        yi(a - b),
+                        c['rate'],
+                        f"{D(c['points'][:-1]):+.2f}" if 'points' in c else '未列示',
+                    ]
+                )
+            total = sum(D(x['amounts'][0]) - D(x['amounts'][1]) for x in grid['rows'])
+            scope = '与合并毛利一致' if grid['complete'] else '部分覆盖，仅计表列项目'
+            add(
+                f"按{grid['axis']} · 本期毛利 {total:,.2f} 元，{scope}",
+                [grid['axis'], '收入（亿）', '成本（亿）', '毛利（亿）', '毛利率', '同比（百分点）'],
+                rows,
+                [grid['header']],
+            )
+    bank = notes.get('bank_metrics', {})
+    if ident == 'nii-change':
+        keys = ['fin_interest_income', 'fin_interest_expense']
+        if all(k in bank for k in keys):
+            rows = []
+            for label, k in zip(['利息收入', '利息支出'], keys):
+                a, b = bank[k]['total']
+                rows.append([label, yi(b), yi(a), yi(D(a) - D(b))])
+            add(
+                '利息收付 · 亿元，支出按正额列示',
+                ['项目', *bank[keys[0]]['dates'][::-1], '增减'],
+                rows,
+                [r['page'] for k in keys for r in bank[k]['rows']],
+            )
+        if 'average' in bank:
+            avg = bank['average']
+            rows = [
+                [k, yi(v), rate + '%']
+                for k, (v, rate) in avg['values'].items()
+                if k.endswith(('贷款', '存款')) and k not in ('贷款', '存款')
+            ]
+            if not rows:
+                rows = [
+                    [k, yi(v), rate + '%']
+                    for k, (v, rate) in avg['values'].items()
+                    if k in ('生息资产', '付息负债')
+                ]
+            add(
+                avg['period'] + ' · 平均余额与利率',
+                ['项目', '平均余额（亿元）', '平均利率'],
+                rows,
+                [r['page'] for r in avg['rows']],
+            )
+    ratios = bank.get('ratios', {})
+    for group in (
+        ['roe', 'roa', 'spread', 'nim'],
+        ['efficiency', 'capital', 'tier', 'core', 'npl', 'coverage'],
+    ):
+        if ident != ('performance' if 'roe' in group else 'balances'):
+            continue
+        items = [ratios[k] for k in group if k in ratios]
+        if items:
+            rows = [
+                [
+                    i['row']['text'][0],
+                    i['values'][1] + '%',
+                    i['values'][0] + '%',
+                    f"{D(i['values'][0])-D(i['values'][1]):+.2f}",
+                ]
+                for i in items
+            ]
+            add(
+                '表列口径 · 百分比与百分点',
+                ['指标', *items[0]['dates'][::-1], '变动（百分点）'],
+                rows,
+                [i['row']['page'] for i in items],
+            )
+    return tables
 
 
 def cmd_apply(a):
@@ -714,6 +824,8 @@ def cmd_apply(a):
         if article.get('evidence_spread')=='SOURCE_BOUND_V1':
             story['evidence_spread']='SOURCE_BOUND_V1'
     C = Claims(story, ledger['facts'], ledger if offline else None)
+    tax_pages=[]
+    verified_notes = {}
     quotes = source_quotes(a.code, a.period, article.get('source_quotes', {})) if offline else {}
 
     if offline:
@@ -725,6 +837,46 @@ def cmd_apply(a):
                     a,b=(D(x.replace(',','')) for x in match.groups())
                     return b-a
                 quotes[calc]=f"{saving('deposit_paid')*100/saving('interest_paid'):.1f}%"
+            elif calc=='broker_evidence':
+                from financial_scope import broker_notes,verify
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    verify(ledger,pdf)
+                lines,grid,flows=broker_notes(ledger)
+                verified_notes['broker_flows']=flows
+                quotes.update(lines)
+                verified_notes['broker_risk']=grid
+            elif calc=='futures_notes':
+                from futures_candidate import note_copy
+                quotes.update(note_copy(ledger))
+            elif calc=='daily_interest':
+                from economic_evidence import bank_copy
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    quotes.update(bank_copy(ledger,pdf))
+            elif calc=='product_volume':
+                from disclosure_drivers import volume_copy
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    lines,proof = volume_copy(pdf,ledger)
+                    if proof!=article['product_sources']:
+                        raise ValueError("PRODUCT_ROW_EVIDENCE_DRIFT")
+                    quotes.update(lines)
+            elif calc=='profit_sensitivity':
+                from profit_drivers import explain, rank
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    moves, sources = explain(ledger,pdf,rank(ledger))
+                    if sources != article["sensitivity_sources"]:
+                        raise ValueError("PROFIT_NOTE_EVIDENCE_DRIFT")
+                    verified_notes = sources
+                    quotes.update(moves)
+            elif calc=='profit_notes':
+                from material_notes import profit_notes
+                lines,tax,tax_pages = profit_notes(ledger, include_pages=True)
+                if tax:
+                    quotes['tax_driver']=tax
+                for i,line in enumerate(lines):
+                    quotes[f'profit_note_{i}']=line
+            elif calc=='region_conflict':
+                from disclosure_drivers import conflict_copy
+                quotes[calc]=conflict_copy(ledger)
             elif calc=='acquisition':
                 from acquisition_evidence import calculate
                 for i,line in enumerate(calculate(ledger)):
@@ -736,6 +888,17 @@ def cmd_apply(a):
                 quotes[calc]=f'按两期平均毛利率，收入规模影响{scale/D(10**8):+.4f}亿元。按两期平均收入计，毛利率变化影响{rate/D(10**8):+.4f}亿元'
             else:
                 raise ValueError('UNKNOWN_SOURCE_CALCULATION')
+
+    authored=None
+    if offline and ('author_plan' in draft or 'author_research' in brief):
+        from author_research import replay
+        authored=replay(ledger,brief,draft)
+        quotes.update({'evidence_'+k:v for k,v in authored['quotes'].items()})
+        story['author_research']={k:v for k,v in brief['author_research'].items() if k!='reading'}
+        story['author_panels']=draft['author_plan']['panels']
+        if 'reader_lens' in draft['author_plan']:
+            story['reader_lens'] = draft['author_plan']['reader_lens']
+        story['author_comparisons']=draft['author_plan'].get('comparisons',{})
 
     def walk(value):
         if isinstance(value, str):
@@ -759,12 +922,77 @@ def cmd_apply(a):
         templates = {f['id']: f for f in offline_figures(ledger, capability_plan)}
     for fg in draft['new_figures']:
         fg = resolve_candidate(fg, templates)
+        # Append only pages replayed against the PDF. Never let the draft
+        # override the source fields of a ledger-derived exhibit.
+        if verified_notes:
+            cited = {q for field in TEXT for q in SOURCE_QUOTE.findall(fg.get(field, ''))}
+            for quote, key in [('profit_interest','nii'), ('profit_tax','income_tax'), ('profit_gap','summary'), ('profit_margin','margin')]:
+                if quote in cited:
+                    note = verified_notes[key]
+                    fg['note_pages'] = sorted(set(fg.get('note_pages', [])) |
+                                              set(range(note['start'], note['end']+1)))
+        if offline and ledger['issuer'].get('operating_evidence_version'):
+            if fg['family']=='comparison' and ledger['issuer']['statement_format']=='bank':
+                fg['common_scale']=True
+            tables=operating_tables(verified_notes,fg['id'])
+            if tables:
+                fg['operating_tables']=tables
+                pages={x for table in tables for x in table['pages']}
+                if fg['id']=='nii-change':
+                    ratios=verified_notes['bank_metrics'].get('ratios',{})
+                    pages.update(ratios[k]['row']['page'] for k in ('spread','nim') if k in ratios)
+                if fg['id']=='balances' and 'capital_sentence' in verified_notes['bank_metrics']:
+                    pages.add(verified_notes['bank_metrics']['capital_sentence']['page'])
+                fg['note_pages']=sorted(set(fg.get('note_pages',[]))|pages)
+        if offline and fg['id']=='disclosed-business-economics' and any(k.endswith('_move') for k in article.get('quantified_claims',{})):
+            fg['note_pages']=sorted({ledger['facts'][k]['page'] for name,c in article['quantified_claims'].items()
+                                     if name.endswith('_move') for k,_ in c['expression']})
+        if '[quote:tax_driver]' in fg.get('analysis',''):
+            fg['note_pages']=tax_pages
         if offline and fg['id']=='cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from signed_panel import cash_bases
             fg.update(cash_bases(ledger))
+        if authored:
+            refs = {q for field in TEXT for q in SOURCE_QUOTE.findall(fg.get(field, ''))}
+            pages = {spec['page'] for k, spec in article.get('source_quotes', {}).items() if k in refs}
+            if 'financing_offset' in refs:
+                from author_research import financing_offset
+                quotes['financing_offset'], cash_pages = financing_offset(ledger)
+                pages.update(cash_pages)
+            if pages:
+                fg['note_pages'] = sorted(set(fg.get('note_pages', [])) | pages)
+            if fg['id'] in draft['author_plan'].get('evidence_first',{}):
+                fg['evidence_first']=draft['author_plan']['evidence_first'][fg['id']]
+            panels=[authored['panels'][k] for k in story['author_panels'].get(fg['id'],[])]
+            if panels:
+                fg['author_panels']=panels
+                fg['note_pages']=sorted(set(fg.get('note_pages',[]))|{p for g in panels for p in g['pages']})
+            if '产品经济性' in story['author_panels'].get(fg['id'],[]):
+                if fg['family']!='income':raise ValueError('AUTHOR_PRODUCT_KIND')
+                fg['product_order']=authored['trace']['order']
         for k in TEXT:
             if k in fg:
                 fg[k] = walk(fg[k])
+        if authored and fg['family'] == 'signed_bridge':
+            from bridge_basis import basis_for, check_question
+            from source_publication import presentation_rows
+            basis = basis_for(ledger, presentation_rows(fg))
+            if basis:
+                overrides = draft['author_plan']['figures'].get(fg['id'], {})
+                try:
+                    check_question(fg['question'], basis, ledger)
+                except ValueError as exc:
+                    if 'question' in overrides or not str(exc).startswith('BRIDGE_QUESTION_BASIS'):
+                        raise
+                    # A legacy default may not express a testable premise. Never
+                    # pass it through as an assertion or rewrite an author's input.
+                    fg['question'] = '哪些项目影响了' + basis['metric'] + '的同比变动？'
+                    check_question(fg['question'], basis, ledger)
+                fg['bridge_basis'] = basis
+                fg['nav'] = basis['metric'] + '变动'
+                if basis.get('subtotal'):
+                    fg['eyebrow'] = '收入分项按贡献绝对值排序 · 再扣营业支出'
+                    fg['identity'] = '营业收入变动小计减营业支出变动等于营业利润变动，小计不重复计入。'
         if 'identity' not in fg:
             fg['identity'] = {'comparison': '按图例所列期间核对相同项目。',
                                    'signed_bridge': '起点加有符号变动等于终点。',
@@ -799,6 +1027,8 @@ def cmd_apply(a):
             require_source_coverage(ledger, story['figures'])
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
+    if offline and 'broker_risk' in verified_notes:
+        story['parent_risk']=verified_notes['broker_risk']
     story['design'] = 'EDITORIAL_V2'
     story['capability_plan'] = capability_plan  # verified from the ledger, NOT the editable draft
     story['research_evidence_gate'] = {

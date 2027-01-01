@@ -155,4 +155,224 @@ def read_tables(doc, ledger):
             match = re.search(r'^' + re.escape(row['label']) + rf'(?:/成本)?\n{a}\n{a}\n0\.00%?$', text, re.M)
             if match and '营业成本' in text[: match.start()] and '毛利' in text[: match.start()]:
                 row['zero_margin'] = match[0].replace('\n', '')
+    if ledger['issuer'].get('operating_evidence_version'):
+        for grid in operating_mix(doc, ledger):
+            if 1 < len(grid['rows']) <= 12 and not any(
+                    t['kind']=='mix' and t['axis']==grid['axis'] for t in panels):
+                panels.append(grid)
     return panels
+
+
+def mix_header(rows):
+    """Identify columns by their headers, including the printed change in points."""
+    header = list(rows[0]['text'])
+    # A wrapped YoY heading may be split by a horizontal rule. Only join
+    # matching vertical lanes and keep the original cells for replay.
+    head = rows[0]
+    if len(rows)>1 and any('比上' in x and not x.endswith('增减') for x in header):
+        lower=rows[1]
+        seen=set()
+        for j,part in enumerate(lower['text']):
+            if not part:
+                continue
+            box=lower['boxes'][j]
+            lanes=[i for i,b in enumerate(head['boxes']) if b and box and b[::2]==box[::2]]
+            if len(lanes)!=1 or lanes[0] in seen:
+                raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+            i=lanes[0]
+            if not re.fullmatch(r'(?:营业收入|营业成本|毛利率)比上年同期增减',header[i]+part):
+                raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+            seen.add(i)
+            header[i]+=part
+        if any('比上' in x and not x.endswith('增减') for x in header):
+            raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+        head=dict(head, continuation=lower)
+        rows=[head,*rows[2:]]
+    columns = {}
+    for j, label in enumerate(header):
+        for key, pattern in [
+            ('rev', r'(?:营业|主营业务)?收入'),
+            ('cost', r'(?:营业|主营业务)?成本'),
+            ('rate', r'毛利率(?:[（(]%[）)])?'),
+            ('points', r'毛利率(?:比上年同期|同比|比上年)增减(?:[（(]%[）)])?'),
+            ('growth', r'(?:营业)?收入(?:比上年同期|同比|比上年)增减(?:[（(]%[）)])?'),
+        ]:
+            if re.fullmatch(pattern, label):
+                if key in columns:
+                    raise ValueError('MIX_DUPLICATE_COLUMN')
+                columns[key] = j
+    return head,rows[1:],columns
+
+
+def mix_grid(rows, unit, ledger):
+    head,body,columns=mix_header(rows)
+    rows=[head,*body]
+    if not {'rev', 'cost', 'rate'} <= columns.keys() or not unit:
+        return []
+    scale = D(unit['scale'])
+    groups = defaultdict(list)
+    axis = None
+    for row in rows[1:]:
+        cells = row['text']
+        if any('单位：' in c or '单位:' in c or '母公司' in c for c in cells):
+            raise ValueError('MIX_SCOPE_CHANGE')
+        heading = re.fullmatch(
+            r'(?:主营业务)?(?:按|分)(行业|产品|服务|地区|区域|销售模式|渠道)(?:或服务)?(?:情况)?', ''.join(cells)
+        )
+        if heading and sum(map(bool,cells))==1:
+            axis = heading[1]
+            if axis in groups:
+                raise ValueError('MIX_DUPLICATE_AXIS')
+        elif axis and any(cells):
+            groups[axis].append(row)
+
+    def facts(k):
+        return D(ledger['facts'][k]['yuan'])
+
+    limits = [facts('rev'), facts('cogs')]
+    result = []
+    for axis, group in groups.items():
+        entries = []
+        for row in group:
+            label = ''.join(row['text'][:min(columns.values())])
+            strings = {}
+            for k,idx in columns.items():
+                box = (head.get('boxes') or [])[idx] if head.get('boxes') else None
+                if not box:
+                    strings[k] = row['text'][idx]
+                    continue
+                center = (box[0]+box[2])/2
+                matches = [i for i,b in enumerate(row['boxes']) if b and b[0]<center<b[2]]
+                if len(matches)!=1:
+                    raise ValueError('MIX_AMBIGUOUS_LANE')
+                b=row['boxes'][matches[0]]
+                if any(b[0] < (other[0]+other[2])/2 < b[2]
+                       for j in columns.values() if j!=idx and (other:=head['boxes'][j])):
+                    raise ValueError('MIX_MERGED_AMOUNT')
+                strings[k]=row['text'][matches[0]]
+            if not label or any(
+                not re.fullmatch(r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?', strings[k])
+                for k in ('rev', 'cost')
+            ):
+                break
+            money = [strings[k] for k in ('rev', 'cost')]
+            a, b = [D(x.replace(',', '')) * scale for x in money]
+            rate = strings['rate']
+            if not a or not re.fullmatch(r'-?\d+(?:\.\d+)?%', rate):
+                break
+            display = D(rate[:-1])
+            if abs((a - b) * 100 / a - display) > D(5).scaleb(display.as_tuple().exponent - 1):
+                raise ValueError('MIX_MARGIN_CONFLICT')
+            for k in ('points', 'growth'):
+                if not re.fullmatch(r'[+-]?\d+(?:\.\d+)?%', strings.get(k, '')):
+                    strings.pop(k, None)
+            entries.append(
+                dict(
+                    label=label,
+                    page=row['page'],
+                    amounts=[str(a), str(b)],
+                    printed=money,
+                    grid=row,
+                    cells=strings,
+                )
+            )
+        else:
+            total = entries.pop() if entries and entries[-1]['label'] in ('合计', '小计') else None
+            if not entries or any(r['label'] in ('小计', '合计') for r in entries):
+                continue
+            sums = [sum(D(x['amounts'][i]) for x in entries) for i in range(2)]
+            if (
+                len(set(x['label'] for x in entries)) != len(entries)
+                or any(x > y for x, y in zip(sums, limits))
+                or (total and sums != list(map(D, total['amounts'])))
+                or (sums[0] == limits[0] and sums[1] != limits[1])
+            ):
+                raise ValueError('MIX_CLOSURE')
+            result.append(
+                dict(
+                    kind='mix',
+                    axis=axis,
+                    rows=entries,
+                    unit='元',
+                    declaration=unit,
+                    header=rows[0]['page'],
+                    columns=columns,
+                    head=rows[0],
+                    total=total,
+                    complete=sums == limits,
+                    scope='consolidated' if sums == limits else 'partial',
+                    period=ledger['issuer']['fiscal_period'],
+                    sha=ledger['issuer']['filing_sha256'],
+                )
+            )
+    return result
+
+
+def operating_mix(doc, ledger):
+    from table_evidence import ruled, money_header
+    from fin_intake import squash
+
+    issuer = ledger['issuer']
+    if issuer.get('restatement_review_required') or not {'rev', 'cogs'} <= ledger['facts'].keys():
+        return []
+    mixes = []
+    for i in range(min(len(doc), ledger['facts']['rev']['page'] - 1)):
+        page = doc[i]
+        text = squash(page.get_text())
+        if (
+            '毛利率' not in text
+            or '成本' not in text
+            or not re.search('分产品|分地区|分行业|按产品|按地区|分渠道', text)
+        ):
+            continue
+        for prefix, rows in ruled(page):
+            if '母公司' in prefix[-60:]:
+                continue
+            unit = money_header(prefix)
+            if not unit or not re.search('同比|比上', ''.join(rows[0]['text'])):
+                continue
+            if re.search(r'20\d\d年', prefix) and issuer['fiscal_period'][:4] + '年' not in prefix:
+                continue
+            try:
+                grids=mix_grid(rows,unit,ledger)
+            except ValueError as error:
+                if str(error) not in {"MIX_WRAPPED_HEADER_DRIFT","MIX_AMBIGUOUS_LANE","MIX_MERGED_AMOUNT","MIX_DUPLICATE_COLUMN"}:
+                    raise
+                issue=dict(page=i+1,code=str(error),omitted="operating_mix")
+                if issue not in ledger.setdefault("optional_issues",[]):
+                    ledger["optional_issues"].append(issue)
+                continue
+            for grid in grids:
+                if any(m['axis'] == grid['axis'] for m in mixes):
+                    raise ValueError('MIX_AMBIGUOUS_TABLE')
+                mixes.append(grid)
+    return mixes
+
+
+def operating_context(doc, ledger):
+    """Use management's own clauses only. No earnings estimate for named initiatives."""
+    from fin_intake import squash
+
+    traces = []
+    for no in range(1, ledger['facts']['rev']['page']):
+        text = squash(doc[no - 1].get_text())
+        for sentence in re.split('[。；]', text):
+            parts = sentence.split('，')
+            if not re.search('公司|本集团', sentence) or len(parts) < 2:
+                continue
+            for i, part in enumerate(parts):
+                if not re.search('公司.*(?:拓展|布局|开发|交付|产品获得)', part) or re.search(
+                    '预计|拟|截至|[％%]', part
+                ):
+                    continue
+                nearby = '，'.join(parts[i : i + 3])
+                if not re.search('客户开发|客户验证|批量交付|产线爬坡|产品布局', nearby):
+                    continue
+                start = nearby.find('公司')
+                if start > 0 and nearby[start - 1] not in '，、时外':
+                    continue
+                clause = nearby[start:]
+                if len(clause) > 96 or re.search(r'\d|子公司|参股公司', clause):
+                    continue
+                traces.append(dict(page=no, raw=clause, start=text.index(clause)))
+    return traces[:3]
