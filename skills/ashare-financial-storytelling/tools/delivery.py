@@ -137,7 +137,7 @@ def deliver(base, ledger, opportunities, *, formal=False):
             from delivery_audit import filing_cover
             if not filing_cover(doc, issuer['code'], issuer['name'], issuer['fiscal_period']):
                 raise ValueError('BANK_SOURCE_COVER')
-            if plan['sector_route'] in ('trust','financial_group'):
+            if plan['sector_route'] in ('trust','financial_group','securities'):
                 from financial_scope import compile_finance
                 brief,draft=compile_finance(ledger,wb,doc)
             elif plan['sector_route']=='futures':

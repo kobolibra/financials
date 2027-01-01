@@ -748,6 +748,22 @@ def apply_disclosures(ledger, draft, quotes):
                 WC[key]
                 + "同比贡献 {{lead_driver}} 亿元。固定该项后，经营现金同比变动 {{lead_excluding}} 亿元。"
             )
+            if key == "operating_ap_change" and total - v < 0:
+                focus["counter"] = (
+                    "经营性应付调节包含采购等往来的结算时点变化，不能据此认定付款周期延长。"
+                    "若后续集中支付，现金改善可能回吐。"
+                )
+                article["thesis"].update(
+                    title="若经营性应付调节不变，现金还能改善吗？",
+                    body="经营性应付调节同比贡献 {{lead_driver}} 亿元。仅将该项固定在上年同期，"
+                         "经营现金同比变动为 {{lead_excluding}} 亿元。" + focus["counter"],
+                )
+                article["deck"] = (
+                    "经营现金同比增加 {{lead_conversion_total}} 亿元，合并净利润同比变动 "
+                    "{{lead_conversion_profit}} 亿元。经营性应付调节贡献 {{lead_driver}} 亿元，"
+                    "超过三项营运资金合计贡献的 {{lead_conversion_wc}} 亿元。"
+                    if v > sum(x[1] for x in moves) else article["deck"]
+                )
     if focus and quotes.get("profit_gap"):
         focus["counter"] = "[quote:profit_gap]"
 
@@ -808,7 +824,7 @@ def apply_operations(ledger, draft, quotes, figures):
             + q('segment')
             + q('geography'),
             counter=q('precision'),
-            trend='产品和地区是同一笔收入的两种划分。缺少上期分项成本原值时，不能把毛利增量分配到各项。',
+            trend='下期对照各项收入和毛利率，看销售规模与单位盈利能否同步改善。缺上期分项成本原值时，不按舍入的增速倒推。',
         )
         if q('initiatives'):
             article['essays'].append(
@@ -913,6 +929,21 @@ def operating_readout(doc, ledger, quotes, evidence):
             return
         evidence['mix'] = tables
         for tab in tables:
+            if tab['axis'] in ('产品','服务'):
+                lines = [x for x in tab['rows'] if {'growth','points'} <= x['cells'].keys()]
+                def points(x):
+                    return D(x['cells']['points'][:-1])
+                if lines and min(map(points,lines)) < 0 < max(map(points,lines)):
+                    def describe(x):
+                        c=x['cells']
+                        verb='上升' if points(x)>0 else '下降'
+                        return (f"{x['label']}收入同比{c['growth']}，毛利率{verb}"
+                                f"{abs(points(x))}个百分点至{c['rate']}")
+                    positives=max(lines,key=points)
+                    negatives=min(lines,key=points)
+                    scope='' if tab['complete'] else '表列项目只覆盖部分业务。'
+                    quotes['profit_segment']=describe(positives)+'；'+describe(negatives)+'。'+scope
+                    continue
             if not tab['complete']:
                 continue
             if (

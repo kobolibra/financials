@@ -126,6 +126,8 @@ CANON = [
     ('fee_expense', 'is', r'^手续费及佣金支出$', None),
     ('fee_net', 'is', r'^(手续费及佣金净收入|净手续费及佣金收入|手续费及佣金收入净额)$', None),
     ('brokerage_fee', 'is', r'^经纪业务手续费净收入$', None),
+    ('underwriting_fee', 'is', r'^投资银行业务手续费净收入$', None),
+    ('asset_management_fee', 'is', r'^资产管理业务手续费净收入$', None),
     ('other_business_rev', 'is', r'^其他业务收入$', None),
     ('surrender', 'is', r'^退保金$', None),
     ('claims_net', 'is', r'^赔付支出净额$', None),

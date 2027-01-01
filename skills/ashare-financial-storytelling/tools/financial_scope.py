@@ -6,7 +6,7 @@ import re
 import analysis_workbook as aw
 import research_capabilities as rc
 
-ROUTES = ("trust", "financial_group")
+ROUTES = ("trust", "financial_group", "securities")
 MIX = {
     "rev": "营业收入",
     "fin_interest_income": "利息收入",
@@ -52,7 +52,9 @@ def verify(ledger, doc):
     marker = ledger.get("financial_scope")
     if marker:
         pages = {p.number + 1: p.get_text() for p in doc} if marker["model"] == "trust" else {}
-        if marker != identify(ledger, pages):
+        if marker != (
+            securities_scope(ledger, doc) if marker["model"] == "securities" else identify(ledger, pages)
+        ):
             raise ValueError("FINANCIAL_SCOPE_SOURCE_DRIFT")
         components(ledger)
 
@@ -62,6 +64,8 @@ def components(ledger):
 
     marker, facts = ledger["financial_scope"], ledger["facts"]
     book = aw.Book(ledger)
+    if marker["model"] == "securities":
+        return securities_components(ledger)
     trust = marker["model"] == "trust"
     if trust:
         if (
@@ -121,6 +125,20 @@ def components(ledger):
 def questions(ledger):
     target, rows = components(ledger)
     parts = [k for k, _, _ in rows]
+    if ledger["financial_scope"]["model"] == "securities":
+        return [
+            ("哪类服务带动净手续费变化？", ["fee_net", *(k for k, _ in FEES)]),
+            ("手续费能解释全部收入变化吗？", [target, *parts]),
+            (
+                "营业收入怎样传导到归母利润？",
+                [target, "opex_total", "admin_fin", "operating_profit", "parent_net"],
+            ),
+            ("经纪与回购资金如何影响经营现金？", ["cfo", *cash_keys(ledger)]),
+            ("投资与估值的变化能否相互抵消？", ["investment_income", "fair_value"]),
+            ("新增手续费能否覆盖管理费增量？", ["fee_net", "admin_fin"]),
+            ("投资收益能否等同于自营交易收益？", ["investment_income"]),
+            ("下期如何判断收入改善能否延续？", [target, *parts]),
+        ]
     trust = target == "operating_profit"
     return [
         (
@@ -203,15 +221,19 @@ def exhibits(ledger, wb):
             pairs=[[text, k + "_prior", k] for k, text in lines],
         )
 
-    scope = compare(
-        "scope",
-        "收入范围",
-        (
-            [("rev", "营业收入"), ("nii", "利息净收入"), ("fee_net", "手续费及佣金净收入")]
-            if trust
-            else [("total_rev", label)] + [(k, n) for k, n, _ in rows]
-        ),
-    )
+    broker = ledger["financial_scope"]["model"] == "securities"
+    if broker:
+        scope = compare("scope", "收费业务", [("fee_net", "净手续费合计"), *FEES])
+    else:
+        scope = compare(
+            "scope",
+            "收入范围",
+            (
+                [("rev", "营业收入"), ("nii", "利息净收入"), ("fee_net", "手续费及佣金净收入")]
+                if trust
+                else [("total_rev", label)] + [(k, n) for k, n, _ in rows]
+            ),
+        )
     if trust:
         scope["note_pages"] = [ledger["financial_scope"]["page"]]
     bridge = [["上期" + label, target + "_prior", "start"]]
@@ -220,7 +242,7 @@ def exhibits(ledger, wb):
     bridge.append(["本期" + label, target, "total"])
     cash = [("net_profit", "合并净利润"), ("cfo", "经营现金净额")]
     cash.extend((k, ledger["facts"][k]["label"]) for k in CASH if rc.pair_ok(ledger, k))
-    return [
+    result = [
         scope,
         dict(
             id="scope-change",
@@ -240,6 +262,48 @@ def exhibits(ledger, wb):
             ],
         ),
         compare("cash-boundary", "资金性质", cash),
+    ]
+    if broker:
+        result[2] = compare(
+            "attribution",
+            "支出与利润",
+            [
+                ("opex_total", "营业总支出"),
+                ("admin_fin", "业务及管理费"),
+                ("operating_profit", "营业利润"),
+                ("parent_net", "归母净利润"),
+            ],
+        )
+        result[3] = compare(
+            "cash-boundary",
+            "客户与回购资金",
+            [("cfo", "经营现金净额")] + [(k, ledger["facts"][k]["label"]) for k in cash_keys(ledger)],
+        )
+        result.append(
+            compare(
+                "markets",
+                "投资与估值",
+                [
+                    (k, n)
+                    for k, n in [
+                        ("investment_income", "投资收益"),
+                        ("fair_value", "公允价值变动"),
+                        ("fx_gain", "汇兑损益"),
+                    ]
+                    if rc.pair_ok(ledger, k)
+                ],
+            )
+        )
+        marker = ledger["financial_scope"]
+        result[2]["note_pages"] = [marker["risk"]["header"]["page"]]
+        if marker.get("quarter"):
+            result[1]["note_pages"] = [marker["quarter"]["header"]["page"]]
+    return result
+
+
+def cash_keys(ledger):
+    return [
+        k for k in ("fincf_brokerage_in", "fincf_repo_in", "fincf_interest_fee_in") if rc.pair_ok(ledger, k)
     ]
 
 
@@ -305,7 +369,16 @@ def compile_finance(ledger, wb, doc):
     alternative = "同时核对" + rival["name"] + "的变化，避免把合并变化全部归给" + name + "。"
     title = qs[1][0]
     answer = contribution(driver) + "，" + contribution(rival) + "。"
-    if trust:
+    broker = ledger["financial_scope"]["model"] == "securities"
+    if broker:
+        copy = securities_copy(ledger, claims)
+        head, basis, limit = copy[0]
+        answer = copy[1][1]
+        challenge = copy[4][1]
+        money = copy[3][1]
+        alternative = copy[4][2]
+        test += "再看经纪费收入和风险资本准备的变化，检验收费增长能否跟上风险占用。"
+    elif trust:
         basis = "合并利润表列示固有及中介业务损益，未把受托资产规模计入合并收入。"
         head = "利息净收入同比 [d:nii] 亿元，手续费及佣金净收入同比 [d:fee_net] 亿元。"
         limit = "净手续费可能含不同类型的服务，不能全部归给受托业务。"
@@ -355,16 +428,20 @@ def compile_finance(ledger, wb, doc):
                 + k
                 + "] 亿元，缺可比列，不求同比。"
             )
-    copy = [
-        (head, basis, limit),
-        (label + "同比 [d:" + target + "] 亿元。", answer, challenge),
-        (
-            "合并净利润 [y:net_profit] 亿元，归母净利润 [y:parent_net] 亿元。",
-            "营业利润同比 [d:operating_profit] 亿元，税前利润同比 [d:pretax] 亿元，归母同比 [d:parent_net] 亿元。",
-            "营业外项目、所得税和少数股东损益影响不同层次，不将税前贡献直接作为归母贡献。",
-        ),
-        ("合并经营现金净额 [y:cfo] 亿元。", money, "资金收付和利润确认时点不同，净流入也未必可以分配。"),
-    ]
+    copy = (
+        copy
+        if broker
+        else [
+            (head, basis, limit),
+            (label + "同比 [d:" + target + "] 亿元。", answer, challenge),
+            (
+                "合并净利润 [y:net_profit] 亿元，归母净利润 [y:parent_net] 亿元。",
+                "营业利润同比 [d:operating_profit] 亿元，税前利润同比 [d:pretax] 亿元，归母同比 [d:parent_net] 亿元。",
+                "营业外项目、所得税和少数股东损益影响不同层次，不将税前贡献直接作为归母贡献。",
+            ),
+            ("合并经营现金净额 [y:cfo] 亿元。", money, "资金收付和利润确认时点不同，净流入也未必可以分配。"),
+        ]
+    )
     thesis = dict(
         id="profit",
         question=title,
@@ -388,6 +465,8 @@ def compile_finance(ledger, wb, doc):
         ),
     )
     answers = [head, answer, copy[2][1], money, challenge, limit, alternative, test]
+    if broker:
+        answers = [head, answer, copy[2][1], money, challenge, copy[2][0], alternative, test]
     brief = aw.brief_draft(ledger, wb, limit=0)
     brief.update(
         status="OFFLINE_RESEARCH",
@@ -434,7 +513,11 @@ def compile_finance(ledger, wb, doc):
         new_figures=figures,
         order=[f["id"] for f in figures],
         roles={f["id"]: "primary" if i == 0 else "secondary" for i, f in enumerate(figures)},
-        glance=[head, challenge, copy[3][0] + money],
+        glance=(
+            [head, "[quote:broker_period]", "[quote:broker_capital]"]
+            if broker
+            else [head, challenge, copy[3][0] + money]
+        ),
     )
     draft["article"].update(
         evidence_spread="SOURCE_BOUND_V1",
@@ -449,7 +532,9 @@ def compile_finance(ledger, wb, doc):
                 context="同比 [d:" + k + "] 亿元",
             )
             for k in (
-                ("rev", "operating_profit", "parent_net") if trust else ("total_rev", "rev", "parent_net")
+                ("rev", "operating_profit", "parent_net")
+                if trust
+                else ("total_rev", "fee_net" if broker else "rev", "parent_net")
             )
         ],
         essays=[
@@ -476,4 +561,349 @@ def compile_finance(ledger, wb, doc):
             )
         ],
     )
+    if broker:
+        draft["article"].update(
+            calculations=["broker_evidence"],
+            thesis=dict(title="收入增长有多依赖估值变化？", body="[quote:broker_flip]"),
+            essays=[
+                dict(
+                    id="challenge",
+                    eyebrow="下期检验",
+                    title="怎样区分规模增长和费率变化？",
+                    paragraphs=[
+                        "替代解释是收费标准或业务结构改变。把经纪收入与客户成交额、投行收入与承销规模、资管收入与平均管理规模分别比较。若规模增长但收入下降，再按业务组合和收费标准排查。",
+                        "下一期若汇兑与估值仍大幅反向，先找同一组合的风险敞口和对冲披露，再判断能否抵消。",
+                    ],
+                )
+            ],
+        )
+        draft["article"]["notes"][2]["pages"].extend(figures[2]["note_pages"])
+        draft["article"]["notes"][1]["pages"].extend(figures[1].get("note_pages", []))
+        for fig, trend in zip(
+            figures,
+            [
+                limit,
+                test,
+                "对照风险资本准备与净资本的增幅，区分资本补充和风险占用。",
+                "复核客户净存入与回购到期后资金的变化。",
+                "把交易处置、持有估值与汇率变化分开跟踪。",
+            ],
+        ):
+            fig["trend"] = trend
+        figures[0]["trend"] = "下期对照客户成交、承销项目和管理规模，分别检验三条收费线。"
+        figures[1]["identity"] = "从零起算，只累计顶层项目的同比贡献。手续费子项已含在净额中。"
+        figures[2]["eyebrow"] = "合并利润表 · 下表单列母公司风险指标"
+        figures[2][
+            "identity"
+        ] = "营业总收入减营业总支出等于营业利润。风险覆盖率另按母公司净资本除以各项风险资本准备之和复核。"
     return brief, draft
+
+
+FEES = [("brokerage_fee", "经纪"), ("underwriting_fee", "投行"), ("asset_management_fee", "资管")]
+RISKS = ("净资本", "各项风险资本准备之和", "风险覆盖率", "资本杠杆率", "流动性覆盖率", "净稳定资金率")
+
+
+def capital_rows(rows, scale, prefix):
+    result = {}
+    for row in rows[1:]:
+        name, *cells = row["text"]
+        key = re.sub(r"[（(]%[）)]$", "", name)
+        if key not in RISKS:
+            continue
+        ratio = key not in RISKS[:2]
+        if (
+            key in result
+            or ("%" in name) != ratio
+            or len(cells) != 2
+            or not all(re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?", x) for x in cells)
+        ):
+            raise ValueError("SECURITIES_RISK_CELL " + key)
+        values = [str(D(x.replace(",", "")) * (1 if ratio else scale)) for x in cells]
+        result[key] = dict(row=row, values=values, unit="%" if ratio else "元")
+    if not set(RISKS) <= result.keys():
+        raise ValueError("SECURITIES_PARENT_METRICS_MISSING")
+    for i in (0, 1):
+        capital, risk, cover = [D(result[k]["values"][i]) for k in RISKS[:3]]
+        if risk <= 0 or abs(capital * 100 / risk - cover) > D(5).scaleb(cover.as_tuple().exponent - 1):
+            raise ValueError("SECURITIES_COVERAGE_DRIFT")
+    return dict(scope="parent", heading=prefix[-46:], header=rows[0], metrics=result)
+
+
+def securities_scope(ledger, doc):
+    from table_evidence import ruled
+    from statement_extract import unit_of
+
+    f, issuer = ledger["facts"], ledger["issuer"]
+    basis = rc.periods(issuer)
+    if not basis or not rc.pair_ok(ledger, "total_rev") or not f["total_rev"].get("page"):
+        raise ValueError("SECURITIES_TOTAL_UNPROVEN")
+    marker = dict(
+        model="securities", sha=issuer["filing_sha256"], dates=[basis["stock_current"], basis["stock_prior"]]
+    )
+    for i in range(f["total_rev"]["page"] - 1):
+        pg = doc[i]
+        text = re.sub(r"\s+", "", pg.get_text())
+        if "风险覆盖率" not in text and "年初至报告期末" not in text:
+            continue
+        for prefix, rows in ruled(pg):
+            h = rows[0]["text"]
+            scale = unit_of(prefix[-30:], strict=False)
+            if not scale or "外币" in prefix[-30:]:
+                continue
+            if (
+                len(h) == 3
+                and h[1] in ("本报告期末", "期末", "本期末")
+                and h[2] in ("上年度末", "上年末")
+                and re.search(r"母公司(?:的|口径)?净资本及风险控制指标[^。]{0,32}$", prefix)
+            ):
+                if "risk" in marker:
+                    raise ValueError("SECURITIES_MULTIPLE_RISK_TABLES")
+                marker["risk"] = capital_rows(rows, scale, prefix)
+            if (
+                len(h) == 5
+                and h[1] == "本报告期"
+                and h[3] == "年初至报告期末"
+                and h[2].startswith("本报告期比上年同期")
+                and h[4].startswith("年初至报告期末比上年同期")
+                and all("%" in h[j] for j in (2, 4))
+                and issuer["fiscal_period"].endswith("9M")
+                and "母公司" not in prefix[-50:]
+            ):
+                for row in rows[1:]:
+                    if row["text"][0] not in ("营业收入", "营业总收入"):
+                        continue
+                    _, single, growth, ytd, change = row["text"]
+                    prior = D(f["total_rev_prior"]["yuan"])
+                    amount = D(f["total_rev"]["yuan"])
+                    if (
+                        "quarter" in marker
+                        or prior <= 0
+                        or D(ytd.replace(",", "")) * scale != amount
+                        or not all(re.fullmatch(r"[+-]?\d+(\.\d+)?%?", x) for x in (growth, change))
+                        or abs((amount / prior - 1) * 100 - D(change.rstrip("%"))) > D(".005")
+                    ):
+                        raise ValueError("SECURITIES_QUARTER_CONFLICT")
+                    marker["quarter"] = dict(
+                        row=row,
+                        header=rows[0],
+                        scale=str(scale),
+                        yuan=str(D(single.replace(",", "")) * scale),
+                    )
+    if "risk" not in marker:
+        raise ValueError("SECURITIES_PARENT_CAPITAL_UNPROVEN")
+    return marker
+
+
+def securities_components(ledger):
+    from sector_analysis import BANK_LINES
+
+    f, scope = ledger["facts"], ledger["financial_scope"]
+    if (
+        ledger["issuer"].get("statement_format") != "securities"
+        or scope.get("sha") != ledger["source"]["original_bytes_sha256"]
+        or scope.get("sha") != ledger["issuer"].get("filing_sha256")
+        or scope.get("risk", {}).get("scope") != "parent"
+        or not set(RISKS) <= scope["risk"].get("metrics", {}).keys()
+    ):
+        raise ValueError("SECURITIES_SCOPE_UNPROVEN")
+    lines = BANK_LINES + [("hedge_gain", "套期损益")]
+    rows = [(k, name, 1) for k, name in lines if k in f or k + "_prior" in f]
+    required = {
+        "total_rev",
+        "nii",
+        "fin_interest_income",
+        "fin_interest_expense",
+        "fee_net",
+        "investment_income",
+        "fair_value",
+        "opex_total",
+        "admin_fin",
+        "operating_profit",
+        "pretax",
+        "net_profit",
+        "parent_net",
+        "cfo",
+        *(k for k, _ in FEES),
+        *(k for k, _, _ in rows),
+    }
+    if "nci" in f or "nci_prior" in f:
+        required.add("nci")
+    for key in required:
+        if not rc.pair_ok(ledger, key) or any(
+            f[key + s].get("classification") != "DISCLOSED"
+            or f[key + s].get("source_sha256") != scope.get("sha")
+            or f[key + s].get("table") != ("合并现金流量表" if key == "cfo" else "合并利润表")
+            for s in ("", "_prior")
+        ):
+            raise ValueError("SECURITIES_PAIR_UNPROVEN " + key)
+    for suffix in ("", "_prior"):
+
+        def value(k):
+            return D(f[k + suffix]["yuan"])
+
+        if (
+            sum(value(k) for k, _, _ in rows) != value("total_rev")
+            or value("fin_interest_income") - value("fin_interest_expense") != value("nii")
+            or value("total_rev") - value("opex_total") != value("operating_profit")
+            or value("net_profit") - value("parent_net") != (value("nci") if "nci" in required else D(0))
+        ):
+            raise ValueError("SECURITIES_STATEMENT_RESIDUAL")
+
+        def pos(key):
+            fact = f[key + suffix]
+            if not fact.get("page") or not fact["source_cells"][0].get("bbox"):
+                raise ValueError("SECURITIES_SOURCE_POSITION")
+            return (fact["page"], fact["source_cells"][0]["bbox"][1])
+
+        top = pos("fee_net")
+        end = pos("opex_total")
+        if top >= end or not all(top < pos(k) < end for k, _ in FEES):
+            raise ValueError("SECURITIES_FEE_HIERARCHY")
+        if any(top < pos(k) <= max(pos(child) for child, _ in FEES) for k, _, _ in rows):
+            raise ValueError("SECURITIES_FEE_PARENT_CHANGED")
+    return "total_rev", rows
+
+
+def securities_copy(ledger, claims):
+    book = aw.Book(ledger)
+
+    def delta(k):
+        a, b = book.pair(k)
+        return a - b
+
+    def movement(key, terms):
+        claims[key] = dict(
+            expression=[
+                [k + suffix, sign * m] for k, sign in terms for suffix, m in (("", 1), ("_prior", -1))
+            ],
+            scale=100000000,
+            decimals=2,
+            signed=True,
+        )
+        return "{{" + key + "}} 亿元"
+
+    fee = delta("fee_net")
+    ranked = sorted(FEES, key=lambda item: -abs(delta(item[0])))
+    parts = "、".join(name + " [d:" + k + "]" for k, name in ranked)
+    remain = movement("unassigned_fees", [("fee_net", 1)] + [(k, -1) for k, _ in FEES])
+    fixed = movement("flat_fees", [("total_rev", 1), ("fee_net", -1)])
+    after = delta("total_rev") - fee
+    verdict = (
+        "方向反转"
+        if after * delta("total_rev") < 0
+        else "仍有增长" if after > 0 else "仍有下降" if after < 0 else "恰好持平"
+    )
+    spread = movement("fee_vs_admin", [("fee_net", 1), ("admin_fin", -1)])
+    markets = [("investment_income", 1), ("fair_value", 1)]
+    investment = movement("combined_result", markets)
+    fx = (
+        "汇兑损益变动 [d:fx_gain] 亿元，三项合计变动"
+        + movement("market_fx", markets + [("fx_gain", 1)])
+        + "。"
+        if book.pair("fx_gain")
+        else ""
+    )
+    cash = "；".join(ledger["facts"][k]["label"] + "同比 [d:" + k + "] 亿元" for k in cash_keys(ledger))
+    if book.pair("fincf_brokerage_in"):
+        cash += "。扣除两期代理买卖证券净流入后，经营现金同比变动" + movement(
+            "cash_without_clients", [("cfo", 1), ("fincf_brokerage_in", -1)]
+        )
+    associate = (
+        "其中联营和合营企业投资收益同比 [d:associate_income] 亿元，已经包含在投资收益内。"
+        if book.pair("associate_income")
+        else ""
+    )
+    return [
+        (
+            "合并手续费及佣金净收入同比 [d:fee_net] 亿元。",
+            "三项业务按变动绝对额排序（亿元）：" + parts + "。其余未拆净手续费变动" + remain + "。",
+            "经纪、投行和资管是合计中的分项。不能据净收入变化单独判断费率或交易量。",
+        ),
+        (
+            "合并营业总收入同比 [d:total_rev] 亿元。",
+            "若净手续费维持上年同期水平，营业总收入同比变动" + fixed + "，" + verdict + "。",
+            "[quote:broker_period]",
+        ),
+        (
+            "净手续费增量减去业务及管理费增量为" + spread + "。",
+            "营业总支出同比 [d:opex_total] 亿元，其中业务及管理费 [d:admin_fin] 亿元。"
+            "营业利润同比 [d:operating_profit] 亿元，归母净利润同比 [d:parent_net] 亿元。",
+            "管理费用于多种业务，比较增量不等于核算手续费业务利润。[quote:broker_capital]",
+        ),
+        (
+            "经营活动现金流量净额 [y:cfo] 亿元，同比 [d:cfo] 亿元。",
+            (cash or "原表未取得代理买卖证券及回购的可比净流入，不能剥离客户资金") + "。",
+            "经纪客户资金和回购资金有不同的偿付义务，剔除单项后的现金仍非自由现金。",
+        ),
+        (
+            "投资收益同比 [d:investment_income] 亿元，公允价值变动损益同比 [d:fair_value] 亿元。",
+            "投资收益和公允价值变动合计同比" + investment + "。" + fx,
+            associate + "没有逐笔头寸和对冲关系，无法把估值变化、汇兑或处置收益直接认作自营交易回报。",
+        ),
+    ]
+
+
+def broker_notes(ledger):
+    m = ledger["financial_scope"]
+    risk = m["risk"]
+    data = risk["metrics"]
+
+    def values(k):
+        return tuple(map(D, data[k]["values"]))
+
+    def ratio(k):
+        now, old = values(k)
+        return f"{k}从{old}%变为{now}%"
+
+    rows = []
+    for k in RISKS:
+        now, old = values(k)
+        amount = data[k]["unit"] == "元"
+        unit = "亿元" if amount else "%"
+        rows.append([k + "（" + unit + "）", *[f"{v/(10**8 if amount else 1):,.2f}" for v in (old, now)]])
+    grid = dict(
+        title="母公司监管口径 · 与上年末比较",
+        labels=["项目", *m["dates"][::-1]],
+        rows=rows,
+        pages=[risk["header"]["page"]],
+    )
+
+    def growth(k):
+        now, old = values(k)
+        return f"{(now/old-1)*100:+.2f}%" if old else "基期为零，增幅不可比"
+
+    cap = (
+        "母公司净资本较上年末变动"
+        + growth("净资本")
+        + "，风险资本准备合计变动"
+        + growth("各项风险资本准备之和")
+        + "。"
+        + ratio("风险覆盖率")
+        + "，"
+        + ratio("流动性覆盖率")
+        + "。"
+    )
+    q = m.get("quarter")
+    period = "按合并利润表本期累计对上年同期。"
+    if q:
+        _, _, single, _, ytd = q["row"]["text"]
+        period = (
+            f"第三季度单季收入{D(q['yuan'])/10**8:.2f}亿元，同比{single.rstrip('%')}%；"
+            f"前三季度累计同比{ytd.rstrip('%')}%。下文收入归因只解释累计变化。"
+        )
+    book = aw.Book(ledger)
+
+    def change(key):
+        a, b = book.pair(key)
+        return a - b
+
+    rev = change("total_rev")
+    mark = change("fair_value")
+    fixed = rev - mark
+    flip = (
+        f"公允价值变动损益同比贡献{mark/10**8:+.2f}亿元。若仅该项维持上年同期水平，"
+        f"营业总收入同比变动{fixed/10**8:+.2f}亿元，"
+        + ("增减方向反转。" if fixed * rev < 0 else "两期收入相同。" if not fixed else "仍需对照其他贡献。")
+        + "固定估值与固定手续费是两次独立测算，不能相加。"
+    )
+    return dict(broker_period=period, broker_capital=cap, broker_flip=flip), grid

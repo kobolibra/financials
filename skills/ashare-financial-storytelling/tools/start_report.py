@@ -196,8 +196,10 @@ def prepare(args, require_source_coverage):
     if not require_source_coverage:
         ledger['issuer'].pop('fact_schema', None)  # frozen pre-contract replays stay legacy ledgers
     (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
+    extracted = False
     try:
         intake.cmd_auto(dossier)
+        extracted = True
     finally:
         ledger = json.loads((base / 'source-ledger.json').read_text())
         pages = {int(p.stem[1:]): re.sub(r'\s+', '', p.read_text(encoding='utf-8'))
@@ -213,6 +215,13 @@ def prepare(args, require_source_coverage):
             else:
                 ledger['issuer'].pop('business_text_signals', None)
             (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
+        # Bind regulated scope before the single capability snapshot consumed by
+        # discovery, workbook and delivery. A later enrichment leaves a stale block.
+        if extracted and args.deliver and args.formal and ledger['issuer'].get('statement_format') == 'securities':
+            from financial_scope import securities_scope
+            with intake.pymupdf().open(intake.ROOT/ledger['source']['source_path']) as doc:
+                ledger['financial_scope']=securities_scope(ledger, doc)
+            (base / 'source-ledger.json').write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         plan = builder.rc.assess(ledger)
         opportunities = discovery.build_index(base, plan, ledger['source']['physical_pages_observed'])
         (base / discovery.INDEX_FILE).write_text(

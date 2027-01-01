@@ -178,7 +178,7 @@ def check_questions(ledger, brief):
             'Q5': {'nii', 'fin_interest_expense', 'fin_interest_income', 'average_earning_assets'},
             'Q6': {'loans', 'deposits'}, 'Q7': {'equity', 'capital_adequacy', 'risk_weighted_assets'}}
     anchors_by_sector = {'bank':bank,'industrial':industrial}
-    if brief['sector_route'] in ('trust','financial_group','futures'):
+    if brief['sector_route'] in ('trust','financial_group','securities','futures'):
         if brief['sector_route']=='futures':
             from futures_candidate import QUESTIONS as questions
         else:

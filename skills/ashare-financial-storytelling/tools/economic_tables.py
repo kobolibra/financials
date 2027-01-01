@@ -165,7 +165,21 @@ def read_tables(doc, ledger):
 
 def mix_grid(rows, unit, ledger):
     """Identify columns by their headers, including the printed change in points."""
-    header = rows[0]['text']
+    header = list(rows[0]['text'])
+    # A wrapped YoY heading may be split by a horizontal rule. Only join
+    # matching vertical lanes and keep the original cells for replay.
+    head = rows[0]
+    if len(rows)>1 and any(x.endswith('比上') for x in header):
+        lower=rows[1]
+        for i,part in enumerate(lower['text']):
+            if not part:
+                continue
+            if not (header[i].endswith('比上') and part.startswith('年') and
+                    lower['boxes'][i][::2]==head['boxes'][i][::2]):
+                raise ValueError('MIX_WRAPPED_HEADER_DRIFT')
+            header[i]+=part
+        head=dict(head, continuation=lower)
+        rows=[head,*rows[2:]]
     columns = {}
     for j, label in enumerate(header):
         for key, pattern in [
@@ -184,14 +198,14 @@ def mix_grid(rows, unit, ledger):
     scale = D(unit['scale'])
     groups = defaultdict(list)
     axis = None
-    for row in rows:
+    for row in rows[1:]:
         cells = row['text']
         if any('单位：' in c or '单位:' in c or '母公司' in c for c in cells):
             raise ValueError('MIX_SCOPE_CHANGE')
         heading = re.fullmatch(
-            r'(?:主营业务)?(?:按|分)(行业|产品|地区|区域|销售模式|渠道)(?:情况)?', cells[0]
+            r'(?:主营业务)?(?:按|分)(行业|产品|服务|地区|区域|销售模式|渠道)(?:或服务)?(?:情况)?', ''.join(cells)
         )
-        if heading and not any(cells[1:]):
+        if heading and sum(map(bool,cells))==1:
             axis = heading[1]
             if axis in groups:
                 raise ValueError('MIX_DUPLICATE_AXIS')
@@ -206,8 +220,22 @@ def mix_grid(rows, unit, ledger):
     for axis, group in groups.items():
         entries = []
         for row in group:
-            label = row['text'][0]
-            strings = {k: row['text'][idx] for k, idx in columns.items()}
+            label = ''.join(row['text'][:min(columns.values())])
+            strings = {}
+            for k,idx in columns.items():
+                box = (head.get('boxes') or [])[idx] if head.get('boxes') else None
+                if not box:
+                    strings[k] = row['text'][idx]
+                    continue
+                center = (box[0]+box[2])/2
+                matches = [i for i,b in enumerate(row['boxes']) if b and b[0]<center<b[2]]
+                if len(matches)!=1:
+                    raise ValueError('MIX_AMBIGUOUS_LANE')
+                b=row['boxes'][matches[0]]
+                if any(b[0] < (other[0]+other[2])/2 < b[2]
+                       for j in columns.values() if j!=idx and (other:=head['boxes'][j])):
+                    raise ValueError('MIX_MERGED_AMOUNT')
+                strings[k]=row['text'][matches[0]]
             if not label or any(
                 not re.fullmatch(r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?', strings[k])
                 for k in ('rev', 'cost')
@@ -287,7 +315,7 @@ def operating_mix(doc, ledger):
             if '母公司' in prefix[-60:]:
                 continue
             unit = money_header(prefix)
-            if not unit or not re.search('同比|比上年', ''.join(rows[0]['text'])):
+            if not unit or not re.search('同比|比上', ''.join(rows[0]['text'])):
                 continue
             if re.search(r'20\d\d年', prefix) and issuer['fiscal_period'][:4] + '年' not in prefix:
                 continue

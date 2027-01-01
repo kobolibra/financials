@@ -129,3 +129,79 @@ class OperatingTables(unittest.TestCase):
             plot = render_ratio_dumbbell([ratio], '利润率', period='2025H1', mobile=mobile,
                                          precision=2, adaptive_layout='RATIO_POINTS_V2', **kw)
             self.assertIn('31.14% → 31.06%（-0.08pp）', plot)
+
+
+class ProductAndBrokerEvidence(unittest.TestCase):
+    def test_partial_service_split_header(self):
+        ledger = dict(issuer=dict(fiscal_period='2025H1', filing_sha256='a'*64),
+                      facts={'rev':dict(yuan='100'), 'cogs':dict(yuan='60')})
+        grid = [
+            row('', '收入','成本','毛利率','毛利率比上','营业收入比上'),
+            row('', '', '', '', '年同期增减','年同期增减'),
+            row('', '分产品或服务', '', '', '', ''),
+            row('甲', '20', '10', '50%', '3%', '-4%'),
+            row('乙', '30', '24', '20%', '-5%', '-1%'),
+        ]
+        read = lambda:mix_grid(grid,money_header('单位：元'),ledger)
+        table,=read()
+        self.assertEqual(table['scope'],'partial')
+        self.assertEqual([x['cells']['points'] for x in table['rows']],['3%','-5%'])
+        grid[1]['boxes'][4][0]+=12
+        with self.assertRaisesRegex(ValueError,'HEADER_DRIFT'):
+            read()
+        grid[1]['boxes'][4][0]-=12
+        grid[3]['boxes'][3][2]+=100
+        with self.assertRaisesRegex(ValueError,'MERGED_AMOUNT'):
+            read()
+
+    def test_parent_ratio_same_date(self):
+        from financial_scope import capital_rows, RISKS
+        rows=[row('项目','本报告期末','上年度末')]
+        rows += [row(k+('（%）' if i>=2 else ''),str(a),str(b))
+                 for i,(k,a,b) in enumerate(zip(RISKS,[80,40,200,15,120,130],[75,25,300,16,121,128]))]
+        data=capital_rows(rows,D(1000),'母公司净资本及风险控制指标')
+        self.assertEqual(data['metrics']['净资本']['values'],['80000','75000'])
+        self.assertEqual(data['metrics']['风险覆盖率']['values'],['200','300'])
+        rows[3]['text'][1]='201'
+        with self.assertRaisesRegex(ValueError,'COVERAGE_DRIFT'):
+            capital_rows(rows,D(1000),'母公司净资本及风险控制指标')
+
+    def test_securities_parent_and_period_pollution(self):
+        from financial_scope import securities_components, RISKS
+        from test_fin6_generalization import fact,SHA
+        ledger=dict(source=dict(original_bytes_sha256=SHA),
+                    issuer=dict(statement_format='securities',filing_sha256=SHA,
+                                fiscal_period='20259M',comparative_period='20249M'),
+                    financial_scope=dict(model='securities',sha=SHA,risk=dict(scope='parent',
+                        metrics=dict.fromkeys(RISKS,True))),facts={})
+        f=ledger['facts']
+        for suffix,period in [('', '20259M'),('_prior','20249M')]:
+            for i,(key,v) in enumerate(dict(total_rev=100,nii=20,fin_interest_income=25,
+                    fin_interest_expense=5,fee_net=60,brokerage_fee=28,underwriting_fee=12,
+                    asset_management_fee=10,investment_income=30,fair_value=-10,opex_total=40,
+                    admin_fin=35,operating_profit=60,pretax=60,net_profit=54,parent_net=54,cfo=80).items()):
+                entry=f[key+suffix]=fact(v,period,7)
+                entry['table']='合并现金流量表' if key=='cfo' else '合并利润表'
+                entry['source_cells'][0]['bbox'][1]=i
+        total,parts=securities_components(ledger)
+        self.assertEqual(total,'total_rev')
+        self.assertEqual({k for k,_,_ in parts},{'fee_net','nii','investment_income','fair_value'})
+        for k,field,bad in [('fee_net','period','2025Q3'),('brokerage_fee','scope','parent'),
+                            ('fair_value_prior','yuan','10'),('underwriting_fee','table','母公司利润表')]:
+            with self.subTest(k=k):
+                before=f[k][field]
+                f[k][field]=bad
+                with self.assertRaises(ValueError):
+                    securities_components(ledger)
+                f[k][field]=before
+        f['brokerage_fee']['source_cells'][0]['bbox'][1]=1
+        with self.assertRaisesRegex(ValueError,'HIERARCHY'):
+            securities_components(ledger)
+
+    def test_measured_long_label_preserves_name(self):
+        from income_flow_v3 import source_lines
+        name='绿色能源变换设备及配套技术服务'
+        lines=source_lines(name,13,132)
+        self.assertGreater(len(lines),1)
+        self.assertEqual(''.join(lines),name)
+        self.assertTrue(all(len(s)*13<=132 for s in lines))

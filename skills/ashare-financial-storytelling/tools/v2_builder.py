@@ -695,6 +695,8 @@ def operating_tables(notes, ident):
     def yi(n):
         return f"{D(n)/10**8:,.2f}"
 
+    if ident=='attribution' and 'broker_risk' in notes:
+        tables.append(notes['broker_risk'])
     if ident == 'margin-transmission':
         for grid in notes.get('mix', []):
             if len(grid['rows']) < 2:
@@ -825,6 +827,13 @@ def cmd_apply(a):
                     a,b=(D(x.replace(',','')) for x in match.groups())
                     return b-a
                 quotes[calc]=f"{saving('deposit_paid')*100/saving('interest_paid'):.1f}%"
+            elif calc=='broker_evidence':
+                from financial_scope import broker_notes,verify
+                with fi.pymupdf().open(fi.ROOT/ledger['source']['source_path']) as pdf:
+                    verify(ledger,pdf)
+                lines,grid=broker_notes(ledger)
+                quotes.update(lines)
+                verified_notes['broker_risk']=grid
             elif calc=='futures_notes':
                 from futures_candidate import note_copy
                 quotes.update(note_copy(ledger))

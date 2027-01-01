@@ -900,7 +900,7 @@ def build(ledger, opportunities=None):
         wb['research_route'] = plan['research_route']
     if plan.get('business_signals'):
         wb['business_signals'] = plan['business_signals']
-    if sector in ('trust','financial_group') and not plan['blockers']:
+    if sector in ('trust','financial_group','securities') and not plan['blockers']:
         from financial_scope import workbook
         return workbook(ledger,wb)
     if sector=='futures':

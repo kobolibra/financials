@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+对照 6b536eeb，[证券经营范围](skills/ashare-financial-storytelling/tools/financial_scope.py)在能力判断前绑定母公司监管表，合并收入按两期顶层科目勾稽。产品或服务毛利按实列范围核对，[利润流图](research/shared/income_flow_v3.py)按字宽折行。两份退回样本已生成候审稿，独验及签发待完成。未新增公开公司，未改已发布正文。
+
+## 2027-01-01 · 上轮工程记录
+
 对照 8a95cd86，[监管指标、平均余额与利息收付](skills/ashare-financial-storytelling/tools/disclosure_checks.py)按各自表头和日期绑定，[产品及地区毛利](skills/ashare-financial-storytelling/tools/economic_tables.py)按维度独立勾稽。[定向反例](skills/ashare-financial-storytelling/tools/test_operating_evidence.py)包含续页跨单位、比较期污染、分部缺合计、共同轴与精度。两份已知原件均生成本地候审稿，五张关键图实测导出。旧 24 期与目录未修改，未独验、未推送。
 
 ## 2027-01-01 · 前轮候选，独验退回

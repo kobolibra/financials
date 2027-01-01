@@ -230,6 +230,25 @@ def annotations(bundle, nodes):
     return out
 
 
+def source_lines(label, size, available):
+    """Measure CJK and Latin glyph advances, leaving room for stroke and font substitution."""
+    if len(label)*size <= available:
+        return [label]
+    import pymupdf
+    font = pymupdf.Font("china-s")
+    latin = pymupdf.Font("hebo")
+    lines, width = [''], 0
+    for ch in label:
+        face = latin if ch.isascii() else font
+        advance = face.text_length(ch, fontsize=size)
+        if width + advance > available:
+            lines.append('')
+            width = 0
+        lines[-1] += ch
+        width += advance
+    return lines
+
+
 def layout(p):
     nodes, edges = p['nodes'], p['edges']
     rev = p['revenue']
@@ -257,11 +276,14 @@ def layout(p):
     if has_src:
         y = D(150)
         srcs = [n for n in nodes.values() if n['role'] == 'source']
-        span = sum((h(n) for n in srcs), D(0)) + D(60) * (len(srcs) - 1)
-        y = R['y'] + R['h'] / 2 - span / 2
+        for n in srcs:
+            n['legend'] = source_lines(n['label'], 13, X['source'] - 28)
+        spacing = 60 + 17 * (max(len(n['legend']) for n in srcs) - 1)
+        span = sum((h(n) for n in srcs), D(0)) + spacing * (len(srcs) - 1)
+        y = max(D(spacing), R['y'] + R['h'] / 2 - span / 2)
         for n in srcs:
             put(n['id'], X['source'], y)
-            y += h(n) + 60
+            y += h(n) + spacing
     if 'gain-op' in nodes:
         put('gain-op', X['gross'] + 108, G['y'] + G['h'] + 22)
     # final-stage deductions (tax, non-operating, minority) under the parent node
@@ -321,7 +343,15 @@ def render_phone(bundle):
 
     srcs = [n for n in nodes.values() if n['role'] == 'source']
     timings = PERIOD_SHADE if bundle.get('revenue_source_axis') else {}
-    y = D(44) + 16 * len(srcs) if srcs else D(12)
+    legend = []
+    for n in srcs:
+        detail = yi(n['value']) + ('　' + notes[n['id']]['lines'][0] if notes[n['id']]['lines'] else '')
+        row = n['label'] + '　' + detail
+        if len(source_lines(row,11,274)) == 1:
+            legend.append([row])
+        else:
+            legend.append(source_lines(n['label'],11,274) + [detail])
+    y = D(44) + 16 * sum(map(len, legend)) if srcs else D(12)
     if srcs:
         x = left - 4 if timings else left
         for n in srcs:
@@ -372,11 +402,13 @@ def render_phone(bundle):
                    (f'data-chain-prior-yuan="{notes[n["id"]]["prior"]}" ' if notes[n["id"]]["prior"] is not None else '')+
                    f'data-chain-terms="{H(json.dumps(n["terms"], ensure_ascii=False, separators=(",", ":")), quote=True)}">'
                    f'<title>{H(n["label"])}：{n["value"]}元</title></rect>')
+    baseline = D(24)
     for k, n in enumerate(srcs):
-        # one legend row per source keeps long Chinese names readable on a phone
         swatch = timings[n['id']][0] if n['id'] in timings else SOURCE_SHADES[k % 6]
-        out.append(f'<rect x="{f(left)}" y="{f(D(24) + 16 * k - 8)}" width="8" height="8" fill="{swatch}"/>')
-        text(left + 12, D(24) + 16 * k, n['label'] + '　' + yi(n['value']) + ('　' + notes[n['id']]['lines'][0] if notes[n['id']]['lines'] else ''), 11, 'start', INK, 600)
+        out.append(f'<rect x="{f(left)}" y="{f(baseline - 8)}" width="8" height="8" fill="{swatch}"/>')
+        for line in legend[k]:
+            text(left + 12, baseline, line, 11, 'start', INK, 600)
+            baseline += 16
     for main, costs in rows:
         n = nodes[main]
         color = COL['profit'][0] if n['role'] == 'profit' else INK
@@ -523,7 +555,9 @@ def render(bundle, mobile=False, *, separate_gains=False, gain_key=False):
         elif n['role'] == 'source':
             x = n['x'] - 12
             y = n['y'] + n['h'] / 2
-            text(x, y - 8, n['label'], 13, 'end', INK, 700)
+            y += (len(n['legend'])-1)*8
+            for offset, line in enumerate(reversed(n['legend'])):
+                text(x, y - 8 - 17*offset, line, 13, 'end', INK, 700)
             if bundle.get('editorial', {}).get('show_disclosed_checkpoints'):
                 text(x, y + 9, yi(n['value']), 12, 'end', MUTED, 500)
                 if lines:

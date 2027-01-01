@@ -203,7 +203,7 @@ def review(doc, v, notes, brief, story, manifest):
             from table_evidence import ruled, money_header
             from economic_tables import mix_grid
             page=doc[g['header']-1]
-            replay=[m for prefix,table in ruled(page) if table[0]==g['head']
+            replay=[m for prefix,table in ruled(page) if table[0]=={k:v for k,v in g['head'].items() if k!='continuation'}
                     for m in mix_grid(table,money_header(prefix),check_ledger)]
             require(g in replay,'MIX_REPLAY_DRIFT')
     for p in panels:
