@@ -66,12 +66,79 @@ def decisions(ledger, brief, plan, thesis):
         raise ValueError("AUTHOR_MATERIAL_THESIS")
 
 
+def components(data):
+    return data.get("trace", {}).get("components", {})
+
+
+def component_review(plan, data):
+    required = components(data)
+    chosen = plan.get("components", {})
+    if not isinstance(chosen, dict) or chosen.keys() != required.keys():
+        raise ValueError("AUTHOR_COMPONENT_COVERAGE")
+    for anchor, row in required.items():
+        choice = chosen[anchor]
+        expected = "explain" if row["parent"] else "limit"
+        if (
+            not isinstance(choice, dict)
+            or set(choice) != {"decision", "figure", "reason"}
+            or choice["decision"] != expected
+            or len(prose(choice["reason"])) < 12
+        ):
+            raise ValueError("AUTHOR_COMPONENT_DECISION " + anchor)
+        figure = choice["figure"]
+        token = "[quote:evidence_detail_" + anchor + "]"
+        if (
+            figure not in plan["order"]
+            or token not in plan["figures"].get(figure, {}).get("analysis", "")
+            or (row.get("panel") and row["panel"] not in plan["panels"].get(figure, []))
+        ):
+            raise ValueError("AUTHOR_COMPONENT_EXHIBIT " + anchor)
+        # An unresolved account can appear only through the source-bound limitation,
+        # never as a new explanation invented in the authored copy.
+        if not row["parent"] and row["name"]:
+            narrative = {k: v for k, v in plan.items() if k not in ("components", "reading", "limits")}
+            if row["name"] in fi.squash(json.dumps(narrative, ensure_ascii=False)):
+                raise ValueError("AUTHOR_COMPONENT_UNSUPPORTED " + anchor)
+        reads = [(x["page"], fi.squash(x["excerpt"])) for x in plan["reading"]]
+        refs = [(row["statement"]["page"], row["name"])]
+        if "explanation" in row:
+            why = row["explanation"]["row"]
+            refs.extend([(why["page"], row["name"]), (why["page"], why["text"][-1])])
+        if not all(any(p == page and text in excerpt for p, excerpt in reads) for page, text in refs):
+            raise ValueError("AUTHOR_COMPONENT_UNREAD " + anchor)
+
+
+def component_queue(base, data, plan=None):
+    """Overlay research decisions on the queue. Never clear an original ledger blocker."""
+    from delivery import write
+
+    if not components(data):
+        return
+    path = base / "unmapped-priority.json"
+    queue = json.loads(path.read_text())
+    indexed = {x["id"]: x for x in queue}
+    for anchor, row in components(data).items():
+        if anchor not in indexed:
+            raise ValueError("AUTHOR_COMPONENT_QUEUE " + anchor)
+        indexed[anchor].update(
+            materiality="HIGH",
+            priority=1,
+            full_label=row["name"],
+            impact=row["reason"],
+            values_yuan=row["values"],
+            parent=(row["parent"] or {}).get("key"),
+            decision=plan["components"][anchor] if plan else "PENDING",
+        )
+    write(path, sorted(queue, key=lambda x: (x["priority"], x["materiality"] != "HIGH")))
+
+
 def scaffold(data, brief, draft, issues):
     return dict(
         schema=SCHEMA,
         pdf=data["pdf"],
         evidence=digest(data),
         author="AI",
+        components={key: dict(figure="", decision="", reason="") for key in components(data)},
         priorities={key: dict(anchor="", reason="", decision="") for key in issues},
         question="",
         answer="",
@@ -103,10 +170,20 @@ def discover(base, ledger, brief, draft):
 
     data = read_evidence(ledger)
     issues = material(ledger)
+    component_queue(base, data)
     write(
         base / "author-options.json",
         dict(
             priorities=issues,
+            components={
+                k: dict(
+                    name=x["name"],
+                    reason=x["reason"],
+                    panel=x.get("panel"),
+                    quote="[quote:evidence_detail_" + k + "]",
+                )
+                for k, x in components(data).items()
+            },
             arguments={c["id"]: c["terms"] for t in brief["theses"] for c in t["calculations"]},
             inventory=[
                 dict(id=f["id"], question=f.get("question"), role=draft["roles"][f["id"]])
@@ -181,7 +258,7 @@ def validate(plan, data):
     required = set(
         "schema pdf evidence author question challenge answer mechanism alternative test tradeoff lead driver rival priorities metrics order glance reading panels figures discussion".split()
     )
-    optional = set("metric roles movements comparisons limits answers".split())
+    optional = set("metric roles movements comparisons limits answers components".split())
     if not required <= plan.keys() or plan.keys() - required - optional:
         raise ValueError("AUTHOR_PLAN_FIELDS")
     if (
@@ -228,6 +305,7 @@ def validate(plan, data):
         or len({plan[k] for k in ("answer", "alternative", "test")}) != 3
     ):
         raise ValueError("AUTHOR_ARGUMENT")
+    component_review(plan, data)
     used = [k for group in plan["panels"].values() for k in group]
     extra = set(plan.get("comparisons", {}))
     if (
@@ -389,7 +467,8 @@ def bind(ledger, brief, draft, plan, data):
         deck=plan["answer"],
         metrics=[dict(label=prose(n), value=prose(v), context=prose(c)) for n, v, c in plan["metrics"]],
         thesis=dict(
-            title=prose(plan["challenge"]), body=plan["mechanism"] + "替代解释是，" + plan["alternative"]
+            title=prose(plan["challenge"]),
+            body=plan["mechanism"] + "替代解释是，" + plan["alternative"],
         ),
         essays=[
             dict(
@@ -417,6 +496,8 @@ def bind(ledger, brief, draft, plan, data):
     brief["author_research"] = dict(
         schema=SCHEMA, plan_sha256=digest(plan), evidence=digest(data), reading=plan["reading"]
     )
+    if components(data):
+        brief["author_research"]["components"] = plan["components"]
     draft["author_plan"] = plan
     brief["author_research"]["draft"] = digest(draft)
 
@@ -427,6 +508,8 @@ def replay(ledger, brief, draft):
     plan = draft["author_plan"]
     data = read_evidence(ledger)
     validate(plan, data)
+    if plan.get("components", {}) != brief["author_research"].get("components", {}):
+        raise ValueError("AUTHOR_COMPONENT_DECISION_DRIFT")
     if brief.get("author_research", {}).get("plan_sha256") != digest(plan):
         raise ValueError("AUTHOR_PLAN_DRIFT")
     if brief["author_research"]["evidence"] != digest(data) or brief["author_research"][
@@ -448,6 +531,7 @@ def apply(base, ledger, brief, draft, path):
     if not isinstance(plan, dict):
         raise ValueError("AUTHOR_PLAN_FIELDS")
     bind(ledger, brief, draft, plan, data)
+    component_queue(base, data, plan)
     write(base / "author-evidence.json", data)
     write(base / "author-plan.json", plan)
     write(base / "research-brief.json", brief)

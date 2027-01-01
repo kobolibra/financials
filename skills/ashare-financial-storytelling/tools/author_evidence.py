@@ -266,6 +266,11 @@ def build(doc, l):
     basis = dates(issuer)
     bank = issuer["statement_format"] == "bank"
     panels, quotes, trace = {}, {}, {}
+    import income_components
+
+    parts = income_components.discover(doc, l)
+    for part in parts.values():
+        part["dates"] = basis["flow"]
     history = {}
     labels = {
         seg["label"] for seg in l.get("segments", []) if seg.get("dimension") == "disclosed_product_axis"
@@ -366,6 +371,16 @@ def build(doc, l):
                         raise ValueError("AUTHOR_PRODUCT_DUPLICATE")
                     history[name] = measure(issuer, headers, ix, row, unit, kind, scope)
                 if kind == "flow" and "原因" in headers[0]["text"][-1] and cells[-1]:
+                    if (
+                        unit
+                        and any(x["name"] == name for x in parts.values())
+                        and not re.search(r"(?<!归属于)母公司|非并表口径|本行口径", pre[-90:])
+                        and row["boxes"][-1]
+                        and cells[-1] not in ("-", "—")
+                    ):
+                        income_components.match_reason(
+                            parts, name, measure(issuer, headers, ix, row, unit, kind, scope)
+                        )
                     key = {
                         "财务费用": "finance",
                         "信用减值损失": "credit_impairment",
@@ -389,6 +404,10 @@ def build(doc, l):
                     ):
                         save("explanation", key, v)
                         quotes[key + "_reason"] = f"第{i+1}页管理层解释为“{cells[-1]}”。"
+
+    if parts:
+        trace["components"] = parts
+        income_components.exhibits(parts, panels, quotes)
 
     def amounts(group):
         return {k: tuple(map(D, x["values"])) for k, x in trace.get(group, {}).items()}

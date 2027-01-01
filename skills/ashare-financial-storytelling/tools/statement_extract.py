@@ -736,7 +736,7 @@ def validate_carry(before, after):
         raise ValueError('STATEMENT_CARRY_CONFLICT ' + before['label'])
 
 
-def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False):
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False, income_rows=None):
     segs = segments(doc, rows_on_page, squash)
     segs.pop('_units', None)
     titles = segs.pop('_titles', {})
@@ -865,6 +865,11 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                     target = 'rev' if lab.startswith('收入') else 'opex_total'
                     financial_totals.setdefault(target, []).append(dict(statement=st, page=p, label=lab,
                         raw_label=r['label'], scale=scale, current=cells[0], prior=cells[1], table=titles.get(st)))
+                # A canonical predecessor is not a parent. Keep the physical lanes also
+                # for unknown rows, without changing their immutable review anchors.
+                if st == 'is' and income_rows is not None:
+                    income_rows.append(dict(key=key, page=p, y=r['y'], label=lab,
+                                            cells=cells, header=unit_header, columns=cols))
                 if key is None:
                     unmapped.append({'statement': st, 'page': p, 'label': lab, 'y': r['y'], 'after': last,
                                      'current': cells[0]['printed'] if cells[0] else None,

@@ -295,6 +295,37 @@
           }
         }
       }
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{24}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "decision",
+          "figure",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "explain",
+              "limit"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 12
+          }
+        }
+      }
     }
   },
   "required": [

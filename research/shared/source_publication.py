@@ -925,7 +925,7 @@ def validate_figure_copy(story):
             raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
 
 
-def evidence_panel(grid):
+def evidence_panel(grid, *, stack=False):
     """Signed change bars share a zero. Paired ratios use a labelled per-row scale."""
     columns=grid.get("axis",[])
     rows=grid["rows"]
@@ -955,7 +955,8 @@ def evidence_panel(grid):
             cells.append('<td class="number">'+H(x)+bar+'</td>')
         data.append('<tr>'+''.join(cells)+'</tr>')
     axis='变动按同一零轴，左减右增' if single else ('同一指标两期同尺度，跨行不比长度' if rows[0][1].endswith('%') else '两期金额共用零轴')
-    return ('<div class="table-scroll economics author-panel"><table><caption>'+H(grid["title"])+
+    table='<table class="stacked-pair">' if stack and len(grid['labels'])==4 else '<table>'
+    return ('<div class="table-scroll economics author-panel">'+table+'<caption>'+H(grid["title"])+
             ' · '+axis+' · 第'+'、'.join(map(str,grid['pages']))+'页</caption><thead><tr>'+
             ''.join('<th scope="col">'+H(c)+'</th>' for c in grid["labels"])+
             '</tr></thead><tbody>'+''.join(data)+'</tbody></table></div>')
@@ -966,6 +967,16 @@ def replay_panels(ledger,story):
     data=read_evidence(ledger)
     if digest(data)!=story['author_research']['evidence']:
         raise ValueError('AUTHOR_PUBLICATION_DRIFT')
+    decisions=story['author_research'].get('components',{})
+    components=data['trace'].get('components',{})
+    if decisions.keys()!=components.keys():
+        raise ValueError('AUTHOR_COMPONENT_COVERAGE')
+    for anchor,entry in decisions.items():
+        figure=next((f for f in story['figures'] if f['id']==entry['figure']),{})
+        panel=components[anchor].get('panel')
+        if (data['quotes']['detail_'+anchor] not in figure.get('analysis','') or
+                (panel and panel not in story['author_panels'].get(entry['figure'],[]))):
+            raise ValueError('AUTHOR_COMPONENT_EXHIBIT_DRIFT')
     data['panels'].update(comparisons(ledger,story['author_comparisons']))
     assigned=[k for line in story['author_panels'].values() for k in line]
     if sorted(assigned)!=sorted(data['panels']) or set(story['author_panels'])-{f['id'] for f in story['figures']}:
@@ -1047,7 +1058,8 @@ def publish(folder,out=None,*,catalog_report=False):
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
             if issuer.get('operating_evidence_version'):
-                support=''.join(evidence_panel(g) for g in f.get('author_panels',[]))
+                stack=bool(story.get('author_research',{}).get('components'))
+                support=''.join(evidence_panel(g,stack=stack) for g in f.get('author_panels',[]))
                 for grid in f.get('operating_tables',[]):
                     cols=''.join('<th scope="col">'+H(label)+'</th>' for label in grid['labels'])
                     cells=''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join(
@@ -1116,6 +1128,20 @@ def publish(folder,out=None,*,catalog_report=False):
                                      for key, fact in ledger['facts'].items()}}
     if issuer.get('operating_evidence_version'):
         style_v2+='.economics{margin-bottom:18px}.economics caption{text-align:left;font-weight:650;color:#155855;padding:5px 8px}.economics th,.economics td{font-size:14px;white-space:nowrap;text-align:right}.economics th:first-child{text-align:left}.economics thead{background:#F0F5F4}.economics th:first-child{position:sticky;left:0;background:#F6F9F8}.economics table{margin-top:0}figure.v2 figcaption p{max-width:58em}'
+    # On narrow screens a sticky account label can hide every numeric column.
+    # Keep period headings and signed bars on one shared three-column grid.
+    if story.get('author_research',{}).get('components'):
+        style_v2+="""
+@media(max-width:680px){
+.author-panel .stacked-pair{display:block;width:100%;min-width:0}
+.author-panel .stacked-pair :is(caption,thead,tbody){display:block;width:100%;box-sizing:border-box}
+.stacked-pair caption{text-wrap:balance}
+.stacked-pair tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stacked-pair tr>:first-child{grid-column:1/-1;position:static;white-space:normal}
+.stacked-pair tr>:is(td,th){padding:6px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.stacked-pair tr>td>div{max-width:100%;margin-left:auto}
+}
+"""
     html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(issuer['short']+'｜'+story['title'])+'</title><style>'+(style_v2 if story.get('design')=='EDITORIAL_V2' else style)+'</style><body data-issuer="'+code+'" data-period="'+issuer['fiscal_period']+'"><header><a href="/#companies">← 返回公司研究目录</a><span>FINANCIALS IN VISUALS</span></header><main><div class="eyebrow">'+H(issuer['short']+' / '+code+' / '+issuer.get('period_label',issuer['fiscal_period']))+'</div><h1>'+title_markup(story)+'</h1><p class="deck">'+H(story['deck'])+'</p><p class="status">来源限定研究 · '+H({'NOT_DETERMINED':'审计状态未在原件中确认'}.get(issuer['audit'],issuer['audit']))+' · 原始披露、管理层解释和研究计算分列 · 独立人类二审尚未完成。</p><div class="metrics">'+metrics+'</div>'+(('<section class="glance" aria-label="本期一览"><h2>本期一览</h2><ul>'+glance+'</ul></section>') if glance else '')+'<nav aria-label="报告章节">'+nav+'<a href="#research">研究判断</a><a href="#notes">重大附注</a></nav><aside class="thesis"><h2>'+H(story['thesis']['title'])+'</h2><p>'+H(story['thesis']['body'])+'</p></aside>'+(body+''.join(parts[2:]) if body is not None else ''.join(p+''.join(placed.get(fid,[])) for p,fid in zip(parts,figure_ids))+''.join(placed.get('end',[])))+'<section id="notes"><div class="eyebrow">SOURCE NOTES / COUNTEREVIDENCE</div><h2>重大附注：哪些事实会改变判断？</h2><p>逐项阅读范围及计算边界如下。源金额校验不等于审计意见或独立人类二审。</p><div class="table-scroll"><table><tr><th>主题</th><th>核查发现</th><th>影响与边界</th><th>原件</th></tr>'+notes+'</table></div></section><footer><a href="'+source['official_announcement']+'">完整原始报告 ↗</a><p>归档原件 SHA256：'+source['original_bytes_sha256']+'</p><p>本报告不提供未经来源支持的估值目标、价格预测、销量归因或行业认证，不构成投资建议。</p><a href="/#companies">返回同一公司研究目录</a></footer></main><script type="application/json" id="ledger-data">'+json.dumps(embedded_ledger,ensure_ascii=False).replace('</','<\\/')+'</script><script>'+scripts+'</script></body></html>'
     route=issuer.get('route',f'/{code}.html')
     if not re.fullmatch(r'/[0-9]{6}(-[a-z0-9]+)?\.html',route):raise ValueError('DOSSIER_INVALID_ROUTE')

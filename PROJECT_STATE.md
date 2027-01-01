@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+基于 4f01dcb2，[重大未映射损益行](skills/ashare-financial-storytelling/tools/income_components.py)保留原始锚点，按实表缩进与金额列绑定父项。双期金额匹配后才能引用原因。作者须在图旁解释或披露边界，不重复加总。仅本地回归，待独立验收。
+
+## 2027-01-01 · 上轮独验退回
+
 基于 99a8052a，保留核数基线，将[作者蓝图](skills/ashare-financial-storytelling/templates/author-plan.schema.json)接入[原件入口](skills/ashare-financial-storytelling/tools/start_report.py)。作者选题、逐页研究、选择反证和图序，[证据核对](skills/ashare-financial-storytelling/tools/author_evidence.py)重读原格，分开核对期间、时点、并表列和附注小计。[针对性反例](skills/ashare-financial-storytelling/tools/test_author_research.py)覆盖换单位、错主体、毛利率极值和缺证。限本地工程候选，独审、签发及远端验证未完成，24 篇公开稿不变。
 
 ## 2027-01-01 · 上轮独验退回

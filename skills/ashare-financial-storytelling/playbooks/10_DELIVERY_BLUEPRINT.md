@@ -16,6 +16,8 @@ python "$tool" filing.pdf --work-root work/authored --deliver --formal --author-
 
 **如何从原件决定文章。** 发现阶段输出研究工作簿、未映射重要行、源账本、定位到表头与列的证据及初稿。按页审读关键经营讨论、主表、附注和反证，尤其回查跨页表。每项 reading 绑定 PDF 物理页、原文连续摘录、要回答的问题、发现和可证边界。先写主问题、备选解释和下次足以改变判断的条件，再选最能区分它们的图。不能沿用上一家公司的标题、图序或结论。逐项复核原研究简报的 HIGH 线索和显著未入账披露。对 author-options 的每项 priorities 选择一个原表 anchor，在 reading 查证该页，逐项填写 decision 和独立的 reason。将主线标为 thesis，其他线索分别说明支持、因证据缺失暂缓、或按金额不重要的理由。不得沿用机器的默认取舍。
 
+**未映射行也要有决定。** 对照 `unmapped-priority.json` 和原表，按 `components` 中的原始行 ID 填写 `figure`、`reason`、`decision`。重大性取决于对利润的影响、能否改变方向或解释至少一半父项变动。核实缩进、期间和单位后，对可归属的行填 `explain`，把给定的 `panel` 和 `quote` 分别放在同图的 `panels` 与 `analysis`。在 `reading` 摘录主表完整行名及原因页同名行和原话。缺口径或归属时选 `limit` 并引用限制，禁止补零或按相邻行猜测归属。对冲时不称份额，余项只列差额，单项固定检验不可叠加。保留源账本原始分类，作者处置不代替独立核验。
+
 **如何组合。** `author-options.json` 提供计算 ID、图和证据页，`research-brief.baseline.json` 与 `v2-draft.baseline.json` 仅作核数草稿。将模板另存，绑定的两个摘要不可改。driver 和 rival 可选择不同的现成计算，或在 movements 定义以 author_ 开头的计算，如 `{"author_gross":[["rev",1],["cogs",-1]]}`。逐期原元核对后以 `{{author_gross}}` 写入正文。换主驱动要填 metric 和可比期证伪条件。使用 `[y:rev]`、`[d:rev]` 和 `[quote:evidence_名称]` 表达水平、同比及证据引文。comparisons 可将有同范围双期原格的任意不同流量科目并列，保留原表方向，不假设可加。不要同时把小计和子项纳入同一贡献算式。
 
 **如何选图。** 保留法定利润链与必需覆盖，第二幅 lead 图必须含主因或竞争项的原格。调整 order、图题与角色，按问题把对照表和证据表各挂到一张图的 panels 下，至少实读每组的原页。正文 discussion 指定对应图 ID。对缺项写 limits，禁止用别的主体、期间、单位补齐。每段原文都回查原件，不能以摘录匹配证明推断正确。流程重新构建并校验研究简报、文章、量值和图，留存两份结构化文件，原有独审与发布条件全部适用。
