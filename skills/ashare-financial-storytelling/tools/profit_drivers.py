@@ -263,6 +263,7 @@ def explain(ledger, doc, lines):
         else {}
     )
     expand_notes(doc, ledger, by_key, quotes, evidence)
+    operating_readout(doc,ledger,quotes,evidence)
     return quotes, evidence
 
 
@@ -484,7 +485,7 @@ def attach(ledger, draft, doc, brief=None):
         note_pages=sorted(
             {
                 n
-                for key,info in detail.items() if key not in ("income_tax","summary","margin")
+                for key,info in detail.items() if key not in ("income_tax","summary","margin","bank_metrics","mix","initiatives")
                 for n in range(info["start"], info["end"] + 1)
             }
         ),
@@ -767,6 +768,7 @@ def apply_disclosures(ledger, draft, quotes):
                     ] if quotes.get("profit_investment_income") else discussion,
                 ),
             )
+    apply_operations(ledger,draft,quotes,figures)
     # Once one section is anchored the renderer expects an anchor for every
     # essay. Keep the cash and earnings tests beside their corresponding chart.
     essays = article.get("essays", [])
@@ -777,3 +779,254 @@ def apply_disclosures(ledger, draft, quotes):
         for essay in essays:
             target = targets.get(essay["id"])
             essay.setdefault("after", target if target in figures else "end")
+
+
+def apply_operations(ledger, draft, quotes, figures):
+    article = draft['article']
+
+    def q(k):
+        return '[quote:profit_' + k + ']' if 'profit_' + k in quotes else ''
+
+    def update(target, **values):
+        if target in figures:
+            figures[target].update({k: v for k, v in values.items() if v})
+
+    def movement(alias, terms):
+        article['quantified_claims'][alias] = dict(
+            expression=[[k + s, sign * m] for k, m in terms for s, sign in (('', 1), ('_prior', -1))],
+            scale=100000000,
+            decimals=2,
+            signed=True,
+        )
+        return '{{' + alias + '}} 亿元。'
+
+    if (q('segment') or q('precision')) and 'cogs_prior' in ledger['facts']:
+        update(
+            'margin-transmission',
+            analysis='合并毛利同比'
+            + movement('gross_move', [('rev', 1), ('cogs', -1)])
+            + q('segment')
+            + q('geography'),
+            counter=q('precision'),
+            trend='产品和地区是同一笔收入的两种划分。缺少上期分项成本原值时，不能把毛利增量分配到各项。',
+        )
+        if q('initiatives'):
+            article['essays'].append(
+                dict(
+                    id='initiatives',
+                    eyebrow='管理层披露',
+                    title='新业务进展能解释当期利润吗？',
+                    after=(
+                        'margin-transmission' if 'margin-transmission' in figures else 'profit-formation'
+                    ),
+                    paragraphs=[q('initiatives')],
+                )
+            )
+        if q('segment') and len(draft['glance']) > 1:
+            draft['glance'][0] = q('segment')
+        update('profit-formation', trend='收入贡献看销售额的增量，盈利能力还要看每百元销售额留下的毛利。')
+    if q('return'):
+        update(
+            'performance',
+            question='归母利润与股东回报率同向吗？',
+            takeaway='对照两期收入、减值与归母利润，区分利润金额与回报率。',
+            analysis='归母利润同比变动' + movement('parent_move', [('parent_net', 1)]) + q('return'),
+            trend='判断盈利效率能否持续，应对照息差、资产收益率和信用减值，而非只看利润规模。',
+        )
+        draft['glance'] = [
+            x for x in (q('return'), q('offsets') or q('mix'), q('buffer') or q('risk')) if x
+        ]
+        if q('snapshot') and q('receipts') and q('margin') and '净利息' in quotes.get('profit_title',''):
+            article['deck']=q('deck')+q('margin')
+        if q('investment') and q('offsets') and '净利息' in quotes.get('profit_title', ''):
+            article['thesis'] = dict(
+                title='净息增长为何没有等额转化为利润？',
+                body=q('investment') + '信用减值还会吸收收入增量，但减值覆盖的资产范围比贷款更广。',
+            )
+        update(
+            'parent-profit-change',
+            takeaway='税前利润、所得税和少数股东损益共同决定归母增量。',
+            trend='若利润增长而资本回报率回落，还要核对加权净资产的变化。',
+        )
+    if q('buffer'):
+        update(
+            'balances',
+            question='存贷余额和资本缓冲怎样变化？',
+            analysis='贷款账面额较年初变动' + movement('loan_move', [('loans', 1)]) + q('buffer'),
+            counter='不良率与拨备覆盖率的分母不同。贷款余额增长会影响不良率，核销和新增不良也会影响覆盖率。',
+            trend=q('efficiency') + '判断扩张空间还需要风险加权资产与适用资本要求。',
+        )
+        for note in article['notes']:
+            if '资本充足' in note['theme']:
+                metrics = article['sensitivity_sources']['bank_metrics']
+                pages = {x['row']['page'] for x in metrics['ratios'].values()}
+                if 'capital_sentence' in metrics:
+                    pages.add(metrics['capital_sentence']['page'])
+                note.update(finding=q('buffer'), pages=sorted(pages))
+        article['essays'] = [
+            e
+            for e in article['essays']
+            if e['id'] != 'funding' or 'daily_interest' in article['calculations']
+        ]
+    if q('receipts'):
+        for n in article['notes']:
+            if '规模还是利率' in n['theme']:
+                n['finding'] = q('receipts')
+    if q('snapshot'):
+        update(
+            'nii-change',
+            counter=q('margin')+'净额增长还可能来自资产扩张或资金结构改变，仅凭收息增加无法确认定价改善。',
+            analysis='净利息收入同比变动' + movement('interest_move', [('nii', 1)]) + q('snapshot'),
+            trend='这张表只列本期平均余额，缺少可比上期数据，不能把利息增量拆成规模与定价贡献。',
+        )
+        for note in article['notes']:
+            if '规模还是利率' in note['theme']:
+                metrics=article['sensitivity_sources']['bank_metrics']
+                ratios=metrics.get('ratios',{})
+                note.update(
+                    finding=q('receipts') + q('snapshot'),
+                    boundary='平均余额不等同期末余额，未明示日均时不作日均解释。',
+                    pages=sorted(
+                        {
+                            r['page']
+                            for name in ('average', 'fin_interest_income', 'fin_interest_expense')
+                            for r in metrics.get(name, {}).get('rows', [])
+                        } | {ratios[k]['row']['page'] for k in ('spread','nim') if k in ratios}
+                    ),
+                )
+
+
+def operating_readout(doc, ledger, quotes, evidence):
+    """Recompute quotes with their original cells on both authoring and replay."""
+    if not ledger['issuer'].get('operating_evidence_version'):
+        return
+    facts = ledger['facts']
+
+    def v(k):
+        return D(facts[k]['yuan'])
+
+    if ledger['issuer']['statement_format'] != 'bank':
+        from economic_tables import operating_mix, operating_context
+
+        tables = operating_mix(doc, ledger)
+        if not tables:
+            return
+        evidence['mix'] = tables
+        for tab in tables:
+            if not tab['complete']:
+                continue
+            if (
+                len(tab['rows']) == 1
+                and 'points' in tab['rows'][0]['cells']
+                and 'cogs_prior' in facts
+                and 'rev_prior' in facts
+                and v('rev_prior') > 0
+            ):
+                cell = tab['rows'][0]['cells']
+                now, old = [100 * (1 - v('cogs' + s) / v('rev' + s)) for s in ('', '_prior')]
+                quotes['profit_precision'] = (
+                    f"按合并原元复算，毛利率从{old:.2f}%变为{now:.2f}%，变化{now-old:+.2f}个百分点。"
+                    f"第{tab['header']}页{tab['axis']}表列示变化{D(cell['points'][:-1]):+.2f}个百分点。"
+                    "披露值与复算值分别保留，不按舍入的增速倒算上期成本。"
+                )
+            if tab['axis'] == '产品':
+                compression = [
+                    r
+                    for r in tab['rows']
+                    if D(r['cells'].get('growth', '0%')[:-1]) > 0
+                    and D(r['cells'].get('points', '0%')[:-1]) < 0
+                ]
+                if compression:
+                    r = max(compression, key=lambda line: D(line['amounts'][0]))
+                    c = r['cells']
+                    quotes['profit_segment'] = (
+                        f"{r['label']}收入同比增长{c['growth']}，毛利率却下降{abs(D(c['points'][:-1]))}个百分点至{c['rate']}。"
+                        "增收不等于单位盈利改善。"
+                    )
+            elif tab['axis'] in ('地区', '区域'):
+                falling = [r for r in tab['rows'] if D(r['cells'].get('growth', '0%')[:-1]) < 0]
+                if falling:
+                    item = min(falling, key=lambda r: D(r['cells']['growth'][:-1]))
+                    c = item['cells']
+                    quotes['profit_geography'] = (
+                        f"{item['label']}收入同比下降{abs(D(c['growth'][:-1]))}%，本期毛利率{c['rate']}。"
+                    )
+        context = operating_context(doc, ledger)
+        if context:
+            quotes['profit_initiatives'] = ''.join(
+                f"第{x['page']}页，管理层称“{x['raw']}”。" for x in context
+            ) + ("现有分部表没有单独量化这些进展的利润贡献。后续需用分项收入和成本检验其盈利能力。")
+            evidence['initiatives'] = context
+        return
+    from disclosure_checks import bank_tables
+
+    info = bank_tables(doc, ledger)
+    if not info:
+        return
+    evidence['bank_metrics'] = info
+    ratios = info.get('ratios', {})
+
+    def move(k):
+        a, b = ratios[k]['values']
+        return f'{b}%→{a}%'
+
+    if {'roa', 'roe'} <= ratios.keys() and v('parent_net_prior') > 0:
+        growth = 100 * delta(ledger, 'parent_net') / v('parent_net_prior')
+        quotes['profit_return'] = (
+            f"归母净利润同比{growth:+.2f}%，加权平均净资产收益率（ROE）{move('roe')}，"
+            f"总资产收益率（ROA）{move('roa')}。"
+        )
+        if growth > 0 and all(
+            D(ratios[k]['values'][0]) < D(ratios[k]['values'][1]) for k in ('roe', 'roa')
+        ):
+            quotes['profit_return'] += '利润增加，但每单位净资产和总资产产生的回报均下降。'
+    if {'npl', 'coverage', 'capital'} <= ratios.keys():
+        cap = info.get('capital_sentence')
+        buffer = f"期末核心一级资本充足率{cap['values'][0]}%（第{cap['page']}页）。" if cap else ''
+        quotes['profit_buffer'] = (
+            f"上年末至本期末，不良贷款率{move('npl')}，拨备覆盖率{move('coverage')}，资本充足率{move('capital')}。"
+            + buffer
+        )
+        if all(
+            D(ratios[k]['values'][0]) < D(ratios[k]['values'][1]) for k in ('npl', 'coverage', 'capital')
+        ):
+            quotes['profit_buffer'] += '不良率略降，但拨备对不良贷款的覆盖和资本缓冲同步收窄。'
+    if 'efficiency' in ratios:
+        dates = ratios['efficiency']['dates']
+        quotes['profit_efficiency'] = (
+            f"成本收入比按表列{dates[1]}与{dates[0]}比较，为{move('efficiency')}。"
+        )
+        if D(ratios['efficiency']['values'][0]) < D(ratios['efficiency']['values'][1]):
+            quotes['profit_efficiency'] += '每百元收入负担的管理成本降低，但效率改善不能代替资本补充。'
+    if 'average' in info and not ledger.get('table_evidence', {}).get('daily'):
+        a = info['average']['values']
+
+        def level(k):
+            value, rate = a[k]
+            return f"{k}平均余额{D(value)/10**8:,.2f}亿元，平均利率{rate}%"
+
+        quotes['profit_snapshot'] = level('生息资产') + '，' + level('付息负债') + '。'
+        if 'spread' in ratios and 'nim' in ratios:
+            quotes['profit_snapshot'] += (
+                f"表列净利差{ratios['spread']['values'][0]}%反映两端利率之差，"
+                f"净息差{ratios['nim']['values'][0]}%衡量净利息收入相对平均生息资产的水平。"
+            )
+    if {'fin_interest_income', 'fin_interest_expense'} <= info.keys():
+        a = delta(ledger, 'fin_interest_income')
+        b = -delta(ledger, 'fin_interest_expense')
+        if a + b != delta(ledger, 'nii'):
+            raise ValueError('BANK_INTEREST_NET_DRIFT')
+        quotes['profit_receipts'] = (
+            f"收息贡献{billions(a)}，付息变动贡献{billions(b)}，两者合计{billions(a+b)}。"
+        )
+    if {'credit_impairment', 'rev', 'nii'} <= facts.keys():
+        prior = v('rev_prior') - v('nii_prior')
+        loss = abs(v('credit_impairment_prior'))
+        if prior > 0 and loss and v('credit_impairment') <= 0 and v('credit_impairment_prior') < 0:
+            non = delta(ledger, 'rev') - delta(ledger, 'nii')
+            diff = abs(v('credit_impairment')) - loss
+            quotes['profit_offsets'] = (
+                f"非息净收入同比{non/prior*100:+.2f}%（{billions(non)}），"
+                f"信用减值损失金额同比{diff/loss*100:+.2f}%（{billions(diff)}）。"
+                "前者改变收入，后者计入营业支出，不能重复扣减。"
+            )

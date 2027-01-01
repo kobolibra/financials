@@ -320,3 +320,50 @@ def noninterest_total(doc, ledger):
             matches.append(dict(page=n+1, header=header, unit=unit[1], cells=cells,
                                 periods=periods, unresolved=absent, dash=dash[0]))
     return matches[0] if len(matches)==1 else None
+
+
+def ruled(page):
+    """Materialise cells before changing pages. Never join across a vertical rule."""
+    from fin_intake import squash
+
+    if not hasattr(page, 'find_tables'):
+        return []
+    out = []
+    for table in page.find_tables().tables:
+        top = table.bbox[1]
+        prefix = squash(page.get_text(clip=(0, 0, page.rect.width, top)))
+        rows = [
+            dict(
+                page=page.number + 1,
+                text=[squash(x or '') for x in cells],
+                boxes=[[round(x, 2) for x in b] if b else None for b in row.cells],
+            )
+            for cells, row in zip(table.extract(), table.rows)
+        ]
+        if rows:
+            out.append((prefix, rows))
+    return out
+
+
+def money_header(prefix):
+    from statement_extract import header_unit
+
+    match = re.search(r'(?:金额)?单位[：:](?:人民币)?(?:百万|千|万)?元$', prefix)
+    if match and not re.search('母公司报表|母公司口径|本行单体|本行口径|外币', prefix[-90:]):
+        return dict(printed=match[0], scale=str(header_unit(match[0])))
+
+
+def continued(rows, following):
+    """Only an adjacent, unheaded continuation with the same physical lanes."""
+    if not following:
+        return rows
+    prefix, more = following[0]
+    last, first = rows[-1], more[0]
+    if (
+        first['page'] != last['page'] + 1
+        or not re.fullmatch(r'\d*', prefix)
+        or len(first['boxes']) != len(last['boxes'])
+        or any(not a or not b or abs(a[2] - b[2]) > 2 for a, b in zip(first['boxes'], last['boxes']))
+    ):
+        return rows
+    return rows + more

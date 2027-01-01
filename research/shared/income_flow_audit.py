@@ -129,7 +129,9 @@ def expected_lines(b, nodes):
             lines[i] = out
             continue
         if i in RATE:
-            out.append(f'{RATE[i]} {_r(share)}%（{_r(share - p / prev * 100):+}pp）')
+            places = D('0.01') if b.get('editorial', {}).get('margin_decimals') == 2 else D('0.1')
+            pct = lambda x: x.quantize(places, rounding='ROUND_HALF_UP')
+            out.append(f'{RATE[i]} {pct(share)}%（{pct(share - p / prev * 100):+}pp）')
         if role in ('revenue', 'profit', 'source') and p > 0:
             out.append(f'同比 {_r((value / p - 1) * 100):+}%')
         if role in ('cost', 'cost-leaf'):

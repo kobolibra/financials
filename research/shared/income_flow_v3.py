@@ -209,7 +209,10 @@ def annotations(bundle, nodes):
             continue
         if n['id'] in RATE:
             m = n['value'] / rev * 100
-            lines.append(f"{RATE[n['id']]} {q1(m)}%（{q1(m - p / prev * 100):+}pp）")
+            rounding = D('.01') if bundle.get('editorial', {}).get('margin_decimals') == 2 else D('.1')
+            rate = m.quantize(rounding, rounding='ROUND_HALF_UP')
+            change = (m-p/prev*100).quantize(rounding, rounding='ROUND_HALF_UP')
+            lines.append(f"{RATE[n['id']]} {rate}%（{change:+}pp）")
         if n['role'] in ('revenue', 'profit') and p > 0:
             lines.append(f"同比 {q1((n['value'] / p - 1) * 100):+}%")
         if n['role'] in ('cost', 'cost-leaf') and n['value'] / rev * 100 < D('0.05'):

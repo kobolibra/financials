@@ -112,6 +112,7 @@ def deliver(base, ledger, opportunities, *, formal=False):
         issuer = ledger['issuer']
         if formal:
             issuer['identity_contract'] = 'ADJACENT_COVER_V1'
+            issuer['operating_evidence_version'] = 1
         if formal and 'cfo_ex_fin' in ledger['facts']:
             issuer['cash_basis_version']=2
         bind(ledger, doc)

@@ -683,6 +683,104 @@ def check_deposit_citation(article, draft):
                     raise ValueError('DEPOSIT_SAVING_SOURCE_PAGE')
 
 
+def operating_tables(notes, ident):
+    """Only called with replayed evidence, never an editable draft table."""
+    from decimal import Decimal as D
+
+    tables = []
+
+    def add(title, labels, rows, pages):
+        tables.append(dict(title=title, labels=labels, rows=rows, pages=sorted(set(pages))))
+
+    def yi(n):
+        return f"{D(n)/10**8:,.2f}"
+
+    if ident == 'margin-transmission':
+        for grid in notes.get('mix', []):
+            if len(grid['rows']) < 2:
+                continue
+            rows = []
+            for x in grid['rows']:
+                a, b = map(D, x['amounts'])
+                c = x['cells']
+                rows.append(
+                    [
+                        x['label'],
+                        yi(a),
+                        yi(b),
+                        yi(a - b),
+                        c['rate'],
+                        f"{D(c['points'][:-1]):+.2f}" if 'points' in c else '未列示',
+                    ]
+                )
+            total = sum(D(x['amounts'][0]) - D(x['amounts'][1]) for x in grid['rows'])
+            scope = '与合并毛利一致' if grid['complete'] else '部分覆盖，仅计表列项目'
+            add(
+                f"按{grid['axis']} · 本期毛利 {total:,.2f} 元，{scope}",
+                [grid['axis'], '收入（亿）', '成本（亿）', '毛利（亿）', '毛利率', '同比（百分点）'],
+                rows,
+                [grid['header']],
+            )
+    bank = notes.get('bank_metrics', {})
+    if ident == 'nii-change':
+        keys = ['fin_interest_income', 'fin_interest_expense']
+        if all(k in bank for k in keys):
+            rows = []
+            for label, k in zip(['利息收入', '利息支出'], keys):
+                a, b = bank[k]['total']
+                rows.append([label, yi(b), yi(a), yi(D(a) - D(b))])
+            add(
+                '利息收付 · 亿元，支出按正额列示',
+                ['项目', *bank[keys[0]]['dates'][::-1], '增减'],
+                rows,
+                [r['page'] for k in keys for r in bank[k]['rows']],
+            )
+        if 'average' in bank:
+            avg = bank['average']
+            rows = [
+                [k, yi(v), rate + '%']
+                for k, (v, rate) in avg['values'].items()
+                if k.endswith(('贷款', '存款')) and k not in ('贷款', '存款')
+            ]
+            if not rows:
+                rows = [
+                    [k, yi(v), rate + '%']
+                    for k, (v, rate) in avg['values'].items()
+                    if k in ('生息资产', '付息负债')
+                ]
+            add(
+                avg['period'] + ' · 平均余额与利率',
+                ['项目', '平均余额（亿元）', '平均利率'],
+                rows,
+                [r['page'] for r in avg['rows']],
+            )
+    ratios = bank.get('ratios', {})
+    for group in (
+        ['roe', 'roa', 'spread', 'nim'],
+        ['efficiency', 'capital', 'tier', 'core', 'npl', 'coverage'],
+    ):
+        if ident != ('performance' if 'roe' in group else 'balances'):
+            continue
+        items = [ratios[k] for k in group if k in ratios]
+        if items:
+            rows = [
+                [
+                    i['row']['text'][0],
+                    i['values'][1] + '%',
+                    i['values'][0] + '%',
+                    f"{D(i['values'][0])-D(i['values'][1]):+.2f}",
+                ]
+                for i in items
+            ]
+            add(
+                '表列口径 · 百分比与百分点',
+                ['指标', *items[0]['dates'][::-1], '变动（百分点）'],
+                rows,
+                [i['row']['page'] for i in items],
+            )
+    return tables
+
+
 def cmd_apply(a):
     sys.path.insert(0, str(ROOT / 'research' / 'shared'))
     from source_publication import expand_claims  # noqa: E402
@@ -802,6 +900,19 @@ def cmd_apply(a):
                     note = verified_notes[key]
                     fg['note_pages'] = sorted(set(fg.get('note_pages', [])) |
                                               set(range(note['start'], note['end']+1)))
+        if offline and ledger['issuer'].get('operating_evidence_version'):
+            if fg['family']=='comparison' and ledger['issuer']['statement_format']=='bank':
+                fg['common_scale']=True
+            tables=operating_tables(verified_notes,fg['id'])
+            if tables:
+                fg['operating_tables']=tables
+                pages={x for table in tables for x in table['pages']}
+                if fg['id']=='nii-change':
+                    ratios=verified_notes['bank_metrics'].get('ratios',{})
+                    pages.update(ratios[k]['row']['page'] for k in ('spread','nim') if k in ratios)
+                if fg['id']=='balances' and 'capital_sentence' in verified_notes['bank_metrics']:
+                    pages.add(verified_notes['bank_metrics']['capital_sentence']['page'])
+                fg['note_pages']=sorted(set(fg.get('note_pages',[]))|pages)
         if offline and fg['id']=='disclosed-business-economics' and any(k.endswith('_move') for k in article.get('quantified_claims',{})):
             fg['note_pages']=sorted({ledger['facts'][k]['page'] for name,c in article['quantified_claims'].items()
                                      if name.endswith('_move') for k,_ in c['expression']})

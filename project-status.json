@@ -2,7 +2,8 @@
   "schema_version": 1,
   "updated_date": "2027-01-01",
   "fin6_r14_local_candidate": {
-    "rejected_base": "0276efd74d901907d36b33735acb25f5e8028933",
+    "rejected_base": "8a95cd86238eac2a5102385502342f8a752aa3cd",
+    "operating_tests": "skills/ashare-financial-storytelling/tools/test_operating_evidence.py",
     "carry_tests": "skills/ashare-financial-storytelling/tools/test_carry_notes.py",
     "driver_tests": "skills/ashare-financial-storytelling/tools/test_profit_drivers.py",
     "sample_scope": "known failure regression only",

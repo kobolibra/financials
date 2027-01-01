@@ -301,3 +301,223 @@ def bank_note(doc, ledger, key, title):
             )
     if len(hits) == 1:
         return hits[0]
+
+
+# Ratios and balances have different reporting dates. Neither depends on
+# availability of the two-period daily-balance decomposition.
+FLOW_RATIOS = {'加权平均净资产收益率': 'roe', '总资产收益率': 'roa', '净利差': 'spread', '净息差': 'nim'}
+END_RATIOS = {
+    '资本充足率': 'capital',
+    '核心一级资本充足率': 'core',
+    '一级资本充足率': 'tier',
+    '不良贷款率': 'npl',
+    '拨备覆盖率': 'coverage',
+}
+PERCENT = r'-?\d+(?:\.\d+)?%?'
+
+
+def ratio_rows(rows, flow, stock):
+    header = None
+    out = {}
+    for row in rows:
+        name, *cells = row['text']
+        if re.search(r'指标[（(][%％][）)]', name):
+            header = None
+            for basis, dates in [('flow', flow), ('end', stock)]:
+                if all(cells.count(d) == 1 for d in dates):
+                    header = (basis, dates, [cells.index(d) for d in dates], row)
+            continue
+        if not header:
+            continue
+        basis, dates, cols, witness = header
+        key = (FLOW_RATIOS if basis == 'flow' else END_RATIOS).get(name)
+        if name == '成本收入比':
+            key = 'efficiency'
+        if not key or not all(re.fullmatch(PERCENT, cells[j]) for j in cols):
+            continue
+        amounts = [cells[j].rstrip('%') for j in cols]
+        for cell in cells:
+            move = re.fullmatch(r'(上升|下降)([\d.]+)个百分点', cell)
+            if move and (D(amounts[0]) - D(amounts[1])) != D(move[2]) * (1 if move[1] == '上升' else -1):
+                raise ValueError('RATIO_CHANGE_CONFLICT ' + key)
+        if key in out:
+            raise ValueError('DUPLICATE_RATIO ' + key)
+        out[key] = dict(header=witness, row=row, dates=dates, unit='%', values=amounts)
+    return out
+
+
+def average_snapshot(rows, period, unit):
+    if (
+        len(rows) < 3
+        or rows[0]['text'][1:] != [period, '']
+        or rows[1]['text'][1:] not in (['平均余额', '平均利率（%）'], ['平均余额', '平均利率(%)'])
+    ):
+        return
+    values = {}
+    children = {}
+    parent = None
+    for r in rows[2:]:
+        k, bal, rate = r['text']
+        k = k.rstrip('：:')
+        if not bal and not rate:
+            if k == '其中' and values:
+                parent = next(reversed(values))
+                children[parent] = []
+            elif not (parent and k.startswith('按')):
+                return
+            continue
+        if not k or k in values or not AMOUNT.fullmatch(bal) or not re.fullmatch(PERCENT, rate):
+            return
+        values[k] = [str(value(bal) * D(unit['scale'])), rate.rstrip('%')]
+        if parent:
+            if not k.endswith(parent):
+                parent = None
+            else:
+                children[parent].append(k)
+    if not {'生息资产', '付息负债'} <= values.keys():
+        return
+    # Parents replace their children. A changed hierarchy cannot silently
+    # turn a missing continuation into a complete structure.
+    # Some grids omit 其中. Only an adjacent run of identically suffixed
+    # children whose exact amounts exhaust the parent establishes nesting.
+    for idx, k in enumerate(values):
+        if k not in ('贷款', '存款') or k in children:
+            continue
+        group = []
+        for child in list(values)[idx + 1 :]:
+            if not child.endswith(k):
+                break
+            group.append(child)
+        if group and sum(D(values[c][0]) for c in group) == D(values[k][0]):
+            children[k] = group
+    nested = {k for group in children.values() for k in group}
+    labels = [k for k in values if k not in nested]
+    if labels[0] != '生息资产' or '付息负债' not in labels:
+        return
+    split = labels.index('付息负债')
+    children.update(生息资产=labels[1:split], 付息负债=labels[split + 1 :])
+    for parent, group in children.items():
+        if not group:
+            return
+        if sum(D(values[x][0]) for x in group) != D(values[parent][0]):
+            raise ValueError('AVERAGE_COMPONENT_CONFLICT ' + parent)
+    return dict(period=period, unit=unit, rate_unit='%', rows=rows, values=values)
+
+
+def interest_columns(rows, periods, unit, expected):
+    if len(rows) < 3 or rows[-1]['text'][0] not in ('合计', '总计'):
+        return
+    header = rows[0]['text']
+    if any(header.count(d) != 1 for d in periods):
+        return
+    cols = [header.index(d) for d in periods]
+    if any(rows[1]['text'][i] != '金额' for i in cols):
+        return
+    values = {}
+    for row in rows[2:]:
+        label = row['text'][0]
+        if not label or label in values or not all(AMOUNT.fullmatch(row['text'][i]) for i in cols):
+            return
+        values[label] = [str(value(row['text'][i]) * D(unit['scale'])) for i in cols]
+    total = values.pop(rows[-1]['text'][0])
+    if list(map(D, total)) != expected:
+        raise ValueError('INTEREST_CROSS_TABLE_CONFLICT')
+    # '其中' is not a sibling. Only suppress children when their subtotal
+    # agrees in both columns, and the residual siblings close independently.
+    labels = list(values)
+    for j, name in enumerate(labels):
+        if not name.startswith(('其中：', '其中:')):
+            continue
+        if not j:
+            return
+        for end in range(j + 1, len(labels) + 1):
+            if all(
+                sum(D(values[k][i]) for k in labels[j:end]) == D(values[labels[j - 1]][i]) for i in (0, 1)
+            ):
+                for k in labels[j:end]:
+                    del values[k]
+                break
+        else:
+            return
+    if not all(sum(D(v[i]) for v in values.values()) == expected[i] for i in (0, 1)):
+        return
+    return dict(rows=rows, unit=unit, dates=periods, values=values, total=total)
+
+
+def bank_tables(doc, ledger):
+    from table_evidence import ruled, money_header, continued
+    from statement_extract import stock_dates
+
+    issuer = ledger['issuer']
+    period = issuer['fiscal_period']
+    months = {'Q1': 3, '3M': 3, 'H1': 6, '9M': 9, 'Q3': 9, 'FY': 12, 'A': 12}.get(period[4:])
+    if not months or issuer.get('restatement_review_required'):
+        return {}
+    dates = stock_dates(period)
+    stocks = [
+        re.sub(r'-(\d+)-(\d+)', lambda m: f'年{int(m[1])}月{int(m[2])}日', dates[k])
+        for k in ('current', 'prior')
+    ]
+    flow = [issuer[k][:4] + f'年1-{months}月' for k in ('fiscal_period', 'comparative_period')]
+    out = {}
+    limit = ledger['facts']['nii']['page'] - 1
+    for i in range(limit):
+        page = doc[i]
+        flat = squash(page.get_text())
+        if '核心一级资本充足率' in flat and '截至报告期末' in flat:
+            m = re.search(
+                r'截至报告期末，(?:公司|本集团)核心一级资本充足率、一级资本充足率及资本充足率分别为([\d.]+)%、([\d.]+)%及([\d.]+)%',
+                flat,
+            )
+            if m:
+                out['capital_sentence'] = dict(
+                    page=i + 1, period=stocks[0], raw=m[0], values=list(m.groups()), unit='%'
+                )
+        if not re.search(r'指标[（(]%|平均余额.*平均利率|利息(?:收入|支出).*占比', flat):
+            continue
+        for prefix, rows in ruled(page):
+            if len(rows) < 2 or re.search('母公司|本行单体|本行口径', prefix[-90:]):
+                continue
+            ratios = ratio_rows(rows, flow, stocks)
+            if ratios:
+                existing = out.setdefault('ratios', {})
+                if existing.keys() & ratios.keys():
+                    raise ValueError('BANK_RATIO_AMBIGUOUS')
+                existing.update(ratios)
+            unit = money_header(prefix)
+            if not unit or not rows[0]['text'][1:] or flow[0] not in rows[0]['text']:
+                continue
+            key = None
+            if '平均余额' in ''.join(rows[1]['text']) and '生息资产' in prefix[-65:]:
+                key = 'average'
+            elif '占比' in ''.join(rows[1]['text']):
+                title = re.findall(r'利息(收入|支出)', prefix[-90:])
+                if title:
+                    key = 'fin_interest_income' if title[-1] == '收入' else 'fin_interest_expense'
+            if not key:
+                continue
+            if (
+                i + 1 < limit
+                and rows[-1]['text'][0] != '合计'
+                and rows[-1]['boxes'][0]
+                and rows[-1]['boxes'][0][3] > page.rect.height * 0.8
+            ):
+                rows = continued(rows, ruled(doc[i + 1]))
+            if key == 'average':
+                result = average_snapshot(rows, flow[0], unit)
+            else:
+                delta(ledger, key)
+                result = interest_columns(
+                    rows, flow, unit, [D(ledger['facts'][key + s]['yuan']) for s in ('', '_prior')]
+                )
+            if result:
+                if key in out:
+                    raise ValueError('BANK_TABLE_AMBIGUOUS ' + key)
+                out[key] = result
+    ratios = out.get('ratios', {})
+    cap = out.get('capital_sentence')
+    if cap:
+        for k, v in zip(('core', 'tier', 'capital'), cap['values']):
+            if k in ratios and D(v) != D(ratios[k]['values'][0]):
+                raise ValueError('CAPITAL_CONFLICT')
+    return out

@@ -767,7 +767,7 @@ def base_chart(ledger,figure,mobile):
             if mode == 'amount':
                 return label + f'  {(v(current)-v(prior))/100000000:+.2f}亿'
             return label
-        return render_comparison([(caption(l,p,n),v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),**kw)
+        return render_comparison([(caption(l,p,n),v(p),v(n),json.dumps({'periods':figure['periods'],'prior':p,'current':n},ensure_ascii=False,separators=(',',':'))) for l,p,n in figure['pairs']],title,periods=figure['periods'],common_scale=figure.get('common_scale',False),period_colors=bool(issuer.get('operating_evidence_version')),**kw)
     if family=='balance':return render_balance([(date,v(a),v(l),v(e),json.dumps({'assets':a,'liabilities':l,'equity':e},separators=(',',':'))) for date,a,l,e in figure['dates']],title,**kw)
     if family in EXHIBIT_FAMILIES:return render_exhibit(ledger,figure,mobile,kw,title,period)
     if family=='components':return render_components([(l,v(e),reference(e)) for l,e in figure['parts']],v(figure['total']),title,period=figure.get('period',period),**kw)
@@ -794,6 +794,7 @@ def render_exhibit(ledger,figure,mobile,kw,title,period):
     if family=='ratio_dumbbell':
         rows=[dict(label=r['label'],value=ratio_of(ledger,r['num'],r['den']),prior=ratio_of(ledger,r['prior_num'],r['prior_den']),value_ref={'num':r['num'],'den':r['den']},prior_ref={'num':r['prior_num'],'den':r['prior_den']},lower_is_better=r.get('lower_is_better',False)) for r in figure['rows']]
         return X.render_ratio_dumbbell(rows,title,periods=periods,mobile=mobile,
+                                         precision=2 if ledger['issuer'].get('operating_evidence_version') else 1,
                                          adaptive_layout=figure.get('adaptive_layout'),**ident)
     if family=='growth_bars':
         rows=[dict(label=r[0],prior=amount(ledger,r[1]),value=amount(ledger,r[2]),prior_ref=r[1],value_ref=r[2],lower_is_better=(r[3] if len(r)>3 else {}).get('lower_is_better',False)) for r in figure['pairs']]
@@ -956,8 +957,20 @@ def publish(folder,out=None,*,catalog_report=False):
         if v2:
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
-            trend=('<p><b>趋势</b>'+H(f['trend'])+'</p>') if f.get('trend') else ''
-            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{trend}<p><b>重点</b>{H(f["analysis"])}</p><p><b>反证</b>{H(f["counter"])}</p><span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
+            if issuer.get('operating_evidence_version'):
+                support=''
+                for grid in f.get('operating_tables',[]):
+                    cols=''.join('<th scope="col">'+H(label)+'</th>' for label in grid['labels'])
+                    cells=''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join(
+                        '<td class="number">'+H(v)+'</td>' for v in row[1:])+'</tr>' for row in grid['rows'])
+                    support+=('<div class="table-scroll economics"><table><caption>'+H(grid['title'])+
+                              ' · 第'+'、'.join(map(str,grid['pages']))+'页</caption><thead><tr>'+cols+
+                              '</tr></thead><tbody>'+cells+'</tbody></table></div>')
+                caption=support+''.join('<p>'+H(f[key])+'</p>' for key in ('analysis','counter','trend') if f.get(key))
+            else:
+                trend=('<p><b>趋势</b>'+H(f['trend'])+'</p>') if f.get('trend') else ''
+                caption=trend+'<p><b>重点</b>'+H(f['analysis'])+'</p><p><b>反证</b>'+H(f['counter'])+'</p>'
+            parts.append(lead+f'<figure id="{f["id"]}" class="v2"><div class="figure-head"><span>图 {i+1:02d}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption>{caption}<span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。<button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
         else:parts.append(f'<figure id="{f["id"]}"><div class="figure-head"><span>FIGURE / {i+1:02d} · {H(f["eyebrow"])}</span><h2>{H(f["question"])}</h2><p>{H(f["takeaway"])}</p><button type="button" data-export="{f["id"]}">导出当前图 SVG ↗</button></div><div class="desktop-art">{chart(lx,f,False)}</div><div class="native-art">{chart(lx,f,True)}</div><figcaption><b>读图结论</b> / {H(f["analysis"])}<br><b>反证与边界</b> / {H(f["counter"])}<br><span>来源：原始披露报告 · 物理页 '+', '.join(map(str,pages))+' · 人民币原始元；图中金额适度舍入。</span></figcaption><details><summary>核对原始数据与计算口径</summary><div class="table-scroll"><table><thead><tr><th>原始项目</th><th>期间/时点</th><th>人民币元</th><th>性质</th><th>来源</th></tr></thead><tbody>'+table+'</tbody></table></div></details></figure>')
         if offline:
             parts[-1] = parts[-1].replace('<figure ', '<figure data-editorial-role="' + decisions[i]['role'] + '" ', 1)
@@ -1007,6 +1020,8 @@ def publish(folder,out=None,*,catalog_report=False):
                                        'path': Path(fact['archival_source']['path']).name}}
                                        if fact.get('archival_source') else fact)
                                      for key, fact in ledger['facts'].items()}}
+    if issuer.get('operating_evidence_version'):
+        style_v2+='.economics{margin-bottom:18px}.economics caption{text-align:left;font-weight:650;color:#155855;padding:5px 8px}.economics th,.economics td{font-size:14px;white-space:nowrap;text-align:right}.economics th:first-child{text-align:left}.economics thead{background:#F0F5F4}.economics th:first-child{position:sticky;left:0;background:#F6F9F8}.economics table{margin-top:0}figure.v2 figcaption p{max-width:58em}'
     html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+H(issuer['short']+'｜'+story['title'])+'</title><style>'+(style_v2 if story.get('design')=='EDITORIAL_V2' else style)+'</style><body data-issuer="'+code+'" data-period="'+issuer['fiscal_period']+'"><header><a href="/#companies">← 返回公司研究目录</a><span>FINANCIALS IN VISUALS</span></header><main><div class="eyebrow">'+H(issuer['short']+' / '+code+' / '+issuer.get('period_label',issuer['fiscal_period']))+'</div><h1>'+title_markup(story)+'</h1><p class="deck">'+H(story['deck'])+'</p><p class="status">来源限定研究 · '+H({'NOT_DETERMINED':'审计状态未在原件中确认'}.get(issuer['audit'],issuer['audit']))+' · 原始披露、管理层解释和研究计算分列 · 独立人类二审尚未完成。</p><div class="metrics">'+metrics+'</div>'+(('<section class="glance" aria-label="本期一览"><h2>本期一览</h2><ul>'+glance+'</ul></section>') if glance else '')+'<nav aria-label="报告章节">'+nav+'<a href="#research">研究判断</a><a href="#notes">重大附注</a></nav><aside class="thesis"><h2>'+H(story['thesis']['title'])+'</h2><p>'+H(story['thesis']['body'])+'</p></aside>'+(body+''.join(parts[2:]) if body is not None else ''.join(p+''.join(placed.get(fid,[])) for p,fid in zip(parts,figure_ids))+''.join(placed.get('end',[])))+'<section id="notes"><div class="eyebrow">SOURCE NOTES / COUNTEREVIDENCE</div><h2>重大附注：哪些事实会改变判断？</h2><p>逐项阅读范围及计算边界如下。源金额校验不等于审计意见或独立人类二审。</p><div class="table-scroll"><table><tr><th>主题</th><th>核查发现</th><th>影响与边界</th><th>原件</th></tr>'+notes+'</table></div></section><footer><a href="'+source['official_announcement']+'">完整原始报告 ↗</a><p>归档原件 SHA256：'+source['original_bytes_sha256']+'</p><p>本报告不提供未经来源支持的估值目标、价格预测、销量归因或行业认证，不构成投资建议。</p><a href="/#companies">返回同一公司研究目录</a></footer></main><script type="application/json" id="ledger-data">'+json.dumps(embedded_ledger,ensure_ascii=False).replace('</','<\\/')+'</script><script>'+scripts+'</script></body></html>'
     route=issuer.get('route',f'/{code}.html')
     if not re.fullmatch(r'/[0-9]{6}(-[a-z0-9]+)?\.html',route):raise ValueError('DOSSIER_INVALID_ROUTE')
@@ -1074,7 +1089,7 @@ def publish(folder,out=None,*,catalog_report=False):
                     from evidence_spread import revenue_exhibit
                     from sector_analysis import bank_revenue
                     from analysis_workbook import Book
-                    appendix += revenue_exhibit(bank_revenue(Book(ledger)))
+                    appendix += revenue_exhibit(bank_revenue(Book(ledger)), compact=bool(issuer.get('operating_evidence_version')))
                 html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
             if not catalog_report or story.get('catalog_change_axis'):
                 reader = (ROOT/'site/report_reader.js').read_text(encoding='utf-8')

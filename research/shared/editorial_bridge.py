@@ -138,7 +138,7 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h}" role="img" aria-label="{E(title,quote=True)}" data-editorial-grammar="SOURCE_SIGNED_BRIDGE_V1" data-design-system="FINANCIALS_UNIFIED_STORY_V1" data-issuer="{E(issuer,quote=True)}" data-period="{E(period,quote=True)}" data-original-pdf-sha256="{pdf_sha256}" data-layout="{"native-330" if mobile else "editorial-1040"}"><title>{E(title)}</title>'+''.join(out)+'</svg>'
 
 
-def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False,common_scale=False):
+def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,percent=False,common_scale=False,period_colors=False):
     """Explicit two-period comparison, with an optional shared axis for one unit."""
     if len(periods)!=2 or periods[0]==periods[1] or not all(isinstance(p,str) and p.strip() for p in periods):raise ValueError('COMPARISON_TWO_PERIODS_REQUIRED')
     if not pairs:raise ValueError('COMPARISON_SOURCE_PAIRS_REQUIRED')
@@ -172,11 +172,12 @@ def render_comparison(pairs,title,*,issuer,periods,pdf_sha256,mobile=False,perce
         extra=max(0,len(lines)-(1 if mobile else 3))*(18 if mobile else 20)
         yy=83+i*row_h+offset;offset+=extra
         for line_index,line in enumerate(lines):out.append(txt(16 if mobile else 32,yy+line_index*(18 if mobile else 20),line,13 if mobile else 16))
-        for j,(v,period,color) in enumerate(((prior,periods[0],P['source']),(now,periods[1],P['profit']))):
+        palette=('#A2B2BF','#195D77') if period_colors else (P['source'],P['profit'])
+        for j,(v,period,color) in enumerate(((prior,periods[0],palette[0]),(now,periods[1],palette[1]))):
             y=yy+28+extra+j*56 if mobile else yy+13+j*37
             formatted=(f'{v:,.2f}%' if unit=='percent' else money(v) if unit=='CNY_yuan' else f'{v:,.2f} {unit}')
-            out.append(txt(16 if mobile else 810,y,period+'  '+formatted,12 if mobile else 13,color=P['cost'] if v<0 else P['ink']))
-            out.append(f'<rect x="{xx(min(D(0),v)):.8f}" y="{y+9 if mobile else y-11}" width="{abs(xx(v)-xx(D(0))):.8f}" height="12" fill="{P["cost"] if v<0 else color}" data-comparison-pair="{i}" data-domain-min="{low}" data-domain-max="{high}" data-exact-value="{v}" data-period="{E(period,quote=True)}" data-unit="{E(unit,quote=True)}" data-source-reference="{E(source,quote=True)}"/>')
+            out.append(txt(16 if mobile else 810,y,period+'  '+formatted,12 if mobile else 13,color=P['cost'] if v<0 and not period_colors else P['ink']))
+            out.append(f'<rect x="{xx(min(D(0),v)):.8f}" y="{y+9 if mobile else y-11}" width="{abs(xx(v)-xx(D(0))):.8f}" height="12" fill="{P["cost"] if v<0 and not period_colors else color}" data-comparison-pair="{i}" data-domain-min="{low}" data-domain-max="{high}" data-exact-value="{v}" data-period="{E(period,quote=True)}" data-unit="{E(unit,quote=True)}" data-source-reference="{E(source,quote=True)}"/>')
         if span:out.append(f'<path d="M{xx(D(0)):.8f},{yy+28+extra if mobile else yy} V{yy+115+extra if mobile else yy+56}" stroke="{P["rule"]}" data-zero-axis="0"/>')
     h=83+len(pairs)*row_h+offset+16
     scale_policy = 'COMMON_ZERO_AXIS' if common_scale else 'INDEPENDENT_PER_PAIR'

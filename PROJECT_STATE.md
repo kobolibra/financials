@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+对照 8a95cd86，[监管指标、平均余额与利息收付](skills/ashare-financial-storytelling/tools/disclosure_checks.py)按各自表头和日期绑定，[产品及地区毛利](skills/ashare-financial-storytelling/tools/economic_tables.py)按维度独立勾稽。[定向反例](skills/ashare-financial-storytelling/tools/test_operating_evidence.py)包含续页跨单位、比较期污染、分部缺合计、共同轴与精度。两份已知原件均生成本地候审稿，五张关键图实测导出。旧 24 期与目录未修改，未独验、未推送。
+
+## 2027-01-01 · 前轮候选，独验退回
+
 对照 0276efd，修复[合并报表单位及承转行](skills/ashare-financial-storytelling/tools/statement_extract.py)，补充[附注与现金流分歧核对](skills/ashare-financial-storytelling/tools/disclosure_checks.py)及[反例](skills/ashare-financial-storytelling/tools/test_carry_notes.py)。两份已知原件均生成候审稿，七张桌面导出图已核数。24 期已发布正文与目录未变。未取得新候选独立验收或 CI 结果，未发布。
 
 ## 2026-12-31 · FIN-6 R14 上轮候选
