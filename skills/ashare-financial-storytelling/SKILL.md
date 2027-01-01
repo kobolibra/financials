@@ -43,11 +43,14 @@ Contract version: 10.14.0
 
 证伪必须绑定主图同向主因的两期有符号公式，不能以总变化替代。记录最早可观察累计期、对应上年区间、阈值、方向及条件。缺同口径明细就不判定。离线回执中 `NARROW` 仅交付可核部分，阻断及窄稿都不算完整研究通过。独立复核须用原件与浏览器实值。
 
-### 单原件离线交付优先规则
+### 单原件研究由当前 AI 作者主导
 
-需要离线研究成稿时运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/fresh --deliver`。使用全新空目录和完整官方原件。只做底稿或为公开入库备稿时保留原入口。详见 [交付蓝图的离线规则](playbooks/10_DELIVERY_BLUEPRINT.md#offline)。
+用户要财报分析或完整研究稿时，当前会话先做证据发现，再实际读原件、撰写作者蓝图、逐图检查正式候审稿。不要把自动候审稿直接当作作者成稿。沿用本次会话的判断能力，无需另调模型或付费服务。仅当明确要求机械核数或回归时，可单用 `--deliver` 生成离线基线，或用 `--deliver --formal` 检查候选能力。这些命令不代表完成研究和独审。
 
-仅在此离线模式，本节优先于后文及 Playbook 08–10 中的手填简报、双同行、固定首图、逐图自评和人工放行步骤。禁止旧编稿、评审输入与公司特例。由证据选择净影响主图，单独复算利润链。没有真实可比证据时限定于本公司，不向用户索要同业。独立人工审稿保持 NOT_CHECKED。只有独立程序复算与实测通过才交付本地报告，失败或底稿不计交付。不得把离线回执用于发布放行，公开交付仍执行全部原有门禁。
+1. 对完整原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/discovery --discover-author`。进入输出的代码和期间目录，打开 `research-exhibits.html`、`analysis-workbook.md`、`research-brief.draft.json` 和 `author-evidence.json`，交叉检查未映射的重大行。发现阶段没有成稿或签发资格。
+2. 亲自查阅原页和图表。以收入、毛利、利润、现金或监管资本等核心结果的变动额排序，追溯重大正负项目到闭合附注。把真实的产品、经营方式和资金约束与最强相反解释并置。记录哪些条件能推翻主判断。证据不足时缩小结论或停止，禁止让极小业务的比率极值主导标题。
+3. 根据 [作者蓝图合同](templates/author-plan.schema.json) 将 `author-plan.draft.json` 另存到工作目录，写明 `reading`、论证、选图、表格归属和验证条件。用 `author-options.json` 和两份 `*.baseline.json` 选择现有组件。可从同口径源格自由组成新变动量和对照，不能手填数值或评审。按 [交付蓝图](playbooks/10_DELIVERY_BLUEPRINT.md#offline) 逐项核实。
+4. 对同一原件运行 `python skills/ashare-financial-storytelling/tools/start_report.py filing.pdf --work-root work/authored --deliver --formal --author-plan work/plan.json`。两个根目录必须分别为空。以生成的内层稿和严格回执为准，检查每项标题、数据、原页、真实显示和导出。作者负责实际自评，独立财经和视觉审核由非作者完成。不因候审或同行不足自行签发。
 
 新档案按 [交付蓝图 §3.3](playbooks/10_DELIVERY_BLUEPRINT.md#33-原件到反证) 执行 SOURCE_BOUND_V1。先核本期与比较期各自的合并表，再排出金额最大的相反证据。单看变动闭合会漏掉两期等额错账。研究门禁回读原件的自动源格。只有可区分且可量化的主张才进入成稿，缺证则停留在工作底稿。
 
@@ -270,7 +273,7 @@ CI 会对目录中声明 `source_publication` 的公司自动干净重建并跑�
 
 ### 单原件进入正式出版器
 
-使用 `python skills/ashare-financial-storytelling/tools/start_report.py 原件.pdf --url 官方原件链接 --work-root work/全新目录 --deliver --formal`。只从本次内存中的账本、研究判断与已复算的离线数据生成正式候选，不导入作者文件。外层保留离线验收证据，内层 `formal/代码/期间/` 保留 V2 出版器的账本、结构化判断、图表数据和 HTML。命令报错时外层交付不能代表内层成功。
+按上文的作者路径生成正式稿，来源已知时两次均传 `--url 官方原件链接`。蓝图只能选用本次原件重建的事实、符号、证据和图形组件。外层保留离线验收证据，内层 `formal/代码/期间/` 保留 V2 出版器的账本、结构化判断、图表数据和 HTML。命令报错时外层交付不能代表内层成功。
 
 以命令输出的内层目录作为 B，执行 `python research/shared/autonomous_editorial_audit.py --dossier "$B" --html "$B/report.html" --strict --out work/formal-audit.json`。禁止对外层离线稿应用正式稿的图表字段检查后将字段缺失统计为研究缺失。正式候选的源格、图表和研究覆盖仍须逐项验收。两份方法参照、原生截图、逐图审查与目录最终字节验证不能从外层继承。候选生成不代表通过出版门禁。
 

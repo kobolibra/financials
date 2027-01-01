@@ -99,7 +99,7 @@ def stage_of(error):
     return Path(frames[-1].filename).stem if frames else None
 
 
-def deliver(base, ledger, opportunities, *, formal=False):
+def deliver(base, ledger, opportunities, *, formal=False, author_plan=None, discover=False):
     shared = fi.ROOT / 'research/shared'
     sys.path.insert(0, str(shared))
     from material_notes import extract, comparable
@@ -147,7 +147,11 @@ def deliver(base, ledger, opportunities, *, formal=False):
                 brief, draft = compile_bank(ledger, wb, doc)
         write(base/'research-brief.json', brief)
         write(base/'unmapped-priority.json', triage(ledger['unmapped_review']['items']))
-        out = stage_draft(base, ledger, brief, draft)
+        if discover:
+            from author_research import discover as prepare_author
+            prepare_author(base,ledger,brief,draft)
+            return
+        out = stage_draft(base, ledger, brief, draft,author_plan=author_plan)
         write(base/'acceptance.json', dict(status='FORMAL_CANDIDATE_PENDING_REVIEW', dossier=str(out),
               pdf_sha256=issuer['filing_sha256'], html_sha256=json.loads((out/'qa.json').read_text())['html_sha256'],
               independent_financial_review='NOT_CHECKED', independent_visual_review='NOT_CHECKED'))
@@ -164,6 +168,12 @@ def deliver(base, ledger, opportunities, *, formal=False):
         base / 'unmapped-priority.json',
         triage(ledger['unmapped_review']['items'], abs(fi.Decimal(story['values']['net']['result']))),
     )
+    if discover:
+        from author_research import discover as prepare_author
+        from formal_candidate import compose
+        prepared,draft=compose(ledger,brief,story)
+        prepare_author(base,ledger,prepared,draft)
+        return
     used = publish_offline_evidence(base, ledger, story)
     write(
         base / 'editorial-manifest.json',
@@ -196,4 +206,4 @@ def deliver(base, ledger, opportunities, *, formal=False):
     print('OFFLINE_DELIVERED', base / 'report.html', receipt['html_sha256'])
     if formal:
         from formal_candidate import stage
-        stage(base, ledger, brief, story)
+        stage(base, ledger, brief, story,author_plan=author_plan)

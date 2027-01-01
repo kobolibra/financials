@@ -879,6 +879,15 @@ def cmd_apply(a):
             else:
                 raise ValueError('UNKNOWN_SOURCE_CALCULATION')
 
+    authored=None
+    if offline and ('author_plan' in draft or 'author_research' in brief):
+        from author_research import replay
+        authored=replay(ledger,brief,draft)
+        quotes.update({'evidence_'+k:v for k,v in authored['quotes'].items()})
+        story['author_research']={k:v for k,v in brief['author_research'].items() if k!='reading'}
+        story['author_panels']=draft['author_plan']['panels']
+        story['author_comparisons']=draft['author_plan'].get('comparisons',{})
+
     def walk(value):
         if isinstance(value, str):
             return SOURCE_QUOTE.sub(lambda m: quotes[m.group(1)], C.expand(value))
@@ -931,6 +940,14 @@ def cmd_apply(a):
         if offline and fg['id']=='cash-reinvestment' and 'cfo_ex_fin' in ledger['facts']:
             from signed_panel import cash_bases
             fg.update(cash_bases(ledger))
+        if authored:
+            panels=[authored['panels'][k] for k in story['author_panels'].get(fg['id'],[])]
+            if panels:
+                fg['author_panels']=panels
+                fg['note_pages']=sorted(set(fg.get('note_pages',[]))|{p for g in panels for p in g['pages']})
+            if '产品经济性' in story['author_panels'].get(fg['id'],[]):
+                if fg['family']!='income':raise ValueError('AUTHOR_PRODUCT_KIND')
+                fg['product_order']=authored['trace']['order']
         for k in TEXT:
             if k in fg:
                 fg[k] = walk(fg[k])

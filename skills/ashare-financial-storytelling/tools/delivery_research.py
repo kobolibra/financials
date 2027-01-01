@@ -360,8 +360,8 @@ def build(ledger, wb, notes):
                 ],
             )
             operating += '其余税前损益合计变动{below_gp}，' + offset(gp_delta, other)
-        if has('d_fx_gain'):
-            operating += '汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
+        if has('d_fx_gain') and num('d_fx_gain') != 0:
+            operating += '利润表单列汇兑收益同比变动{d_fx_gain}，影响税前损益，不能混入产品毛利。'
         from profit_drivers import rank
         ranked = rank(ledger) if has('d_operating_profit') else []
         if ranked:

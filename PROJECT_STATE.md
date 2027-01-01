@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+基于 99a8052a，保留核数基线，将[作者蓝图](skills/ashare-financial-storytelling/templates/author-plan.schema.json)接入[原件入口](skills/ashare-financial-storytelling/tools/start_report.py)。作者选题、逐页研究、选择反证和图序，[证据核对](skills/ashare-financial-storytelling/tools/author_evidence.py)重读原格，分开核对期间、时点、并表列和附注小计。[针对性反例](skills/ashare-financial-storytelling/tools/test_author_research.py)覆盖换单位、错主体、毛利率极值和缺证。限本地工程候选，独审、签发及远端验证未完成，24 篇公开稿不变。
+
+## 2027-01-01 · 上轮独验退回
+
 对照 ef451345，证券[经营收付与归母变动](skills/ashare-financial-storytelling/tools/financial_scope.py)按两期原表分别闭合，母公司风险单列。制造业[经营现金桥](skills/ashare-financial-storytelling/tools/formal_candidate.py)在营运资金贡献超过净增量时只列金额。两份原件回归已出候审稿，[反例](skills/ashare-financial-storytelling/tools/test_operating_evidence.py)覆盖误认拆出、跨口径、缺行与驱动方向变化。未独立验收、推送或发布，已上线 24 期未改。
 
 ## 2027-01-01 · 前轮候选，独验退回

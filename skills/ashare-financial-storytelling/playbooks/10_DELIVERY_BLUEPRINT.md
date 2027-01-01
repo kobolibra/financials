@@ -5,7 +5,20 @@
 <a id="offline"></a>
 ## 单 PDF 离线成稿
 
-A 股单份完整原件使用 `python skills/ashare-financial-storytelling/tools/start_report.py 原件.pdf --url 官方原件链接 --work-root work/全新空目录 --deliver --formal`。依赖 PyMuPDF、Playwright、Chromium 和 WebKit。原件须能核对文本、金额列、人民币单位和两期合并范围。先按经济实质选择路径。
+正式研究需要当前会话实际撰稿。完整 A 股原件须能核对主体、人民币单位、两期合并范围和原表金额列。依赖 PyMuPDF、Playwright、Chromium 和 WebKit。
+
+```sh
+tool=skills/ashare-financial-storytelling/tools/start_report.py
+python "$tool" filing.pdf --work-root work/discovery --discover-author
+# 读原件后按 templates/author-plan.schema.json 撰写 work/plan.json
+python "$tool" filing.pdf --work-root work/authored --deliver --formal --author-plan work/plan.json
+```
+
+**如何从原件决定文章。** 发现阶段输出研究工作簿、未映射重要行、源账本、定位到表头与列的证据及初稿。按页审读关键经营讨论、主表、附注和反证，尤其回查跨页表。每项 reading 绑定 PDF 物理页、原文连续摘录、要回答的问题、发现和可证边界。先写主问题、备选解释和下次足以改变判断的条件，再选最能区分它们的图。不能沿用上一家公司的标题、图序或结论。逐项复核原研究简报的 HIGH 线索和显著未入账披露。对 author-options 的每项 priorities 选择一个原表 anchor，在 reading 查证该页，逐项填写 decision 和独立的 reason。将主线标为 thesis，其他线索分别说明支持、因证据缺失暂缓、或按金额不重要的理由。不得沿用机器的默认取舍。
+
+**如何组合。** `author-options.json` 提供计算 ID、图和证据页，`research-brief.baseline.json` 与 `v2-draft.baseline.json` 仅作核数草稿。将模板另存，绑定的两个摘要不可改。driver 和 rival 可选择不同的现成计算，或在 movements 定义以 author_ 开头的计算，如 `{"author_gross":[["rev",1],["cogs",-1]]}`。逐期原元核对后以 `{{author_gross}}` 写入正文。换主驱动要填 metric 和可比期证伪条件。使用 `[y:rev]`、`[d:rev]` 和 `[quote:evidence_名称]` 表达水平、同比及证据引文。comparisons 可将有同范围双期原格的任意不同流量科目并列，保留原表方向，不假设可加。不要同时把小计和子项纳入同一贡献算式。
+
+**如何选图。** 保留法定利润链与必需覆盖，第二幅 lead 图必须含主因或竞争项的原格。调整 order、图题与角色，按问题把对照表和证据表各挂到一张图的 panels 下，至少实读每组的原页。正文 discussion 指定对应图 ID。对缺项写 limits，禁止用别的主体、期间、单位补齐。每段原文都回查原件，不能以摘录匹配证明推断正确。流程重新构建并校验研究简报、文章、量值和图，留存两份结构化文件，原有独审与发布条件全部适用。
 
 - 一般企业核两期收入、成本、利润、现金。地区收入和成本须按同一范围与行名复核，不能倒推缺列。同比经营现金桥包含合并净利、营运资金及其余已核调节，直接法按实际收付解释，余额另核期初期末。附注和小计须追到原页，导出金额按原元一次舍入。
 - 银行和期货走正式专门路径。期货仅支持经纪和风险管理、保证金及净额式合并损益均可核的半年报。区分经纪子项与净手续费、处置和估值、营业外收支、补充资料与客户资金。银行不得用缺列触发非银降级。信托、固有及中介业务须有经营声明、原件页码和双期净利息与合并收入、营业利润的完整勾稽。受托和固有不能互代，手续费不能直接等同信托报酬，单独检验剔除估值增量的结果。
@@ -15,7 +28,7 @@ A 股单份完整原件使用 `python skills/ashare-financial-storytelling/tools
 
 先看合并表范围、单位及期间。净利润金额行上方若有紧邻且无金额的归属前缀，先识别完整归属行。对于有调整前后双组列的三季报，逐行交叉核对累计与单季，不推广未核指标。
 
-程序按可用的调整口径、税前与税费、现金调节和购建付现等关系选题。按绝对贡献排序，给出同向主因、最强其他项和下一期推翻条件。缺分部、收付或期限资料时收窄推断。未映射项按表、位置、金额和影响排序，保留未知状态。正文、净影响图和利润链由同一账本生成。
+核数基线按可用的调整口径、税前与税费、现金调节和购建付现等关系选题。按绝对贡献排序，给出同向主因、最强其他项和下一期推翻条件。缺分部、收付或期限资料时收窄推断。未映射项按表、位置、金额和影响排序，保留未知状态。正文、净影响图和利润链由同一账本生成。
 
 独立验收程序另读 PDF 坐标和两期列，逐级重算并核对浏览器实际数字、流带、裁切和重叠。仅布局允许一次重排。普通离线交付须同时有 `report.html` 与匹配 SHA 的 `acceptance.json`，状态为 OFFLINE_DELIVERED。正式候选核内层 formal 目录及严格审稿回执。启动阶段的能力快照在摘要交叉核对之前，最终以重算底稿的阻断项和验收结果为准。作者自评、对标报告和人工二审不能代替验收。以下固定图序、手工撰稿及发布清单仅用于原有编稿与发布路径。
 

@@ -940,8 +940,12 @@ def operating_readout(doc, ledger, quotes, evidence):
                         verb='上升' if points(x)>0 else '下降'
                         return (f"{x['label']}收入同比{c['growth']}，毛利率{verb}"
                                 f"{abs(points(x))}个百分点至{c['rate']}")
-                    positives=max(lines,key=points)
-                    negatives=min(lines,key=points)
+                    # Rank economically significant movements, not tiny extremes.
+                    def weight(x):
+                        sales,cost=map(D,x['amounts'])
+                        return (abs(sales),abs(sales-cost))
+                    positives=max((x for x in lines if points(x)>0),key=weight)
+                    negatives=max((x for x in lines if points(x)<0),key=weight)
                     scope='' if tab['complete'] else '表列项目只覆盖部分业务。'
                     quotes['profit_segment']=describe(positives)+'；'+describe(negatives)+'。'+scope
                     continue

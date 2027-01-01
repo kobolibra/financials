@@ -419,9 +419,9 @@ def attach_contract_note(ledger, draft):
             break
 
 
-def stage(base, ledger, brief, story):
+def stage(base, ledger, brief, story, *, author_plan=None):
     revised, draft = compose(ledger, brief, story)
-    return stage_draft(base,ledger,revised,draft)
+    return stage_draft(base,ledger,revised,draft,author_plan=author_plan)
 
 
 def compose(ledger, brief, story):
@@ -510,7 +510,10 @@ def compose(ledger, brief, story):
     return revised,draft
 
 
-def stage_draft(base, ledger, revised, draft):
+def stage_draft(base, ledger, revised, draft, *, author_plan=None):
+    if author_plan is not None:
+        from author_research import apply
+        apply(base,ledger,revised,draft,author_plan)
     out = render_draft(base, ledger, revised, draft)
     capture(out)
     print('FORMAL_CANDIDATE_PENDING_REVIEW',out)

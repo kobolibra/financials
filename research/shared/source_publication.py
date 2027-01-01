@@ -733,6 +733,16 @@ def base_chart(ledger,figure,mobile):
         from unified_income_sankey import render_income_sankey
         plan = bank_income_flow(ledger, title)
         return render_income_sankey(plan, mobile=mobile, embedded=True, readable_source_rows=True, direct_labels=figure.get("direct_labels",False), number_sources=figure.get("number_sources") is True)
+    if family=='income' and 'product_order' in figure:
+        by_key={x["rev"]:x for x in ledger["segments"]}
+        order=figure['product_order']
+        if sorted(order)!=sorted(by_key):raise ValueError("AUTHOR_PRODUCT_PARTITION")
+        pairs=[]
+        for k in order:
+            row=by_key[k]
+            c=row["cost"]
+            pairs.append((row["label"],v(k),v(c),{"收入":k,"毛利":reference([[k,1],[c,-1]])}))
+        return render_product_economics(pairs,title,period=period,**kw)
     if family=='income':
         markup=render_sector_income(ledger,mobile=mobile,
                                     show_income_shares=figure.get('show_income_shares') is True)
@@ -915,6 +925,60 @@ def validate_figure_copy(story):
             raise ValueError('DOSSIER_STOCK_FLOW_CAPTION')
 
 
+def evidence_panel(grid):
+    """Signed change bars share a zero. Paired ratios use a labelled per-row scale."""
+    columns=grid.get("axis",[])
+    rows=grid["rows"]
+    if not rows or not columns:raise ValueError("AUTHOR_PANEL_EMPTY")
+    def amount(cell):
+        return D(cell.rstrip("%").replace(",",""))
+    series=[[amount(row[j]) for j in columns] for row in rows]
+    single=len(columns)==1
+    peak=max(abs(a) for rr in series for a in rr)
+    data=[]
+    for row,values in zip(rows,series):
+        scale=peak if single or not row[columns[0]].endswith("%") else max(map(abs,values))
+        cells=[]
+        for j,x in enumerate(row):
+            if j==0:
+                cells.append('<th scope="row">'+H(x)+'</th>')
+                continue
+            bar=''
+            if j in columns:
+                v=amount(x)
+                half=single or min(y for rr in series for y in rr)<0
+                width=(50 if half else 100)*abs(v)/scale if scale else 0
+                start=(50 if half else 0)-(width if v<0 else 0)
+                color='#b75b45' if v<0 else '#155e62' if j==columns[-1] else '#899ca8'
+                bar=(f'<div aria-hidden="true" style="margin-top:4px;width:6em;background:#ebefee">'
+                     f'<div style="margin-left:{start:.4f}%;width:{width:.4f}%;height:6px;background:{color}"></div></div>')
+            cells.append('<td class="number">'+H(x)+bar+'</td>')
+        data.append('<tr>'+''.join(cells)+'</tr>')
+    axis='变动按同一零轴，左减右增' if single else ('同一指标两期同尺度，跨行不比长度' if rows[0][1].endswith('%') else '两期金额共用零轴')
+    return ('<div class="table-scroll economics author-panel"><table><caption>'+H(grid["title"])+
+            ' · '+axis+' · 第'+'、'.join(map(str,grid['pages']))+'页</caption><thead><tr>'+
+            ''.join('<th scope="col">'+H(c)+'</th>' for c in grid["labels"])+
+            '</tr></thead><tbody>'+''.join(data)+'</tbody></table></div>')
+
+
+def replay_panels(ledger,story):
+    from author_research import read_evidence,digest,comparisons
+    data=read_evidence(ledger)
+    if digest(data)!=story['author_research']['evidence']:
+        raise ValueError('AUTHOR_PUBLICATION_DRIFT')
+    data['panels'].update(comparisons(ledger,story['author_comparisons']))
+    assigned=[k for line in story['author_panels'].values() for k in line]
+    if sorted(assigned)!=sorted(data['panels']) or set(story['author_panels'])-{f['id'] for f in story['figures']}:
+        raise ValueError('AUTHOR_PANEL_COVERAGE')
+    for f in story['figures']:
+        keys=story['author_panels'].get(f['id'],[])
+        if [data['panels'][k] for k in keys]!=f.get('author_panels',[]):
+            raise ValueError('AUTHOR_PANEL_DRIFT')
+        if '产品经济性' in keys and data['trace']['order']!=f.get('product_order'):
+            raise ValueError('AUTHOR_PRODUCT_DRIFT')
+
+
+
 def parent_risk_chart(grid):
     """Render a separate stock comparison. Ratios never share the amount axis."""
     amounts=[[D(x) for x in pair] for pair in grid['amount_bars']]
@@ -941,6 +1005,8 @@ def parent_risk_chart(grid):
 def publish(folder,out=None,*,catalog_report=False):
     folder=Path(folder);ledger=read(folder/'source-ledger.json');story=read(folder/'publication.json');qa=validate(ledger,story);story=expand_claims(story,ledger);issuer=ledger['issuer'];code=issuer['code'];source=ledger['source'];parts=[];briefs=[]
     offline = story.get('composition') == 'OFFLINE_RESEARCH_CANDIDATE_V1'
+    if story.get('author_research') or any(f.get('author_panels') for f in story['figures']):
+        replay_panels(ledger,story)
     if catalog_report and not offline:
         raise ValueError('CATALOG_REPORT_REQUIRES_OFFLINE_COMPOSITION')
     if offline:
@@ -981,7 +1047,7 @@ def publish(folder,out=None,*,catalog_report=False):
             chap=f.get('chapter')
             lead=('<header class="chapter" id="ch-'+f['id']+'"><span>'+H(chap['kicker'])+'</span><h2>'+H(chap['title'])+'</h2><p>'+H(chap['summary'])+'</p></header>') if chap else ''
             if issuer.get('operating_evidence_version'):
-                support=''
+                support=''.join(evidence_panel(g) for g in f.get('author_panels',[]))
                 for grid in f.get('operating_tables',[]):
                     cols=''.join('<th scope="col">'+H(label)+'</th>' for label in grid['labels'])
                     cells=''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join(

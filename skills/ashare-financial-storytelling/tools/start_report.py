@@ -161,7 +161,17 @@ def main(argv=None, *, require_source_coverage=True):
     parser.add_argument('--work-root', default='work/dossiers')
     parser.add_argument('--formal', action='store_true', help='Also compile a V2 candidate for strict review')
     parser.add_argument('--deliver', action='store_true', help='Build and verify an offline article in an empty work root')
+    parser.add_argument('--author-plan',type=Path,help='Apply a source-bound AI research plan before V2 review')
+    parser.add_argument('--discover-author',action='store_true',help='Prepare the evidence and decision sheets without rendering a candidate')
     args = parser.parse_args(argv)
+    if (args.author_plan and not args.formal) or (args.discover_author and (args.deliver or args.formal or args.author_plan)):
+        parser.error('Use --discover-author alone or --author-plan with --deliver --formal')
+    if args.discover_author:
+        from delivery import clean_root
+        clean_root(args.work_root,args)
+        args.deliver=args.formal=True
+        os.environ['FINANCIALS_DOSSIER_ROOT']=args.work_root
+        return prepare(args,require_source_coverage)
     if args.formal and not args.deliver:
         parser.error('--formal requires --deliver')
     if args.deliver:
@@ -231,7 +241,8 @@ def prepare(args, require_source_coverage):
     print('RESEARCH_DOSSIER', base, 'ROUTE', plan['publication_route'])
     if args.deliver:
         from delivery import deliver
-        deliver(base, ledger, opportunities, formal=args.formal)
+        deliver(base, ledger, opportunities, formal=args.formal,
+                author_plan=getattr(args,'author_plan',None), discover=getattr(args,'discover_author',False))
         return base
     book = workbook.write(base, ledger, opportunities)
     print('ANALYSIS_WORKBOOK', base / 'analysis-workbook.md', 'leads', len(book.get('tensions') or []),
