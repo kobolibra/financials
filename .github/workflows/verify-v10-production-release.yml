@@ -59,10 +59,19 @@ jobs:
           print('ACTUAL_MAIN_LIVE_PRODUCTION_ORIGINAL_BYTES_AND_ALL_108_EXPORTS_PASS',os.environ.get('GITHUB_SHA'))
           PY
       - name: Archive actual main SHA release browser interactions, source tables and original downloaded SVG proofs
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: v10-11-issuer-production-exact-html-and-108-real-browser-finance-interactions
           path: research/rebuild-v10/cloudflare-interaction-qa/
-          retention-days: 60
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 7 || 3 }}
           if-no-files-found: warn
+      - name: Archive compact success validation receipts
+        if: success() && github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v10-production-validation-receipt
+          path: |
+            research/rebuild-v10/cloudflare-interaction-qa/result.json
+          if-no-files-found: warn
+          retention-days: 7
