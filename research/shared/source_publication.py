@@ -116,11 +116,17 @@ def signed_bridge_checkpoints(ledger, figure):
     total = amount(ledger, start[1])
     proven = set()
     for index, (_, expression, role) in enumerate(rows[1:-1], 1):
-        if role != 'step':
+        if role == 'step':
+            total += amount(ledger, expression)
+        elif role == 'total':
+            if amount(ledger, expression) != total:
+                raise ValueError('SIGNED_BRIDGE_INTERMEDIATE_TOTAL_NOT_CLOSED')
+        else:
             raise ValueError('SIGNED_BRIDGE_CHECKPOINT_REQUIRES_STEPS')
-        total += amount(ledger, expression)
         key = checkpoints.get(str(index))
         if key is not None:
+            if role == 'total' and expression != key:
+                raise ValueError('SIGNED_BRIDGE_CHECKPOINT_SOURCE_DRIFT ' + key)
             fact = fact_of(ledger, key)
             if (fact['type'] != 'flow' or fact['scope'] != 'consolidated'
                     or fact['classification'] != 'DISCLOSED'
@@ -530,7 +536,9 @@ def reject_circular_bridge(figure):
     if (len(rows) == 3 and rows[0][1] == 'adjusted_parent' and rows[-1][1] == 'parent_net'
             and rows[1][:2] == ['非经常性损益净影响', [['parent_net', 1], ['adjusted_parent', -1]]]):
         return
-    for label, expr, _ in rows[1:-1]:
+    for label, expr, role in rows[1:-1]:
+        if role == 'total':
+            continue  # independently checked non-additive subtotals, not explanatory steps
         if endpoints.intersection(dependencies(expr)) or re.search('尾差|平衡项|补差|轧差', label):
             raise ValueError('OFFLINE_CIRCULAR_BRIDGE ' + figure['id'])
 
@@ -610,7 +618,9 @@ def validate(ledger,story,root=ROOT):
         legacy = not any(k in issuer for k in ('analysis_workbook_version', 'source_coverage_version',
                                                'statement_layout_version'))
         replay = se.to_ledger_facts(se.extract(doc, fi.rows_on_page, fi.squash,
-                                               legacy_shared_page=legacy, legacy_bank_labels=legacy), issuer)
+                                               legacy_shared_page=legacy, legacy_bank_labels=legacy,
+                                               open_financing_rows=issuer.get("open_financing_rows_version") == 1,
+                                               strict_joint_lanes=issuer.get("note_binding_version") == 1), issuer)
         if issuer.get('source_coverage_version') == 1:
             from notes_extract import extract_notes, quarterly_key_figures
             quarter = quarterly_key_figures(doc, fi.rows_on_page, fi.squash, se.unit_of, replay)
@@ -1256,10 +1266,14 @@ def publish(folder,out=None,*,catalog_report=False):
                     from evidence_spread import revenue_exhibit
                     from sector_analysis import bank_revenue
                     from analysis_workbook import Book
-                    appendix += revenue_exhibit(bank_revenue(Book(ledger)), compact=bool(issuer.get('operating_evidence_version')))
+                    appendix += revenue_exhibit(bank_revenue(Book(ledger)), compact=bool(issuer.get('operating_evidence_version')),
+                                              historical=catalog_report and not issuer.get('note_binding_version'))
                 html=html.replace('</style>',STYLE+'</style>',1).replace('</main>',appendix+'</main>',1)
             if not catalog_report or story.get('catalog_change_axis'):
-                reader = (ROOT/'site/report_reader.js').read_text(encoding='utf-8')
+                # Historical signed catalog bytes embed the reader they were
+                # reviewed against. The current portal still serves its new JS.
+                pinned = 'report_reader_archived.js' if catalog_report and not issuer.get('note_binding_version') else 'report_reader.js'
+                reader = (ROOT/'site'/pinned).read_text(encoding='utf-8')
                 if catalog_report:
                     # The portal already enhances its embedded document once.
                     reader = 'if (window.top === window) {\n' + reader + '\n}'

@@ -203,16 +203,28 @@ def industrial_profit_overview(ledger):
         return None
     rows = [['营业收入', 'rev', 'start']]
     checkpoints = {}
+    # A signed statement does not have trustworthy positive flow widths. Read
+    # each verified stage on ONE zero axis, with non-additive subtotal markers.
+    # Group terms by signed contribution, not by visual size; the exact raw rows
+    # remain attached and can be expanded in the source table.
     for before, after in zip(stages, stages[1:]):
-        difference = sum(amount(ledger, r['terms']) for r in after['adjustments'])
+        adjustments = after['adjustments']
+        difference = sum(amount(ledger, r['terms']) for r in adjustments)
         if amount(ledger, before['terms']) + difference != amount(ledger, after['terms']):
             return None
-        rows.extend([r['label'], r['terms'], 'step'] for r in after['adjustments'])
-        if after['id'] in {'operating', 'pretax', 'net'} and len(rows) > 1:
-            last_index = str(len(rows) - 1)
-            if last_index not in checkpoints:
-                checkpoints[last_index] = after['terms'][0][0]
-    rows.append(['归母净利润', 'parent_net', 'total'])
+        if after['id'] == 'operating':
+            for sign, label in ((-1, '营业费用及损失'), (1, '其他营业收益')):
+                terms = [term for group in adjustments for term in group['terms']
+                         if (amount(ledger, [term]) * sign > 0 or (sign < 0 and amount(ledger, [term]) == 0))]
+                if terms:
+                    rows.append([label, terms, 'step'])
+        else:
+            rows.extend([r['label'], r['terms'], 'step'] for r in adjustments)
+        terms = after['terms']
+        expr = terms[0][0] if len(terms) == 1 and terms[0][1] == 1 else terms
+        rows.append([after['label'], expr, 'total'])
+        if after['id'] in {'operating', 'pretax', 'net'}:
+            checkpoints[str(len(rows) - 1)] = expr
     return dict(id='profit-formation', family='signed_bridge', nav='完整损益桥',
                 eyebrow='本期合并利润表', question='营业收入如何成为归母净利润？',
                 rows=rows, source_checkpoints=checkpoints)

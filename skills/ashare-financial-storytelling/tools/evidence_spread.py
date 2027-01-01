@@ -218,7 +218,7 @@ def chain_exhibit(tests, now, before):
             '<p>余量变动＝合并净利润变动＋（经营现金净额−合并净利润）的变动−购建长期资产付现变动。仅在两个问题使用同一笔合并经营现金时计算。</p></details></div>')
 
 
-def revenue_exhibit(proof, *, compact=False):
+def revenue_exhibit(proof, *, compact=False, historical=False):
     if not proof:
         return ''
     if proof['status'] != 'EXACT':
@@ -241,6 +241,8 @@ def revenue_exhibit(proof, *, compact=False):
              + ("方向反转。" if net*rest<0 else "单项固定不构成方向反转。")
              + "下期分别对照净利息与非息收入，检验最大贡献是否换向或被其他项赶超。")
     offset = '' if compact and driver is rows[0] else f'固定净利息收入，其余分项合计变动 {amount(ex)} 亿元。'
+    if historical:
+        watch = "下期若净利息继续增加而营收转降，核查投资处置、估值和手续费能否解释缺口。"
     evidence = ''.join(f"<p>{esc(r['label'])}　上期 {esc(r['prior'])}（p.{r['pages'][1]}） → 本期 {esc(r['current'])}（p.{r['pages'][0]}）</p>" for r in rows+[total])
     return ('<section class="rproof"><h3>净利息能解释营业收入的变化吗？</h3>'
             f"<p>营业收入从 {amount(rational(total['prior']))} 变为 {amount(rational(total['current']))} 亿元。{text}</p>"

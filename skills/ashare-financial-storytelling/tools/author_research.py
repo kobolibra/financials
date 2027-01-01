@@ -469,8 +469,11 @@ def bind(ledger, brief, draft, plan, data):
             raise ValueError("AUTHOR_OPERANDS_IMMUTABLE")
         figures[ident].update({k: prose(v) for k, v in overrides.items()})
     for ident, role in plan.get("roles", {}).items():
-        if ident not in figures or role != "secondary" or draft["roles"][ident] != "reference":
+        old = draft["roles"].get(ident)
+        if (ident not in figures or not ((role == "secondary" and old == "reference")
+                or (role == "reference" and old == "secondary" and ident != plan["lead"]))):
             raise ValueError("AUTHOR_ROLE_DEMOTION")
+        # References stay in the article, source coverage and final review.
         draft["roles"][ident] = role
     for key in plan.get("limits", {}):
         article["notes"].append(

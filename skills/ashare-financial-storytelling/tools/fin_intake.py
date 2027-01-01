@@ -264,6 +264,7 @@ def cmd_init(a) -> None:
             issuer["offline_candidate"] = True
             if getattr(a, "require_source_coverage", False):
                 issuer["source_coverage_version"] = 1
+                issuer["open_financing_rows_version"] = 1
                 issuer["research_contract"] = "SOURCE_BOUND_V1"
                 issuer["filing_sha256"] = sha
             if (version := getattr(a, "editorial_selection_version", None)) is not None:
@@ -681,7 +682,7 @@ def cmd_auto(a) -> None:
     _, doc, ledger = open_source(a.code, a.period)
     if 'analysis_workbook_version' not in ledger['issuer']:
         ledger['issuer']['statement_layout_version'] = 2
-    result = se.extract(doc, rows_on_page, squash)
+    result = se.extract(doc, rows_on_page, squash, open_financing_rows=ledger["issuer"].get("open_financing_rows_version") == 1)
     unit_check = se.summary_unit_check(doc, result, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])
@@ -1010,7 +1011,11 @@ def lint_v2(figs, roles=None, capabilities=None, *, candidate=False, period_evid
         # An eligible trend is a candidate, not a mandate to draw a redundant chart.
     # body = figures the editorial manifest keeps in the main reading layer (all figures when roles are unknown)
     body = [f for f in figs if (roles or {}).get(f.get("id")) != "reference"]
-    bridges = sum(1 for f in body if f.get("family") == "signed_bridge")
+    # A verified signed profit formation replaces, rather than adds to, a
+    # positive-only Sankey. Count explanatory bridges independently.
+    bridges = sum(1 for f in body if f.get("family") == "signed_bridge"
+                  and not (candidate and (roles or {}).get(f.get("id")) == "primary"
+                           and f.get("id") == "profit-formation" and f.get("source_checkpoints")))
     if bridges > 2 or (not candidate and bridges * 2 > len(body)):
         issues.append(f"V2_BRIDGE_PARADE_{bridges}: keep at most 2 signed bridges in the body; move the rest to reference")
     if not candidate and sum(1 for f in figs if f.get("chapter")) < 3:

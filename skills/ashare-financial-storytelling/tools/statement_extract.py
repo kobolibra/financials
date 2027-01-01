@@ -648,8 +648,11 @@ ADDED_CANON_FIN6 = frozenset(k for k, *_ in CANON if k.startswith('fincf_'))
 
 def predates_key(ledger, key):
     base = key[:-6] if key.endswith('_prior') else key
+    issuer = ledger.get('issuer', {})
+    archived = (issuer.get('offline_candidate') and issuer.get('source_coverage_version') == 1
+                and issuer.get('note_binding_version') != 1)
     return (base in ADDED_CANON_FIN6 and key not in ledger.get('facts', {})
-            and ledger.get('issuer', {}).get('fact_schema') != 'EIGHT_FIELD_FACTS_V1')
+            and (issuer.get('fact_schema') != 'EIGHT_FIELD_FACTS_V1' or archived))
 
 
 
@@ -784,13 +787,45 @@ def validate_carry(before, after):
         raise ValueError('STATEMENT_CARRY_CONFLICT ' + before['label'])
 
 
-def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False, income_rows=None):
+def closed_financing_extras(facts, directions):
+    """Admit original row labels only when their entire financing section ties in both columns.
+
+    No guessed semantic synonyms, no zero for missing cells, no mixing child and
+    parent totals. Unknown rows remain unmapped if no complete partition exists.
+    """
+    import hashlib
+    extras = {}
+    for direction, subtotal in (('in', 'fin_inflow'), ('out', 'fin_outflow')):
+        items = directions[direction]
+        target = facts.get(subtotal)
+        if not items or not target:
+            continue
+        rows = [row for _, row in items]
+        if (any(not row[side] for row in rows + [target] for side in ('current', 'prior'))
+                or len(set((row['label'], row['page']) for row in rows)) != len(rows)
+                or len({row['scale'] for row in rows + [target]}) != 1):
+            continue
+        if any(sum(value(row[side]['printed']) * row['scale'] for row in rows)
+               != value(target[side]['printed']) * target['scale'] for side in ('current', 'prior')):
+            continue
+        unknown = [row for key, row in items if key is None]
+        if len({row['label'] for row in unknown}) != len(unknown):
+            continue
+        for row in unknown:
+            key = 'fin_extra_' + direction + '_' + hashlib.sha256(row['label'].encode()).hexdigest()[:16]
+            extras[key] = row
+    return extras
+
+
+def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False, income_rows=None, open_financing_rows=False, strict_joint_lanes=True):
     segs = segments(doc, rows_on_page, squash)
     segs.pop('_units', None)
     titles = segs.pop('_titles', {})
     headers = segs.pop('_headers', {})
     facts, unmapped, notes, aliases = {}, [], [], []
     financial_totals = {}
+    directions = {'in': [], 'out': []}
+    zone = None
     unit_missing, unit_source = [], {}
     pages = {st: sorted(ps) for st, ps in segs.items()}
     refs = futures_columns(doc,pages,squash)
@@ -832,7 +867,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if re.search(r'(本集团|合并)(本行|公司|母公司)(本集团|合并)(本行|公司|母公司)', header):
                     column_indices = (0, 2)
                     break
-            joint = group_lanes(rows, page_header) if st=='is' else None
+            joint = group_lanes(rows, page_header) if st=='is' and strict_joint_lanes else None
             cols = joint or amount_columns(rows, column_indices)
             if cols is None and not legacy_shared_page:
                 # Short statement fragment below a different table. Prefer the
@@ -930,6 +965,16 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                                     for c,k in zip(cells,('current','prior')))):
                             raise ValueError('JOINT_CARRY_CONFLICT '+lab)
                         continue
+                if open_financing_rows and st == 'cf':
+                    if key == 'cfi':
+                        zone = 'in'
+                    elif key == 'fin_inflow':
+                        zone = 'out'
+                    elif key in ('fin_outflow', 'cff'):
+                        zone = None
+                    elif zone and not squash(raw).startswith(('其中', '加：其中', '减：其中')) and unit_header:
+                        directions[zone].append((key, dict(statement=st,page=p,label=lab,
+                            raw_label=r['label'],scale=scale,current=cells[0],prior=cells[1],table=titles.get(st))))
                 if key is None:
                     unmapped.append({'statement': st, 'page': p, 'label': lab, 'y': r['y'], 'after': last,
                                      'current': cells[0]['printed'] if cells[0] else None,
@@ -967,6 +1012,12 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                     facts[key] = candidate
                     unmapped = [r for r in unmapped if not (r['statement']=='is' and r['page']==candidate['page']
                                                            and r['label']==candidate['label'])]
+    if open_financing_rows:
+        extras = closed_financing_extras(facts, directions)
+        facts.update(extras)
+        accepted = {(row['page'], row['label']) for row in extras.values()}
+        unmapped = [row for row in unmapped if row['statement'] != 'cf' or
+                    (row['page'], row['label']) not in accepted]
     aliases.extend(alias_total_revenue(fmt, facts, unmapped))
     probe = [value(facts[k]['current']['printed']) for k in ('cogs', 'opex_total', 'total_cost', 'admin_fin', 'income_tax') if k in facts and facts[k]['current']]
     # A tax benefit is a reversal, not evidence that operating expenses changed convention.

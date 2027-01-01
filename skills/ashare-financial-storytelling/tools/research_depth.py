@@ -32,7 +32,8 @@ def verify_statements(ledger, doc):
     from source_review import replay as verify_source_map
     verify_source_map(doc,ledger)
     verify_comparatives(ledger, doc, fi.rows_on_page, fi.squash)
-    result = se.extract(doc, fi.rows_on_page, fi.squash)
+    result = se.extract(doc, fi.rows_on_page, fi.squash, open_financing_rows=issuer.get("open_financing_rows_version") == 1,
+                        strict_joint_lanes=issuer.get("note_binding_version") == 1)
     if 'futures' in (result['format'],issuer.get('statement_format')) and result['format']!=issuer.get('statement_format'):
         raise ValueError('FUTURES_SOURCE_FORMAT_DRIFT')
     if ledger.get('financial_scope'):
@@ -61,6 +62,11 @@ def verify_statements(ledger, doc):
     if issuer.get('note_binding_version')==1:
         bind_note_sources(ledger,notes,issuer['filing_sha256'])
     for key, fact in notes.items():
+        # A later optional note capability cannot require an additional fact
+        # from a sealed historical ledger. Existing keys remain exactly checked.
+        if (issuer.get('note_binding_version') != 1 and key in ('selling_payroll','selling_payroll_prior')
+                and key not in ledger['facts']):
+            continue
         replay.setdefault(key, fact)
     for key, fact in replay.items():
         if se.predates_key(ledger, key):

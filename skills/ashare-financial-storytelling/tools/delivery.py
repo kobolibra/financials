@@ -176,6 +176,17 @@ def deliver(base, ledger, opportunities, *, formal=False, author_plan=None, disc
         prepared,draft=compose(ledger,brief,story)
         prepare_author(base,ledger,prepared,draft)
         return
+    if formal and author_plan is not None:
+        # The explicit source-first author path builds exactly one authoritative
+        # report. The older automatic draft was not the author's work and its
+        # second UI audit could veto a legal signed or scaled original.
+        from formal_candidate import stage
+        out = stage(base, ledger, brief, story, author_plan=author_plan)
+        write(base/'acceptance.json', dict(status='FORMAL_CANDIDATE_PENDING_REVIEW',
+              dossier=str(out), pdf_sha256=issuer['filing_sha256'],
+              html_sha256=json.loads((out/'qa.json').read_text())['html_sha256'],
+              independent_financial_review='NOT_CHECKED', independent_visual_review='NOT_CHECKED'))
+        return
     used = publish_offline_evidence(base, ledger, story)
     write(
         base / 'editorial-manifest.json',

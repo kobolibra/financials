@@ -1,0 +1,249 @@
+{
+  "lock": {
+    "issuer": "601111",
+    "name": "中国国际航空股份有限公司",
+    "sector": "航空运输",
+    "period": "20269M",
+    "url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225645045.PDF",
+    "sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+    "bytes": 220749,
+    "baseline_code": "a8711cc8fd67bed30f85bb32d8863f3151708b2f",
+    "actual_git_head": "9f09b9f3faaadfd0463ae681c7cfe6d5b92f43b1",
+    "equivalence_diff": [
+      "research/quality/source-first-cases/acceptance.json"
+    ],
+    "locked_utc": "2027-01-01T11:54:22.206063+00:00",
+    "protocol": "One first-pass authored research attempt without code patches; prior catalog and historical filenames/notes searched: no 601111 entry. Selection from public filing title; PDF not opened before lock."
+  },
+  "first_pass": {
+    "schema": "financials.delivery_receipt.v1",
+    "status": "BLOCKED",
+    "exit_code": 2,
+    "blockers": [
+      "CHAIN_NEGATIVE_SUBTOTAL_REQUIRES_SIGNED_EXCEPTION"
+    ],
+    "error_type": "ValueError",
+    "message": "CHAIN_NEGATIVE_SUBTOTAL_REQUIRES_SIGNED_EXCEPTION operating",
+    "stage": "full_profit_chain",
+    "traceback_tail": [
+      "  File \"research/shared/full_profit_chain.py\", line 80, in compile_chain\n    mains=[add(s['id'],s['label'],s['terms'],'checkpoint',i) for i,s in enumerate(stages)]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "  File \"research/shared/full_profit_chain.py\", line 71, in add\n    if not v.is_finite() or v<0:raise ValueError('CHAIN_NEGATIVE_SUBTOTAL_REQUIRES_SIGNED_EXCEPTION '+id)\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "ValueError: CHAIN_NEGATIVE_SUBTOTAL_REQUIRES_SIGNED_EXCEPTION operating"
+    ]
+  },
+  "repair": {
+    "status": "REPAIRED_REGRESSION_CANDIDATE_ONLY",
+    "qa": {
+      "status": "PASS",
+      "facts": 219,
+      "accounting_identities": 2,
+      "pdf_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+      "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
+      "html_sha256": "91ccbf5bad8f5eea68d910f3a7ab815c7ad2595ea8d929ba85cc7b1fe41cae93",
+      "figures": 9
+    },
+    "browser": {
+      "webkit": {
+        "sha256": "341ab7c302d18343d34440daee0874dbd06ae684a47eced8150d3cd5e879b304",
+        "widths": [
+          375
+        ]
+      },
+      "chromium": {
+        "sha256": "8ff601c5718c1da30d5ee736b3d735a911e167dbcb296293388301fa3560ee7d",
+        "widths": [
+          1440,
+          768,
+          390
+        ]
+      }
+    },
+    "strict_issues": [
+      "PEER_CALIBRATION_STALE_OR_VAGUE",
+      "CHART_REVIEW_INCOMPLETE_profit-formation",
+      "CHART_REVIEW_INCOMPLETE_effects",
+      "CHART_REVIEW_INCOMPLETE_gross-profit-change",
+      "CHART_REVIEW_INCOMPLETE_operating-drivers",
+      "CHART_REVIEW_INCOMPLETE_operating-cash-direct",
+      "CHART_REVIEW_INCOMPLETE_cash-reinvestment",
+      "CHART_REVIEW_INCOMPLETE_balance-structure",
+      "CHART_REVIEW_INCOMPLETE_working-capital",
+      "CHART_REVIEW_INCOMPLETE_cash-close",
+      "AUTHOR_RUBRIC_PENDING",
+      "INDEPENDENT_REVIEW_UNBOUND"
+    ],
+    "missing": {
+      "prior_adjusted_parent": "原件仅有累计/单季当期数和同比率，未从比率倒推准确上年数；扣非同比未量化",
+      "operating_detail": "原件无独立航油量价、运力租赁全期限分解与间接法明细，不作伪精确归因",
+      "visual": "完整符号流水桥如实展示会计大数及亏损；收入规模使后续利润条短，移动较长，未宣称达到最终审美门槛"
+    },
+    "financing_extra": [
+      {
+        "key": "fin_extra_in_cfffdc3bc03d52ca",
+        "label": "发行债券收到的现金",
+        "yuan": "9400000000",
+        "page": 14,
+        "period": "20269M",
+        "source_cells": [
+          {
+            "bbox": [
+              374.0400085449219,
+              378.93731689453125,
+              416.10260009765625,
+              392.647705078125
+            ],
+            "printed": "9,400,000",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_in_cfffdc3bc03d52ca_prior",
+        "label": "发行债券收到的现金（比较期）",
+        "yuan": "37500000000",
+        "page": 14,
+        "period": "20259M",
+        "source_cells": [
+          {
+            "bbox": [
+              478.91900634765625,
+              378.93731689453125,
+              526.1409912109375,
+              392.647705078125
+            ],
+            "printed": "37,500,000",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_8afa9ad14728d269",
+        "label": "偿还借款支付的现金",
+        "yuan": "41492904000",
+        "page": 14,
+        "period": "20269M",
+        "source_cells": [
+          {
+            "bbox": [
+              368.8800048828125,
+              491.7373046875,
+              416.10198974609375,
+              505.44769287109375
+            ],
+            "printed": "41,492,904",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_8afa9ad14728d269_prior",
+        "label": "偿还借款支付的现金（比较期）",
+        "yuan": "59092192000",
+        "page": 14,
+        "period": "20259M",
+        "source_cells": [
+          {
+            "bbox": [
+              478.91900634765625,
+              491.7373046875,
+              526.1409912109375,
+              505.44769287109375
+            ],
+            "printed": "59,092,192",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_180449226c0fa495",
+        "label": "偿还债券支付的现金",
+        "yuan": "17400000000",
+        "page": 14,
+        "period": "20269M",
+        "source_cells": [
+          {
+            "bbox": [
+              368.8800048828125,
+              510.57733154296875,
+              416.10198974609375,
+              524.2877197265625
+            ],
+            "printed": "17,400,000",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_180449226c0fa495_prior",
+        "label": "偿还债券支付的现金（比较期）",
+        "yuan": "15200000000",
+        "page": 14,
+        "period": "20259M",
+        "source_cells": [
+          {
+            "bbox": [
+              478.91900634765625,
+              510.57733154296875,
+              526.1409912109375,
+              524.2877197265625
+            ],
+            "printed": "15,200,000",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_75cdb6dff69fef83",
+        "label": "租赁支付的现金",
+        "yuan": "13362171000",
+        "page": 14,
+        "period": "20269M",
+        "source_cells": [
+          {
+            "bbox": [
+              368.8800048828125,
+              567.0963134765625,
+              416.10198974609375,
+              580.8067016601562
+            ],
+            "printed": "13,362,171",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      },
+      {
+        "key": "fin_extra_out_75cdb6dff69fef83_prior",
+        "label": "租赁支付的现金（比较期）",
+        "yuan": "13308890000",
+        "page": 14,
+        "period": "20259M",
+        "source_cells": [
+          {
+            "bbox": [
+              478.91900634765625,
+              567.0963134765625,
+              526.1409912109375,
+              580.8067016601562
+            ],
+            "printed": "13,308,890",
+            "wrapped_number": false,
+            "unit_scale": "1000"
+          }
+        ]
+      }
+    ]
+  },
+  "not_claimed": [
+    "陌生公司首轮通过",
+    "独立财经视觉认证",
+    "新报告上线",
+    "普遍泛化"
+  ]
+}

@@ -193,6 +193,7 @@ def render_kpi_board(tiles, title, *, mobile=False, adaptive_layout=None, **iden
 # ---------------------------------------------------------------- ratio dumbbell
 def render_ratio_dumbbell(rows, title, *, periods, mobile=False, adaptive_layout=None, precision=1, **ident):
     """rows: dicts {label, value, prior (percent), value_ref, prior_ref ({num,den}), lower_is_better}."""
+    wide_precision = precision == 2
     c = Canvas('SOURCE_RATIO_DUMBBELL_V1', title, mobile=mobile, **ident)
     hi = max([r['value'] for r in rows] + [r['prior'] for r in rows] + [D(0)])
     lo = min([r['value'] for r in rows] + [r['prior'] for r in rows] + [D(0)])
@@ -206,7 +207,7 @@ def render_ratio_dumbbell(rows, title, *, periods, mobile=False, adaptive_layout
     else:
         domain = (int(hi * D('1.12') / 10) + 1) * 10
         ticks = range(0, domain + 1, 10 if domain <= 60 else 20)
-    left, right = (D(16), D(300)) if mobile else (D(300), D(800 if precision == 2 else 880))
+    left, right = (D(16), D(300)) if mobile else (D(300), D(800 if wide_precision else 880))
     span = right - left
     x = lambda v: left + v / domain * span
     y = 40

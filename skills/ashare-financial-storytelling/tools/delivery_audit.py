@@ -80,6 +80,8 @@ def reread(doc, ledger, keys):
         if a['page'] not in texts:
             texts[a['page']] = squash(page.get_text())
         text = texts[a['page']]
+        unit = D(cell.get('unit_scale', 1))
+        unit_text = None
         if a['extraction'] == 'STATEMENT_EXTRACT_CANON_V1':
             group = a['measure_basis'].split(':')[0]
             title = {'is': '利润表', 'cf': '现金流量表', 'bs': '资产负债表'}[group]
@@ -88,14 +90,20 @@ def reread(doc, ledger, keys):
             before.extend(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])).splitlines())
             start = statement_header(before,title)
             need(start is not None, 'ORIGINAL_SCOPE ' + key)
-            need(not re.search('(?:单位[：:]?|人民币)(?:千元|万元|百万元)', squash(''.join(before[start:]))), 'ORIGINAL_UNITS ' + key)
+            unit_text = squash(''.join(before[start:]))
         need(
             a['scope'] == 'consolidated' and a['currency'] == 'CNY' and a['unit'] == '元',
             'SCOPE_OR_UNIT ' + key,
         )
-        unit = D(cell.get('unit_scale', 1))
-        need(unit == 1 and not cell.get('sign_flipped'), 'UNSUPPORTED_PRINTED_SCALE_OR_SIGN ' + key)
-        raw = read_cell(page, cell)
+        if unit_text is None:
+            # A note may have its own scale; never borrow a different statement's declaration.
+            unit_text = squash(page.get_textbox(pymupdf.Rect(0, 0, page.rect.width, cell['bbox'][1])))
+        scales = {'元': 1, '千元': 1000, '万元': 10000, '百万元': 1000000}
+        drawn = {D(scales[m]) for m in re.findall(
+            r'(?:单位[：:]?(?:人民币)?|人民币)(百万元|万元|千元|元)', unit_text)}
+        need((drawn == {unit}) if drawn else unit == 1, 'ORIGINAL_UNITS ' + key)
+        need(not cell.get('sign_flipped'), 'UNSUPPORTED_PRINTED_SIGN ' + key)
+        raw = read_cell(page, cell) * unit
         need(raw == D(a['yuan']), 'PDF_AMOUNT ' + key)
         values[key] = raw
         # Read the row horizontally again, independently from intake's row clustering.
@@ -416,7 +424,7 @@ GEOMETRY = """() => {
 }"""
 
 
-def browser(folder, path, story, amounts, summary, bundle, f, originals):
+def browser(folder, path, story, amounts, summary, bundle, f, originals, *, signed=None, ledger=None):
     from playwright.sync_api import sync_playwright
     from income_flow_audit import check
 
@@ -523,9 +531,27 @@ def browser(folder, path, story, amounts, summary, bundle, f, originals):
                             'VISIBLE_SOURCE_TABLE',
                         )
                         verified = 0
-                        for svg in re.findall(r'<svg .*?</svg>', path.read_text(), re.S):
-                            if 'data-chain-layout' in svg:
-                                check(svg, bundle)
+                        if signed is None:
+                            for svg in re.findall(r'<svg .*?</svg>', path.read_text(), re.S):
+                                if 'data-chain-layout' in svg:
+                                    check(svg, bundle)
+                                    verified += 1
+                        else:
+                            # Recheck the actual signed primary SVGs against the independently
+                            # reread original amounts and a separate common-zero geometry audit.
+                            from editorial_geometry import check_editorial_svg
+                            from source_publication_audit import check_vector_source
+                            from xml.etree import ElementTree as ET
+                            for svg in page.locator('#chain .flow svg').evaluate_all('xs=>xs.map(s=>s.outerHTML)'):
+                                check_editorial_svg(svg,issuer=story['issuer'],pdf_sha256=story['sha256'])
+                                check_vector_source(svg,ledger)
+                                root = ET.fromstring(svg)
+                                bars = [n for n in root.iter() if n.get('data-step') is not None]
+                                need(len(bars)==len(signed['rows']), 'SIGNED_PROFIT_ROWS')
+                                for bar, (_, expr, role) in zip(bars, signed['rows']):
+                                    ref = bar.get('data-source-reference')
+                                    bound = ref if isinstance(expr, str) else json.loads(ref)
+                                    need(bar.get('data-kind') == role and bound == expr, 'SIGNED_PROFIT_OPERANDS')
                                 verified += 1
                         need(verified == 2, 'MISSING_AUDITED_FLOW')
                         page.locator('#effects').screenshot(path=folder / 'main.png')
@@ -670,8 +696,19 @@ def inspect(folder, source, path):
     )
     validate(l, brief)
     keys = set(manifest['source_keys'])
-    bundle = build(l)
-    need(set(bundle['facts']) <= keys and set(bundle['comparatives']['facts']) <= keys, 'OMITTED_CELL')
+    signed = None
+    try:
+        bundle = build(l)
+    except (ValueError, KeyError, ArithmeticError):
+        from mechanism_exhibits import industrial_profit_overview
+        from source_publication import cited, signed_bridge_checkpoints
+        signed = industrial_profit_overview(l)
+        if not signed or signed['family'] != 'signed_bridge':
+            raise
+        signed_bridge_checkpoints(l,signed)
+        bundle = None
+    required = set(cited(signed)) if signed else set(bundle['facts']) | set(bundle['comparatives']['facts'])
+    need(required <= keys, 'OMITTED_CELL')
     with pymupdf.open(source) as doc:
         need(filing_cover(doc, story['issuer'], story['name'], story['period']), 'COVER')
         values = reread(doc, l, keys)
@@ -689,7 +726,7 @@ def inspect(folder, source, path):
         from panel_review import review
 
         count = review(doc, values, read(folder / 'disclosures.json'), brief, story, manifest)
-    viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values)
+    viewports = browser(folder, path, story, amounts, summary, bundle, l["facts"], values, signed=signed, ledger=l)
     return dict(
         status='OFFLINE_DELIVERED',
         research=story['lead']['grade'],
