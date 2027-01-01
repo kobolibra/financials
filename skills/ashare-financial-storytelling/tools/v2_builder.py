@@ -975,9 +975,15 @@ def cmd_apply(a):
             basis = basis_for(ledger, presentation_rows(fg))
             if basis:
                 overrides = draft['author_plan']['figures'].get(fg['id'], {})
-                if 'question' not in overrides and basis['metric'] not in fg['question']:
+                try:
+                    check_question(fg['question'], basis, ledger)
+                except ValueError as exc:
+                    if 'question' in overrides or not str(exc).startswith('BRIDGE_QUESTION_BASIS'):
+                        raise
+                    # A legacy default may not express a testable premise. Never
+                    # pass it through as an assertion or rewrite an author's input.
                     fg['question'] = '哪些项目影响了' + basis['metric'] + '的同比变动？'
-                check_question(fg['question'], basis)
+                    check_question(fg['question'], basis, ledger)
                 fg['bridge_basis'] = basis
                 fg['nav'] = basis['metric'] + '变动'
                 if basis.get('subtotal'):

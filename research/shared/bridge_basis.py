@@ -68,17 +68,72 @@ def basis_for(ledger, rows):
     return basis
 
 
-def check_question(question, basis):
-    # An author can change the premise, but the question must end on the plotted metric.
-    tail = re.split(r"[，,；。？！：]", question.rstrip("？?"))[-1]
-    metric = basis["metric"]
-    after = tail.rpartition(metric)[2]
-    wrong_direction = ((basis["direction"] <= 0 and re.search("增[加长]|上升|走高", after))
-                       or (basis["direction"] >= 0 and re.search("下降|减少|回落|下滑", after)))
-    if (metric not in tail or wrong_direction or after.startswith(("率", "占比", "占收入"))
-            or any(other in after for other in (*NAMES.values(), "营收", "毛利", "营业支出"))
-            or re.search(
-            r"母行|母公司|本行|单体|环比|单季|半年|全年|季度|年末|上月|同期末|\d+年", question)):
+# Closed amount grammar: the whole clause must be supported. A rate, share,
+# invented number or unsupported premise cannot hide before or after a metric.
+_DIRECTION = {
+    1: ("增加", "增长", "微增", "上升", "走高", "增多"),
+    -1: ("减少", "下降", "下滑", "微降", "回落", "走低"),
+    0: ("不变", "持平"),
+}
+# A premise uses the reported amount's direction, not its signed contribution.
+_INPUTS = {
+    "nii": {"利息收入": "fin_interest_income", "利息支出": "fin_interest_expense"},
+    "parent_net": {"营业利润": "operating_profit"},
+}
+
+
+def _reported_direction(ledger, basis, key):
+    values = []
+    for suffix, period in (("", basis["period"]), ("_prior", basis["comparison"])):
+        f = ledger["facts"].get(key + suffix, {})
+        if (f.get("period"), f.get("scope"), f.get("type"), f.get("currency"), f.get("unit")) != (
+                period, basis["scope"], "flow", "CNY", "元"):
+            return None
+        if f.get("yuan") is None:
+            return None
+        values.append(Decimal(f["yuan"]))
+    return (values[0] > values[1]) - (values[0] < values[1])
+
+
+def _premise_matches(clause, basis, ledger):
+    if ledger is None:
+        return False
+    end = basis["endpoint"]
+    inputs = _INPUTS.get(end[0][0], {}) if len(end) == 1 else {}
+    if basis.get("subtotal") == "rev":
+        inputs = {"营业收入": "rev", "营收": "rev", "营业支出": "opex_total"}
+    for label, key in inputs.items():
+        if clause.startswith(label):
+            direction = _reported_direction(ledger, basis, key)
+            return clause[len(label):].removeprefix("同比") in _DIRECTION.get(direction, ())
+    return False
+
+
+def _amount_questions(basis):
+    """Generate only questions supported by the typed endpoint and exact delta."""
+    target = basis["metric"]
+    sign = basis["direction"]
+    for prompt in ("如何变化", "怎样变化", "同比如何变化", "同比变动多少", "变动多少"):
+        yield target + prompt
+    for noun in ("项目", "因素"):
+        yield f"哪些{noun}影响了{target}的同比变动"
+        yield f"哪些{noun}改变了{target}的方向"
+        yield f"哪些{noun}影响{target}"
+        if sign > 0:
+            yield f"哪些{noun}拉动{target}"
+    for verb in ("为何", "为何仍", "为什么", "同比为何", "为何同比"):
+        for word in _DIRECTION[sign]:
+            yield target + verb + word
+    if basis["endpoint"] == [["cfo", 1]]:
+        yield f"营运资金如何影响{target}"
+    if basis["endpoint"] == [["rev", 1], ["cogs", -1]]:
+        yield f"收入与成本增量对{target}影响有多大"
+
+
+def check_question(question, basis, ledger=None):
+    parts = re.split("[，,；;]", question.strip().rstrip("？?"))
+    if (parts[-1].strip() not in _amount_questions(basis)
+            or not all(_premise_matches(c.strip(), basis, ledger) for c in parts[:-1])):
         raise ValueError("BRIDGE_QUESTION_BASIS " + basis["metric"])
 
 

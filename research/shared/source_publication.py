@@ -724,7 +724,7 @@ def validate(ledger,story,root=ROOT):
                 if basis != f.get('bridge_basis'):
                     raise ValueError('BRIDGE_BASIS_DRIFT')
                 if basis:
-                    check_question(f['question'], basis)
+                    check_question(f['question'], basis, ledger)
             signed_bridge_checkpoints(ledger, f)
     if len(ids)!=len(set(ids)) or any(not re.fullmatch('[a-z][a-z0-9-]*',i) for i in ids):raise ValueError('DOSSIER_DUPLICATE_OR_UNSAFE_FIGURE')
     return {'status':'PASS','facts':len(ledger['facts']),'accounting_identities':len(story['accounting_identities']),'pdf_sha256':source['original_bytes_sha256'],'source_cells':'EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT'}
@@ -770,7 +770,7 @@ def base_chart(ledger,figure,mobile):
             from bridge_basis import basis_for, change_rows, check_question
             if basis != basis_for(ledger, rows):
                 raise ValueError('BRIDGE_BASIS_DRIFT')
-            check_question(title, basis)
+            check_question(title, basis, ledger)
             rows = change_rows(rows, basis)
             kw['caption'] = basis['caption']
         elif (figure.get('_change_axis') and prior == [[k+'_prior',s] for k,s in current]

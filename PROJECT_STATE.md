@@ -1,5 +1,9 @@
 # ACTIVE PROJECT STATE — 2027-01-01 · FIN-6 R14 本地候选
 
+基于 ab13b950，[同比金额桥](research/shared/bridge_basis.py)逐句核对前提和终点，拒绝反向收入、变动率及无法从同口径双期账本验证的前提。[定向回归](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)包含互换期间和零变动。两份原稿在展示层复建后逐字节一致。本地修复待非作者复核，未签发。
+
+## 2027-01-01 · 上轮变动桥与原件补证
+
 基于 e20cf3a5，[同比桥](research/shared/bridge_basis.py)按合并双期账本核对指标、期间和贡献，营业收入小计与营业利润终点分列。作者可就近引用同页季度与累计利率、风险指标和筹资毛额。[错配反例](skills/ashare-financial-storytelling/tools/test_bridge_basis.py)及两份原件仅用于本地回归。未签发，待非作者验收。
 
 ## 2027-01-01 · 上轮原件映射
