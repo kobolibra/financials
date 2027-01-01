@@ -1,6 +1,6 @@
-# ACTIVE PROJECT STATE — 2027-01-01 · 原件研究预览已交付，未签发
+# ACTIVE PROJECT STATE — 2027-01-01 · 原件研究候选，独立 AI 验收与盲样复核
 
-[可复现蓝图与原件](research/quality/source-first-cases/README.md) · [实测记录](research/quality/source-first-cases/acceptance.json)。两个经济机制不同的已知样本已由正式入口生成；逐图作者复核、四个阅读宽度、原件页码与同业校准已完成。两稿都只剩独立复核未绑定；未检验新的陌生格式，未改变公开网站。
+历史来源：[PR35 交接](docs/ACTIVE_PR35_HANDOFF.md)，仅历史证据，不替代当前版本复核。[可复现蓝图与原件](research/quality/source-first-cases/README.md) · [实测记录](research/quality/source-first-cases/acceptance.json)。两个已知样本均通过完整作者、独立 AI 财经与视觉复核，严格 0 阻断/返工；人工独立审查未做、未签发。新国航 2026Q3 原件首测发现负营业利润链的通用构图阻塞，按事实保留失败，修复后仅作回归。公开报告未改；候选 [PR #148](https://github.com/kobolibra/financials/pull/148) 待完整 CI 验证。
 
 ## 上一版：FIN-6 R14 本地候选
 

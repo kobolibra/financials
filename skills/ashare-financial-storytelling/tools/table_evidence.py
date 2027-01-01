@@ -13,6 +13,30 @@ def aligned(cells, boxes):
     )
 
 
+def statement_source_unit(fact, *, require_explicit=False):
+    """Resolve the printed unit from canonical source-cell scale, not yuan value.
+
+    Historical replays predate fact_fields annotation.  For those only, the
+    extractor's original conversion scale is admissible as a candidate unit;
+    statement_link must still match it to the unique printed header on the
+    previous physical page. Current eight-field ledgers require explicit unit.
+    """
+    cells = fact.get("source_cells", [])
+    if len(cells) != 1:
+        return None
+    try:
+        scale = D(str(cells[0].get("unit_scale", "1")))
+    except (ValueError, ArithmeticError):
+        return None
+    derived = next((unit for unit, multiplier in SCALES.items() if scale == multiplier), None)
+    declared = fact.get("source_unit")
+    if declared is not None:
+        return declared if declared == derived else None
+    if require_explicit or fact.get("extraction") != "STATEMENT_EXTRACT_CANON_V1":
+        return None
+    return derived
+
+
 def statement_link(doc, ledger, row, prefix):
     """A continued two-column statement must preserve both group columns and the preceding table."""
     from fin_intake import rows_on_page, squash
@@ -26,10 +50,13 @@ def statement_link(doc, ledger, row, prefix):
     page = printed_page(doc[row["page"] - 1])
     facts = ledger["facts"]
     pair = [facts.get(("assets" if stock else "rev") + s, {}) for s in ("", "_prior")]
-    if any(
+    from fact_fields import SCHEMA
+    explicit = ledger.get("issuer", {}).get("fact_schema") == SCHEMA
+    unit = statement_source_unit(row, require_explicit=explicit)
+    if unit is None or any(
         f.get("page") != row["page"] - 1
         or f.get("table") != row["table"]
-        or f.get("source_unit") != row["source_unit"]
+        or statement_source_unit(f, require_explicit=explicit) != unit
         for f in pair
     ):
         return None
@@ -103,7 +130,7 @@ def statement_link(doc, ledger, row, prefix):
                     r"(?:单位[：:]?(?:人民币)?|人民币)(百万元|万元|千元|元)", heading
                 )
             )
-            if units != {row["source_unit"]}:
+            if units != {unit}:
                 return None
             return dict(
                 header_page=row["page"] - 1,
@@ -111,7 +138,7 @@ def statement_link(doc, ledger, row, prefix):
                 anchor_boxes=boxes,
                 period=periods[side],
                 scope=row["scope"],
-                unit=row["source_unit"],
+                unit=unit,
                 column=side,
                 page=row["page"],
                 cell=target,

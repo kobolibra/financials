@@ -12,6 +12,20 @@ class Carry(unittest.TestCase):
         self.assertIsNone(se.header_unit("母公司附表金额以人民币万元列示"))
         self.assertIsNone(se.header_unit("每股收益（人民币元）"))
 
+    def test_legacy_continuation_unit_candidate_requires_source_scale(self):
+        from table_evidence import statement_source_unit
+
+        base = dict(extraction="STATEMENT_EXTRACT_CANON_V1", source_cells=[{}])
+        self.assertEqual(statement_source_unit(base), "元")
+        self.assertIsNone(statement_source_unit(base, require_explicit=True))
+        scaled = dict(base, source_cells=[dict(unit_scale="1000000")])
+        self.assertEqual(statement_source_unit(scaled), "百万元")
+        self.assertEqual(statement_source_unit(dict(scaled, source_unit="百万元"), require_explicit=True), "百万元")
+        self.assertIsNone(statement_source_unit(dict(scaled, source_unit="元")))
+        self.assertIsNone(statement_source_unit(dict(base, extraction="manual")))
+        self.assertIsNone(statement_source_unit(dict(base, source_cells=[dict(unit_scale="bogus")])))
+        self.assertIsNone(statement_source_unit(dict(base, source_cells=[])))
+
     def test_duplicate_requires_both_columns(self):
         left = dict(
             page=3,
