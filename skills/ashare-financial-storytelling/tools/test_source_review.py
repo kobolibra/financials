@@ -79,6 +79,26 @@ class SourceReview(TestCase):
         with self.assertRaisesRegex(ValueError, "JOINT_PERIOD_COLUMNS"):
             group_lanes(rows, hdr)
 
+    def test_joint_text_years_require_actual_header_geometry(self):
+        from types import SimpleNamespace
+        rows = [
+            line("本集团本银行", 10),
+            line("四2026年2025年2026年2025年", 20),
+            line("归属于母公司股东的净利润", 30,
+                 [(200, "128"), (270, "(20)"), (340, "88"), (410, "45")]),
+        ]
+        hdr = dict(title="合并及银行利润表", period=["2026年"])
+        words = [(x-30, 15, x, 25, y) for x, y in
+                 zip((200,270,340,410), ("2026年","2025年","2026年","2025年"))]
+        page = SimpleNamespace(get_text=lambda *a: words)
+        self.assertEqual(group_lanes(rows, hdr, page), [(196,204),(266,274)])
+        words[1] = (240,15,270,25,"2024年")
+        with self.assertRaisesRegex(ValueError, "JOINT_PERIOD_COLUMNS"):
+            group_lanes(rows, hdr, page)
+        words[1] = (240,35,270,45,"2025年")
+        with self.assertRaisesRegex(ValueError, "JOINT_PERIOD_COLUMNS"):
+            group_lanes(rows, hdr, page)
+
     def test_only_missing_optional_geometry_can_be_omitted(self):
         from types import SimpleNamespace
 

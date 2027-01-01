@@ -682,7 +682,17 @@ def cmd_auto(a) -> None:
     _, doc, ledger = open_source(a.code, a.period)
     if 'analysis_workbook_version' not in ledger['issuer']:
         ledger['issuer']['statement_layout_version'] = 2
-    result = se.extract(doc, rows_on_page, squash, open_financing_rows=ledger["issuer"].get("open_financing_rows_version") == 1)
+    # Frozen pre-coverage authorships explicitly request the historical
+    # layout contract. Keep intake consistent with their source replayer;
+    # fresh/current ledgers remain fail-closed on mixed group/parent columns.
+    issuer = ledger["issuer"]
+    historical_replay = (issuer.get("analysis_workbook_version") == 1
+                         and not issuer.get("source_coverage_version")
+                         and not issuer.get("fact_schema")
+                         and not issuer.get("note_binding_version"))
+    result = se.extract(doc, rows_on_page, squash,
+                        open_financing_rows=issuer.get("open_financing_rows_version") == 1,
+                        strict_joint_lanes=not historical_replay)
     unit_check = se.summary_unit_check(doc, result, rows_on_page, squash)
     ok, bad = se.identities(result)
     facts = se.to_ledger_facts(result, ledger["issuer"])

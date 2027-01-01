@@ -37,7 +37,10 @@ class V5(unittest.TestCase):
             rows=[row(label,str(n)+'.00',str(n+1)+'.00',y=i*24+40) for i,(label,n) in enumerate(
                 [('利息净收入',30),(income,40),('业务及管理费',9),(expense,10),('营业利润',30)])]
             with patch.object(se,'segments',return_value={'is':{1:rows},'_units':{'is':1000},
-                                                          '_titles':{'is':'合并利润表'}}):
+                                                          '_titles':{'is':'合并利润表'},
+                                                          '_headers':{'is':{1:dict(title='合并利润表',
+                                                              entity='示例银行', units=[dict(scale=1000,text='单位：人民币千元')],
+                                                              period=['2026年半年度'])}}}):
                 result=se.extract([Page('合并利润表',rows)],rows_of,lambda t:t)
             self.assertEqual(result['format'],'bank')
             f=se.to_ledger_facts(result,dict(fiscal_period='2026H1',comparative_period='2025H1'))

@@ -401,7 +401,7 @@ def explicit_unit(text):
     return dict(UNITS)[m.group(1)] if m else None
 
 
-def group_lanes(rows, header):
+def group_lanes(rows, header, page=None):
     """Use repeated year labels on joint flow statements, never serial-number density."""
     if not header or '合并' not in header['title']:
         return
@@ -416,6 +416,24 @@ def group_lanes(rows, header):
         years = [n for n in row['numbers'] if re.fullmatch('20[0-9]{2}', n['printed'])]
         if row['label'].count('年') != 4:
             continue
+        if len(years) != 4 and page is not None:
+            # Printed year labels can be PDF text, not numeric cells. Bind all
+            # four to word geometry on the exact header baseline, and require
+            # their ordered years to agree with the independently parsed label.
+            words = page.get_text('words')
+            physical = []
+            if isinstance(words, (list, tuple)):
+                for w in words:
+                    if not isinstance(w, (list, tuple)) or len(w) < 5:
+                        continue
+                    if w[1] <= row['y'] <= w[3]:
+                        match = re.fullmatch(r'(?:截至)?(20[0-9]{2})(?:年)?', w[4])
+                        if match:
+                            physical.append(dict(printed=match[1], bbox=w[:4]))
+            physical.sort(key=lambda n: n['bbox'][2])
+            printed = re.findall(r'(20[0-9]{2})年', row['label'])
+            if len(physical) == 4 and [n['printed'] for n in physical] == printed:
+                years = physical
         if len(years) != 4:
             raise ValueError('JOINT_PERIOD_COLUMNS')
         names = re.findall(group+'|'+solo, order)
@@ -725,6 +743,9 @@ def futures_columns(doc, pages, squash):
 def separate_references(page, rows, cols, number, previous=None):
     """Separate a labelled note lane from account wording and the two amount lanes."""
     words = page.get_text('words')
+    if not isinstance(words, (list, tuple)) or not all(
+            isinstance(w, (list, tuple)) and len(w) >= 5 for w in words):
+        return rows, None
     headers = [w for w in words if w[4] == '附注' and w[2] < cols[0][0]
                and any('附注' in row['label'] and w[1] <= row['y'] <= w[3]
                        and ('项目' in row['label'] or '本期' in row['label'] or '年' in row['label'])
@@ -818,6 +839,7 @@ def closed_financing_extras(facts, directions):
 
 
 def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_labels=False, income_rows=None, open_financing_rows=False, strict_joint_lanes=True):
+    from statement_pages import printed_page
     segs = segments(doc, rows_on_page, squash)
     segs.pop('_units', None)
     titles = segs.pop('_titles', {})
@@ -867,7 +889,7 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 if re.search(r'(本集团|合并)(本行|公司|母公司)(本集团|合并)(本行|公司|母公司)', header):
                     column_indices = (0, 2)
                     break
-            joint = group_lanes(rows, page_header) if st=='is' and strict_joint_lanes else None
+            joint = group_lanes(rows, page_header, printed_page(doc[p-1])) if st=='is' and strict_joint_lanes else None
             cols = joint or amount_columns(rows, column_indices)
             if cols is None and not legacy_shared_page:
                 # Short statement fragment below a different table. Prefer the
@@ -883,7 +905,6 @@ def extract(doc, rows_on_page, squash, *, legacy_shared_page=False, legacy_bank_
                 cols = amount_columns(rows_on_page(doc[p - 1]), column_indices)
             if cols is None:
                 continue
-            from statement_pages import printed_page
             rows,lane=separate_references(printed_page(doc[p-1]),rows,cols,p,lane)
             rows = align_statement_cells(rows, cols, st, segs[st].get(p + 1, []))
             for r in labelled_rows(rows, st):
