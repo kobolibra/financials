@@ -421,6 +421,8 @@ def attach_contract_note(ledger, draft):
 
 def stage(base, ledger, brief, story, *, author_plan=None):
     revised, draft = compose(ledger, brief, story)
+    if any(t.get('basis')=='disclosure' for t in ledger.get('source_review',{}).get('tables',[])):
+        draft['article']['publication_navigation']='CATALOG_RETURN_V1'
     return stage_draft(base,ledger,revised,draft,author_plan=author_plan)
 
 

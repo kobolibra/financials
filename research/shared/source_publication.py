@@ -966,7 +966,10 @@ def evidence_panel(grid, *, stack=False):
     """Signed change bars share a zero. Paired ratios use a labelled per-row scale."""
     columns=grid.get("axis",[])
     rows=grid["rows"]
-    if not rows or not columns:raise ValueError("AUTHOR_PANEL_EMPTY")
+    if not rows:raise ValueError("AUTHOR_PANEL_EMPTY")
+    if not columns and grid.get('disclosure'):
+        return '<div class="table-scroll economics author-panel"><table class="disclosure-pair"><caption>'+H(grid['title'])+' · 第'+'、'.join(map(str,grid['pages']))+'页</caption><thead><tr>'+''.join('<th scope="col">'+H(c)+'</th>' for c in grid['labels'])+'</tr></thead><tbody>'+''.join('<tr><th scope="row">'+H(row[0])+'</th>'+''.join('<td class="number">'+H(x)+'</td>' for x in row[1:])+'</tr>' for row in rows)+'</tbody></table></div>'
+    if not columns:raise ValueError("AUTHOR_PANEL_EMPTY")
     def amount(cell):
         return D(cell.rstrip("%").replace(",",""))
     series=[[amount(row[j]) for j in columns] for row in rows]
@@ -1176,6 +1179,8 @@ def publish(folder,out=None,*,catalog_report=False):
         style_v2+='.economics{margin-bottom:18px}.economics caption{text-align:left;font-weight:650;color:#155855;padding:5px 8px}.economics th,.economics td{font-size:14px;white-space:nowrap;text-align:right}.economics th:first-child{text-align:left}.economics thead{background:#F0F5F4}.economics th:first-child{position:sticky;left:0;background:#F6F9F8}.economics table{margin-top:0}figure.v2 figcaption p{max-width:58em}'
     # On narrow screens a sticky account label can hide every numeric column.
     # Keep period headings and signed bars on one shared three-column grid.
+    if ledger.get('source_review') and any(t.get('basis')=='disclosure' for t in ledger['source_review']['tables']):
+        style_v2+="""@media(max-width:680px){.author-panel table{min-width:0;width:100%;table-layout:fixed}.author-panel th:first-child{position:static;white-space:normal}.author-panel :is(th,td){padding:7px 3px;font-size:12px;white-space:normal;overflow-wrap:anywhere}.author-panel td.number>div{max-width:100%}.author-panel caption{white-space:normal;overflow-wrap:anywhere}}"""
     if stack_author:
         style_v2+="""
 @media(max-width:680px){

@@ -823,6 +823,8 @@ def cmd_apply(a):
                  'quantified_claims': article.get('quantified_claims', {})}
         if article.get('evidence_spread')=='SOURCE_BOUND_V1':
             story['evidence_spread']='SOURCE_BOUND_V1'
+        if article.get('publication_navigation')=='CATALOG_RETURN_V1':
+            story['publication_navigation']='CATALOG_RETURN_V1'
     C = Claims(story, ledger['facts'], ledger if offline else None)
     tax_pages=[]
     verified_notes = {}

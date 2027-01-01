@@ -219,7 +219,11 @@ def industrial_profit_overview(ledger):
                 if terms:
                     rows.append([label, terms, 'step'])
         else:
-            rows.extend([r['label'], r['terms'], 'step'] for r in adjustments)
+            for r in adjustments:
+                label=r['label']
+                if r['terms']==[('nci',-1)] or r['terms']==[['nci',-1]]:
+                    label='减：少数股东亏损（归属调整）' if amount(ledger,r['terms'])>0 else '减：少数股东损益（归属调整）'
+                rows.append([label,r['terms'],'step'])
         terms = after['terms']
         expr = terms[0][0] if len(terms) == 1 and terms[0][1] == 1 else terms
         rows.append([after['label'], expr, 'total'])

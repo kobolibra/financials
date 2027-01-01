@@ -505,7 +505,11 @@ def attach(ledger, draft, doc, brief=None):
     elif bank and main["key"] == "nii":
         chart["counter"] = "净利息收入同时受收息、付息和资产负债规模影响，增量不能直接解释为利差扩大。"
     if any(0 < abs(x["change"]) < 1000000 for x in lines):
-        chart["display_unit"] = "万元"
+        # The new original-grid disclosures can coexist with a large company
+        # statement bridge: keep its dominant scale in 亿 and retain signed
+        # sub-unit precision in the label and exact 原元 in the proof table.
+        chart["display_unit"] = ("亿元" if any(t.get('basis')=='disclosure' for t in ledger.get('source_review',{}).get('tables',[]))
+                                 and any(abs(x['change'])>=10**9 for x in lines) else "万元")
     index = 1 if bank else 2
     figures.insert(index, chart)
     apply_disclosures(ledger, draft, quotes)

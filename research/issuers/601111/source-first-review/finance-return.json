@@ -1,0 +1,146 @@
+{
+  "role": "finance",
+  "identity_type": "AI",
+  "session_id": "6b3792e8-2198-83ea-894c-8ff3476f01c1",
+  "model": "gpt-6.2-astra",
+  "decision": "PASS",
+  "p0": false,
+  "manifest_sha256": "1b50be5fee58f78cc5aac78240432981e65850af6eed1d7cd99b95135f0fce92",
+  "figures": {
+    "profit-formation": {
+      "evidence": "原件p10–12损益桥精确到千元，合并净利−3,455,301减少数股东损益−1,440,010＝归母−2,015,291。新版明确标“减：少数股东亏损（归属调整）”+14.40亿元。p1、2新增归母扣非与非经常性净额原件坐标文本逐格吻合：Q3 62,745+207,851＝270,596千元；累计−2,724,267+708,976＝−2,015,291千元。",
+      "counterexample": "少数股东亏损不是正收益，正号仅代表从合并净利到归母的归属调整。单季和累计不得横加，非经常性损益7.08976亿不能认作经常性盈利。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "effects": {
+      "evidence": "p13–14合并前三季度经营现金340.76814→256.24541亿，购建107.51934→244.79922亿，购建后233.24880→11.44619亿，减少221.80261亿。其中经营−84.52273、购建−137.27988亿。",
+      "counterexample": "购建付款随交付节奏变化，即使固定购建额，现金余量仍因经营现金下降而收窄；不把截面付款额当经济资本开支全额。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "gross-profit-change": {
+      "evidence": "原件p5–7最后两列累计/同比逐格核对：ASK 283,919.2百万+2.9%，RPK 241,897.9百万+7.9%，国际RPK 70,968.7百万+14.9%；总体客座率85.2%+3.9百分点，国际83.8%+6.2百分点，总载运率71.3%+3.2百分点。p10毛利减少69.53033亿元，6项数据新增展示且与原文一一相符。",
+      "counterexample": "客公里及运力改善直接削弱运力使用效率下降的解释，却不能排除客票收益率变化、航油单价/单耗、客货和航线结构影响。新版已保留上述替代机制，而没有把合并营收除RPK自称票价。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "operating-drivers": {
+      "evidence": "p11营业利润12.24326→−34.67558亿，变动−46.91884亿；毛利−69.53033亿、财务费用影响+12.26198亿、投资收益+5.30751亿、其他收益+4.86638亿，图中的费用/减值等方向逐项合理。 新版将万元标签统一亿元，逐项有符号原始元未改，图表与原报表仍闭合。",
+      "counterexample": "联营合营投资收益增加3.32445亿是投资的其中项目，不能再独立加计；同期所得税上升也不能混进营业利润桥。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "operating-cash-direct": {
+      "evidence": "p13销售收现1556.44518−1387.92073=+168.52445亿；采购付款968.89755−806.40788=+162.48967亿；其他经营付款143.68064−54.03946=+89.64118亿。集团经营现金净额256.24541亿。",
+      "counterexample": "销售收现可来自前期应收款，采购付现不等于本期直接成本；其他付款没有具体用途拆分，不能武断归到航油采购或客户退票。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "cash-reinvestment": {
+      "evidence": "p13–14现金流单位千元，经营25,624,541减购建24,479,922余1,144,619千元即11.44619亿元；单列租赁付款13,362,171千元=133.62171亿，远高于该余量；分配和利息付现36.29374亿。",
+      "counterexample": "前者为有限口径内部资金余量，不包含租赁融资、还本及分配等现金流。不能以余量减存量租赁负债，也不能用正余量认定资产使用成本已充分覆盖。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "balance-structure": {
+      "evidence": "p8–10期末负债2962.94044亿、权益565.07945亿、资产3528.01989亿；p14筹资流入672.28266亿、流出758.84449亿，净−86.56183亿，吸收投资214.50463、借款363.77803、债券94亿。",
+      "counterexample": "非流动租赁负债600.72731亿是时点存量，不能替代当季/累计租赁现金133.62171亿；发行股份增加权益和负债率降低不代表经营现金改善。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "working-capital": {
+      "evidence": "p7–9应收、存货、应付和合同负债值不变。新版航空票证结算以原件p9坐标逐格独立复核：2025年末11,221,885千元→2026-09末14,317,607千元，差30.95722亿元；合同负债1,720,744→1,663,726千元，差−0.57018亿。",
+      "counterexample": "同日余额是库存量，票证结算与合同负债原件列为两个项目；不能把票证结算新增额等同于收到票款，也不能从这几项余额反推出未披露的间接法现金调节。新版明确边界。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    },
+    "cash-close": {
+      "evidence": "p14期初142.95268亿、经营+256.24541亿、投资−209.01628亿、筹资−86.56183亿、汇率−1.11991亿，逐项原元合计102.50007亿，与原期末一致。",
+      "counterexample": "货币资金p7为116.92873亿，不能误作102.50007亿现金及等价物；筹资流入214.50亿不能抵消全部偿债和租赁支出。现金减少并非单一盈利或定向增发的结果。",
+      "decision": "PASS",
+      "scores": {
+        "R1": 3,
+        "R2": 3,
+        "R3": 3,
+        "R4": 3,
+        "R5": 3
+      }
+    }
+  },
+  "followup_review": {
+    "previous_review_sha256": "cc4b61c9675d6757cf1941b5033f174e0817b8e208aef232a3ff87399c889cee",
+    "previous_decision": "REVISION",
+    "source_review_selected_cells": 22,
+    "source_review_selected_cells_match": 22,
+    "unchanged_old_facts": true,
+    "unchanged_figures": [
+      "effects",
+      "operating-cash-direct",
+      "cash-reinvestment",
+      "balance-structure",
+      "cash-close"
+    ],
+    "other_figure_change": "operating-drivers changed from 万元 to 亿元; source data and identities unchanged",
+    "original_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+    "report_sha256": "425f25e3e3175c1d9af130b929f49cc22ea9f719fee8800a5f2a17274e08fcca",
+    "scope": "Follow-up independent review, no human review or visual sign-off."
+  },
+  "publication_rebind": {
+    "previous_receipt_sha256": "b144749af48b9b0655d75d516d042bbf6e458e96a6ff39397553e5521cfc9875",
+    "previous_manifest_sha256": "3e4e88dd34c48de9b88ffa0e219b45e0d96c26f8ba65a483ef879ea45792a543",
+    "previous_html_sha256": "425f25e3e3175c1d9af130b929f49cc22ea9f719fee8800a5f2a17274e08fcca",
+    "new_html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+    "title_from": "毛利为何同比下降？",
+    "title_to": "收入与成本增量对毛利影响有多大？",
+    "comparison": "Only one title string in HTML changed. PDF and ledger unchanged; all research and publication semantics compare equal after reversing title and excluding refreshed dependency digests. 36/36 SVG and 32/36 figure PNG byte-identical; four changed figure PNGs are the title-bearing figure 03. No change in financial assessment; no human certification."
+  }
+}

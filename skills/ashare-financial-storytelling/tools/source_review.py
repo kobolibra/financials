@@ -249,6 +249,10 @@ def _read_map(doc, spec, issuer):
     )
     tables = []
     for table in spec["tables"]:
+        if table["basis"] == "disclosure":
+            from selected_disclosures import read
+            tables.append(read(doc, table, issuer))
+            continue
         require(type(table["page"]) is int and 1 <= table["page"] <= len(doc), "MAP_PAGE")
         if table["basis"] == "margin":
             from table_evidence import ruled, money_header
@@ -475,6 +479,11 @@ def render(mapped, ledger, panels, quotes):
 
     def amounts(row, scope):
         return [D(row["values"][scope + "." + s]) for s in ("current", "prior")]
+
+    for table in mapped["tables"]:
+        if table["basis"] == "disclosure":
+            from selected_disclosures import render as render_disclosure
+            render_disclosure(table, panels, quotes)
 
     sales = {x["label"]: x for x in entries("sales")}
     if sales:
