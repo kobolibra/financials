@@ -1,0 +1,278 @@
+{
+  "schema": "financials.autonomous_editorial_audit.v1",
+  "issuer": "601111",
+  "period": "20269M",
+  "original_pdf_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+  "html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+  "source_topics": [
+    {
+      "topic": "profit-formation",
+      "source_keys": [
+        "rev",
+        "cogs",
+        "tax_surcharge",
+        "selling",
+        "admin",
+        "rd_expense",
+        "finance",
+        "credit_impairment",
+        "asset_impairment",
+        "other_income",
+        "investment_income",
+        "fair_value",
+        "asset_disposal",
+        "operating_profit",
+        "nonop_income",
+        "nonop_expense",
+        "pretax",
+        "income_tax",
+        "net_profit",
+        "nci",
+        "parent_net"
+      ],
+      "figures": [
+        "profit-formation"
+      ],
+      "status": "COVERED_WITH_SOURCE_KEYS"
+    },
+    {
+      "topic": "gross-profit-change",
+      "source_keys": [
+        "rev_prior",
+        "cogs_prior",
+        "rev",
+        "cogs"
+      ],
+      "figures": [
+        "gross-profit-change"
+      ],
+      "status": "COVERED_WITH_SOURCE_KEYS"
+    },
+    {
+      "topic": "cash-reinvestment",
+      "source_keys": [
+        "cfo",
+        "cash_capex"
+      ],
+      "figures": [
+        "cash-reinvestment"
+      ],
+      "status": "COVERED_WITH_SOURCE_KEYS"
+    },
+    {
+      "topic": "cash-close",
+      "source_keys": [
+        "cash_open",
+        "cfo",
+        "cfi",
+        "cff",
+        "cash_fx",
+        "cash_close"
+      ],
+      "figures": [
+        "cash-close"
+      ],
+      "status": "COVERED_WITH_SOURCE_KEYS"
+    },
+    {
+      "topic": "operating-cash-direct",
+      "source_keys": [
+        "sales_cash",
+        "tax_refund",
+        "other_op_in",
+        "purchase_cash",
+        "employee_cash",
+        "tax_paid",
+        "other_op_out",
+        "cfo"
+      ],
+      "figures": [
+        "operating-cash-direct"
+      ],
+      "status": "COVERED_WITH_SOURCE_KEYS"
+    }
+  ],
+  "source_coverage_count": 5,
+  "source_opportunities": 5,
+  "suggested_peers": [
+    {
+      "code": "300394",
+      "period": "20269M",
+      "href": "/300394-2026q3.html",
+      "sector": "optical",
+      "same_industry": false,
+      "same_sector": false,
+      "same_period_kind": true,
+      "figure_count": 12,
+      "research_paragraph_count": 15,
+      "figure_families": [
+        "balance",
+        "comparison",
+        "growth_bars",
+        "kpi_board",
+        "period_columns",
+        "ratio_dumbbell",
+        "signed_bridge",
+        "stock_delta"
+      ],
+      "html_sha256": "ef5f6629c63e09d05e9cd98b3005cce23349dbefa46475933e19b9f03d9033a6"
+    },
+    {
+      "code": "601166",
+      "period": "20269M",
+      "href": "/601166.html",
+      "sector": "bank",
+      "same_industry": false,
+      "same_sector": false,
+      "same_period_kind": true,
+      "figure_count": 6,
+      "research_paragraph_count": 4,
+      "figure_families": [
+        "bank_income_sankey",
+        "comparison",
+        "signed_bridge"
+      ],
+      "html_sha256": "7d066ac9833dc512a907b240409455f57ce98c8a785466a857f86cd7847a211e"
+    },
+    {
+      "code": "688498",
+      "period": "20269M",
+      "href": "/688498.html",
+      "sector": "optical",
+      "same_industry": false,
+      "same_sector": false,
+      "same_period_kind": true,
+      "figure_count": 9,
+      "research_paragraph_count": 14,
+      "figure_families": [
+        "balance",
+        "comparison",
+        "kpi_board",
+        "ratio_dumbbell",
+        "signed_bridge",
+        "stock_delta"
+      ],
+      "html_sha256": "9bedfa10c06bbf667c1460e77d995f315465fa7d4cbc12eeda49853c4ae2b8e7"
+    }
+  ],
+  "issues": [],
+  "blocker_count": 0,
+  "revision_count": 0,
+  "verdict": "READY_FOR_HUMAN_INDEPENDENT_REVIEW_NOT_CERTIFIED",
+  "independent_human_review": "NOT_CHECKED",
+  "strict_requested": true,
+  "claim_boundary": "Mechanical source coverage and author self-review only; does not certify business causation, originality or aesthetic excellence.",
+  "review_binding": {
+    "files": {
+      "source-ledger.json": "d4585bf0ac3e64510b10e9110ecad793330af4761fc5f7eecb39b523ed00b691",
+      "publication.json": "72aedd9d2e91a4e6a97ec6245582d44b4812b08de9618e61ba12711dd7bb18b9",
+      "research-brief.json": "d6c1dd03ecfcf2b0bca0b35c0cd4b6f554193b751c7c0827670e3dc86ca39ef3",
+      "editorial-manifest.json": "77675ed28bb96dfce694277f536e6160bad7546425bee8b92500255a0cb84c48",
+      "report.html": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+      "original.pdf": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+      "visual-qa/chromium/1440-balance-structure.png": "299490d96fa47ea5a7f981d1cf324e25a64a39ea394d739eeba49d97433d486a",
+      "visual-qa/chromium/1440-balance-structure.svg": "a5317c5b9af07b5cecd5a3da486b6ced52e22e0be40eca5fe88230f1da3525ab",
+      "visual-qa/chromium/1440-cash-close.png": "0c62e7e978f1961fe32f6fc92518374920d7bafd413cdf0f41eca877734c1bbb",
+      "visual-qa/chromium/1440-cash-close.svg": "ccb193c52392aea46bae43097e1cdc3ac00048fb542a014bba6ea93bf11e3a45",
+      "visual-qa/chromium/1440-cash-reinvestment.png": "6e1e6551c180e8371394393c1da8e131400cffbc8f6a8353d3f7876d2af4b5a1",
+      "visual-qa/chromium/1440-cash-reinvestment.svg": "983e54c4a2a204047484e0d0a1dff3b9018a7d1edc8497ef0e848f6fcbeccb12",
+      "visual-qa/chromium/1440-effects.png": "e48066b6b3d7fb762cf6de4af8cf02ad883665e640bf6723e0ec276a27d9be3e",
+      "visual-qa/chromium/1440-effects.svg": "63eadf0bf9d84e20fbcea4cc81f70d84fc4dc6b58bc5d690103d8f63ea6907e2",
+      "visual-qa/chromium/1440-full.png": "0ad4a88e608351c4fde4872537b3ee58070ae6bd571aa37e079c50b71451acce",
+      "visual-qa/chromium/1440-gross-profit-change.png": "3633a147274bcf6c1d71a3fa845f37bb1369568e17c629261982792159421de1",
+      "visual-qa/chromium/1440-gross-profit-change.svg": "b84f15f0d3b85a4b6b27acd022b59fd0f71a1a64ee629d5d5ee64cdb6f003084",
+      "visual-qa/chromium/1440-operating-cash-direct.png": "ec77494289597f5d093bc0fe80da810fdba7feff60cd8c78a872c94cb93db259",
+      "visual-qa/chromium/1440-operating-cash-direct.svg": "773de493f59ebf4c0fff440a6b5a362fbc54cca46385fc2bb93dbc8b8672e353",
+      "visual-qa/chromium/1440-operating-drivers.png": "c8906b0cc992f61216d8b372f31141934506555f779c80a13e82b93d5e39e4fe",
+      "visual-qa/chromium/1440-operating-drivers.svg": "3c8ad61043918dbd138d8639cb8def82667692c31e8af7e9c4f937e2773eb6c0",
+      "visual-qa/chromium/1440-profit-formation.png": "5864b67c2cbcf5024949f94079af11ca72f7bd692c54538ef712b0bf33236df2",
+      "visual-qa/chromium/1440-profit-formation.svg": "0abd5b763f8f025fd5a7a8344a879afed0a94d37e67b966973e8aeec71f9831c",
+      "visual-qa/chromium/1440-working-capital.png": "10946fa3b730eb70b279907d796ce6866897c3b1b4f67862ca1931dc9ce772f6",
+      "visual-qa/chromium/1440-working-capital.svg": "d256f54b0ad2b4131904c05b748589a586b666e8ec30f936f4a8c7795d5ce9a1",
+      "visual-qa/chromium/390-balance-structure.png": "f8c7882165464d0680b679c9edc250c6def354579f9202ac6d79000d08826423",
+      "visual-qa/chromium/390-balance-structure.svg": "8e3315a5f9a00c0939b22f992102fb3d628904939ad005eab66b4492e5eef416",
+      "visual-qa/chromium/390-cash-close.png": "9d3c9a3f8c2380164d49f086b698fd3a4ce856db0c490f3e1f78d07a84aa2eac",
+      "visual-qa/chromium/390-cash-close.svg": "93b272b3d580dc214f3c72f5c3433cb87efe5ccdc2107853c7969b18f8188813",
+      "visual-qa/chromium/390-cash-reinvestment.png": "d7669d150ffb07116c5ed9ace1de888f35a86a6656f2efe9463f7e941b7bf792",
+      "visual-qa/chromium/390-cash-reinvestment.svg": "81d328f2bfff7c747d27a901e28f4a3871b4375a40e823eb8e5a0b8b6869d80d",
+      "visual-qa/chromium/390-effects.png": "dfdaf7e66d25fe9dd68e8e245b7f2ba14dcb6d60dc0997874d3df895f4933fa1",
+      "visual-qa/chromium/390-effects.svg": "778de422cc3fa18d7a8650c1f446b48d1c5b3d03e4ebfe970e463d3c5d0960a2",
+      "visual-qa/chromium/390-full.png": "8607b2f9997dc098ba9b48b0ee55a038562801dcee3e6afdd1c0b3da3a5c26d5",
+      "visual-qa/chromium/390-gross-profit-change.png": "d910fad5f60ac215d8def7ac03d08c8ae0f920a8060e90a40896e12261b31eba",
+      "visual-qa/chromium/390-gross-profit-change.svg": "492f13995f02af50f754d41febe662159898060d61e140418f53c684a86c0230",
+      "visual-qa/chromium/390-operating-cash-direct.png": "a827899511d236a031173eb7cb116a70effa2596d1c5494186882878eeea95c6",
+      "visual-qa/chromium/390-operating-cash-direct.svg": "d455e3a87999c8a7871d2ddf3a0362c6c41d87ccfb7996fce9e89cb088d9c86f",
+      "visual-qa/chromium/390-operating-drivers.png": "8cb94331f976edb3c78ba139fd7b5ceb5eb135ffe9ed32ae8dd43b740c83662f",
+      "visual-qa/chromium/390-operating-drivers.svg": "471b5460af79d39a70414895ec34de784a7e46f93bfb7e12a9de125c7c5652b7",
+      "visual-qa/chromium/390-profit-formation.png": "542be3e7b40ae21b4bec44e4de26cac4391361c3e13defaf418ec101dd714cf5",
+      "visual-qa/chromium/390-profit-formation.svg": "daa1b58f27f2220a8fb00ae68404e9294de719e462608a8082719ee60637df47",
+      "visual-qa/chromium/390-working-capital.png": "7bd8891546421b8ee30795ae6cd584204eddbff94697fc8839905c3c277feab4",
+      "visual-qa/chromium/390-working-capital.svg": "d62962a63427be9b096d30f41a34d584b7c5cae15b2dd0f820e071d9e424debe",
+      "visual-qa/chromium/768-balance-structure.png": "d02e0ebaaaf9cfa06216cb78f4972d6c2d432dc9e095dd8422672bda4326e4d1",
+      "visual-qa/chromium/768-balance-structure.svg": "8e3315a5f9a00c0939b22f992102fb3d628904939ad005eab66b4492e5eef416",
+      "visual-qa/chromium/768-cash-close.png": "a353355cc2510248e2a1df5a032427aa1ba3d1a04440c3a3cbe22512831bb91c",
+      "visual-qa/chromium/768-cash-close.svg": "93b272b3d580dc214f3c72f5c3433cb87efe5ccdc2107853c7969b18f8188813",
+      "visual-qa/chromium/768-cash-reinvestment.png": "f587f85c11ad6fa468d845d56c310d29ac9e1e4a3cc002a0ad8182717a215e28",
+      "visual-qa/chromium/768-cash-reinvestment.svg": "81d328f2bfff7c747d27a901e28f4a3871b4375a40e823eb8e5a0b8b6869d80d",
+      "visual-qa/chromium/768-effects.png": "d1743616e2de70568ee95ab77c98d28a462168789e86522ce8ed29a00bf95c3c",
+      "visual-qa/chromium/768-effects.svg": "778de422cc3fa18d7a8650c1f446b48d1c5b3d03e4ebfe970e463d3c5d0960a2",
+      "visual-qa/chromium/768-full.png": "56bb1543caf0759caf9ec216ef05d6b9989f0a6de4ccdb786c6b7af1d90be45b",
+      "visual-qa/chromium/768-gross-profit-change.png": "69fa13e8069aad2bda8c53b30a4846704988edffad6e298e491ca9a13e8d2080",
+      "visual-qa/chromium/768-gross-profit-change.svg": "492f13995f02af50f754d41febe662159898060d61e140418f53c684a86c0230",
+      "visual-qa/chromium/768-operating-cash-direct.png": "811ef3f6419c92bc41ee54ca3a91c2e3bf5c79d23378ae6c67f9840813362407",
+      "visual-qa/chromium/768-operating-cash-direct.svg": "d455e3a87999c8a7871d2ddf3a0362c6c41d87ccfb7996fce9e89cb088d9c86f",
+      "visual-qa/chromium/768-operating-drivers.png": "0d646e1f8e53282a57bdec366b83287606f8316941cf2809496244fbecf98b25",
+      "visual-qa/chromium/768-operating-drivers.svg": "471b5460af79d39a70414895ec34de784a7e46f93bfb7e12a9de125c7c5652b7",
+      "visual-qa/chromium/768-profit-formation.png": "21710ec9202286b453ef78cae61639c9869f74e3188caab722cb26a270f51661",
+      "visual-qa/chromium/768-profit-formation.svg": "daa1b58f27f2220a8fb00ae68404e9294de719e462608a8082719ee60637df47",
+      "visual-qa/chromium/768-working-capital.png": "9e18e4736099b9d7866bc5badd67672d9e41d8041ee311454b33599c38b4199c",
+      "visual-qa/chromium/768-working-capital.svg": "d62962a63427be9b096d30f41a34d584b7c5cae15b2dd0f820e071d9e424debe",
+      "visual-qa/chromium/browser.json": "afec3734aa4320b8051e99d58b5957bd45edc318340d55eead23f83cdd302a60",
+      "visual-qa/webkit/375-balance-structure.png": "06c4ae37bd85b0e0f7e0697a729dbeec88cad1204c35c49194e8e9184315c4a2",
+      "visual-qa/webkit/375-balance-structure.svg": "8e3315a5f9a00c0939b22f992102fb3d628904939ad005eab66b4492e5eef416",
+      "visual-qa/webkit/375-cash-close.png": "fb8f46677d8e2437191acdcf502517a31070a29ce44bcfe959649d335869c479",
+      "visual-qa/webkit/375-cash-close.svg": "93b272b3d580dc214f3c72f5c3433cb87efe5ccdc2107853c7969b18f8188813",
+      "visual-qa/webkit/375-cash-reinvestment.png": "bb63adec6d89cea7e9b5705620242a4dbf8ca36e810ff008f4d2028422309b23",
+      "visual-qa/webkit/375-cash-reinvestment.svg": "81d328f2bfff7c747d27a901e28f4a3871b4375a40e823eb8e5a0b8b6869d80d",
+      "visual-qa/webkit/375-effects.png": "96bb7137f3e2f4feef2828a84bab0b8df4b94446cd92880c5a099cc4129647f6",
+      "visual-qa/webkit/375-effects.svg": "778de422cc3fa18d7a8650c1f446b48d1c5b3d03e4ebfe970e463d3c5d0960a2",
+      "visual-qa/webkit/375-full.png": "56321071991fa4e6ec7ffc04428ecedcaf0d3550e61e0041ce3f9a6c080b36f6",
+      "visual-qa/webkit/375-gross-profit-change.png": "41388bdd35ac448127f9d8fb598ea85f2f6ffd13eb5910b78c20d601ca53cb72",
+      "visual-qa/webkit/375-gross-profit-change.svg": "492f13995f02af50f754d41febe662159898060d61e140418f53c684a86c0230",
+      "visual-qa/webkit/375-operating-cash-direct.png": "20ecbb18d54cdf28bcaf2d5e23ccaf3df78bb5a6fd6b5db0878b50541115469c",
+      "visual-qa/webkit/375-operating-cash-direct.svg": "d455e3a87999c8a7871d2ddf3a0362c6c41d87ccfb7996fce9e89cb088d9c86f",
+      "visual-qa/webkit/375-operating-drivers.png": "852aa104596100fff137814a019d52e0c8bc112a52e7247def2c86cbb24a84f0",
+      "visual-qa/webkit/375-operating-drivers.svg": "471b5460af79d39a70414895ec34de784a7e46f93bfb7e12a9de125c7c5652b7",
+      "visual-qa/webkit/375-profit-formation.png": "8c901242e76b1ab0794c73ac8382619906f6ed5f7905ecdb12265bd02d433a33",
+      "visual-qa/webkit/375-profit-formation.svg": "daa1b58f27f2220a8fb00ae68404e9294de719e462608a8082719ee60637df47",
+      "visual-qa/webkit/375-working-capital.png": "b612eafe992b7de8043db4a2d1f00f1961af2e184f61618e1d8971f074ec1469",
+      "visual-qa/webkit/375-working-capital.svg": "d62962a63427be9b096d30f41a34d584b7c5cae15b2dd0f820e071d9e424debe",
+      "visual-qa/webkit/browser.json": "b51f59bb710e970d08931c7de589ab12e04a62d053d5aa34dca679971db9b3ee"
+    },
+    "source": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+    "figures": [
+      "profit-formation",
+      "effects",
+      "gross-profit-change",
+      "operating-drivers",
+      "operating-cash-direct",
+      "cash-reinvestment",
+      "balance-structure",
+      "working-capital",
+      "cash-close"
+    ]
+  },
+  "bound_external_decisions": {
+    "finance": "PASS",
+    "visual": "PASS"
+  },
+  "publication_authorized": false,
+  "review_type": "AI",
+  "receipt_sha256": "deef5b1097fec9420a3e2cd3fc7cd7668846075a89560f54740007431f9e868f",
+  "manifest_sha256": "1b50be5fee58f78cc5aac78240432981e65850af6eed1d7cd99b95135f0fce92",
+  "prior_strict_sha256": "098e4940950ee6fdb4fe5d0821e2c05e8728427739c1d8ea8afbed3115884037",
+  "reviewers": {
+    "finance": "AI:6b3792e8-2198-83ea-894c-8ff3476f01c1",
+    "visual": "AI:6b0547d6-d070-83ea-9fd6-475216ef0097"
+  }
+}

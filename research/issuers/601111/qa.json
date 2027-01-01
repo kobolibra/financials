@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "facts": 219,
+  "accounting_identities": 2,
+  "pdf_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+  "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
+  "html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+  "figures": 9
+}

@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "Local HTTP only, actual updated catalog and report; deployment not asserted",
+  "checks": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "code": "601111",
+      "route": "/601111.html",
+      "html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+      "figure_count": 9,
+      "native_portal_open": true,
+      "back_navigation": true,
+      "no_overflow": true,
+      "canonical_return": true,
+      "http_status": 200
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "code": "601111",
+      "route": "/601111.html",
+      "html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+      "figure_count": 9,
+      "native_portal_open": true,
+      "back_navigation": true,
+      "no_overflow": true,
+      "canonical_return": true,
+      "http_status": 200
+    }
+  ]
+}

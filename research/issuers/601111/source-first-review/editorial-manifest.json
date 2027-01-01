@@ -1,0 +1,92 @@
+{
+  "editorial": {
+    "figures": [
+      {
+        "index": 0,
+        "id": "profit-formation",
+        "title": "合并营业收入如何流向归母亏损？",
+        "role": "primary",
+        "rationale": "EDITORIAL_V2 图族：完整损益桥",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 1,
+        "id": "effects",
+        "title": "购建后现金余量为何明显收窄？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：驱动对照",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 2,
+        "id": "gross-profit-change",
+        "title": "收入与成本增量对毛利影响有多大？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：毛利变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 3,
+        "id": "operating-drivers",
+        "title": "哪些项目影响了营业利润的同比变动？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：营业利润变动",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 4,
+        "id": "operating-cash-direct",
+        "title": "为什么销售收现增加，经营净流入反而减少？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：经营现金收支",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 5,
+        "id": "cash-reinvestment",
+        "title": "经营现金支付购建后实际还剩多少？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：再投资现金",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 6,
+        "id": "balance-structure",
+        "title": "新股融资为何不意味着现金更充裕？",
+        "role": "secondary",
+        "rationale": "EDITORIAL_V2 图族：资产与资金来源",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 7,
+        "id": "working-capital",
+        "title": "票证结算与营运余额提供什么线索？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：营运资本占用",
+        "summary": false,
+        "focus": []
+      },
+      {
+        "index": 8,
+        "id": "cash-close",
+        "title": "股权融资后，现金为何仍减少？",
+        "role": "reference",
+        "rationale": "EDITORIAL_V2 图族：现金余额",
+        "summary": false,
+        "focus": []
+      }
+    ],
+    "hero_position": "first"
+  },
+  "issuer": "601111",
+  "period": "20269M",
+  "source_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+  "schema": "financials.offline_editorial.v1"
+}

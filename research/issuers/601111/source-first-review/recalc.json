@@ -1,0 +1,69 @@
+{
+  "report_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+  "original_pdf_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+  "mapping_replay": "MATCH",
+  "source_pages_replayed": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    9
+  ],
+  "tested_accounting_identities": [
+    {
+      "identity": "资产负债表",
+      "left": "assets",
+      "right": [
+        [
+          "liabilities",
+          1
+        ],
+        [
+          "equity",
+          1
+        ]
+      ],
+      "computed_left": "352801989000",
+      "computed_right": "352801989000",
+      "difference": "0"
+    },
+    {
+      "identity": "税后利润",
+      "left": "net_profit",
+      "right": [
+        [
+          "pretax",
+          1
+        ],
+        [
+          "income_tax",
+          -1
+        ]
+      ],
+      "computed_left": "-3455301000",
+      "computed_right": "-3455301000",
+      "difference": "0"
+    }
+  ],
+  "additional_disclosures": {
+    "earnings_quality_equal_both_periods": [
+      "0.00000",
+      "0.00000"
+    ],
+    "passenger_load_rate_computed": "85.19955677530790450240772727",
+    "published": "85.2",
+    "difference_percentage_points": "-0.00044322469209549759227273",
+    "source_row_count": 11
+  },
+  "author_output": {
+    "status": "PASS",
+    "facts": 219,
+    "accounting_identities": 2,
+    "pdf_sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+    "source_cells": "EXACT_ARCHIVED_PDF_COORDINATES_NOT_HUMAN_AUDIT",
+    "html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+    "figures": 9
+  },
+  "claim": "Author source recalculation; reviewers must verify material amounts independently."
+}

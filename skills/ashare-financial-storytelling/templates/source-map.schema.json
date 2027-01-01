@@ -7,7 +7,7 @@
   "properties": {
     "schema": {"const":"source-map.v1"},
     "pdf": {"type":"string","pattern":"^[0-9a-f]{64}$"},
-    "tables": {"type":"array","minItems":1,"items":{"oneOf":[{"$ref":"#/$defs/physical"},{"$ref":"#/$defs/margin"}]}}
+    "tables": {"type":"array","minItems":1,"items":{"oneOf":[{"$ref":"#/$defs/physical"},{"$ref":"#/$defs/margin"},{"$ref":"#/$defs/disclosure"}]}}
   },
   "$defs": {
     "page":{"type":"integer","minimum":1},
@@ -24,6 +24,25 @@
         "unit":{"oneOf":[{"$ref":"#/$defs/money"},{"const":"%"}]},
         "columns":{"type":"array","minItems":2,"maxItems":5,"uniqueItems":true,"items":{"enum":["group.current","group.prior","parent.current","parent.prior","reported.current","reported.prior","weight.current","weight.prior","growth"]}},
         "rows":{"type":"array","minItems":1,"items":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"$ref":"#/$defs/page"},{"$ref":"#/$defs/index"},{"$ref":"#/$defs/name"}]}}
+      }
+    },
+    "grid_ref":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"$ref":"#/$defs/page"},{"$ref":"#/$defs/index"},{"$ref":"#/$defs/index"}]},
+    "disclosure":{
+      "type":"object","additionalProperties":false,
+      "required":["basis","id","title","kind","rows"],
+      "properties":{
+        "basis":{"const":"disclosure"},"id":{"type":"string","pattern":"^[a-z_]+$"},"title":{"$ref":"#/$defs/name"},
+        "kind":{"enum":["cumulative_growth","partial_money","stock_money"]},
+        "identities":{"type":"array","items":{"type":"array","minItems":2,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/name"},{"enum":[-1,1]}]}}},
+        "rows":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,
+          "required":["id","label","header","row","source_label","columns","unit","context","anchor"],
+          "properties":{
+            "id":{"type":"string","pattern":"^[a-z_]+$"},"label":{"$ref":"#/$defs/name"},"source_label":{"$ref":"#/$defs/name"},
+            "header":{"$ref":"#/$defs/grid_ref"},"row":{"$ref":"#/$defs/grid_ref"},"anchor":{"oneOf":[{"type":"null"},{"$ref":"#/$defs/grid_ref"}]},
+            "columns":{"type":"array","minItems":2,"maxItems":2,"uniqueItems":true,"items":{"type":"integer","minimum":1}},
+            "unit":{"$ref":"#/$defs/name"},
+            "context":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/page"},{"type":"string","minLength":8}]}}
+          }}}
       }
     },
     "margin":{

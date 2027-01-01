@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "code": "601111",
+  "company": "中国国际航空股份有限公司",
+  "period": "20269M",
+  "report_route": "/601111.html",
+  "report_file": "public/601111.html",
+  "release_class": "source_limited_preview",
+  "status_label": "来源限定研究 · 两项独立AI复核 · 未经人工二审",
+  "sector_adapter": "other_sector_specific",
+  "accounting_basis": "航空运输合并报表研究。收入、毛利、期间费用及亏损形成按法定报表的有符号金额逐层勾稽；原件披露可用座位公里、收入客公里、客座率和综合载运率，按各自物理单位与百分点列示而不混为报表金额；经营、现金购建、融资租赁付款及票证结算分别研究，不会把余额变化作为实际回款。",
+  "source_pdf": {
+    "path": "research/issuers/601111/source/601111_20269M_complete_original.pdf",
+    "sha256": "d5dcfaef4ce18cbd012b6cf81b86575d82d794ac64f53de22538666a78380cf0",
+    "bytes": 220749,
+    "physical_pages": 20,
+    "official_original_byte_equivalence": "NOT_CHECKED"
+  },
+  "ledger_file": "research/issuers/601111/source-ledger.json",
+  "figure_briefs_file": "research/issuers/601111/figure-briefs.json",
+  "sankey": {
+    "decision": "OMITTED_WITH_SOURCE_REASON",
+    "proof": "research/issuers/601111/figure-briefs.json",
+    "omission_reason": "合并营业利润、税前利润、合并净利润与归母净利润均为负值，收入与成本形成真实毛利但后续出现有符号亏损。正毛利桑基流宽无法忠实表达负的法定合计，故改按同一零轴的有符号完整损益桥呈现，所有法定小计与原元闭合。"
+  },
+  "published_html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+  "gates": {
+    "PDF_BYTES": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source/601111_20269M_complete_original.pdf",
+      "scope": "完整官方原始披露与报告主体、期段、物理页数及逐字节指纹均核实。"
+    },
+    "SOURCE_ROW_COLUMN": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/strict-ai.json",
+      "scope": "合并报表、双期原元、单季及累计统计、非货币经营指标与票证余额均按原格重读，不填未披露数。"
+    },
+    "ACCOUNTING_CORE": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/recalc.json",
+      "scope": "合并损益归属、筹资收付、债务及现金闭合，两期间归母与扣非及非经损益净额逐列勾稽。"
+    },
+    "RESEARCH_COUNTERCASE": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/finance-return.json",
+      "scope": "独立非作者AI财经审核逐图核实原件、金额、经营因子及可能相反解释；不是人工认证。"
+    },
+    "CHART_SEMANTICS": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/strict-ai.json",
+      "scope": "原图表、当前SVG与原格精确绑定；亏损用有符号桥，运力与百分点不混加。"
+    },
+    "VISUAL_EDITORIAL_SELF": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/editorial-self-review.json",
+      "scope": "作者逐图及两个真实研究机制参照，独立非作者AI视觉复核；未经独立人工审核。"
+    },
+    "BROWSER_LOCAL": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/binding.json",
+      "scope": "Chromium 1440、768、390 与 WebKit 375 的全部9图真实截图、SVG及浏览器结果绑定当前HTML。"
+    },
+    "OFFLINE_REBUILD": {
+      "status": "PASS",
+      "proof": "research/issuers/601111/source-first-review/strict-ai.json",
+      "scope": "共享原件制作器重新校验、运量原格重放及HTML逐字节复现当前版本。"
+    },
+    "MAJOR_NOTES_COMPLETE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "限定原件季度主要披露与引用附注，未对所有列报及管理层解释作完整独立人工尽调。"
+    },
+    "REPORTED_NOTE_TIES": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核引用的数据及双期合计；未声称全部原始报表附注均已独立完整勾稽。"
+    },
+    "OFFICIAL_PDF_BYTE_EQUIVALENCE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已核巨潮官方完整原件与字节，未声称第二独立官方镜像逐字节相同。"
+    },
+    "HISTORICAL_PEERS_VALUATION": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "已做库内两份实际专业机制及视觉参照，不包含独立估值、跨期同业全面预测。"
+    },
+    "INDEPENDENT_HUMAN_REVIEW": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "真实非作者AI分别财经、视觉审核通过；没有独立人类审核，不作机构认证。"
+    },
+    "CLOUDFLARE_LIVE": {
+      "status": "NOT_CHECKED",
+      "proof": "",
+      "scope": "本地候选路由已注册，未经线上部署核查；部署后应核浏览器与报告准确字节。"
+    }
+  },
+  "source_first_review": {
+    "path": "research/issuers/601111/source-first-review",
+    "manifest_sha256": "1b50be5fee58f78cc5aac78240432981e65850af6eed1d7cd99b95135f0fce92",
+    "bound_receipt_sha256": "deef5b1097fec9420a3e2cd3fc7cd7668846075a89560f54740007431f9e868f",
+    "strict_ai_sha256": "cfc1da46ff11ce385cac0805e9781f1393d4ebc8070e06dbdadaf39e0479cb52",
+    "status": "AI_FINANCE_AND_VISUAL_PASS_HUMAN_NOT_CHECKED",
+    "reviewed_html_sha256": "1be6127df3157101001aaff7896cb9c2112b6a8f539f596c0a838303d5f095cd",
+    "route_qa": "research/issuers/601111/route-qa.json"
+  }
+}

@@ -88,12 +88,14 @@ def render_bridge(rows,title,*,issuer,period,pdf_sha256,mobile=False,layout=None
     low=min([D(0)]+[min(r[4],r[5]) for r in values]);high=max([D(0)]+[max(r[4],r[5]) for r in values])
     span=high-low;scale=span/(right-left) if span else None
     def x(v):return left+(v-low)/scale if scale else left
-    if display_unit not in (None,'万元'):
+    if display_unit not in (None,'万元','亿元'):
         raise ValueError('INVALID_BRIDGE_DISPLAY_UNIT')
     def show(v):
         if display_unit is None:
             return money(v)
-        units=number(v)/10000
+        units=number(v)/(10**8 if display_unit=='亿元' else 10000)
+        if display_unit=='亿元':
+            return f'{units:,.2f} 亿元' if not units or abs(units)>=D('0.01') else f'{units:,.{max(4, -units.adjusted()+1)}f} 亿元'
         return f'{units:,.2f} 万元' if not units or abs(units)>=D('0.01') else f'{units:,.6f} 万元'
     def f(v):return format(number(v),'f')
     halo=' stroke="#FFFEFB" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' if clear else ''
